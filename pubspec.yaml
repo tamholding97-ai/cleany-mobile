@@ -55,7 +55,7 @@ dependencies:
   toggle_switch: 2.3.0
   pin_code_fields: 8.0.1
   dots_indicator: ^4.0.1
-  font_awesome_flutter: ^10.8.0
+  font_awesome_flutter: ^11.0.0
   get_storage: 2.1.1
   shimmer: ^3.0.0
   lottie: ^3.3.1

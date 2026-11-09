@@ -1,4 +1,4 @@
-package com.cleany.Cleany
+package com.sayndtech.cleany
 
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine

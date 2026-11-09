@@ -14,7 +14,7 @@ plugins {
 }
 
 android {
-    namespace = "com.cleany.Cleany"
+    namespace = "com.sayndtech.cleany"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -44,7 +44,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.cleany.Cleany"
+        applicationId = "com.sayndtech.cleany"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
