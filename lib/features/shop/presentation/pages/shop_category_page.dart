@@ -12,6 +12,7 @@ import '../../../../core/widgets/screen.dart';
 import '../../../../core/widgets/surfaces.dart';
 import '../widgets/product_art.dart';
 import '../widgets/shop_parts.dart';
+import '../widgets/shop_skeletons.dart';
 import '../widgets/shop_text.dart';
 
 /// `ShopCategory`: a category, the best sellers, or everything.
@@ -22,6 +23,7 @@ class ShopCategoryPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ShopGate(
+    skeleton: ShopSkeletons.products,
     builder: (context, data) {
       final k = categoryKey;
       final l = context.l10n;

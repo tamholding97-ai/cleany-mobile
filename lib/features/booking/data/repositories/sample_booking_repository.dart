@@ -16,7 +16,13 @@ import '../sample/sample_team.dart';
 import 'sample_address_repository.dart';
 
 class _Job {
-  const _Job(this.at, this.kind, {this.bookingId, this.requestId, this.paymentId});
+  const _Job(
+    this.at,
+    this.kind, {
+    this.bookingId,
+    this.requestId,
+    this.paymentId,
+  });
 
   final int at;
   final String kind;
@@ -142,6 +148,18 @@ class SampleBookingRepository implements BookingRepository {
       _commit<void>(200, 400, () => _fail('wrong_step'));
 
   @override
+  bool get loaded => true;
+
+  @override
+  bool reading(String id) => false;
+
+  @override
+  bool availabilityPending(BookingPayload p, String providerId) => false;
+
+  @override
+  bool bookingAvailabilityPending(String id) => false;
+
+  @override
   List<Booking> list() {
     final me = _customerId();
     if (me == null) return const [];
@@ -200,9 +218,8 @@ class SampleBookingRepository implements BookingRepository {
   ];
 
   @override
-  bool appTeam(Booking b) => hasTeamFor(_db, b.providerId, [
-    for (final l in b.lines) l.serviceId,
-  ]);
+  bool appTeam(Booking b) =>
+      hasTeamFor(_db, b.providerId, [for (final l in b.lines) l.serviceId]);
 
   @override
   CancelQuote cancelQuote(Booking b) => cancelQuoteRule(b, _now);
@@ -297,11 +314,7 @@ class SampleBookingRepository implements BookingRepository {
   @override
   EarliestWindowInfo? earliest(BookingPayload p, String providerId) {
     if (BK.typesIn(p).isEmpty) return null;
-    return earliestWindow(
-      _db,
-      _formArgs(p, providerId, _customerId()),
-      _now,
-    );
+    return earliestWindow(_db, _formArgs(p, providerId, _customerId()), _now);
   }
 
   @override
@@ -423,9 +436,7 @@ class SampleBookingRepository implements BookingRepository {
         final now = _now;
         final errors = BK.validateAll(p, now);
         if (errors.isNotEmpty) {
-          throw sampleValidation({
-            for (final e in errors.values) ...e,
-          });
+          throw sampleValidation({for (final e in errors.values) ...e});
         }
         final offered = _db.catalog.coTypes(pid).toSet();
         final category = BK.get(p, 'category') as String;
@@ -482,7 +493,9 @@ class SampleBookingRepository implements BookingRepository {
           );
           if (payMethod == 'online') {
             final co = _checkouts[o.checkoutId];
-            if (co == null || co.userId != u || co.paymentStatus != 'verified') {
+            if (co == null ||
+                co.userId != u ||
+                co.paymentStatus != 'verified') {
               _fail('payment_required');
             }
             if ((co.price.total - price.total).abs() > 0.001) {
@@ -572,9 +585,13 @@ class SampleBookingRepository implements BookingRepository {
     final seen = <String>{};
     final out = <ChecklistItem>[];
     for (final l in lines) {
-      for (final (area, en, ar) in sampleChecklists[l.serviceId] ?? const <(String, String, String)>[]) {
+      for (final (area, en, ar)
+          in sampleChecklists[l.serviceId] ??
+              const <(String, String, String)>[]) {
         if (seen.add('$area|$en')) {
-          out.add(ChecklistItem(id: 'c${out.length}', label: Bilingual(en, ar)));
+          out.add(
+            ChecklistItem(id: 'c${out.length}', label: Bilingual(en, ar)),
+          );
         }
       }
     }
@@ -687,7 +704,11 @@ class SampleBookingRepository implements BookingRepository {
     final b = _own(_requireUser(), id);
     final rule = rescheduleRuleOf(b, _now);
     if (!rule.allowed) {
-      _fail(rule.reason == 'cancel_pending' ? 'cancel_pending' : 'cannot_reschedule');
+      _fail(
+        rule.reason == 'cancel_pending'
+            ? 'cancel_pending'
+            : 'cannot_reschedule',
+      );
     }
     if (!BK.windowOpen(date, window, _now)) _fail('window_closed');
     WindowInfo? w;
@@ -738,7 +759,10 @@ class SampleBookingRepository implements BookingRepository {
     if (rating < 1 || rating > 5) _fail('validation');
     var text = comment.trim();
     if (text.length > 600) text = text.substring(0, 600);
-    final flagged = RegExp(r'https?:\/\/|www\.', caseSensitive: false).hasMatch(text);
+    final flagged = RegExp(
+      r'https?:\/\/|www\.',
+      caseSensitive: false,
+    ).hasMatch(text);
     final r = BookingReview(
       id: _uid('r_'),
       bookingId: b.id,
@@ -852,9 +876,7 @@ class SampleBookingRepository implements BookingRepository {
   }
 
   void _refundAll(Payment p) {
-    p.refunds.add(
-      Refund(amount: p.amount, at: _now, ref: 'RF-${_code(6)}'),
-    );
+    p.refunds.add(Refund(amount: p.amount, at: _now, ref: 'RF-${_code(6)}'));
     p.status = 'refund_pending';
     _queue.add(_Job(_now + 6000, 'refund_done', paymentId: p.id));
   }
@@ -988,15 +1010,7 @@ class SampleBookingRepository implements BookingRepository {
     final ids = [for (final l in b.lines) l.serviceId];
     if (!hasTeamFor(_db, b.providerId, ids)) return;
     if (b.status == 'pending') _hist(b, 'confirmed');
-    final free = freeStaff(
-      _db,
-      ids,
-      b.start,
-      b.end,
-      b.id,
-      b.providerId,
-      _now,
-    );
+    final free = freeStaff(_db, ids, b.start, b.end, b.id, b.providerId, _now);
     final ordered = [
       ...free.where((e) => e.id == 'EMP-1024'),
       ...free.where((e) => e.id != 'EMP-1024'),
@@ -1358,8 +1372,7 @@ class SampleBookingRepository implements BookingRepository {
           'service': <String, dynamic>{
             'category': 'ac_maintenance',
             'types': <dynamic>['ac_repair'],
-            'description':
-                'The bedroom AC runs but blows warm air, and water drips from the indoor unit.',
+            'description': 'The bedroom AC runs but blows warm air, and water drips from the indoor unit.',
             'started': 'days',
             'urgency': 'soon',
           },

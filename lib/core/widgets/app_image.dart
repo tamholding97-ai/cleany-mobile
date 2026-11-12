@@ -26,6 +26,7 @@ class AppImage extends ConsumerWidget {
     this.width,
     this.height,
     this.fit = BoxFit.cover,
+    this.alignment = Alignment.center,
     this.borderRadius,
     this.color,
     this.placeholderBuilder,
@@ -36,6 +37,10 @@ class AppImage extends ConsumerWidget {
   final double? width;
   final double? height;
   final BoxFit fit;
+
+  /// Which part of a covering raster image stays in view
+  /// (`object-position`).
+  final Alignment alignment;
   final BorderRadius? borderRadius;
 
   /// Tints the image with [BlendMode.srcIn] — for single-color SVG icons
@@ -64,6 +69,7 @@ class AppImage extends ConsumerWidget {
         height: height,
         fit: fit,
         isSvg: true,
+        alignment: alignment,
         color: color,
         placeholderBuilder: placeholderBuilder,
         errorBuilder: errorBuilder,
@@ -75,6 +81,7 @@ class AppImage extends ConsumerWidget {
         width: width,
         height: height,
         fit: fit,
+        alignment: alignment,
         gaplessPlayback: true,
         webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
         loadingBuilder: (context, child, progress) => progress == null
@@ -89,6 +96,7 @@ class AppImage extends ConsumerWidget {
         height: height,
         fit: fit,
         isSvg: false,
+        alignment: alignment,
         color: color,
         placeholderBuilder: placeholderBuilder,
         errorBuilder: errorBuilder,
@@ -108,6 +116,7 @@ class AppImage extends ConsumerWidget {
         width: width,
         height: height,
         fit: fit,
+        alignment: alignment,
         color: color,
         colorBlendMode: color == null ? null : BlendMode.srcIn,
         errorBuilder: (context, error, stackTrace) =>
@@ -132,6 +141,7 @@ class _NetworkImage extends ConsumerStatefulWidget {
     required this.height,
     required this.fit,
     required this.isSvg,
+    required this.alignment,
     required this.color,
     required this.placeholderBuilder,
     required this.errorBuilder,
@@ -142,6 +152,7 @@ class _NetworkImage extends ConsumerStatefulWidget {
   final double? height;
   final BoxFit fit;
   final bool isSvg;
+  final Alignment alignment;
   final Color? color;
   final WidgetBuilder? placeholderBuilder;
   final Widget Function(BuildContext context, Object error)? errorBuilder;
@@ -269,6 +280,7 @@ class _NetworkImageState extends ConsumerState<_NetworkImage> {
           width: widget.width,
           height: widget.height,
           fit: widget.fit,
+          alignment: widget.alignment,
           color: widget.color,
           colorBlendMode: widget.color == null ? null : BlendMode.srcIn,
           gaplessPlayback: true,

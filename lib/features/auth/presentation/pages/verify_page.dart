@@ -65,7 +65,7 @@ class _VerifyPageState extends ConsumerState<VerifyPage> {
   }
 
   Future<void> _submit(String c) async {
-    if (c.length != 4 || _busy) return;
+    if (c.length != 6 || _busy) return;
     _submitted = c;
     setState(() {
       _busy = true;
@@ -125,7 +125,7 @@ class _VerifyPageState extends ConsumerState<VerifyPage> {
             error: _err != null,
             onChanged: (v) {
               setState(() {});
-              if (v.length == 4 && _submitted != v) unawaited(_submit(v));
+              if (v.length == 6 && _submitted != v) unawaited(_submit(v));
             },
           ),
           if (err != null) FormError(message: err),
@@ -134,7 +134,7 @@ class _VerifyPageState extends ConsumerState<VerifyPage> {
             variant: ButtonVariant.ink,
             loading: _busy,
             label: l.verify,
-            onPressed: _code.text.length == 4
+            onPressed: _code.text.length == 6
                 ? () => unawaited(_submit(_code.text))
                 : null,
           ),

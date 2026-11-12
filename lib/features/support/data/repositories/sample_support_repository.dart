@@ -62,6 +62,21 @@ class SampleSupportRepository implements SupportRepository {
   @override
   Stream<Ticket> get reviewed => _reviewed.stream;
 
+  @override
+  bool get supportsReplies => false;
+
+  @override
+  Future<ApiResult<Ticket>> detail(String id) async {
+    final t = _tickets.where((x) => x.id == id).firstOrNull;
+    return t == null
+        ? ApiResult.error(sampleError('not_found'))
+        : ApiResult.success(t);
+  }
+
+  @override
+  Future<ApiResult<Ticket>> reply(String id, String body) async =>
+      ApiResult.error(sampleError('unsupported'));
+
   void dispose() {
     for (final t in _timers) {
       t.cancel();

@@ -7,11 +7,15 @@ class KitType {
     required this.name,
     this.partnerOnly = false,
     this.estRate,
+    this.icon,
   });
 
   final String k;
   final Bilingual name;
   final bool partnerOnly;
+
+  /// The API's icon name for the type (`broom`); null in the sample.
+  final String? icon;
 
   /// Per worker-hour, when the type has a price estimate; otherwise quoted.
   final int? estRate;
@@ -25,11 +29,16 @@ class KitCategory {
     required this.name,
     required this.desc,
     required this.types,
+    this.look,
   });
 
   final String k, family;
   final Bilingual name, desc;
   final List<KitType> types;
+
+  /// The API's photo, icon and tint for the category (the app's own
+  /// [catLook] filling what it leaves out); null in the sample.
+  final CatLook? look;
 }
 
 /// `BK.typeOf`: a type and the category it sits in.

@@ -6,8 +6,9 @@ import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/custom_colors.dart';
 import '../../../../core/theme/design_tokens.dart';
 import '../../../../core/widgets/buttons.dart';
-import '../../../../core/widgets/icons.dart';
+import '../../../../core/widgets/media.dart';
 import '../../../../core/widgets/sheets.dart';
+import '../../../../core/widgets/skeletons.dart';
 import '../../../auth/presentation/pages/welcome_page.dart' show openLegal;
 import '../providers/legal_providers.dart';
 
@@ -67,8 +68,21 @@ class LegalDocumentView extends ConsumerWidget {
               )
             else if (d == null)
               const Padding(
-                padding: EdgeInsets.only(top: 40),
-                child: Center(child: Spinner()),
+                padding: EdgeInsets.only(top: 12),
+                child: SkeletonArea(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Skeleton(width: 180, height: 18, radius: 7),
+                      Gaps.y12,
+                      SkeletonLines(lines: 5, height: 13, gap: 9),
+                      Gaps.y18,
+                      Skeleton(width: 140, height: 18, radius: 7),
+                      Gaps.y12,
+                      SkeletonLines(lines: 4, height: 13, gap: 9),
+                    ],
+                  ),
+                ),
               )
             else
               for (final p in _paragraphs(d.body)) ...[

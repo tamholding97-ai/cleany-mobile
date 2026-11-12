@@ -59,14 +59,13 @@ class App extends ConsumerWidget {
             child: RevealFrame(
               // Toasts and banners go in a layer over everything.
               child: AppOverlayLayer(
+                // A tap outside a field closes the keyboard: each field does
+                // it itself (`onTapOutside`, `core/widgets/fields.dart`). An
+                // app-wide tap handler here took part in every tap, the
+                // field's own included, and closed the keyboard the first tap
+                // had just opened.
                 child: _FocusAboveKeyboard(
-                  child: GestureDetector(
-                  // App-wide "tap outside a field to dismiss the keyboard".
-                  behavior: HitTestBehavior.translucent,
-                  excludeFromSemantics: true,
-                    onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
-                    child: child ?? const SizedBox.shrink(),
-                  ),
+                  child: child ?? const SizedBox.shrink(),
                 ),
               ),
             ),

@@ -41,7 +41,8 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   static bool _same(AuthIdentifier a, AuthIdentifier b) =>
-      (a.email?.toLowerCase() ?? a.phone) == (b.email?.toLowerCase() ?? b.phone);
+      (a.email?.toLowerCase() ?? a.phone) ==
+      (b.email?.toLowerCase() ?? b.phone);
 
   @override
   Future<ApiResult<UserEntity>> login({
@@ -104,10 +105,7 @@ class AuthRepositoryImpl implements AuthRepository {
       return _store(session);
     }
     return _store(
-      await _remoteDataSource.verifyLoginCode(
-        identifier: id,
-        code: otp.trim(),
-      ),
+      await _remoteDataSource.verifyLoginCode(identifier: id, code: otp.trim()),
     );
   }, context: _Ctx.code);
 

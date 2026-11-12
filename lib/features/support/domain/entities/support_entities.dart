@@ -7,6 +7,19 @@ class TicketStep {
   final String? note;
 }
 
+/// One message of a request's conversation with Cleany (the API's).
+class TicketMessage {
+  const TicketMessage({
+    required this.fromCleany,
+    required this.body,
+    required this.at,
+  });
+
+  final bool fromCleany;
+  final String body;
+  final DateTime at;
+}
+
 /// The prototype's support ticket.
 class Ticket {
   const Ticket({
@@ -20,6 +33,8 @@ class Ticket {
     required this.status,
     required this.createdAt,
     required this.history,
+    this.messages = const [],
+    this.hasReply = false,
   });
 
   final String id, ref, type, description, status;
@@ -27,6 +42,12 @@ class Ticket {
   final List<String> photos;
   final DateTime createdAt;
   final List<TicketStep> history;
+
+  /// The conversation with Cleany, oldest first (the API's requests).
+  final List<TicketMessage> messages;
+
+  /// Cleany replied since the customer last wrote.
+  final bool hasReply;
 
   bool get isOpen => status != 'resolved';
 
@@ -56,6 +77,8 @@ class Ticket {
     status: status ?? this.status,
     createdAt: createdAt,
     history: history ?? this.history,
+    messages: messages,
+    hasReply: hasReply,
   );
 }
 

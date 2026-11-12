@@ -1,5 +1,3 @@
-import '../../../../app/providers/api_mode_provider.dart';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -15,13 +13,13 @@ import '../../../../core/widgets/buttons.dart';
 import '../../../../core/widgets/icons.dart';
 import '../../../../core/widgets/media.dart';
 import '../../../../core/widgets/screen.dart';
+import '../../../../core/widgets/skeletons.dart';
 import '../../../profile/domain/entities/account_entities.dart';
 import '../../../profile/presentation/providers/account_providers.dart';
 import '../../../profile/presentation/widgets/profile_parts.dart';
 import '../../domain/entities/support_entities.dart';
 import '../providers/support_providers.dart';
 import '../widgets/ticket_parts.dart';
-import '../widgets/support_unavailable.dart';
 
 /// The prototype's `Tickets`.
 class TicketsPage extends ConsumerWidget {
@@ -29,12 +27,9 @@ class TicketsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // No requests or ratings on the API yet.
-    if (ref.watch(useApiProvider)) {
-      return const SupportUnavailablePage();
-    }
     final l = context.l10n;
-    final list = ref.watch(supportStoreProvider).value;
+    final async = ref.watch(supportStoreProvider);
+    final list = async.value;
     final bookings = ref.watch(accountBookingsProvider).value ?? const [];
     return Screen(
       children: [
@@ -49,6 +44,17 @@ class TicketsPage extends ConsumerWidget {
         ),
         AppScroll(
           children: [
+            if (list == null && async.isLoading)
+              const SkeletonArea(
+                child: Padding(
+                  padding: EdgeInsets.only(top: 8),
+                  child: SkeletonList(
+                    count: 3,
+                    gap: 8,
+                    item: SkeletonCard(leading: 0, lines: 3),
+                  ),
+                ),
+              ),
             if (list != null)
               GapColumn(
                 gap: 8,
@@ -116,6 +122,16 @@ class _TicketCard extends StatelessWidget {
               '${b != null ? ' · ${b.ref}' : ''}',
               style: muted,
             ),
+            if (t.hasReply)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(
+                  context.l10n.tkNewReply,
+                  style: type.tiny
+                      .weight(700)
+                      .copyWith(color: CustomColors.goldInk),
+                ),
+              ),
           ],
         ),
       ),

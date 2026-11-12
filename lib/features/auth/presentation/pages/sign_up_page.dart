@@ -10,6 +10,8 @@ import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/network/network_exception.dart';
 import '../../../../core/theme/custom_colors.dart';
 import '../../../../core/utils/app_message.dart';
+import '../../../../core/utils/i18n.dart';
+import '../../../../core/utils/validators.dart';
 import '../../../../core/widgets/buttons.dart';
 import '../../../../core/widgets/fields.dart';
 import '../../../../core/widgets/icons.dart';
@@ -44,8 +46,30 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
     super.dispose();
   }
 
+  /// Checked here, with the API's rules (`POST /auth/register`), before
+  /// anything is sent: each field says what's wrong under itself.
+  Map<String, String> _check() {
+    final l = context.l10n;
+    final digits = latinDigits(_phone.text).replaceAll(RegExp(r'\D'), '');
+    return {
+      if (Validators.name(_name.text) != null) 'name': l.errName,
+      if (digits.length != 8) 'phone': l.errPhone,
+      if (Validators.email(_email.text) != null) 'email': l.errEmail,
+      if (Validators.password(_password.text) != null)
+        'password': l.errPassword,
+    };
+  }
+
   Future<void> _submit() async {
     if (_busy) return;
+    final errors = _check();
+    if (errors.isNotEmpty) {
+      setState(() {
+        _fe = errors;
+        _err = null;
+      });
+      return;
+    }
     setState(() {
       _busy = true;
       _err = null;

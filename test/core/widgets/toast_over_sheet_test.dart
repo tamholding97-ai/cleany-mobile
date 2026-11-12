@@ -34,8 +34,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('No internet connection'), findsOneWidget);
 
-    // It goes by itself (2.3s, then .25s out), and the sheet stays.
-    await tester.pump(const Duration(milliseconds: 2300));
+    // It goes by itself (4s, then .25s out), and the sheet stays.
+    await tester.pump(const Duration(milliseconds: 4000));
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('No internet connection'), findsNothing);
     expect(find.text('sheet'), findsOneWidget);

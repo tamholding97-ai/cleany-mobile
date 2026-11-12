@@ -1,8 +1,12 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/providers/app_providers.dart';
 import '../../../auth/presentation/viewmodels/current_user_viewmodel.dart';
+import '../../../../app/providers/api_mode_provider.dart';
+import '../../../../core/network/network_exception.dart';
 import '../../data/datasources/catalog_remote_data_source.dart';
+import '../../data/datasources/search_remote_data_source.dart';
 import '../../data/repositories/api_catalog_repository.dart';
 import '../../data/repositories/sample_catalog_repository.dart';
 import '../../domain/entities/catalog.dart';
@@ -53,6 +57,18 @@ final getEarliestWindowUseCaseProvider = Provider<GetEarliestWindowUseCase>(
 
 T _orThrow<T>(dynamic result) =>
     result.when(success: (T data) => data, error: (e) => throw e as Object);
+
+/// A category's photo, icon and tint from the loaded catalogue (the
+/// API's), for a widget with no [Catalog] at hand; the app's own until it
+/// has loaded.
+CatLook? catLookOf(BuildContext context, String? k) {
+  if (k == null) return null;
+  final c = ProviderScope.containerOf(
+    context,
+    listen: false,
+  ).read(catalogProvider).value;
+  return c?.lookOf(k) ?? catLook[k];
+}
 
 /// The whole catalogue, loaded once.
 final catalogProvider = FutureProvider<Catalog>((ref) async {
@@ -151,6 +167,28 @@ final catalogActivityProvider =
     NotifierProvider<CatalogActivityController, CatalogActivity>(
       CatalogActivityController.new,
     );
+
+/// `/search/*` against the API (null with the sample, which keeps recent
+/// searches in [catalogActivityProvider]).
+final searchRemoteProvider = Provider<SearchRemoteDataSource?>(
+  (ref) => ref.watch(useApiProvider)
+      ? SearchRemoteDataSource(ref.watch(dioClientProvider))
+      : null,
+);
+
+/// The Search screen's recent, popular and trending searches from the
+/// server; null with the sample, or when it can't be read.
+final searchHomeProvider = FutureProvider.autoDispose<SearchHome?>((ref) async {
+  final remote = ref.watch(searchRemoteProvider);
+  if (remote == null) return null;
+  // Whose recent searches: the member's, or this install's.
+  ref.watch(activityOwnerProvider);
+  try {
+    return searchHomeFromJson(await remote.home());
+  } on AppException {
+    return null;
+  }
+});
 
 /// Home's search bar opens the Search tab with the keyboard up.
 class SearchFocusRequest extends Notifier<int> {

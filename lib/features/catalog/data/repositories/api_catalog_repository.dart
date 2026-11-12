@@ -1,5 +1,6 @@
 import '../../../../core/network/api_result.dart';
 import '../../../../core/network/network_exception.dart';
+import '../../../../core/theme/app_icons.dart';
 import '../../../../core/utils/i18n.dart';
 import '../../domain/entities/catalog.dart';
 import '../../domain/entities/catalog_entities.dart';
@@ -16,10 +17,34 @@ Bilingual _bi(Object? s) => Bilingual('${s ?? ''}', '${s ?? ''}');
 
 int? _int(Object? v) => v is num ? v.round() : int.tryParse('${v ?? ''}');
 
+double? _num(Object? v) => v is num ? v.toDouble() : double.tryParse('$v');
+
 Map<String, dynamic> _map(Object? v) =>
     v is Map ? v.cast<String, dynamic>() : const <String, dynamic>{};
 
 List<dynamic> _list(Object? v) => v is List ? v : const [];
+
+String? _str(Object? v) {
+  final s = v?.toString().trim() ?? '';
+  return s.isEmpty ? null : s;
+}
+
+/// A `{small, medium, large}` photo's URL, the largest first; null when
+/// the API has none.
+String? _photoUrl(Object? v) {
+  final m = _map(v);
+  for (final size in const ['large', 'medium', 'small']) {
+    final url = _str(m[size]);
+    if (url != null && url.startsWith('http')) return url;
+  }
+  return null;
+}
+
+/// An icon name the app can draw, or null.
+String? _icon(Object? v) {
+  final s = _str(v);
+  return s != null && AppIcon.fromName(s) != null ? s : null;
+}
 
 /// `#3E7C6B` → ARGB.
 int? _hex(Object? v) {
@@ -50,10 +75,13 @@ const _dowIndex = {
 /// prototype's [Catalog] so every screen keeps working.
 ///
 /// What the API has no field for keeps the app's own wording (Cleany's
-/// service descriptions, the category groups, the badges); everything that
-/// is data — categories, services, prices, companies, hours, discounts,
-/// free times — comes from the API. Only Cleany and the API's partners are
-/// listed: none of the sample's companies.
+/// service summaries and what's included, the category groups, the badges,
+/// Cleany's own page); everything that is data — categories with their
+/// photos, icons and tints, services and their names, prices, companies
+/// with their logos, covers, hours and areas, discounts, free times — comes
+/// from the API. A photo the API has none for falls back to the app's
+/// picture. Only Cleany and the API's partners are listed: none of the
+/// sample's companies.
 class ApiCatalogRepository implements CatalogRepository {
   ApiCatalogRepository(this._remote, {DateTime Function()? clock})
     : _now = clock ?? DateTime.now;
@@ -99,6 +127,14 @@ class ApiCatalogRepository implements CatalogRepository {
             .then<Map<String, dynamic>?>((x) => x)
             .catchError((Object _) => null),
     ]);
+    // Each partner's rating and how many reviews (`GET .../reviews`).
+    final ratings = await Future.wait([
+      for (final c in listed)
+        _remote
+            .companyReviews('${c['id']}', pageSize: 1)
+            .then<Map<String, dynamic>?>((x) => x)
+            .catchError((Object _) => null),
+    ]);
     _keys = keys;
     _root = root;
     return buildCatalog(
@@ -106,12 +142,13 @@ class ApiCatalogRepository implements CatalogRepository {
       details: details,
       companies: listed,
       companyPages: pages,
+      companyRatings: ratings,
       now: _now(),
     );
   });
 
-  /// No dashboard-config endpoint yet: the defaults, with every category
-  /// the API switched on visible.
+  /// `GET /app/config`. When it can't be read: the defaults, with every
+  /// category the API switched on visible (and the Shop on).
   @override
   Future<ApiResult<DashboardConfig>> getDashboardConfig() async {
     var keys = _keys;
@@ -122,14 +159,20 @@ class ApiCatalogRepository implements CatalogRepository {
           '${_map(c)['key']}',
       ];
     }
-    return ApiResult.success(normalizeDashboardConfig(null, keys));
+    final config = await _guard(_remote.appConfig);
+    return ApiResult.success(normalizeDashboardConfig(config.dataOrNull, keys));
   }
 
-  /// No reviews in the API yet ("come with Orders and Reviews"): none,
-  /// rather than made-up ones.
+  /// `GET /companies/{id}/reviews`: the published ones, newest first.
+  /// Cleany's own team has no reviews endpoint: none.
   @override
-  Future<ApiResult<List<CompanyReview>>> getReviews(String companyId) async =>
-      const ApiResult.success([]);
+  Future<ApiResult<List<CompanyReview>>> getReviews(String companyId) async {
+    if (Catalog.isCleany(companyId)) return const ApiResult.success([]);
+    return _guard(() async {
+      final json = await _remote.companyReviews(companyId, pageSize: 50);
+      return companyReviewsFromJson(json);
+    });
+  }
 
   @override
   Future<ApiResult<List<FreeWindow>>> getNextWindows({
@@ -199,6 +242,7 @@ Catalog buildCatalog({
   required List<Map<String, dynamic>> details,
   required List<Map<String, dynamic>> companies,
   List<Map<String, dynamic>?> companyPages = const [],
+  List<Map<String, dynamic>?> companyRatings = const [],
   required DateTime now,
 }) {
   final booking = _map(root['booking']);
@@ -209,6 +253,8 @@ Catalog buildCatalog({
   final offered = <String, Set<String>>{};
   final rates = <String, Map<String, int>>{};
   final materials = <String, int>{};
+  // Cleany's own service per form type (its name, description, photo).
+  final cleanySvc = <String, Map<String, dynamic>>{};
   String? cleanyName, cleanyTagline;
   int? cleanyColor;
   for (final d in details) {
@@ -227,6 +273,7 @@ Catalog buildCatalog({
         final s = _map(sv);
         final k = '${s['typeKey']}';
         offered.putIfAbsent(id, () => {}).add(k);
+        if (id == 'cleany') cleanySvc[k] = s;
         final price = _int(s['price']);
         if (s['priceType'] == 'hourly' && price != null) {
           rates.putIfAbsent(id, () => {})[k] = price;
@@ -244,6 +291,7 @@ Catalog buildCatalog({
         family: '${c['family'] ?? 'other'}',
         name: _bi(c['name']),
         desc: _bi(c['description']),
+        look: _lookOf(c),
         types: [
           if (i < details.length)
             for (final t in _list(details[i]['types']))
@@ -252,6 +300,7 @@ Catalog buildCatalog({
                 return KitType(
                   k: k,
                   name: _bi(_map(t)['name']),
+                  icon: _icon(_map(t)['icon']),
                   partnerOnly: !(offered['cleany']?.contains(k) ?? false),
                   estRate: _map(t)['pricing'] == 'estimate'
                       ? cleanyRates[k] ??
@@ -263,33 +312,76 @@ Catalog buildCatalog({
       ),
   ];
   final catKeys = {for (final c in kitCategories) c.k};
+  final catByKey = {for (final c in kitCategories) c.k: c};
+  KitType? typeByKey(String? k) {
+    for (final c in kitCategories) {
+      for (final t in c.types) {
+        if (t.k == k) return t;
+      }
+    }
+    return null;
+  }
 
-  // Cleany's own services: the app's wording, the API's prices; only those
-  // Cleany offers now.
+  // Cleany's own services, only those Cleany offers now: the API's name,
+  // description, photo, minimum hours and price; the app's summary and
+  // what's included (no API field), and its photo when the API has none.
   final services = <CatalogService>[
     for (final s in sampleServices)
       if (svcKit[s.id] case final kit?
           when offered['cleany']?.contains(kit.$2) ?? false)
-        CatalogService(
-          id: s.id,
-          icon: s.icon,
-          img: s.img,
-          pos: s.pos,
-          rate: cleanyRates[kit.$2] ?? s.rate,
-          minHours: s.minHours,
-          defaultHours: s.defaultHours,
-          recCleaners: s.recCleaners,
-          kind: s.kind,
-          name: s.name,
-          short: s.short,
-          desc: s.desc,
-          included: s.included,
-          excluded: s.excluded,
-        ),
+        () {
+          final api = cleanySvc[kit.$2] ?? const <String, dynamic>{};
+          final type = details
+              .expand((d) => _list(d['types']))
+              .firstWhere((t) => _map(t)['key'] == kit.$2, orElse: () => null);
+          final photo = _photoUrl(api['photo']);
+          final name = _str(api['name']) ?? _str(_map(type)['name']);
+          final desc =
+              _str(api['description']) ?? _str(_map(type)['description']);
+          final minHours =
+              _int(api['minHours']) ?? _int(_map(type)['minHours']);
+          return CatalogService(
+            id: s.id,
+            icon: _icon(_map(type)['icon']) ?? s.icon,
+            img: photo ?? s.img,
+            pos: photo != null ? '50% 50%' : s.pos,
+            rate: cleanyRates[kit.$2] ?? s.rate,
+            minHours: minHours ?? s.minHours,
+            defaultHours: minHours != null && minHours > s.defaultHours
+                ? minHours
+                : s.defaultHours,
+            recCleaners: s.recCleaners,
+            kind: s.kind,
+            name: name != null ? _bi(name) : s.name,
+            short: s.short,
+            desc: desc != null ? _bi(desc) : s.desc,
+            included: s.included,
+            excluded: s.excluded,
+          );
+        }(),
   ];
-  bool quoteShown(QuoteService q) {
+
+  /// A quoted service the catalogue has a category for, with the API's
+  /// name (the category's, or its form type's) and the category's photo
+  /// when it stands for the whole category; the app's own picture for a
+  /// single form type (the API has no photo for types).
+  QuoteService? quoteOf(QuoteService q) {
     final kit = quoteKit[q.id];
-    return kit != null && catKeys.contains(kit.$1);
+    final cat = kit == null ? null : catByKey[kit.$1];
+    if (cat == null) return null;
+    final type = typeByKey(kit!.$2);
+    final whole = kit.$2 == null;
+    final apiImg = whole && cat.look?.img?.startsWith('http') == true
+        ? cat.look!.img
+        : null;
+    final name = whole ? cat.name : type?.name;
+    return QuoteService(
+      id: q.id,
+      img: apiImg ?? q.img,
+      pos: apiImg != null ? cat.look?.pos : q.pos,
+      icon: type?.icon ?? (whole ? cat.look?.icon : null) ?? q.icon,
+      name: name != null && name.en.isNotEmpty ? name : q.name,
+    );
   }
 
   final base = sampleCompanies.first;
@@ -298,6 +390,8 @@ Catalog buildCatalog({
     id: 'cleany',
     mark: 'cleany',
     color: cleanyColor ?? base.color,
+    // The API has no cover, about, badges or languages for Cleany's own
+    // team: the app's.
     color2: base.color2,
     coverImg: base.coverImg,
     coverPos: base.coverPos,
@@ -311,13 +405,12 @@ Catalog buildCatalog({
     reviews: 0,
     jobs: 0,
     since: 0,
-    response: base.response,
+    // No response time in the API: none shown.
+    response: 0,
     languages: const Bilingual('', ''),
     badges: base.badges,
-    services: {
-      for (final e in svcKit.entries)
-        e.key: ?cleanyRates[e.value.$2],
-    },
+    materialsRate: materials['cleany'],
+    services: {for (final e in svcKit.entries) e.key: ?cleanyRates[e.value.$2]},
     quotes: [
       for (final q in base.quotes)
         if (quoteKit[q] case final kit? when catKeys.contains(kit.$1)) q,
@@ -334,29 +427,38 @@ Catalog buildCatalog({
     final full = {...c, ..._map(page?['company'])};
     final color = _hex(full['color']) ?? 0xFF4F6475;
     final since = DateTime.tryParse('${full['partnerSince'] ?? ''}');
-    final cover = _map(full['cover']);
+    final cover = _photoUrl(full['cover']);
+    final hours = _map(full['hours']);
     final typeRates = rates[id] ?? const <String, int>{};
+    final stars = i < companyRatings.length ? companyRatings[i] : null;
     partners.add(
       Company(
         id: id,
         mark: 'buildings',
         color: color,
         color2: _darker(color),
-        coverImg: cover['large']?.toString() ?? cover['medium']?.toString(),
+        coverImg: cover,
         coverPos: '50% 50%',
+        logo: _photoUrl(full['logo']),
+        materialsRate: _int(page?['materialsPerHour']) ?? materials[id],
+        hoursLabel: [
+          ?_str(hours['daysLabel']),
+          if (_str(hours['from']) case final from?)
+            if (_str(hours['to']) case final to?) '$from–$to',
+        ].join(' · '),
+        areas: [for (final a in _list(full['areas'])) ?_str(_map(a)['name'])],
         name: _bi(full['name']),
         tagline: _bi(full['tagline']),
         about: _bi(full['about'] ?? full['tagline']),
-        rating: 0,
-        reviews: 0,
+        rating: _num(stars?['average']) ?? 0,
+        reviews: _int(stars?['count']) ?? 0,
         jobs: 0,
         since: since?.year ?? 0,
         response: 0,
         languages: const Bilingual('', ''),
         badges: const [],
         services: {
-          for (final e in svcKit.entries)
-            e.key: ?typeRates[e.value.$2],
+          for (final e in svcKit.entries) e.key: ?typeRates[e.value.$2],
         },
         quotes: const [],
         offeredTypes: (offered[id] ?? const <String>{}).toList(),
@@ -393,14 +495,8 @@ Catalog buildCatalog({
   final morning = _map(discounts['morning']);
   return Catalog(
     services: services,
-    maintenance: [
-      for (final q in sampleMaintenance)
-        if (quoteShown(q)) q,
-    ],
-    extraServices: [
-      for (final q in sampleExtraServices)
-        if (quoteShown(q)) q,
-    ],
+    maintenance: [for (final q in sampleMaintenance) ?quoteOf(q)],
+    extraServices: [for (final q in sampleExtraServices) ?quoteOf(q)],
     partnerServices: const [],
     badges: sampleBadges,
     companies: [cleany, ...partners],
@@ -437,9 +533,37 @@ Catalog buildCatalog({
       suppliesRate: materials['cleany'] ?? 10,
       firstBookingPct: _int(first['pct']) ?? 0,
       morningPct: _int(morning['pct']) ?? 0,
-      morningDays: [
-        for (final d in _list(morning['days'])) ?_dowIndex['$d'],
-      ],
+      morningDays: [for (final d in _list(morning['days'])) ?_dowIndex['$d']],
     ),
   );
 }
+
+/// A category's look from the API (`photo`, `photoPosition`, `icon`,
+/// `tint`), the app's own [catLook] filling what it leaves out.
+CatLook _lookOf(Map<String, dynamic> c) {
+  final base = catLook['${c['key']}'];
+  final photo = _photoUrl(c['photo']);
+  return CatLook(
+    img: photo ?? base?.img,
+    pos: photo != null ? _str(c['photoPosition']) ?? '50% 50%' : base?.pos,
+    icon: _icon(c['icon']) ?? base?.icon ?? 'sparkle',
+    tint: _hex(c['tint']) ?? base?.tint ?? 0xFFB38446,
+  );
+}
+
+/// `GET /companies/{id}/reviews`' `data`.
+List<CompanyReview> companyReviewsFromJson(Map<String, dynamic> json) => [
+  for (final (i, x) in _list(json['items']).indexed)
+    () {
+      final r = _map(x);
+      return CompanyReview(
+        id: '${r['id'] ?? i}',
+        name: _bi(r['name']),
+        rating: (_int(r['rating']) ?? 0).clamp(0, 5),
+        at:
+            DateTime.tryParse('${r['createdAt'] ?? ''}') ??
+            DateTime.fromMillisecondsSinceEpoch(0),
+        text: _bi(r['comment'] ?? ''),
+      );
+    }(),
+];

@@ -280,7 +280,7 @@ class _BookReviewPageState extends ConsumerState<BookReviewPage> {
   Widget build(BuildContext context) {
     final data = ref.watch(bookingDataProvider);
     final d = ref.watch(bookingDraftProvider);
-    if (data == null) return const SizedBox.shrink();
+    if (data == null) return const FormShellSkeleton(n: 6);
     return ListenableBuilder(
       listenable: d,
       builder: (context, _) => _build(context, data, d),
@@ -325,7 +325,12 @@ class _BookReviewPageState extends ConsumerState<BookReviewPage> {
       nextLabel: payNow ? l.bfSendPay : l.bfSend,
       onNext: () => _send(data.repo, payNow),
       children: [
-        _SumCard(n: 1, title: step(0), onEdit: () => _edit(0), rows: rows['customer']!),
+        _SumCard(
+          n: 1,
+          title: step(0),
+          onEdit: () => _edit(0),
+          rows: rows['customer']!,
+        ),
         _SumCard(
           n: 2,
           title: step(1),
@@ -340,6 +345,7 @@ class _BookReviewPageState extends ConsumerState<BookReviewPage> {
                         mark: co.mark,
                         color: Color(co.color),
                         color2: Color(co.color2),
+                        logo: co.logo,
                         size: 22,
                       ),
                       Gaps.x8,
@@ -356,8 +362,18 @@ class _BookReviewPageState extends ConsumerState<BookReviewPage> {
                   ),
                 ),
         ),
-        _SumCard(n: 3, title: step(2), onEdit: () => _edit(2), rows: rows['property']!),
-        _SumCard(n: 4, title: step(3), onEdit: () => _edit(3), rows: rows['schedule']!),
+        _SumCard(
+          n: 3,
+          title: step(2),
+          onEdit: () => _edit(2),
+          rows: rows['property']!,
+        ),
+        _SumCard(
+          n: 4,
+          title: step(3),
+          onEdit: () => _edit(3),
+          rows: rows['schedule']!,
+        ),
         _SumCard(
           n: 5,
           title: step(4),
@@ -446,8 +462,7 @@ class _BookReviewPageState extends ConsumerState<BookReviewPage> {
                 children: [
                   for (final (i, o) in [
                     for (final o in BK.opts('payment'))
-                      if (o['k'] != 'online' ||
-                          data.repo.supportsOnlinePayment)
+                      if (o['k'] != 'online' || data.repo.supportsOnlinePayment)
                         o,
                   ].indexed) ...[
                     if (i > 0) Gaps.x8,
@@ -505,9 +520,7 @@ class _BookReviewPageState extends ConsumerState<BookReviewPage> {
         Note(
           icon: cleany ? AppIcon.calendar : AppIcon.calCheck,
           tone: NoteTone.ok,
-          text: cleany
-              ? l.policyCleany(24)
-              : l.coChangesPartner(24, 50),
+          text: cleany ? l.policyCleany(24) : l.coChangesPartner(24, 50),
         ),
         _Consent(
           text: BK.fieldLabel('consent', lang, fam),
@@ -638,7 +651,11 @@ class _SumCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final type = context.type;
     final l = context.l10n;
-    final body = type.bodyFont(size: 13.5, height: 1.4, color: CustomColors.ink3);
+    final body = type.bodyFont(
+      size: 13.5,
+      height: 1.4,
+      color: CustomColors.ink3,
+    );
     final value = body.weight(500).copyWith(color: CustomColors.ink);
     return FadeUp(
       duration: const Duration(milliseconds: 400),

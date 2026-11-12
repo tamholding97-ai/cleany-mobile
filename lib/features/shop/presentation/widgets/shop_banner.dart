@@ -292,7 +292,7 @@ class _FreshCell extends StatelessWidget {
             ArtTile(
               category: p.category,
               height: 74,
-              child: ProductArt(art: p.art),
+              child: ProductArt(art: p.art, photo: p.photo),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(8, 7, 8, 0),

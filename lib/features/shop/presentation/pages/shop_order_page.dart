@@ -21,6 +21,7 @@ import '../../domain/entities/shop_entities.dart';
 import '../viewmodels/shop_store.dart';
 import '../widgets/product_art.dart';
 import '../widgets/shop_parts.dart';
+import '../widgets/shop_skeletons.dart';
 import '../widgets/shop_text.dart';
 
 const _stepIcon = {
@@ -47,6 +48,7 @@ class ShopOrderPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => ShopGate(
+    skeleton: (context) => ShopSkeletons.list(context, context.l10n.spMyOrders),
     builder: (context, data) {
       final o = data.orderOf(id);
       if (o == null) {
@@ -520,6 +522,7 @@ class _Items extends StatelessWidget {
               key: ValueKey(o.items[i].id),
               category: productCategoryOf(o.items[i].id),
               art: o.items[i].art,
+              photo: o.items[i].photo,
               name: fmt.l(o.items[i].name),
               size: fmt.l(o.items[i].size),
               qty: o.items[i].qty,

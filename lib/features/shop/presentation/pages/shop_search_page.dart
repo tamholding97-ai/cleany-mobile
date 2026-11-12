@@ -18,6 +18,7 @@ import '../../domain/entities/shop_entities.dart';
 import '../providers/shop_search_provider.dart';
 import '../widgets/product_art.dart';
 import '../widgets/shop_parts.dart';
+import '../widgets/shop_skeletons.dart';
 
 /// `ShopSearch`: the shop's own search bar.
 class ShopSearchPage extends ConsumerStatefulWidget {
@@ -49,10 +50,11 @@ class _ShopSearchPageState extends ConsumerState<ShopSearchPage> {
 
   @override
   Widget build(BuildContext context) => ShopGate(
+    skeleton: ShopSkeletons.products,
     builder: (context, data) {
       final l = context.l10n;
       final typed = _q.trim().isNotEmpty;
-      final r = searchShop(_q);
+      final r = searchShop(_q, catalog: data.catalog);
       void openCat(String k) => context.pushTo(AppRoutes.shopCategoryOf(k));
       void openProduct(ShopProduct p) =>
           context.pushTo(AppRoutes.productOf(p.id));

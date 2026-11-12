@@ -1,0 +1,2054 @@
+{
+ "_note": "Real replies from app-api.cleany.qa, 12 Nov 2026 (en): GET /catalog, every /catalog/{key}, /companies, /companies/{id} for each.",
+ "catalog": {
+  "categories": [
+   {
+    "key": "residential_cleaning",
+    "family": "cleaning",
+    "name": "Residential Cleaning",
+    "description": "Apartments, villas and homes",
+    "icon": "home",
+    "tint": "#b38446",
+    "photo": {
+     "small": "https://api.cleany.qa/media/catalogue/seed/residential_cleaning-small.webp",
+     "medium": "https://api.cleany.qa/media/catalogue/seed/residential_cleaning-medium.webp",
+     "large": "https://api.cleany.qa/media/catalogue/seed/residential_cleaning-large.webp",
+     "width": 1200,
+     "height": 748
+    },
+    "photoPosition": "42% 40%",
+    "pricing": "estimate",
+    "providers": 3,
+    "lowest": {
+     "hourly": 35,
+     "from": null
+    }
+   },
+   {
+    "key": "commercial_cleaning",
+    "family": "cleaning",
+    "name": "Commercial Cleaning",
+    "description": "Shops, restaurants, buildings and facades",
+    "icon": "store",
+    "tint": "#7a6a8e",
+    "photo": {
+     "small": "https://api.cleany.qa/media/catalogue/seed/commercial_cleaning-small.webp",
+     "medium": "https://api.cleany.qa/media/catalogue/seed/commercial_cleaning-medium.webp",
+     "large": "https://api.cleany.qa/media/catalogue/seed/commercial_cleaning-large.webp",
+     "width": 896,
+     "height": 1195
+    },
+    "photoPosition": "50% 35%",
+    "pricing": "estimate",
+    "providers": 1,
+    "lowest": {
+     "hourly": 45,
+     "from": null
+    }
+   },
+   {
+    "key": "deep_cleaning",
+    "family": "cleaning",
+    "name": "Deep Cleaning",
+    "description": "Top to bottom, kitchens, bathrooms and upholstery",
+    "icon": "sparkle",
+    "tint": "#a0716e",
+    "photo": {
+     "small": "https://api.cleany.qa/media/catalogue/seed/deep_cleaning-small.webp",
+     "medium": "https://api.cleany.qa/media/catalogue/seed/deep_cleaning-medium.webp",
+     "large": "https://api.cleany.qa/media/catalogue/seed/deep_cleaning-large.webp",
+     "width": 738,
+     "height": 634
+    },
+    "photoPosition": "50% 35%",
+    "pricing": "estimate",
+    "providers": 3,
+    "lowest": {
+     "hourly": 50,
+     "from": null
+    }
+   },
+   {
+    "key": "office_cleaning",
+    "family": "cleaning",
+    "name": "Office Cleaning",
+    "description": "Offices and company premises",
+    "icon": "briefcase",
+    "tint": "#5f8e8a",
+    "photo": {
+     "small": "https://api.cleany.qa/media/catalogue/seed/office_cleaning-small.webp",
+     "medium": "https://api.cleany.qa/media/catalogue/seed/office_cleaning-medium.webp",
+     "large": "https://api.cleany.qa/media/catalogue/seed/office_cleaning-large.webp",
+     "width": 750,
+     "height": 1000
+    },
+    "photoPosition": "50% 40%",
+    "pricing": "estimate",
+    "providers": 1,
+    "lowest": {
+     "hourly": 45,
+     "from": null
+    }
+   },
+   {
+    "key": "facility_management",
+    "family": "facility",
+    "name": "Facility Management",
+    "description": "Buildings, compounds and service contracts",
+    "icon": "buildings",
+    "tint": "#4f6475",
+    "photo": {
+     "small": "https://api.cleany.qa/media/catalogue/seed/facility_management-small.webp",
+     "medium": "https://api.cleany.qa/media/catalogue/seed/facility_management-medium.webp",
+     "large": "https://api.cleany.qa/media/catalogue/seed/facility_management-large.webp",
+     "width": 720,
+     "height": 420
+    },
+    "photoPosition": "55% 35%",
+    "pricing": "quote",
+    "providers": 1,
+    "lowest": {
+     "hourly": null,
+     "from": null
+    }
+   },
+   {
+    "key": "ac_maintenance",
+    "family": "maintenance",
+    "name": "AC Maintenance",
+    "description": "Servicing, repairs, gas and installation",
+    "icon": "snowflake",
+    "tint": "#2f7480",
+    "photo": {
+     "small": "https://api.cleany.qa/media/catalogue/seed/ac_maintenance-small.webp",
+     "medium": "https://api.cleany.qa/media/catalogue/seed/ac_maintenance-medium.webp",
+     "large": "https://api.cleany.qa/media/catalogue/seed/ac_maintenance-large.webp",
+     "width": 570,
+     "height": 325
+    },
+    "photoPosition": "50% 40%",
+    "pricing": "quote",
+    "providers": 1,
+    "lowest": {
+     "hourly": null,
+     "from": null
+    }
+   },
+   {
+    "key": "electrical_maintenance",
+    "family": "maintenance",
+    "name": "Electrical Maintenance",
+    "description": "Power, lights, sockets and wiring",
+    "icon": "lightning",
+    "tint": "#b38446",
+    "photo": {
+     "small": "https://api.cleany.qa/media/catalogue/seed/electrical_maintenance-small.webp",
+     "medium": "https://api.cleany.qa/media/catalogue/seed/electrical_maintenance-medium.webp",
+     "large": "https://api.cleany.qa/media/catalogue/seed/electrical_maintenance-large.webp",
+     "width": 343,
+     "height": 398
+    },
+    "photoPosition": "50% 35%",
+    "pricing": "quote",
+    "providers": 1,
+    "lowest": {
+     "hourly": null,
+     "from": null
+    }
+   },
+   {
+    "key": "plumbing",
+    "family": "maintenance",
+    "name": "Plumbing",
+    "description": "Leaks, blockages, heaters and fixtures",
+    "icon": "drop",
+    "tint": "#34506d",
+    "photo": {
+     "small": "https://api.cleany.qa/media/catalogue/seed/plumbing-small.webp",
+     "medium": "https://api.cleany.qa/media/catalogue/seed/plumbing-medium.webp",
+     "large": "https://api.cleany.qa/media/catalogue/seed/plumbing-large.webp",
+     "width": 528,
+     "height": 446
+    },
+    "photoPosition": "50% 45%",
+    "pricing": "quote",
+    "providers": 1,
+    "lowest": {
+     "hourly": null,
+     "from": null
+    }
+   },
+   {
+    "key": "general_repairs",
+    "family": "repair",
+    "name": "General Repairs",
+    "description": "Carpentry, painting, doors, ceilings and more",
+    "icon": "wrench",
+    "tint": "#8d4f3b",
+    "photo": {
+     "small": "https://api.cleany.qa/media/catalogue/seed/general_repairs-small.webp",
+     "medium": "https://api.cleany.qa/media/catalogue/seed/general_repairs-medium.webp",
+     "large": "https://api.cleany.qa/media/catalogue/seed/general_repairs-large.webp",
+     "width": 480,
+     "height": 709
+    },
+    "photoPosition": "50% 35%",
+    "pricing": "quote",
+    "providers": 1,
+    "lowest": {
+     "hourly": null,
+     "from": null
+    }
+   },
+   {
+    "key": "pest_control",
+    "family": "maintenance",
+    "name": "Pest Control",
+    "description": "Insects, rodents and termites",
+    "icon": "bug",
+    "tint": "#5c4a2c",
+    "photo": {
+     "small": "https://api.cleany.qa/media/catalogue/seed/pest_control-small.webp",
+     "medium": "https://api.cleany.qa/media/catalogue/seed/pest_control-medium.webp",
+     "large": "https://api.cleany.qa/media/catalogue/seed/pest_control-large.webp",
+     "width": 1137,
+     "height": 896
+    },
+    "photoPosition": "12% 55%",
+    "pricing": "quote",
+    "providers": 1,
+    "lowest": {
+     "hourly": null,
+     "from": null
+    }
+   },
+   {
+    "key": "other_services",
+    "family": "other",
+    "name": "Other Services",
+    "description": "Hospitality, car wash, babysitting and more",
+    "icon": "handshake",
+    "tint": "#7a3f50",
+    "photo": {
+     "small": "https://api.cleany.qa/media/catalogue/seed/other_services-small.webp",
+     "medium": "https://api.cleany.qa/media/catalogue/seed/other_services-medium.webp",
+     "large": "https://api.cleany.qa/media/catalogue/seed/other_services-large.webp",
+     "width": 470,
+     "height": 578
+    },
+    "photoPosition": "50% 64%",
+    "pricing": "quote",
+    "providers": 1,
+    "lowest": {
+     "hourly": null,
+     "from": null
+    }
+   }
+  ],
+  "booking": {
+   "hours": {
+    "sat": [
+     "08:00",
+     "20:00"
+    ],
+    "sun": [
+     "08:00",
+     "20:00"
+    ],
+    "mon": [
+     "08:00",
+     "20:00"
+    ],
+    "tue": [
+     "08:00",
+     "20:00"
+    ],
+    "wed": [
+     "08:00",
+     "20:00"
+    ],
+    "thu": [
+     "08:00",
+     "20:00"
+    ],
+    "fri": [
+     "13:00",
+     "20:00"
+    ]
+   },
+   "windows": [
+    {
+     "k": "morning",
+     "from": "08:00",
+     "to": "12:00"
+    },
+    {
+     "k": "afternoon",
+     "from": "12:00",
+     "to": "16:00"
+    },
+    {
+     "k": "evening",
+     "from": "16:00",
+     "to": "20:00"
+    }
+   ],
+   "leadMinutes": 120,
+   "daysAhead": 30,
+   "closedDays": [],
+   "maxTypes": 4,
+   "maxTypeHours": 8,
+   "maxVisitHours": 10,
+   "vatRate": 0
+  },
+  "discounts": {
+   "firstBooking": {
+    "pct": 15
+   },
+   "morning": {
+    "pct": 10,
+    "days": [
+     "sun",
+     "mon",
+     "tue",
+     "wed"
+    ],
+    "window": "morning"
+   }
+  }
+ },
+ "categories": [
+  {
+   "category": {
+    "key": "residential_cleaning",
+    "family": "cleaning",
+    "name": "Residential Cleaning",
+    "description": "Apartments, villas and homes",
+    "icon": "home",
+    "tint": "#b38446",
+    "photo": {
+     "small": "https://api.cleany.qa/media/catalogue/seed/residential_cleaning-small.webp",
+     "medium": "https://api.cleany.qa/media/catalogue/seed/residential_cleaning-medium.webp",
+     "large": "https://api.cleany.qa/media/catalogue/seed/residential_cleaning-large.webp",
+     "width": 1200,
+     "height": 748
+    },
+    "photoPosition": "42% 40%",
+    "pricing": "estimate",
+    "providers": 3,
+    "lowest": {
+     "hourly": 35,
+     "from": null
+    }
+   },
+   "types": [
+    {
+     "key": "res_regular",
+     "name": "Regular home cleaning",
+     "description": "",
+     "icon": "broom",
+     "pricing": "estimate",
+     "minHours": 2
+    },
+    {
+     "key": "res_move",
+     "name": "Move-in / move-out cleaning",
+     "description": "",
+     "icon": "package",
+     "pricing": "estimate",
+     "minHours": 4
+    },
+    {
+     "key": "res_postfinish",
+     "name": "After-finishing cleaning",
+     "description": "",
+     "icon": "hardhat",
+     "pricing": "estimate",
+     "minHours": 4
+    }
+   ],
+   "providers": [
+    {
+     "company": {
+      "id": "9c16a72f-e123-42c8-a5ec-02a9e91b0b40",
+      "kind": "cleany",
+      "name": "Cleany",
+      "tagline": "Cleaner spaces. Better living.",
+      "color": "#C9A86A"
+     },
+     "materialsPerHour": 10,
+     "services": [
+      {
+       "id": "b7e40cd9-7b29-41d3-89e7-e90b1ba60341",
+       "typeKey": "res_regular",
+       "name": "Regular home cleaning",
+       "description": "",
+       "priceType": "hourly",
+       "price": 40,
+       "minHours": 2,
+       "photo": null
+      },
+      {
+       "id": "9901b342-f69d-4fbb-a2d9-a9f60df2c452",
+       "typeKey": "res_move",
+       "name": "Move-in / move-out cleaning",
+       "description": "",
+       "priceType": "hourly",
+       "price": 55,
+       "minHours": 4,
+       "photo": null
+      },
+      {
+       "id": "717bb041-96f6-4111-8f06-5ac16dd12c06",
+       "typeKey": "res_postfinish",
+       "name": "After-finishing cleaning",
+       "description": "",
+       "priceType": "hourly",
+       "price": 60,
+       "minHours": 4,
+       "photo": null
+      }
+     ]
+    },
+    {
+     "company": {
+      "id": "5a1d0000-0000-4000-8000-000000000003",
+      "kind": "partner",
+      "name": "Najma Home Services",
+      "tagline": "Friendly home cleaning",
+      "color": "#7A5C9E"
+     },
+     "materialsPerHour": 10,
+     "services": [
+      {
+       "id": "5a1d0000-0000-4000-8003-000000000005",
+       "typeKey": "res_regular",
+       "name": "Regular home cleaning",
+       "description": "",
+       "priceType": "hourly",
+       "price": 35,
+       "minHours": 2,
+       "photo": null
+      }
+     ]
+    },
+    {
+     "company": {
+      "id": "5a1d0000-0000-4000-8000-000000000001",
+      "kind": "partner",
+      "name": "Sidra Cleaning Services",
+      "tagline": "Homes and offices, spotless every week",
+      "color": "#3E7C6B"
+     },
+     "materialsPerHour": 12,
+     "services": [
+      {
+       "id": "5a1d0000-0000-4000-8003-000000000001",
+       "typeKey": "res_regular",
+       "name": "Regular home cleaning",
+       "description": "Weekly or one-off cleaning of every room, kitchen and bathroom.",
+       "priceType": "hourly",
+       "price": 37,
+       "minHours": 2,
+       "photo": null
+      },
+      {
+       "id": "5a1d0000-0000-4000-8003-000000000003",
+       "typeKey": "res_move",
+       "name": "Move-in / move-out cleaning",
+       "description": "An empty home made ready to hand over or move into.",
+       "priceType": "hourly",
+       "price": 53,
+       "minHours": 4,
+       "photo": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "category": {
+    "key": "commercial_cleaning",
+    "family": "cleaning",
+    "name": "Commercial Cleaning",
+    "description": "Shops, restaurants, buildings and facades",
+    "icon": "store",
+    "tint": "#7a6a8e",
+    "photo": {
+     "small": "https://api.cleany.qa/media/catalogue/seed/commercial_cleaning-small.webp",
+     "medium": "https://api.cleany.qa/media/catalogue/seed/commercial_cleaning-medium.webp",
+     "large": "https://api.cleany.qa/media/catalogue/seed/commercial_cleaning-large.webp",
+     "width": 896,
+     "height": 1195
+    },
+    "photoPosition": "50% 35%",
+    "pricing": "estimate",
+    "providers": 1,
+    "lowest": {
+     "hourly": 45,
+     "from": null
+    }
+   },
+   "types": [
+    {
+     "key": "com_shop",
+     "name": "Shops and showrooms",
+     "description": "",
+     "icon": "store",
+     "pricing": "estimate",
+     "minHours": 2
+    },
+    {
+     "key": "com_restaurant",
+     "name": "Restaurants and cafés",
+     "description": "",
+     "icon": "coffee",
+     "pricing": "estimate",
+     "minHours": 3
+    },
+    {
+     "key": "com_building",
+     "name": "Buildings and common areas",
+     "description": "",
+     "icon": "buildings",
+     "pricing": "estimate",
+     "minHours": 3
+    },
+    {
+     "key": "com_facade",
+     "name": "Glass facade cleaning",
+     "description": "",
+     "icon": "tower",
+     "pricing": "quote",
+     "minHours": null
+    },
+    {
+     "key": "com_hospital",
+     "name": "Hospital and clinic cleaning and disinfection",
+     "description": "",
+     "icon": "shield",
+     "pricing": "quote",
+     "minHours": null
+    }
+   ],
+   "providers": [
+    {
+     "company": {
+      "id": "9c16a72f-e123-42c8-a5ec-02a9e91b0b40",
+      "kind": "cleany",
+      "name": "Cleany",
+      "tagline": "Cleaner spaces. Better living.",
+      "color": "#C9A86A"
+     },
+     "materialsPerHour": 10,
+     "services": [
+      {
+       "id": "af5f311f-c8fd-4669-92ae-778c56ed44f3",
+       "typeKey": "com_shop",
+       "name": "Shops and showrooms",
+       "description": "",
+       "priceType": "hourly",
+       "price": 45,
+       "minHours": 2,
+       "photo": null
+      },
+      {
+       "id": "485b92cd-281d-4ac8-b7c3-c68fc170bfe5",
+       "typeKey": "com_restaurant",
+       "name": "Restaurants and cafés",
+       "description": "",
+       "priceType": "hourly",
+       "price": 50,
+       "minHours": 3,
+       "photo": null
+      },
+      {
+       "id": "41c564d0-b092-4f1d-b654-487678760ef8",
+       "typeKey": "com_building",
+       "name": "Buildings and common areas",
+       "description": "",
+       "priceType": "hourly",
+       "price": 45,
+       "minHours": 3,
+       "photo": null
+      },
+      {
+       "id": "e531ff75-d46b-4785-b77e-e6f7b245d75e",
+       "typeKey": "com_facade",
+       "name": "Glass facade cleaning",
+       "description": "",
+       "priceType": "quote",
+       "price": null,
+       "minHours": null,
+       "photo": null
+      },
+      {
+       "id": "a8b9af25-e34b-4feb-aeff-0dfc5f36792a",
+       "typeKey": "com_hospital",
+       "name": "Hospital and clinic cleaning and disinfection",
+       "description": "",
+       "priceType": "quote",
+       "price": null,
+       "minHours": null,
+       "photo": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "category": {
+    "key": "deep_cleaning",
+    "family": "cleaning",
+    "name": "Deep Cleaning",
+    "description": "Top to bottom, kitchens, bathrooms and upholstery",
+    "icon": "sparkle",
+    "tint": "#a0716e",
+    "photo": {
+     "small": "https://api.cleany.qa/media/catalogue/seed/deep_cleaning-small.webp",
+     "medium": "https://api.cleany.qa/media/catalogue/seed/deep_cleaning-medium.webp",
+     "large": "https://api.cleany.qa/media/catalogue/seed/deep_cleaning-large.webp",
+     "width": 738,
+     "height": 634
+    },
+    "photoPosition": "50% 35%",
+    "pricing": "estimate",
+    "providers": 3,
+    "lowest": {
+     "hourly": 50,
+     "from": null
+    }
+   },
+   "types": [
+    {
+     "key": "deep_home",
+     "name": "Full home deep cleaning",
+     "description": "",
+     "icon": "sparkle",
+     "pricing": "estimate",
+     "minHours": 3
+    },
+    {
+     "key": "deep_kitchen",
+     "name": "Kitchen deep cleaning",
+     "description": "",
+     "icon": "kitchen",
+     "pricing": "estimate",
+     "minHours": 3
+    },
+    {
+     "key": "deep_bath",
+     "name": "Bathroom deep cleaning",
+     "description": "",
+     "icon": "bath",
+     "pricing": "estimate",
+     "minHours": 2
+    },
+    {
+     "key": "deep_upholstery",
+     "name": "Sofas, carpets and mattresses",
+     "description": "",
+     "icon": "couch",
+     "pricing": "quote",
+     "minHours": null
+    }
+   ],
+   "providers": [
+    {
+     "company": {
+      "id": "9c16a72f-e123-42c8-a5ec-02a9e91b0b40",
+      "kind": "cleany",
+      "name": "Cleany",
+      "tagline": "Cleaner spaces. Better living.",
+      "color": "#C9A86A"
+     },
+     "materialsPerHour": 10,
+     "services": [
+      {
+       "id": "392a673f-6b61-4cf1-bb0e-7b559c7944f9",
+       "typeKey": "deep_home",
+       "name": "Full home deep cleaning",
+       "description": "",
+       "priceType": "hourly",
+       "price": 55,
+       "minHours": 3,
+       "photo": null
+      },
+      {
+       "id": "11465402-555a-4e90-9bd2-291577a88351",
+       "typeKey": "deep_kitchen",
+       "name": "Kitchen deep cleaning",
+       "description": "",
+       "priceType": "hourly",
+       "price": 55,
+       "minHours": 3,
+       "photo": null
+      },
+      {
+       "id": "6f991cbf-2275-4f6d-9450-122e9d2b1a48",
+       "typeKey": "deep_bath",
+       "name": "Bathroom deep cleaning",
+       "description": "",
+       "priceType": "hourly",
+       "price": 55,
+       "minHours": 2,
+       "photo": null
+      },
+      {
+       "id": "b7178354-d749-49e4-9ace-21e9e42e103a",
+       "typeKey": "deep_upholstery",
+       "name": "Sofas, carpets and mattresses",
+       "description": "",
+       "priceType": "quote",
+       "price": null,
+       "minHours": null,
+       "photo": null
+      }
+     ]
+    },
+    {
+     "company": {
+      "id": "5a1d0000-0000-4000-8000-000000000003",
+      "kind": "partner",
+      "name": "Najma Home Services",
+      "tagline": "Friendly home cleaning",
+      "color": "#7A5C9E"
+     },
+     "materialsPerHour": 10,
+     "services": [
+      {
+       "id": "5a1d0000-0000-4000-8003-000000000007",
+       "typeKey": "deep_home",
+       "name": "Deep home cleaning",
+       "description": "",
+       "priceType": "hourly",
+       "price": 50,
+       "minHours": 3,
+       "photo": null
+      }
+     ]
+    },
+    {
+     "company": {
+      "id": "5a1d0000-0000-4000-8000-000000000001",
+      "kind": "partner",
+      "name": "Sidra Cleaning Services",
+      "tagline": "Homes and offices, spotless every week",
+      "color": "#3E7C6B"
+     },
+     "materialsPerHour": 12,
+     "services": [
+      {
+       "id": "5a1d0000-0000-4000-8003-000000000002",
+       "typeKey": "deep_home",
+       "name": "Deep cleaning",
+       "description": "Top-to-bottom cleaning, inside cupboards, appliances and tiles.",
+       "priceType": "hourly",
+       "price": 51,
+       "minHours": 3,
+       "photo": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "category": {
+    "key": "office_cleaning",
+    "family": "cleaning",
+    "name": "Office Cleaning",
+    "description": "Offices and company premises",
+    "icon": "briefcase",
+    "tint": "#5f8e8a",
+    "photo": {
+     "small": "https://api.cleany.qa/media/catalogue/seed/office_cleaning-small.webp",
+     "medium": "https://api.cleany.qa/media/catalogue/seed/office_cleaning-medium.webp",
+     "large": "https://api.cleany.qa/media/catalogue/seed/office_cleaning-large.webp",
+     "width": 750,
+     "height": 1000
+    },
+    "photoPosition": "50% 40%",
+    "pricing": "estimate",
+    "providers": 1,
+    "lowest": {
+     "hourly": 45,
+     "from": null
+    }
+   },
+   "types": [
+    {
+     "key": "off_regular",
+     "name": "Regular office cleaning",
+     "description": "",
+     "icon": "office",
+     "pricing": "estimate",
+     "minHours": 2
+    },
+    {
+     "key": "off_deep",
+     "name": "Deep office cleaning",
+     "description": "",
+     "icon": "briefcase",
+     "pricing": "estimate",
+     "minHours": 3
+    }
+   ],
+   "providers": [
+    {
+     "company": {
+      "id": "9c16a72f-e123-42c8-a5ec-02a9e91b0b40",
+      "kind": "cleany",
+      "name": "Cleany",
+      "tagline": "Cleaner spaces. Better living.",
+      "color": "#C9A86A"
+     },
+     "materialsPerHour": 10,
+     "services": [
+      {
+       "id": "5f76f46a-2f26-4863-b8a9-6853dd6fd32b",
+       "typeKey": "off_regular",
+       "name": "Regular office cleaning",
+       "description": "",
+       "priceType": "hourly",
+       "price": 45,
+       "minHours": 2,
+       "photo": null
+      },
+      {
+       "id": "06634653-27da-48d8-b3c4-4318aa1ec14d",
+       "typeKey": "off_deep",
+       "name": "Deep office cleaning",
+       "description": "",
+       "priceType": "hourly",
+       "price": 55,
+       "minHours": 3,
+       "photo": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "category": {
+    "key": "facility_management",
+    "family": "facility",
+    "name": "Facility Management",
+    "description": "Buildings, compounds and service contracts",
+    "icon": "buildings",
+    "tint": "#4f6475",
+    "photo": {
+     "small": "https://api.cleany.qa/media/catalogue/seed/facility_management-small.webp",
+     "medium": "https://api.cleany.qa/media/catalogue/seed/facility_management-medium.webp",
+     "large": "https://api.cleany.qa/media/catalogue/seed/facility_management-large.webp",
+     "width": 720,
+     "height": 420
+    },
+    "photoPosition": "55% 35%",
+    "pricing": "quote",
+    "providers": 1,
+    "lowest": {
+     "hourly": null,
+     "from": null
+    }
+   },
+   "types": [
+    {
+     "key": "fm_integrated",
+     "name": "Integrated facility management",
+     "description": "",
+     "icon": "buildings",
+     "pricing": "quote",
+     "minHours": null
+    },
+    {
+     "key": "fm_soft",
+     "name": "Soft services (cleaning, hospitality)",
+     "description": "",
+     "icon": "spray",
+     "pricing": "quote",
+     "minHours": null
+    },
+    {
+     "key": "fm_hard",
+     "name": "Technical maintenance (MEP)",
+     "description": "",
+     "icon": "toolbox",
+     "pricing": "quote",
+     "minHours": null
+    },
+    {
+     "key": "fm_pools",
+     "name": "Pool and facility maintenance",
+     "description": "",
+     "icon": "pool",
+     "pricing": "quote",
+     "minHours": null
+    }
+   ],
+   "providers": [
+    {
+     "company": {
+      "id": "9c16a72f-e123-42c8-a5ec-02a9e91b0b40",
+      "kind": "cleany",
+      "name": "Cleany",
+      "tagline": "Cleaner spaces. Better living.",
+      "color": "#C9A86A"
+     },
+     "materialsPerHour": 10,
+     "services": [
+      {
+       "id": "932b68ff-911f-49cd-8bb4-3ddd5933c3b3",
+       "typeKey": "fm_integrated",
+       "name": "Integrated facility management",
+       "description": "",
+       "priceType": "quote",
+       "price": null,
+       "minHours": null,
+       "photo": null
+      },
+      {
+       "id": "5cb117d4-130d-4336-a329-df082c6b3e2a",
+       "typeKey": "fm_soft",
+       "name": "Soft services (cleaning, hospitality)",
+       "description": "",
+       "priceType": "quote",
+       "price": null,
+       "minHours": null,
+       "photo": null
+      },
+      {
+       "id": "e3ce2dd6-31ac-4b44-844d-e271cbe324e3",
+       "typeKey": "fm_hard",
+       "name": "Technical maintenance (MEP)",
+       "description": "",
+       "priceType": "quote",
+       "price": null,
+       "minHours": null,
+       "photo": null
+      },
+      {
+       "id": "c3409340-559b-43bf-ad23-cd3742df37c0",
+       "typeKey": "fm_pools",
+       "name": "Pool and facility maintenance",
+       "description": "",
+       "priceType": "quote",
+       "price": null,
+       "minHours": null,
+       "photo": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "category": {
+    "key": "ac_maintenance",
+    "family": "maintenance",
+    "name": "AC Maintenance",
+    "description": "Servicing, repairs, gas and installation",
+    "icon": "snowflake",
+    "tint": "#2f7480",
+    "photo": {
+     "small": "https://api.cleany.qa/media/catalogue/seed/ac_maintenance-small.webp",
+     "medium": "https://api.cleany.qa/media/catalogue/seed/ac_maintenance-medium.webp",
+     "large": "https://api.cleany.qa/media/catalogue/seed/ac_maintenance-large.webp",
+     "width": 570,
+     "height": 325
+    },
+    "photoPosition": "50% 40%",
+    "pricing": "quote",
+    "providers": 1,
+    "lowest": {
+     "hourly": null,
+     "from": null
+    }
+   },
+   "types": [
+    {
+     "key": "ac_service",
+     "name": "AC servicing and cleaning",
+     "description": "",
+     "icon": "snowflake",
+     "pricing": "quote",
+     "minHours": null
+    },
+    {
+     "key": "ac_repair",
+     "name": "AC not cooling / repair",
+     "description": "",
+     "icon": "thermo",
+     "pricing": "quote",
+     "minHours": null
+    },
+    {
+     "key": "ac_gas",
+     "name": "Gas refill",
+     "description": "",
+     "icon": "wind",
+     "pricing": "quote",
+     "minHours": null
+    },
+    {
+     "key": "ac_install",
+     "name": "Installation or relocation",
+     "description": "",
+     "icon": "toolbox",
+     "pricing": "quote",
+     "minHours": null
+    },
+    {
+     "key": "ac_duct",
+     "name": "Duct cleaning",
+     "description": "",
+     "icon": "waves",
+     "pricing": "quote",
+     "minHours": null
+    }
+   ],
+   "providers": [
+    {
+     "company": {
+      "id": "9c16a72f-e123-42c8-a5ec-02a9e91b0b40",
+      "kind": "cleany",
+      "name": "Cleany",
+      "tagline": "Cleaner spaces. Better living.",
+      "color": "#C9A86A"
+     },
+     "materialsPerHour": 10,
+     "services": [
+      {
+       "id": "6ee68be5-9d44-4ee6-8d10-878f5eecff15",
+       "typeKey": "ac_service",
+       "name": "AC servicing and cleaning",
+       "description": "",
+       "priceType": "quote",
+       "price": null,
+       "minHours": null,
+       "photo": null
+      },
+      {
+       "id": "b95be68c-0eb7-46ce-9303-b6f46b134136",
+       "typeKey": "ac_repair",
+       "name": "AC not cooling / repair",
+       "description": "",
+       "priceType": "quote",
+       "price": null,
+       "minHours": null,
+       "photo": null
+      },
+      {
+       "id": "f6f2fe42-4d11-4265-89e4-779c1191eeb5",
+       "typeKey": "ac_gas",
+       "name": "Gas refill",
+       "description": "",
+       "priceType": "quote",
+       "price": null,
+       "minHours": null,
+       "photo": null
+      },
+      {
+       "id": "b6873908-8ccb-4483-bc01-fe1b253af385",
+       "typeKey": "ac_install",
+       "name": "Installation or relocation",
+       "description": "",
+       "priceType": "quote",
+       "price": null,
+       "minHours": null,
+       "photo": null
+      },
+      {
+       "id": "dc3e06e4-ed24-44f9-8374-c60f1ff1aaa5",
+       "typeKey": "ac_duct",
+       "name": "Duct cleaning",
+       "description": "",
+       "priceType": "quote",
+       "price": null,
+       "minHours": null,
+       "photo": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "category": {
+    "key": "electrical_maintenance",
+    "family": "maintenance",
+    "name": "Electrical Maintenance",
+    "description": "Power, lights, sockets and wiring",
+    "icon": "lightning",
+    "tint": "#b38446",
+    "photo": {
+     "small": "https://api.cleany.qa/media/catalogue/seed/electrical_maintenance-small.webp",
+     "medium": "https://api.cleany.qa/media/catalogue/seed/electrical_maintenance-medium.webp",
+     "large": "https://api.cleany.qa/media/catalogue/seed/electrical_maintenance-large.webp",
+     "width": 343,
+     "height": 398
+    },
+    "photoPosition": "50% 35%",
+    "pricing": "quote",
+    "providers": 1,
+    "lowest": {
+     "hourly": null,
+     "from": null
+    }
+   },
+   "types": [
+    {
+     "key": "el_power",
+     "name": "Power cut or tripping breaker",
+     "description": "",
+     "icon": "lightning",
+     "pricing": "quote",
+     "minHours": null
+    },
+    {
+     "key": "el_lights",
+     "name": "Lights and fittings",
+     "description": "",
+     "icon": "bulb",
+     "pricing": "quote",
+     "minHours": null
+    },
+    {
+     "key": "el_sockets",
+     "name": "Sockets and switches",
+     "description": "",
+     "icon": "lightning",
+     "pricing": "quote",
+     "minHours": null
+    },
+    {
+     "key": "el_wiring",
+     "name": "Wiring and distribution board",
+     "description": "",
+     "icon": "toolbox",
+     "pricing": "quote",
+     "minHours": null
+    }
+   ],
+   "providers": [
+    {
+     "company": {
+      "id": "9c16a72f-e123-42c8-a5ec-02a9e91b0b40",
+      "kind": "cleany",
+      "name": "Cleany",
+      "tagline": "Cleaner spaces. Better living.",
+      "color": "#C9A86A"
+     },
+     "materialsPerHour": 10,
+     "services": [
+      {
+       "id": "d0ddb3b9-e177-4499-bac0-1bf34883fcd0",
+       "typeKey": "el_power",
+       "name": "Power cut or tripping breaker",
+       "description": "",
+       "priceType": "quote",
+       "price": null,
+       "minHours": null,
+       "photo": null
+      },
+      {
+       "id": "c9832fd2-0867-42fd-ac7b-6511b675b10a",
+       "typeKey": "el_lights",
+       "name": "Lights and fittings",
+       "description": "",
+       "priceType": "quote",
+       "price": null,
+       "minHours": null,
+       "photo": null
+      },
+      {
+       "id": "da99020d-ade8-4a2f-9665-daa8d88540fd",
+       "typeKey": "el_sockets",
+       "name": "Sockets and switches",
+       "description": "",
+       "priceType": "quote",
+       "price": null,
+       "minHours": null,
+       "photo": null
+      },
+      {
+       "id": "37d77b6c-686e-4b45-9e2b-79ca7973b535",
+       "typeKey": "el_wiring",
+       "name": "Wiring and distribution board",
+       "description": "",
+       "priceType": "quote",
+       "price": null,
+       "minHours": null,
+       "photo": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "category": {
+    "key": "plumbing",
+    "family": "maintenance",
+    "name": "Plumbing",
+    "description": "Leaks, blockages, heaters and fixtures",
+    "icon": "drop",
+    "tint": "#34506d",
+    "photo": {
+     "small": "https://api.cleany.qa/media/catalogue/seed/plumbing-small.webp",
+     "medium": "https://api.cleany.qa/media/catalogue/seed/plumbing-medium.webp",
+     "large": "https://api.cleany.qa/media/catalogue/seed/plumbing-large.webp",
+     "width": 528,
+     "height": 446
+    },
+    "photoPosition": "50% 45%",
+    "pricing": "quote",
+    "providers": 1,
+    "lowest": {
+     "hourly": null,
+     "from": null
+    }
+   },
+   "types": [
+    {
+     "key": "pl_leak",
+     "name": "Water leak",
+     "description": "",
+     "icon": "drop",
+     "pricing": "quote",
+     "minHours": null
+    },
+    {
+     "key": "pl_block",
+     "name": "Blocked drain or toilet",
+     "description": "",
+     "icon": "pipe",
+     "pricing": "quote",
+     "minHours": null
+    },
+    {
+     "key": "pl_heater",
+     "name": "Water heater",
+     "description": "",
+     "icon": "thermo",
+     "pricing": "quote",
+     "minHours": null
+    },
+    {
+     "key": "pl_fixtures",
+     "name": "Taps, sinks and fixtures",
+     "description": "",
+     "icon": "drop",
+     "pricing": "quote",
+     "minHours": null
+    },
+    {
+     "key": "pl_pump",
+     "name": "Water pump or tank",
+     "description": "",
+     "icon": "pipe",
+     "pricing": "quote",
+     "minHours": null
+    }
+   ],
+   "providers": [
+    {
+     "company": {
+      "id": "9c16a72f-e123-42c8-a5ec-02a9e91b0b40",
+      "kind": "cleany",
+      "name": "Cleany",
+      "tagline": "Cleaner spaces. Better living.",
+      "color": "#C9A86A"
+     },
+     "materialsPerHour": 10,
+     "services": [
+      {
+       "id": "fee136bc-b1d2-47ff-bf72-badda592b963",
+       "typeKey": "pl_leak",
+       "name": "Water leak",
+       "description": "",
+       "priceType": "quote",
+       "price": null,
+       "minHours": null,
+       "photo": null
+      },
+      {
+       "id": "c0f39f61-bd07-461d-9b71-8ebd596445d9",
+       "typeKey": "pl_block",
+       "name": "Blocked drain or toilet",
+       "description": "",
+       "priceType": "quote",
+       "price": null,
+       "minHours": null,
+       "photo": null
+      },
+      {
+       "id": "10ed9f82-d21f-42d6-a68f-38ebce36fa19",
+       "typeKey": "pl_heater",
+       "name": "Water heater",
+       "description": "",
+       "priceType": "quote",
+       "price": null,
+       "minHours": null,
+       "photo": null
+      },
+      {
+       "id": "5332b4e0-bb85-472b-b0d4-5902475262c1",
+       "typeKey": "pl_fixtures",
+       "name": "Taps, sinks and fixtures",
+       "description": "",
+       "priceType": "quote",
+       "price": null,
+       "minHours": null,
+       "photo": null
+      },
+      {
+       "id": "162f951d-d443-4f32-8d09-b29d113797ef",
+       "typeKey": "pl_pump",
+       "name": "Water pump or tank",
+       "description": "",
+       "priceType": "quote",
+       "price": null,
+       "minHours": null,
+       "photo": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "category": {
+    "key": "general_repairs",
+    "family": "repair",
+    "name": "General Repairs",
+    "description": "Carpentry, painting, doors, ceilings and more",
+    "icon": "wrench",
+    "tint": "#8d4f3b",
+    "photo": {
+     "small": "https://api.cleany.qa/media/catalogue/seed/general_repairs-small.webp",
+     "medium": "https://api.cleany.qa/media/catalogue/seed/general_repairs-medium.webp",
+     "large": "https://api.cleany.qa/media/catalogue/seed/general_repairs-large.webp",
+     "width": 480,
+     "height": 709
+    },
+    "photoPosition": "50% 35%",
+    "pricing": "quote",
+    "providers": 1,
+    "lowest": {
+     "hourly": null,
+     "from": null
+    }
+   },
+   "types": [
+    {
+     "key": "gr_carpentry",
+     "name": "Carpentry, doors and kitchens",
+     "description": "",
+     "icon": "hammer",
+     "pricing": "quote",
+     "minHours": null
+    },
+    {
+     "key": "gr_painting",
+     "name": "Painting and walls",
+     "description": "",
+     "icon": "paint",
+     "pricing": "quote",
+     "minHours": null
+    },
+    {
+     "key": "gr_aluminium",
+     "name": "Aluminium, windows and metalwork",
+     "description": "",
+     "icon": "window",
+     "pricing": "quote",
+     "minHours": null
+    },
+    {
+     "key": "gr_floors",
+     "name": "Parquet, tiles and finishing",
+     "description": "",
+     "icon": "parquet",
+     "pricing": "quote",
+     "minHours": null
+    },
+    {
+     "key": "gr_ceilings",
+     "name": "False ceilings",
+     "description": "",
+     "icon": "ceiling",
+     "pricing": "quote",
+     "minHours": null
+    },
+    {
+     "key": "gr_civil",
+     "name": "Screed and civil works",
+     "description": "",
+     "icon": "hardhat",
+     "pricing": "quote",
+     "minHours": null
+    },
+    {
+     "key": "gr_appliance",
+     "name": "Appliances (dishwasher and others)",
+     "description": "",
+     "icon": "wrench",
+     "pricing": "quote",
+     "minHours": null
+    },
+    {
+     "key": "gr_other",
+     "name": "Another repair",
+     "description": "",
+     "icon": "wrench",
+     "pricing": "quote",
+     "minHours": null
+    }
+   ],
+   "providers": [
+    {
+     "company": {
+      "id": "9c16a72f-e123-42c8-a5ec-02a9e91b0b40",
+      "kind": "cleany",
+      "name": "Cleany",
+      "tagline": "Cleaner spaces. Better living.",
+      "color": "#C9A86A"
+     },
+     "materialsPerHour": 10,
+     "services": [
+      {
+       "id": "3e030cf4-1638-449e-8e2a-363649ae7361",
+       "typeKey": "gr_carpentry",
+       "name": "Carpentry, doors and kitchens",
+       "description": "",
+       "priceType": "quote",
+       "price": null,
+       "minHours": null,
+       "photo": null
+      },
+      {
+       "id": "e995cbb2-a176-4c48-9022-06f5cdf50030",
+       "typeKey": "gr_painting",
+       "name": "Painting and walls",
+       "description": "",
+       "priceType": "quote",
+       "price": null,
+       "minHours": null,
+       "photo": null
+      },
+      {
+       "id": "03f7f0ab-b6cf-403b-9d1f-33b68f59c690",
+       "typeKey": "gr_aluminium",
+       "name": "Aluminium, windows and metalwork",
+       "description": "",
+       "priceType": "quote",
+       "price": null,
+       "minHours": null,
+       "photo": null
+      },
+      {
+       "id": "d3882df1-3301-4988-ad28-61d26a794d1c",
+       "typeKey": "gr_floors",
+       "name": "Parquet, tiles and finishing",
+       "description": "",
+       "priceType": "quote",
+       "price": null,
+       "minHours": null,
+       "photo": null
+      },
+      {
+       "id": "6db4ab73-c379-4808-ab5d-9e6671bf9bca",
+       "typeKey": "gr_ceilings",
+       "name": "False ceilings",
+       "description": "",
+       "priceType": "quote",
+       "price": null,
+       "minHours": null,
+       "photo": null
+      },
+      {
+       "id": "36abc562-fab9-4c50-8a3d-ea67afe1cb14",
+       "typeKey": "gr_civil",
+       "name": "Screed and civil works",
+       "description": "",
+       "priceType": "quote",
+       "price": null,
+       "minHours": null,
+       "photo": null
+      },
+      {
+       "id": "9ce9c14f-fdfd-43d3-902d-89c3bd215aed",
+       "typeKey": "gr_appliance",
+       "name": "Appliances (dishwasher and others)",
+       "description": "",
+       "priceType": "quote",
+       "price": null,
+       "minHours": null,
+       "photo": null
+      },
+      {
+       "id": "74fbf445-b50d-4338-aa85-9b2191fea115",
+       "typeKey": "gr_other",
+       "name": "Another repair",
+       "description": "",
+       "priceType": "quote",
+       "price": null,
+       "minHours": null,
+       "photo": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "category": {
+    "key": "pest_control",
+    "family": "maintenance",
+    "name": "Pest Control",
+    "description": "Insects, rodents and termites",
+    "icon": "bug",
+    "tint": "#5c4a2c",
+    "photo": {
+     "small": "https://api.cleany.qa/media/catalogue/seed/pest_control-small.webp",
+     "medium": "https://api.cleany.qa/media/catalogue/seed/pest_control-medium.webp",
+     "large": "https://api.cleany.qa/media/catalogue/seed/pest_control-large.webp",
+     "width": 1137,
+     "height": 896
+    },
+    "photoPosition": "12% 55%",
+    "pricing": "quote",
+    "providers": 1,
+    "lowest": {
+     "hourly": null,
+     "from": null
+    }
+   },
+   "types": [
+    {
+     "key": "pc_general",
+     "name": "Cockroaches and ants",
+     "description": "",
+     "icon": "bug",
+     "pricing": "quote",
+     "minHours": null
+    },
+    {
+     "key": "pc_bedbugs",
+     "name": "Bed bugs",
+     "description": "",
+     "icon": "bed",
+     "pricing": "quote",
+     "minHours": null
+    },
+    {
+     "key": "pc_rodents",
+     "name": "Rats and mice",
+     "description": "",
+     "icon": "bug",
+     "pricing": "quote",
+     "minHours": null
+    },
+    {
+     "key": "pc_termites",
+     "name": "Termites",
+     "description": "",
+     "icon": "bug",
+     "pricing": "quote",
+     "minHours": null
+    },
+    {
+     "key": "pc_flying",
+     "name": "Mosquitoes and flies",
+     "description": "",
+     "icon": "bug",
+     "pricing": "quote",
+     "minHours": null
+    }
+   ],
+   "providers": [
+    {
+     "company": {
+      "id": "9c16a72f-e123-42c8-a5ec-02a9e91b0b40",
+      "kind": "cleany",
+      "name": "Cleany",
+      "tagline": "Cleaner spaces. Better living.",
+      "color": "#C9A86A"
+     },
+     "materialsPerHour": 10,
+     "services": [
+      {
+       "id": "122a1031-0ff0-4511-a4d2-717ec1cfd3e0",
+       "typeKey": "pc_general",
+       "name": "Cockroaches and ants",
+       "description": "",
+       "priceType": "quote",
+       "price": null,
+       "minHours": null,
+       "photo": null
+      },
+      {
+       "id": "f45c2d46-e5e0-41f1-b280-ea26e5f50ed4",
+       "typeKey": "pc_bedbugs",
+       "name": "Bed bugs",
+       "description": "",
+       "priceType": "quote",
+       "price": null,
+       "minHours": null,
+       "photo": null
+      },
+      {
+       "id": "bff425f3-1f0c-4fcd-acb7-9c6c425d99ed",
+       "typeKey": "pc_rodents",
+       "name": "Rats and mice",
+       "description": "",
+       "priceType": "quote",
+       "price": null,
+       "minHours": null,
+       "photo": null
+      },
+      {
+       "id": "c8d80a11-0df8-4cdb-b008-548701e33911",
+       "typeKey": "pc_termites",
+       "name": "Termites",
+       "description": "",
+       "priceType": "quote",
+       "price": null,
+       "minHours": null,
+       "photo": null
+      },
+      {
+       "id": "bc362274-8bcc-416f-9dd0-e37932082543",
+       "typeKey": "pc_flying",
+       "name": "Mosquitoes and flies",
+       "description": "",
+       "priceType": "quote",
+       "price": null,
+       "minHours": null,
+       "photo": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "category": {
+    "key": "other_services",
+    "family": "other",
+    "name": "Other Services",
+    "description": "Hospitality, car wash, babysitting and more",
+    "icon": "handshake",
+    "tint": "#7a3f50",
+    "photo": {
+     "small": "https://api.cleany.qa/media/catalogue/seed/other_services-small.webp",
+     "medium": "https://api.cleany.qa/media/catalogue/seed/other_services-medium.webp",
+     "large": "https://api.cleany.qa/media/catalogue/seed/other_services-large.webp",
+     "width": 470,
+     "height": 578
+    },
+    "photoPosition": "50% 64%",
+    "pricing": "quote",
+    "providers": 1,
+    "lowest": {
+     "hourly": null,
+     "from": null
+    }
+   },
+   "types": [
+    {
+     "key": "ot_hospitality",
+     "name": "Hospitality services",
+     "description": "",
+     "icon": "coffee",
+     "pricing": "quote",
+     "minHours": null
+    },
+    {
+     "key": "ot_carwash",
+     "name": "Car wash",
+     "description": "",
+     "icon": "car",
+     "pricing": "quote",
+     "minHours": null
+    },
+    {
+     "key": "ot_babysitting",
+     "name": "Babysitting",
+     "description": "",
+     "icon": "baby",
+     "pricing": "quote",
+     "minHours": null
+    },
+    {
+     "key": "ot_parking",
+     "name": "Parking area works",
+     "description": "",
+     "icon": "parking",
+     "pricing": "quote",
+     "minHours": null
+    },
+    {
+     "key": "ot_other",
+     "name": "Something else",
+     "description": "",
+     "icon": "dots",
+     "pricing": "quote",
+     "minHours": null
+    }
+   ],
+   "providers": [
+    {
+     "company": {
+      "id": "9c16a72f-e123-42c8-a5ec-02a9e91b0b40",
+      "kind": "cleany",
+      "name": "Cleany",
+      "tagline": "Cleaner spaces. Better living.",
+      "color": "#C9A86A"
+     },
+     "materialsPerHour": 10,
+     "services": [
+      {
+       "id": "e1d500ba-5f0e-4884-89b9-00fb408bce3a",
+       "typeKey": "ot_hospitality",
+       "name": "Hospitality services",
+       "description": "",
+       "priceType": "quote",
+       "price": null,
+       "minHours": null,
+       "photo": null
+      },
+      {
+       "id": "e49226b1-489a-4d38-8186-e91d53b4da05",
+       "typeKey": "ot_carwash",
+       "name": "Car wash",
+       "description": "",
+       "priceType": "quote",
+       "price": null,
+       "minHours": null,
+       "photo": null
+      },
+      {
+       "id": "d098ad0a-eb7b-45bf-9305-10a07e3b10b6",
+       "typeKey": "ot_babysitting",
+       "name": "Babysitting",
+       "description": "",
+       "priceType": "quote",
+       "price": null,
+       "minHours": null,
+       "photo": null
+      },
+      {
+       "id": "177d7885-dd73-408b-bff5-b8b1fd573c50",
+       "typeKey": "ot_parking",
+       "name": "Parking area works",
+       "description": "",
+       "priceType": "quote",
+       "price": null,
+       "minHours": null,
+       "photo": null
+      },
+      {
+       "id": "0c720ff9-e427-4467-8477-49574adafbd0",
+       "typeKey": "ot_other",
+       "name": "Something else",
+       "description": "",
+       "priceType": "quote",
+       "price": null,
+       "minHours": null,
+       "photo": null
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "companies": {
+  "items": [
+   {
+    "id": "5a1d0000-0000-4000-8000-000000000001",
+    "name": "Sidra Cleaning Services",
+    "tagline": "Homes and offices, spotless every week",
+    "color": "#3E7C6B",
+    "logo": null,
+    "cover": null,
+    "categories": [
+     {
+      "key": "residential_cleaning",
+      "name": "Residential Cleaning"
+     },
+     {
+      "key": "deep_cleaning",
+      "name": "Deep Cleaning"
+     }
+    ],
+    "services": 3,
+    "lowest": {
+     "hourly": 37,
+     "from": null
+    },
+    "areas": [
+     {
+      "key": "lusail",
+      "name": "Lusail"
+     },
+     {
+      "key": "the_pearl",
+      "name": "The Pearl"
+     },
+     {
+      "key": "west_bay",
+      "name": "West Bay"
+     },
+     {
+      "key": "al_sadd",
+      "name": "Al Sadd"
+     }
+    ],
+    "hours": {
+     "days": "sat_thu",
+     "daysLabel": "Saturday to Thursday",
+     "from": "08:00",
+     "to": "20:00"
+    },
+    "emergency": {
+     "key": "limited",
+     "label": "Yes, at set hours"
+    },
+    "partnerSince": "2026-09-07T14:13:10.360Z"
+   },
+   {
+    "id": "5a1d0000-0000-4000-8000-000000000003",
+    "name": "Najma Home Services",
+    "tagline": "Friendly home cleaning",
+    "color": "#7A5C9E",
+    "logo": null,
+    "cover": null,
+    "categories": [
+     {
+      "key": "residential_cleaning",
+      "name": "Residential Cleaning"
+     },
+     {
+      "key": "deep_cleaning",
+      "name": "Deep Cleaning"
+     }
+    ],
+    "services": 2,
+    "lowest": {
+     "hourly": 35,
+     "from": null
+    },
+    "areas": [
+     {
+      "key": "lusail",
+      "name": "Lusail"
+     },
+     {
+      "key": "the_pearl",
+      "name": "The Pearl"
+     }
+    ],
+    "hours": {
+     "days": "all_week",
+     "daysLabel": "Every day",
+     "from": "08:00",
+     "to": "20:00"
+    },
+    "emergency": {
+     "key": "no",
+     "label": "No"
+    },
+    "partnerSince": "2026-10-15T14:13:10.360Z"
+   }
+  ],
+  "total": 2,
+  "page": 1,
+  "pageSize": 20,
+  "pages": 1
+ },
+ "companyPages": [
+  {
+   "company": {
+    "id": "5a1d0000-0000-4000-8000-000000000001",
+    "name": "Sidra Cleaning Services",
+    "tagline": "Homes and offices, spotless every week",
+    "color": "#3E7C6B",
+    "logo": null,
+    "cover": null,
+    "categories": [
+     {
+      "key": "residential_cleaning",
+      "name": "Residential Cleaning"
+     },
+     {
+      "key": "deep_cleaning",
+      "name": "Deep Cleaning"
+     }
+    ],
+    "services": 3,
+    "lowest": {
+     "hourly": 37,
+     "from": null
+    },
+    "areas": [
+     {
+      "key": "lusail",
+      "name": "Lusail"
+     },
+     {
+      "key": "the_pearl",
+      "name": "The Pearl"
+     },
+     {
+      "key": "west_bay",
+      "name": "West Bay"
+     },
+     {
+      "key": "al_sadd",
+      "name": "Al Sadd"
+     }
+    ],
+    "hours": {
+     "days": "sat_thu",
+     "daysLabel": "Saturday to Thursday",
+     "from": "08:00",
+     "to": "20:00"
+    },
+    "emergency": {
+     "key": "limited",
+     "label": "Yes, at set hours"
+    },
+    "partnerSince": "2026-09-07T14:13:10.360Z",
+    "about": "Sidra cleans homes and offices across Doha with trained teams of two to four, eco-friendly products and fixed weekly crews.",
+    "website": null
+   },
+   "materialsPerHour": 12,
+   "categories": [
+    {
+     "key": "residential_cleaning",
+     "name": "Residential Cleaning",
+     "pricing": "estimate",
+     "services": [
+      {
+       "id": "5a1d0000-0000-4000-8003-000000000001",
+       "typeKey": "res_regular",
+       "name": "Regular home cleaning",
+       "description": "Weekly or one-off cleaning of every room, kitchen and bathroom.",
+       "priceType": "hourly",
+       "price": 37,
+       "minHours": 2,
+       "photo": null
+      },
+      {
+       "id": "5a1d0000-0000-4000-8003-000000000003",
+       "typeKey": "res_move",
+       "name": "Move-in / move-out cleaning",
+       "description": "An empty home made ready to hand over or move into.",
+       "priceType": "hourly",
+       "price": 53,
+       "minHours": 4,
+       "photo": null
+      }
+     ]
+    },
+    {
+     "key": "deep_cleaning",
+     "name": "Deep Cleaning",
+     "pricing": "estimate",
+     "services": [
+      {
+       "id": "5a1d0000-0000-4000-8003-000000000002",
+       "typeKey": "deep_home",
+       "name": "Deep cleaning",
+       "description": "Top-to-bottom cleaning, inside cupboards, appliances and tiles.",
+       "priceType": "hourly",
+       "price": 51,
+       "minHours": 3,
+       "photo": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "company": {
+    "id": "5a1d0000-0000-4000-8000-000000000003",
+    "name": "Najma Home Services",
+    "tagline": "Friendly home cleaning",
+    "color": "#7A5C9E",
+    "logo": null,
+    "cover": null,
+    "categories": [
+     {
+      "key": "residential_cleaning",
+      "name": "Residential Cleaning"
+     },
+     {
+      "key": "deep_cleaning",
+      "name": "Deep Cleaning"
+     }
+    ],
+    "services": 2,
+    "lowest": {
+     "hourly": 35,
+     "from": null
+    },
+    "areas": [
+     {
+      "key": "lusail",
+      "name": "Lusail"
+     },
+     {
+      "key": "the_pearl",
+      "name": "The Pearl"
+     }
+    ],
+    "hours": {
+     "days": "all_week",
+     "daysLabel": "Every day",
+     "from": "08:00",
+     "to": "20:00"
+    },
+    "emergency": {
+     "key": "no",
+     "label": "No"
+    },
+    "partnerSince": "2026-10-15T14:13:10.360Z",
+    "about": "Regular and deep home cleaning in Lusail and The Pearl.",
+    "website": null
+   },
+   "materialsPerHour": 10,
+   "categories": [
+    {
+     "key": "residential_cleaning",
+     "name": "Residential Cleaning",
+     "pricing": "estimate",
+     "services": [
+      {
+       "id": "5a1d0000-0000-4000-8003-000000000005",
+       "typeKey": "res_regular",
+       "name": "Regular home cleaning",
+       "description": "",
+       "priceType": "hourly",
+       "price": 35,
+       "minHours": 2,
+       "photo": null
+      }
+     ]
+    },
+    {
+     "key": "deep_cleaning",
+     "name": "Deep Cleaning",
+     "pricing": "estimate",
+     "services": [
+      {
+       "id": "5a1d0000-0000-4000-8003-000000000007",
+       "typeKey": "deep_home",
+       "name": "Deep home cleaning",
+       "description": "",
+       "priceType": "hourly",
+       "price": 50,
+       "minHours": 3,
+       "photo": null
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

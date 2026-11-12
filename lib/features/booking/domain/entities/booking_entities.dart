@@ -242,8 +242,7 @@ class BookingNotes {
 
   final String access, parking, special;
 
-  bool get any =>
-      access.isNotEmpty || parking.isNotEmpty || special.isNotEmpty;
+  bool get any => access.isNotEmpty || parking.isNotEmpty || special.isNotEmpty;
 }
 
 /// A photo or video added to a request.

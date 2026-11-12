@@ -54,11 +54,10 @@ final accountBookingsSourceProvider = Provider<AccountBookingsSource>((ref) {
   return BookingAccountSource(ref);
 });
 
-/// `addresses.list()`; empty for a guest, and against the API, which has
-/// no saved addresses yet.
+/// `addresses.list()`; empty for a guest.
 final savedAddressesProvider = FutureProvider<List<SavedAddress>>((ref) async {
   final signedIn = await ref.watch(authSessionProvider.future);
-  if (!signedIn || ref.watch(useApiProvider)) return const [];
+  if (!signedIn) return const [];
   final source = ref.watch(savedAddressesSourceProvider);
   final changes = source.changes.listen((_) => ref.invalidateSelf());
   ref.onDispose(changes.cancel);
@@ -74,13 +73,12 @@ final accountBookingsProvider = FutureProvider<List<AccountBooking>>((
   return ref.watch(accountBookingsSourceProvider).bookings();
 });
 
-/// `payments.list()`; empty for a guest, and against the API, which has no
-/// payments or receipts yet.
+/// `payments.list()`; empty for a guest.
 final accountPaymentsProvider = FutureProvider<List<AccountPayment>>((
   ref,
 ) async {
   final signedIn = await ref.watch(authSessionProvider.future);
-  if (!signedIn || ref.watch(useApiProvider)) return const [];
+  if (!signedIn) return const [];
   return ref.watch(accountBookingsSourceProvider).payments();
 });
 

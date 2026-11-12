@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../app/providers/api_mode_provider.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/css_paint.dart';
 import '../../../../core/theme/custom_colors.dart';
@@ -15,6 +16,7 @@ import '../../../../core/widgets/icons.dart';
 import '../../../../core/widgets/media.dart';
 import '../../../../core/widgets/pills.dart';
 import '../../../../core/widgets/screen.dart';
+import '../../../../core/widgets/skeletons.dart';
 import '../../../../core/widgets/surfaces.dart';
 import '../../domain/entities/catalog.dart';
 import '../../domain/entities/catalog_entities.dart';
@@ -22,6 +24,7 @@ import '../../domain/entities/kit_entities.dart';
 import '../booking_start.dart';
 import '../providers/catalog_providers.dart';
 import '../widgets/catalog_gate.dart';
+import '../widgets/catalog_skeletons.dart';
 import '../widgets/catalog_paint.dart';
 import '../widgets/catalog_tiles.dart';
 import '../widgets/company_widgets.dart';
@@ -45,6 +48,8 @@ class _CompanyPageState extends State<CompanyPage> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     return CatalogGate(
+      skeleton: (context) =>
+          CatalogSkeletons.hero(MediaQuery.paddingOf(context).top + 178),
       builder: (context, catalog) {
         final fmt = context.fmt;
         final p = catalog.companyById(widget.id);
@@ -110,10 +115,7 @@ class _CompanyPageState extends State<CompanyPage> {
                             options: [
                               SegOption(value: 'services', label: l.coServices),
                               if (st.reviews > 0)
-                                SegOption(
-                                  value: 'reviews',
-                                  label: l.coReviews,
-                                ),
+                                SegOption(value: 'reviews', label: l.coReviews),
                               SegOption(value: 'about', label: l.coAbout),
                             ],
                           ),
@@ -215,12 +217,7 @@ class _CoHero extends StatelessWidget {
                   curve: Motion.ease,
                   builder: (context, s, child) =>
                       Transform.scale(scale: s, child: child),
-                  child: Image.asset(
-                    'assets/images/${p.coverImg}.webp',
-                    fit: BoxFit.cover,
-                    alignment: photoPos(p.coverPos),
-                    gaplessPlayback: true,
-                  ),
+                  child: coCoverImage(p),
                 ),
               )
             else
@@ -438,10 +435,12 @@ class _CoStats extends StatelessWidget {
       RegExp(r'\B(?=(\d{3})+$)'),
       (_) => ',',
     );
+    // Only what there is a number for (the API has no jobs or response
+    // times yet).
     final items = [
       (stats.rating.toStringAsFixed(1), l.coRating),
-      ('$jobs+', l.coJobs),
-      (l.coConfirmsV(company.response), l.coConfirms),
+      if (stats.jobs > 0) ('$jobs+', l.coJobs),
+      if (company.response > 0) (l.coConfirmsV(company.response), l.coConfirms),
     ];
     return Padding(
       padding: const EdgeInsets.only(top: 18),
@@ -625,7 +624,7 @@ class _CatOffer extends StatelessWidget {
         company.promo != null && types.any((x) => promoT.contains(x.k))
         ? company.promo!.pct
         : 0;
-    final look = catLook[c.k];
+    final look = catalog.lookOf(c.k);
     final tint = look == null ? const Color(0xFFB38446) : Color(look.tint);
     return PressScaleArea(
       onTap: onTap,
@@ -725,8 +724,9 @@ class _ReviewsTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final type = context.type;
-    final reviews =
-        ref.watch(companyReviewsProvider(company.id)).value ?? const [];
+    final async = ref.watch(companyReviewsProvider(company.id));
+    final reviews = async.value ?? const [];
+    final loading = async.isLoading && !async.hasValue;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -767,7 +767,21 @@ class _ReviewsTab extends ConsumerWidget {
             ],
           ),
         ),
-        for (final r in reviews) ...[Gaps.y12, _ReviewItem(review: r)],
+        if (loading)
+          for (var i = 0; i < 3; i++) ...[
+            Gaps.y12,
+            const SkeletonArea(
+              child: SkeletonCard(
+                leading: 34,
+                leadingRadius: 17,
+                lines: 3,
+                radius: 18,
+                padding: EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+              ),
+            ),
+          ]
+        else
+          for (final r in reviews) ...[Gaps.y12, _ReviewItem(review: r)],
       ],
     );
   }
@@ -928,13 +942,34 @@ class _AboutTab extends StatelessWidget {
                       policy.lateCancelFeePct,
                     ),
             ),
-            AppRow(icon: AppIcon.clock, title: l.coHours, sub: l.coHoursV),
-            AppRow(icon: AppIcon.map, title: l.coAreas, sub: l.coAreasV),
+            // A partner's own hours and areas (the API's); Cleany's are
+            // the app's wording.
             AppRow(
-              icon: AppIcon.translate,
-              title: l.coLanguages,
-              sub: fmt.l(p.languages),
+              icon: AppIcon.clock,
+              title: l.coHours,
+              sub: p.hoursLabel.isNotEmpty
+                  ? p.hoursLabel
+                  : Catalog.isCleany(p.id) &&
+                        ProviderScope.containerOf(
+                          context,
+                          listen: false,
+                        ).read(useApiProvider)
+                  ? serviceHoursText(fmt, catalog.hours) ?? l.coHoursV
+                  : l.coHoursV,
             ),
+            AppRow(
+              icon: AppIcon.map,
+              title: l.coAreas,
+              sub: p.areas.isNotEmpty
+                  ? p.areas.join(context.isRtl ? '، ' : ', ')
+                  : l.coAreasV,
+            ),
+            if (fmt.l(p.languages).isNotEmpty)
+              AppRow(
+                icon: AppIcon.translate,
+                title: l.coLanguages,
+                sub: fmt.l(p.languages),
+              ),
           ],
         ),
       ],
@@ -956,4 +991,49 @@ class PressScaleArea extends StatelessWidget {
     onTap: onTap,
     child: child,
   );
+}
+
+/// Service hours by weekday (the API's `booking.hours`) as one line, the
+/// days with the same hours together, Saturday first:
+/// `Sat – Thu 8:00 AM – 8:00 PM · Fri 1:00 PM – 8:00 PM`. Null when there
+/// are none.
+String? serviceHoursText(Fmt fmt, KitHours hours) {
+  const order = ['sat', 'sun', 'mon', 'tue', 'wed', 'thu', 'fri'];
+  // 14 Nov 2026 is a Saturday; noon in Qatar.
+  DateTime day(int i) => DateTime.utc(2026, 11, 14 + i, 9);
+  String? clock(String hm) {
+    final parts = hm.split(':');
+    final h = int.tryParse(parts.first);
+    final m = parts.length > 1 ? int.tryParse(parts[1]) : 0;
+    if (h == null || m == null) return null;
+    return fmt.time(
+      DateTime.utc(2026, 1, 1, h, m).subtract(const Duration(hours: 3)),
+    );
+  }
+
+  String? range(List<String>? r) {
+    if (r == null || r.length < 2) return null;
+    final a = clock(r[0]), b = clock(r[1]);
+    return a == null || b == null ? null : '$a – $b';
+  }
+
+  final groups = <({int from, int to, String text})>[];
+  for (final (i, k) in order.indexed) {
+    final text = range(hours.days[k]);
+    if (text == null) continue;
+    final last = groups.isEmpty ? null : groups.last;
+    if (last != null && last.to == i - 1 && last.text == text) {
+      groups[groups.length - 1] = (from: last.from, to: i, text: text);
+    } else {
+      groups.add((from: i, to: i, text: text));
+    }
+  }
+  if (groups.isEmpty) return null;
+  return [
+    for (final g in groups)
+      g.from == g.to
+          ? '${fmt.weekdayTiny(day(g.from))} ${g.text}'
+          : '${fmt.weekdayTiny(day(g.from))} – ${fmt.weekdayTiny(day(g.to))} '
+                '${g.text}',
+  ].join(' · ');
 }

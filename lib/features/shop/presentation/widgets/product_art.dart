@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../../core/theme/css_paint.dart';
 import '../../../../core/theme/custom_colors.dart';
+import '../../../../core/widgets/app_image.dart';
 import '../../data/shop_catalog.dart' show shopCategories;
 
 part 'product_art_glyphs.dart';
@@ -472,16 +473,27 @@ class _Svg extends StatelessWidget {
   );
 }
 
-/// One product, centred. `ProductArt`.
+/// One product, centred. `ProductArt`. A [photo] from the dashboard
+/// shows instead of the drawing, falling back to it if it can't load.
 class ProductArt extends StatelessWidget {
-  const ProductArt({super.key, required this.art, this.scale});
+  const ProductArt({super.key, required this.art, this.scale, this.photo});
 
   final String art;
   final double? scale;
+  final String? photo;
 
   @override
-  Widget build(BuildContext context) =>
-      _Svg(_single(art, (scale ?? 1.02) * (_artScale[art] ?? 1)));
+  Widget build(BuildContext context) {
+    final drawing = _Svg(
+      _single(
+        _art.containsKey(art) ? art : 'bag',
+        (scale ?? 1.02) * (_artScale[art] ?? 1),
+      ),
+    );
+    final src = photo;
+    if (src == null || !src.startsWith('http')) return drawing;
+    return AppImage(src, fit: BoxFit.contain, errorBuilder: (_, _) => drawing);
+  }
 }
 
 /// A category's still life. `SceneArt`.

@@ -29,6 +29,7 @@ import '../../domain/entities/shop_entities.dart';
 import '../providers/shop_providers.dart';
 import '../viewmodels/shop_store.dart';
 import '../widgets/shop_parts.dart';
+import '../widgets/shop_skeletons.dart';
 import '../widgets/shop_payment_sheet.dart';
 import '../widgets/shop_text.dart';
 
@@ -38,6 +39,7 @@ class CheckoutPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => ShopGate(
+    skeleton: (context) => ShopSkeletons.list(context, context.l10n.spCheckout),
     builder: (context, data) {
       final l = context.l10n;
       if (!data.signedIn) {
@@ -93,7 +95,15 @@ class _CheckoutState extends ConsumerState<_Checkout> {
   String? _day;
   String? _slot;
   String? _addressId;
-  String _pay = ShopPay.online;
+  // Card in the app only where there's a gateway (not the API yet).
+  late final bool _online = ref
+      .read(shopRepositoryProvider)
+      .supportsOnlinePayment;
+  late final _payOptions = [
+    for (final p in _pays)
+      if (_online || p.$1 != ShopPay.online) p,
+  ];
+  late String _pay = _payOptions.first.$1;
   bool _busy = false;
   String? _err;
   final String _idem = _uid();
@@ -292,6 +302,7 @@ class _CheckoutState extends ConsumerState<_Checkout> {
                               key: ValueKey(q.lines[i].id),
                               category: q.lines[i].product.category,
                               art: q.lines[i].product.art,
+                              photo: q.lines[i].product.photo,
                               name: fmt.l(q.lines[i].product.name),
                               size: fmt.l(q.lines[i].product.size),
                               qty: q.lines[i].qty,
@@ -355,16 +366,16 @@ class _CheckoutState extends ConsumerState<_Checkout> {
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        for (var i = 0; i < _pays.length; i++) ...[
+                        for (var i = 0; i < _payOptions.length; i++) ...[
                           if (i > 0) Gaps.x8,
                           Expanded(
                             child: _PayOption(
-                              icon: _pays[i].$2,
-                              label: _payLabel(context, _pays[i].$1),
-                              on: _pay == _pays[i].$1,
+                              icon: _payOptions[i].$2,
+                              label: _payLabel(context, _payOptions[i].$1),
+                              on: _pay == _payOptions[i].$1,
                               onTap: () {
                                 Haptics.select();
-                                setState(() => _pay = _pays[i].$1);
+                                setState(() => _pay = _payOptions[i].$1);
                               },
                             ),
                           ),

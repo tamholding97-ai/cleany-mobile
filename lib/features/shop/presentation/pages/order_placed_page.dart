@@ -259,7 +259,7 @@ class _PlacedItem extends StatelessWidget {
         width: 44,
         height: 44,
         radius: const BorderRadius.all(Radius.circular(12)),
-        child: ProductArt(art: item.art),
+        child: ProductArt(art: item.art, photo: item.photo),
       ),
       Gaps.y4,
       Text(

@@ -35,8 +35,7 @@ class HomeAddresses extends Notifier<List<HomeAddress>> {
   );
 
   /// `addresses.setDefault`.
-  void select(String id) =>
-      ref.read(addressRepositoryProvider).setDefault(id);
+  void select(String id) => ref.read(addressRepositoryProvider).setDefault(id);
 }
 
 final homeAddressesProvider =

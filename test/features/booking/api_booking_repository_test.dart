@@ -167,6 +167,9 @@ void main() {
       },
     );
     when(() => remote.policy('b1')).thenAnswer((_) async => {});
+    when(() => remote.payments(page: any(named: 'page'))).thenAnswer(
+      (_) async => const Paged(items: [], total: 0, page: 1, hasMore: false),
+    );
     expect(repo.list(), isEmpty);
     await _settle();
     await _settle();
@@ -208,11 +211,127 @@ void main() {
     );
   });
 
-  test('no card gateway: online payment and reviews say unavailable', () async {
-    expect(repo.supportsOnlinePayment, isFalse);
-    expect(repo.supportsReviews, isFalse);
-    final r = await repo.checkout(form(), 'cleany');
-    expect(r.isError, isTrue);
+  test(
+    'no card gateway: online payment says unavailable; reviews are on',
+    () async {
+      expect(repo.supportsOnlinePayment, isFalse);
+      expect(repo.supportsReviews, isTrue);
+      final r = await repo.checkout(form(), 'cleany');
+      expect(r.isError, isTrue);
+    },
+  );
+
+  test('rating a visit: the body, the review kept, the codes', () async {
+    when(
+      () => remote.review(
+        'b1',
+        rating: any(named: 'rating'),
+        tags: any(named: 'tags'),
+        comment: any(named: 'comment'),
+      ),
+    ).thenAnswer(
+      (_) async => {
+        'review': {
+          'rating': 5,
+          'tags': ['On time'],
+          'comment': 'Great team',
+          'status': 'published',
+        },
+        'can': {'review': false},
+      },
+    );
+    when(() => remote.detail('b1')).thenThrow(
+      const BadRequestException('Not found', errorCode: 'BOOKING_NOT_FOUND'),
+    );
+    final r = await repo.submitReview(
+      'b1',
+      rating: 5,
+      tags: const ['On time'],
+      comment: 'Great team',
+    );
+    expect(r.isSuccess, isTrue);
+    verify(
+      () => remote.review(
+        'b1',
+        rating: 5,
+        tags: const ['On time'],
+        comment: 'Great team',
+      ),
+    ).called(1);
+
+    when(
+      () => remote.review(
+        'b2',
+        rating: any(named: 'rating'),
+        tags: any(named: 'tags'),
+        comment: any(named: 'comment'),
+      ),
+    ).thenThrow(
+      const BadRequestException('Rated already', errorCode: 'ALREADY_REVIEWED'),
+    );
+    final again = await repo.submitReview('b2', rating: 4);
+    expect(
+      again.when(success: (_) => null, error: (e) => e.errorCode),
+      'already_reviewed',
+    );
+  });
+
+  test('a review from the detail; pending is the app\'s moderation', () {
+    final r = reviewFromJson(
+      {'rating': 4, 'comment': 'See https://x', 'status': 'pending'},
+      'b1',
+      now: 0,
+    );
+    expect(r?.rating, 4);
+    expect(r?.status, 'pending_moderation');
+    expect(reviewFromJson(const {}, 'b1', now: 0), isNull);
+  });
+
+  test('GET /payments: one per booking, refunds on it, receipts', () {
+    // The spec's example row, plus a refund and a card on site.
+    final list = paymentsFromJson([
+      {
+        'id': 'p1',
+        'bookingId': 'b1',
+        'ref': 'CLN-40012',
+        'kind': 'charge',
+        'method': 'cash',
+        'amount': 135,
+        'status': 'succeeded',
+        'createdAt': '2026-11-15T11:02:00.000Z',
+      },
+      {
+        'id': 'p2',
+        'bookingId': 'b1',
+        'ref': 'CLN-40012',
+        'kind': 'refund',
+        'method': 'cash',
+        'amount': -35,
+        'status': 'succeeded',
+        'createdAt': '2026-11-16T11:02:00.000Z',
+      },
+      {
+        'id': 'p3',
+        'bookingId': 'b2',
+        'ref': 'CLN-40013',
+        'kind': 'charge',
+        'method': 'card_on_site',
+        'amount': 80,
+        'status': 'pending',
+        'createdAt': '2026-11-17T08:00:00.000Z',
+      },
+    ], userId: 'u_m1');
+    expect(list.map((p) => p.id), ['p1', 'p3']);
+    final cash = list.first;
+    expect(cash.method, 'cash');
+    expect(cash.status, 'collected');
+    expect(cash.receiptNo, 'CLN-40012');
+    expect(cash.refunds.single.amount, 35);
+    expect(cash.refunds.single.status, 'done');
+    final card = list.last;
+    expect(card.method, 'card_on_site');
+    expect(card.status, 'due');
+    expect(card.receiptNo, isNull);
   });
 
   test('API statuses map to the app\'s', () {

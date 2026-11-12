@@ -227,7 +227,7 @@
   "errPhoneTaken": "This number already has an account. Sign in instead.",
   "errEmail": "Enter a valid email address.",
   "errEmailTaken": "This email is already in use.",
-  "errPassword": "Use at least 8 characters.",
+  "errPassword": "Use 8–72 characters with an uppercase letter, a lowercase letter, a number and a symbol.",
   "errPasswordEmpty": "Enter your password.",
   "errBadCredentials": "That number and password don't match. Check them and try again.",
   "errBadCode": "That code doesn't match. Check the SMS and try again.",
@@ -290,7 +290,7 @@
   "mobile": "Mobile number",
   "mobileHint": "We'll text you a code to verify it.",
   "password": "Password",
-  "passwordHint": "At least 8 characters.",
+  "passwordHint": "8+ characters: upper and lower case, a number and a symbol.",
   "forgotPassword": "Forgot password?",
   "signInCode": "Sign in with a one-time code",
   "demoAccount": "Demo account",
@@ -303,7 +303,7 @@
   "email": "Email",
   "welcomeToast": "Welcome to Cleany",
   "verifyT": "Verify your number",
-  "verifySub": "Enter the 4-digit code we sent to {phone}.",
+  "verifySub": "Enter the 6-digit code we sent to {phone}.",
   "@verifySub": {
     "placeholders": {
       "phone": {}
@@ -2893,5 +2893,15 @@
   "updateRequiredT": "Please update Cleany",
   "updateRequiredB": "This version of the app is no longer supported. Update it to keep booking.",
   "updateAvailableB": "A newer version is ready, with the latest improvements.",
-  "updateNow": "Update now"
+  "updateNow": "Update now",
+  "ctaUrl": "Read more",
+  "tkConversation": "Messages",
+  "tkFromCleany": "Cleany",
+  "tkFromYou": "You",
+  "tkNoMessages": "No replies yet. Cleany's team will write to you here.",
+  "tkReplyPh": "Write to Cleany's team",
+  "tkReplySend": "Send",
+  "tkReplyReopens": "Writing again opens this request again.",
+  "tkNewReply": "New reply",
+  "errPasswordSame": "Choose a new password different from your current one."
 }

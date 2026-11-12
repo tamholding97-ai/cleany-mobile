@@ -1,5 +1,3 @@
-import '../../../../app/providers/api_mode_provider.dart';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -24,7 +22,6 @@ import '../../../profile/presentation/widgets/booking_text.dart';
 import '../../../profile/presentation/widgets/profile_parts.dart';
 import '../../data/support_catalog.dart';
 import '../providers/support_providers.dart';
-import '../widgets/support_unavailable.dart';
 
 /// A valid Qatar mobile: 8 digits starting 3, 5, 6 or 7.
 bool isQatarMobile(String input) {
@@ -95,10 +92,6 @@ class _NewTicketPageState extends ConsumerState<NewTicketPage> {
 
   @override
   Widget build(BuildContext context) {
-    // No requests or ratings on the API yet.
-    if (ref.watch(useApiProvider)) {
-      return const SupportUnavailablePage();
-    }
     final l = context.l10n;
     final fmt = context.fmt;
     final phone = ref.watch(currentUserProvider).value?.phone;

@@ -122,7 +122,7 @@ class SampleCatalogRepository implements CatalogRepository {
     Future<bool> Function()? isSampleCustomer,
   }) : _isSampleCustomer = isSampleCustomer ?? (() async => false),
        _now = clock ?? DateTime.now,
-      _seededAt = (clock ?? DateTime.now)();
+       _seededAt = (clock ?? DateTime.now)();
 
   final DateTime Function() _now;
 

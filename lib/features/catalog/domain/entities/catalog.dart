@@ -218,8 +218,33 @@ class Catalog {
     ];
   }
 
-  String typeIcon(String k) =>
-      typeIcons[k] ?? catLook[typeOf(k)?.cat.k]?.icon ?? 'sparkle';
+  /// A form type's icon: the API's, else the app's own.
+  String typeIcon(String k) {
+    final ref = typeOf(k);
+    return ref?.type.icon ??
+        typeIcons[k] ??
+        lookOf(ref?.cat.k)?.icon ??
+        'sparkle';
+  }
+
+  /// A form type's name from the catalogue (the API's), or null.
+  Bilingual? typeName(String? k) {
+    final n = k == null ? null : typeOf(k)?.type.name;
+    return n == null || n.en.isEmpty ? null : n;
+  }
+
+  /// A category's name from the catalogue (the API's), or null.
+  Bilingual? catName(String? k) {
+    final n = k == null ? null : kitCat(k)?.name;
+    return n == null || n.en.isEmpty ? null : n;
+  }
+
+  /// A category's photo, icon and tint: the API's, the app's own
+  /// [catLook] filling what it has none for.
+  CatLook? lookOf(String? k) {
+    if (k == null) return null;
+    return kitCat(k)?.look ?? catLook[k];
+  }
 
   // ---- ranking ----
   CompanyStats statsOf(String id) {

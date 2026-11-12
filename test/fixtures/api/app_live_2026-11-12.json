@@ -1,0 +1,1231 @@
+{
+ "_note": "Real replies from app-api.cleany.qa, 12 Nov 2026 (public GETs only).",
+ "shop": {
+  "success": true,
+  "data": {
+   "open": true,
+   "categories": [
+    {
+     "key": "cleaning_solutions",
+     "name": "Cleaning Solutions",
+     "description": "Sprays and liquids for every surface.",
+     "products": 3
+    },
+    {
+     "key": "laundry_care",
+     "name": "Laundry Care",
+     "description": "Detergents and softeners for fresh clothes.",
+     "products": 3
+    },
+    {
+     "key": "kitchen_care",
+     "name": "Kitchen Care",
+     "description": "Degreasers and dish care.",
+     "products": 3
+    },
+    {
+     "key": "cleaning_tools",
+     "name": "Cleaning Tools",
+     "description": "Cloths, mops and brushes.",
+     "products": 3
+    },
+    {
+     "key": "home_fragrance",
+     "name": "Home Fragrance",
+     "description": "Diffusers, candles and oud.",
+     "products": 3
+    },
+    {
+     "key": "bathroom_care",
+     "name": "Bathroom Care",
+     "description": "Tiles, glass and limescale.",
+     "products": 3
+    }
+   ],
+   "products": [
+    {
+     "id": "c1266863-4dcc-4069-833a-952ac0469cb7",
+     "category": "cleaning_solutions",
+     "name": "All-Purpose Cleaner",
+     "size": "750 ml",
+     "price": 16,
+     "stock": {
+      "state": "in",
+      "left": null
+     },
+     "bestSeller": true,
+     "photo": null
+    },
+    {
+     "id": "aa69199e-cc65-458b-891a-159e3e69d217",
+     "category": "cleaning_solutions",
+     "name": "Disinfectant Spray",
+     "size": "500 ml",
+     "price": 22,
+     "stock": {
+      "state": "low",
+      "left": 3
+     },
+     "bestSeller": false,
+     "photo": null
+    },
+    {
+     "id": "8e1b7a70-c20e-4ce6-bbe0-5de06a745de0",
+     "category": "cleaning_solutions",
+     "name": "Glass Cleaner",
+     "size": "750 ml",
+     "price": 14,
+     "stock": {
+      "state": "in",
+      "left": null
+     },
+     "bestSeller": false,
+     "photo": null
+    },
+    {
+     "id": "b8f499d7-7e04-480a-ab19-74acee240355",
+     "category": "laundry_care",
+     "name": "Laundry Detergent",
+     "size": "3 L",
+     "price": 45,
+     "stock": {
+      "state": "in",
+      "left": null
+     },
+     "bestSeller": true,
+     "photo": null
+    },
+    {
+     "id": "d51c3ff1-0495-462a-8fc8-814a51ddc510",
+     "category": "laundry_care",
+     "name": "Fabric Softener",
+     "size": "2 L",
+     "price": 28,
+     "stock": {
+      "state": "in",
+      "left": null
+     },
+     "bestSeller": false,
+     "photo": null
+    },
+    {
+     "id": "73d164a7-5cc5-4dde-a62e-fa175634d508",
+     "category": "laundry_care",
+     "name": "Stain Remover",
+     "size": "500 ml",
+     "price": 24,
+     "stock": {
+      "state": "in",
+      "left": null
+     },
+     "bestSeller": false,
+     "photo": null
+    },
+    {
+     "id": "1e289850-9544-4ff8-bb53-99df48025c1f",
+     "category": "kitchen_care",
+     "name": "All-Purpose Degreaser",
+     "size": "750 ml",
+     "price": 18,
+     "stock": {
+      "state": "in",
+      "left": null
+     },
+     "bestSeller": true,
+     "photo": null
+    },
+    {
+     "id": "4fb6548b-d7e4-4080-97a4-07cbd09cc112",
+     "category": "kitchen_care",
+     "name": "Dishwashing Liquid",
+     "size": "1 L",
+     "price": 12,
+     "stock": {
+      "state": "in",
+      "left": null
+     },
+     "bestSeller": false,
+     "photo": null
+    },
+    {
+     "id": "f6942806-e242-47ca-9557-14508bad78ac",
+     "category": "kitchen_care",
+     "name": "Oven Cleaner",
+     "size": "500 ml",
+     "price": 26,
+     "stock": {
+      "state": "in",
+      "left": null
+     },
+     "bestSeller": false,
+     "photo": null
+    },
+    {
+     "id": "d14638b5-4475-49fa-9258-de62bf124b91",
+     "category": "cleaning_tools",
+     "name": "Microfiber Cloths ×5",
+     "size": "5 pieces",
+     "price": 25,
+     "stock": {
+      "state": "in",
+      "left": null
+     },
+     "bestSeller": true,
+     "photo": null
+    },
+    {
+     "id": "597f10c8-1e63-4f61-ae6a-d1bdd46e1910",
+     "category": "cleaning_tools",
+     "name": "Spin Mop Set",
+     "size": "1 set",
+     "price": 85,
+     "stock": {
+      "state": "in",
+      "left": null
+     },
+     "bestSeller": false,
+     "photo": null
+    },
+    {
+     "id": "5cdfc49b-c274-4b28-9f0f-75a5e6bb7614",
+     "category": "cleaning_tools",
+     "name": "Scrub Brush",
+     "size": "1 piece",
+     "price": 15,
+     "stock": {
+      "state": "in",
+      "left": null
+     },
+     "bestSeller": false,
+     "photo": null
+    },
+    {
+     "id": "3511c966-c17c-494b-b516-813e910bde8d",
+     "category": "home_fragrance",
+     "name": "Reed Diffuser",
+     "size": "200 ml",
+     "price": 65,
+     "stock": {
+      "state": "in",
+      "left": null
+     },
+     "bestSeller": true,
+     "photo": null
+    },
+    {
+     "id": "d35d0d0e-80a6-4511-97fc-6d148136bd50",
+     "category": "home_fragrance",
+     "name": "Oud Room Spray",
+     "size": "250 ml",
+     "price": 55,
+     "stock": {
+      "state": "in",
+      "left": null
+     },
+     "bestSeller": false,
+     "photo": null
+    },
+    {
+     "id": "cb28c311-260f-4607-bdec-1291d459286b",
+     "category": "home_fragrance",
+     "name": "Scented Candle",
+     "size": "220 g",
+     "price": 48,
+     "stock": {
+      "state": "out",
+      "left": 0
+     },
+     "bestSeller": false,
+     "photo": null
+    },
+    {
+     "id": "5a37b658-0ebe-468f-9d18-4383cba09919",
+     "category": "bathroom_care",
+     "name": "Bathroom Cleaner",
+     "size": "750 ml",
+     "price": 17,
+     "stock": {
+      "state": "in",
+      "left": null
+     },
+     "bestSeller": false,
+     "photo": null
+    },
+    {
+     "id": "eb023620-b687-4d25-b483-3749cb848081",
+     "category": "bathroom_care",
+     "name": "Limescale Remover",
+     "size": "500 ml",
+     "price": 21,
+     "stock": {
+      "state": "in",
+      "left": null
+     },
+     "bestSeller": false,
+     "photo": null
+    },
+    {
+     "id": "859fa13e-0097-403c-913b-3b37ef89ab21",
+     "category": "bathroom_care",
+     "name": "Toilet Gel",
+     "size": "750 ml",
+     "price": 13,
+     "stock": {
+      "state": "in",
+      "left": null
+     },
+     "bestSeller": false,
+     "photo": null
+    }
+   ],
+   "total": 18,
+   "page": 1,
+   "pageSize": 50,
+   "pages": 1,
+   "settings": {
+    "fee": 10,
+    "freeOver": 150,
+    "freeAll": false,
+    "maxPerProduct": 10
+   }
+  }
+ },
+ "shop_ar": {
+  "success": true,
+  "data": {
+   "open": true,
+   "categories": [
+    {
+     "key": "cleaning_solutions",
+     "name": "محاليل التنظيف",
+     "description": "بخاخات وسوائل لكل الأسطح.",
+     "products": 3
+    },
+    {
+     "key": "laundry_care",
+     "name": "العناية بالغسيل",
+     "description": "منظفات ومنعّمات لملابس منعشة.",
+     "products": 3
+    },
+    {
+     "key": "kitchen_care",
+     "name": "العناية بالمطبخ",
+     "description": "مزيلات الدهون والعناية بالأطباق.",
+     "products": 3
+    },
+    {
+     "key": "cleaning_tools",
+     "name": "أدوات التنظيف",
+     "description": "مناديل وممسحات وفرش.",
+     "products": 3
+    },
+    {
+     "key": "home_fragrance",
+     "name": "معطرات المنزل",
+     "description": "معطرات وشموع وعود.",
+     "products": 3
+    },
+    {
+     "key": "bathroom_care",
+     "name": "العناية بالحمام",
+     "description": "البلاط والزجاج والترسبات الكلسية.",
+     "products": 3
+    }
+   ],
+   "products": [
+    {
+     "id": "c1266863-4dcc-4069-833a-952ac0469cb7",
+     "category": "cleaning_solutions",
+     "name": "منظف متعدد الاستخدامات",
+     "size": "750 مل",
+     "price": 16,
+     "stock": {
+      "state": "in",
+      "left": null
+     },
+     "bestSeller": true,
+     "photo": null
+    },
+    {
+     "id": "aa69199e-cc65-458b-891a-159e3e69d217",
+     "category": "cleaning_solutions",
+     "name": "بخاخ معقم",
+     "size": "500 مل",
+     "price": 22,
+     "stock": {
+      "state": "low",
+      "left": 3
+     },
+     "bestSeller": false,
+     "photo": null
+    },
+    {
+     "id": "8e1b7a70-c20e-4ce6-bbe0-5de06a745de0",
+     "category": "cleaning_solutions",
+     "name": "منظف الزجاج",
+     "size": "750 مل",
+     "price": 14,
+     "stock": {
+      "state": "in",
+      "left": null
+     },
+     "bestSeller": false,
+     "photo": null
+    },
+    {
+     "id": "b8f499d7-7e04-480a-ab19-74acee240355",
+     "category": "laundry_care",
+     "name": "منظف الغسيل",
+     "size": "3 لتر",
+     "price": 45,
+     "stock": {
+      "state": "in",
+      "left": null
+     },
+     "bestSeller": true,
+     "photo": null
+    },
+    {
+     "id": "d51c3ff1-0495-462a-8fc8-814a51ddc510",
+     "category": "laundry_care",
+     "name": "منعم الأقمشة",
+     "size": "2 لتر",
+     "price": 28,
+     "stock": {
+      "state": "in",
+      "left": null
+     },
+     "bestSeller": false,
+     "photo": null
+    },
+    {
+     "id": "73d164a7-5cc5-4dde-a62e-fa175634d508",
+     "category": "laundry_care",
+     "name": "مزيل البقع",
+     "size": "500 مل",
+     "price": 24,
+     "stock": {
+      "state": "in",
+      "left": null
+     },
+     "bestSeller": false,
+     "photo": null
+    },
+    {
+     "id": "1e289850-9544-4ff8-bb53-99df48025c1f",
+     "category": "kitchen_care",
+     "name": "مزيل الدهون",
+     "size": "750 مل",
+     "price": 18,
+     "stock": {
+      "state": "in",
+      "left": null
+     },
+     "bestSeller": true,
+     "photo": null
+    },
+    {
+     "id": "4fb6548b-d7e4-4080-97a4-07cbd09cc112",
+     "category": "kitchen_care",
+     "name": "سائل غسيل الأطباق",
+     "size": "1 لتر",
+     "price": 12,
+     "stock": {
+      "state": "in",
+      "left": null
+     },
+     "bestSeller": false,
+     "photo": null
+    },
+    {
+     "id": "f6942806-e242-47ca-9557-14508bad78ac",
+     "category": "kitchen_care",
+     "name": "منظف الفرن",
+     "size": "500 مل",
+     "price": 26,
+     "stock": {
+      "state": "in",
+      "left": null
+     },
+     "bestSeller": false,
+     "photo": null
+    },
+    {
+     "id": "d14638b5-4475-49fa-9258-de62bf124b91",
+     "category": "cleaning_tools",
+     "name": "مناديل مايكروفايبر ×5",
+     "size": "5 قطع",
+     "price": 25,
+     "stock": {
+      "state": "in",
+      "left": null
+     },
+     "bestSeller": true,
+     "photo": null
+    },
+    {
+     "id": "597f10c8-1e63-4f61-ae6a-d1bdd46e1910",
+     "category": "cleaning_tools",
+     "name": "طقم ممسحة دوارة",
+     "size": "طقم واحد",
+     "price": 85,
+     "stock": {
+      "state": "in",
+      "left": null
+     },
+     "bestSeller": false,
+     "photo": null
+    },
+    {
+     "id": "5cdfc49b-c274-4b28-9f0f-75a5e6bb7614",
+     "category": "cleaning_tools",
+     "name": "فرشاة تنظيف",
+     "size": "قطعة واحدة",
+     "price": 15,
+     "stock": {
+      "state": "in",
+      "left": null
+     },
+     "bestSeller": false,
+     "photo": null
+    },
+    {
+     "id": "3511c966-c17c-494b-b516-813e910bde8d",
+     "category": "home_fragrance",
+     "name": "معطر بالأعواد",
+     "size": "200 مل",
+     "price": 65,
+     "stock": {
+      "state": "in",
+      "left": null
+     },
+     "bestSeller": true,
+     "photo": null
+    },
+    {
+     "id": "d35d0d0e-80a6-4511-97fc-6d148136bd50",
+     "category": "home_fragrance",
+     "name": "بخاخ عود للغرف",
+     "size": "250 مل",
+     "price": 55,
+     "stock": {
+      "state": "in",
+      "left": null
+     },
+     "bestSeller": false,
+     "photo": null
+    },
+    {
+     "id": "cb28c311-260f-4607-bdec-1291d459286b",
+     "category": "home_fragrance",
+     "name": "شمعة معطرة",
+     "size": "220 غ",
+     "price": 48,
+     "stock": {
+      "state": "out",
+      "left": 0
+     },
+     "bestSeller": false,
+     "photo": null
+    },
+    {
+     "id": "5a37b658-0ebe-468f-9d18-4383cba09919",
+     "category": "bathroom_care",
+     "name": "منظف الحمام",
+     "size": "750 مل",
+     "price": 17,
+     "stock": {
+      "state": "in",
+      "left": null
+     },
+     "bestSeller": false,
+     "photo": null
+    },
+    {
+     "id": "eb023620-b687-4d25-b483-3749cb848081",
+     "category": "bathroom_care",
+     "name": "مزيل الترسبات الكلسية",
+     "size": "500 مل",
+     "price": 21,
+     "stock": {
+      "state": "in",
+      "left": null
+     },
+     "bestSeller": false,
+     "photo": null
+    },
+    {
+     "id": "859fa13e-0097-403c-913b-3b37ef89ab21",
+     "category": "bathroom_care",
+     "name": "جل المرحاض",
+     "size": "750 مل",
+     "price": 13,
+     "stock": {
+      "state": "in",
+      "left": null
+     },
+     "bestSeller": false,
+     "photo": null
+    }
+   ],
+   "total": 18,
+   "page": 1,
+   "pageSize": 100,
+   "pages": 1,
+   "settings": {
+    "fee": 10,
+    "freeOver": 150,
+    "freeAll": false,
+    "maxPerProduct": 10
+   }
+  }
+ },
+ "product": {
+  "success": true,
+  "data": {
+   "id": "aa69199e-cc65-458b-891a-159e3e69d217",
+   "category": "cleaning_solutions",
+   "name": "Disinfectant Spray",
+   "size": "500 ml",
+   "price": 22,
+   "stock": {
+    "state": "low",
+    "left": 3
+   },
+   "bestSeller": false,
+   "photo": null,
+   "description": "Kills 99.9% of germs on hard surfaces.",
+   "howToUse": "Spray 20 cm away, leave 5 minutes, wipe.",
+   "related": [
+    {
+     "id": "c1266863-4dcc-4069-833a-952ac0469cb7",
+     "category": "cleaning_solutions",
+     "name": "All-Purpose Cleaner",
+     "size": "750 ml",
+     "price": 16,
+     "stock": {
+      "state": "in",
+      "left": null
+     },
+     "bestSeller": true,
+     "photo": null
+    },
+    {
+     "id": "8e1b7a70-c20e-4ce6-bbe0-5de06a745de0",
+     "category": "cleaning_solutions",
+     "name": "Glass Cleaner",
+     "size": "750 ml",
+     "price": 14,
+     "stock": {
+      "state": "in",
+      "left": null
+     },
+     "bestSeller": false,
+     "photo": null
+    }
+   ]
+  }
+ },
+ "delivery": {
+  "success": true,
+  "data": {
+   "days": [
+    {
+     "day": "2026-11-12",
+     "slots": [
+      {
+       "id": "w10",
+       "from": "10:00",
+       "to": "14:00",
+       "open": false,
+       "why": "past"
+      },
+      {
+       "id": "w14",
+       "from": "14:00",
+       "to": "18:00",
+       "open": false,
+       "why": "past"
+      },
+      {
+       "id": "w18",
+       "from": "18:00",
+       "to": "21:00",
+       "open": false,
+       "why": "past"
+      }
+     ]
+    },
+    {
+     "day": "2026-11-13",
+     "slots": [
+      {
+       "id": "w10",
+       "from": "10:00",
+       "to": "14:00",
+       "open": false,
+       "why": "friday"
+      },
+      {
+       "id": "w14",
+       "from": "14:00",
+       "to": "18:00",
+       "open": true,
+       "why": null
+      },
+      {
+       "id": "w18",
+       "from": "18:00",
+       "to": "21:00",
+       "open": true,
+       "why": null
+      }
+     ]
+    },
+    {
+     "day": "2026-11-14",
+     "slots": [
+      {
+       "id": "w10",
+       "from": "10:00",
+       "to": "14:00",
+       "open": true,
+       "why": null
+      },
+      {
+       "id": "w14",
+       "from": "14:00",
+       "to": "18:00",
+       "open": true,
+       "why": null
+      },
+      {
+       "id": "w18",
+       "from": "18:00",
+       "to": "21:00",
+       "open": true,
+       "why": null
+      }
+     ]
+    },
+    {
+     "day": "2026-11-15",
+     "slots": [
+      {
+       "id": "w10",
+       "from": "10:00",
+       "to": "14:00",
+       "open": true,
+       "why": null
+      },
+      {
+       "id": "w14",
+       "from": "14:00",
+       "to": "18:00",
+       "open": true,
+       "why": null
+      },
+      {
+       "id": "w18",
+       "from": "18:00",
+       "to": "21:00",
+       "open": true,
+       "why": null
+      }
+     ]
+    },
+    {
+     "day": "2026-11-16",
+     "slots": [
+      {
+       "id": "w10",
+       "from": "10:00",
+       "to": "14:00",
+       "open": true,
+       "why": null
+      },
+      {
+       "id": "w14",
+       "from": "14:00",
+       "to": "18:00",
+       "open": true,
+       "why": null
+      },
+      {
+       "id": "w18",
+       "from": "18:00",
+       "to": "21:00",
+       "open": true,
+       "why": null
+      }
+     ]
+    },
+    {
+     "day": "2026-11-17",
+     "slots": [
+      {
+       "id": "w10",
+       "from": "10:00",
+       "to": "14:00",
+       "open": true,
+       "why": null
+      },
+      {
+       "id": "w14",
+       "from": "14:00",
+       "to": "18:00",
+       "open": true,
+       "why": null
+      },
+      {
+       "id": "w18",
+       "from": "18:00",
+       "to": "21:00",
+       "open": true,
+       "why": null
+      }
+     ]
+    },
+    {
+     "day": "2026-11-18",
+     "slots": [
+      {
+       "id": "w10",
+       "from": "10:00",
+       "to": "14:00",
+       "open": true,
+       "why": null
+      },
+      {
+       "id": "w14",
+       "from": "14:00",
+       "to": "18:00",
+       "open": true,
+       "why": null
+      },
+      {
+       "id": "w18",
+       "from": "18:00",
+       "to": "21:00",
+       "open": true,
+       "why": null
+      }
+     ]
+    }
+   ],
+   "standard": {
+    "day": "2026-11-14",
+    "slot": "w10",
+    "from": "10:00",
+    "to": "14:00"
+   },
+   "visit": null
+  }
+ },
+ "appConfig": {
+  "success": true,
+  "data": {
+   "categories": [
+    {
+     "key": "residential_cleaning",
+     "visible": true
+    },
+    {
+     "key": "commercial_cleaning",
+     "visible": true
+    },
+    {
+     "key": "deep_cleaning",
+     "visible": true
+    },
+    {
+     "key": "office_cleaning",
+     "visible": true
+    },
+    {
+     "key": "facility_management",
+     "visible": true
+    },
+    {
+     "key": "ac_maintenance",
+     "visible": true
+    },
+    {
+     "key": "electrical_maintenance",
+     "visible": true
+    },
+    {
+     "key": "plumbing",
+     "visible": true
+    },
+    {
+     "key": "general_repairs",
+     "visible": true
+    },
+    {
+     "key": "pest_control",
+     "visible": true
+    },
+    {
+     "key": "other_services",
+     "visible": true
+    }
+   ],
+   "nextAvailable": {
+    "enabled": true,
+    "when": "open",
+    "who": "no_upcoming",
+    "everyDays": 1,
+    "aheadDays": 3
+   },
+   "shop": {
+    "enabled": true,
+    "homeBanner": true
+   }
+  }
+ },
+ "updates": {
+  "success": true,
+  "data": {
+   "unseen": null,
+   "items": [
+    {
+     "id": "cf438715-5eda-428b-aa35-179844d871d2",
+     "kind": "offer",
+     "title": "15% off deep cleaning",
+     "body": "Book a full home deep clean this month and save 15%.",
+     "photo": null,
+     "link": {
+      "kind": "category",
+      "value": "deep_cleaning"
+     },
+     "startsAt": "2026-11-11T14:13:52.451Z",
+     "endsAt": "2026-12-12T14:13:52.451Z",
+     "isNew": false
+    },
+    {
+     "id": "6a7aa743-ca6c-4052-b533-1c8be303f375",
+     "kind": "news",
+     "title": "Meet Cleany Shop",
+     "body": "Everything your home needs to stay fresh between visits, delivered to your door.",
+     "photo": null,
+     "link": null,
+     "startsAt": "2026-11-11T14:13:52.451Z",
+     "endsAt": null,
+     "isNew": false
+    },
+    {
+     "id": "561a832a-e251-4a5c-8b7e-ef62bd0eb963",
+     "kind": "tip",
+     "title": "Keep your AC fresh",
+     "body": "Clean the filters every two weeks in summer: cooler air and lower bills.",
+     "photo": null,
+     "link": {
+      "kind": "category",
+      "value": "ac_maintenance"
+     },
+     "startsAt": "2026-11-11T14:13:52.451Z",
+     "endsAt": null,
+     "isNew": false
+    }
+   ],
+   "total": 3,
+   "page": 1,
+   "pageSize": 20,
+   "pages": 1
+  }
+ },
+ "companyReviews": {
+  "success": true,
+  "data": {
+   "average": null,
+   "count": 0,
+   "spread": {
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 0,
+    "5": 0
+   },
+   "items": [],
+   "total": 0,
+   "page": 1,
+   "pageSize": 20,
+   "pages": 1
+  }
+ },
+ "searchHome": {
+  "success": true,
+  "data": {
+   "recent": [],
+   "popular": [
+    "Deep cleaning",
+    "AC cleaning",
+    "Pest control",
+    "Sofa cleaning",
+    "Move-in cleaning",
+    "Oud"
+   ],
+   "trending": [],
+   "recentlyViewed": [],
+   "categories": [
+    {
+     "key": "residential_cleaning",
+     "family": "cleaning",
+     "name": "Residential Cleaning",
+     "description": "Apartments, villas and homes",
+     "icon": "home",
+     "tint": "#b38446",
+     "photo": {
+      "small": "https://api.cleany.qa/media/catalogue/seed/residential_cleaning-small.webp",
+      "medium": "https://api.cleany.qa/media/catalogue/seed/residential_cleaning-medium.webp",
+      "large": "https://api.cleany.qa/media/catalogue/seed/residential_cleaning-large.webp",
+      "width": 1200,
+      "height": 748
+     },
+     "photoPosition": "42% 40%",
+     "pricing": "estimate",
+     "providers": 3,
+     "lowest": {
+      "hourly": 35,
+      "from": null
+     }
+    },
+    {
+     "key": "commercial_cleaning",
+     "family": "cleaning",
+     "name": "Commercial Cleaning",
+     "description": "Shops, restaurants, buildings and facades",
+     "icon": "store",
+     "tint": "#7a6a8e",
+     "photo": {
+      "small": "https://api.cleany.qa/media/catalogue/seed/commercial_cleaning-small.webp",
+      "medium": "https://api.cleany.qa/media/catalogue/seed/commercial_cleaning-medium.webp",
+      "large": "https://api.cleany.qa/media/catalogue/seed/commercial_cleaning-large.webp",
+      "width": 896,
+      "height": 1195
+     },
+     "photoPosition": "50% 35%",
+     "pricing": "estimate",
+     "providers": 1,
+     "lowest": {
+      "hourly": 45,
+      "from": null
+     }
+    },
+    {
+     "key": "deep_cleaning",
+     "family": "cleaning",
+     "name": "Deep Cleaning",
+     "description": "Top to bottom, kitchens, bathrooms and upholstery",
+     "icon": "sparkle",
+     "tint": "#a0716e",
+     "photo": {
+      "small": "https://api.cleany.qa/media/catalogue/seed/deep_cleaning-small.webp",
+      "medium": "https://api.cleany.qa/media/catalogue/seed/deep_cleaning-medium.webp",
+      "large": "https://api.cleany.qa/media/catalogue/seed/deep_cleaning-large.webp",
+      "width": 738,
+      "height": 634
+     },
+     "photoPosition": "50% 35%",
+     "pricing": "estimate",
+     "providers": 3,
+     "lowest": {
+      "hourly": 50,
+      "from": null
+     }
+    },
+    {
+     "key": "office_cleaning",
+     "family": "cleaning",
+     "name": "Office Cleaning",
+     "description": "Offices and company premises",
+     "icon": "briefcase",
+     "tint": "#5f8e8a",
+     "photo": {
+      "small": "https://api.cleany.qa/media/catalogue/seed/office_cleaning-small.webp",
+      "medium": "https://api.cleany.qa/media/catalogue/seed/office_cleaning-medium.webp",
+      "large": "https://api.cleany.qa/media/catalogue/seed/office_cleaning-large.webp",
+      "width": 750,
+      "height": 1000
+     },
+     "photoPosition": "50% 40%",
+     "pricing": "estimate",
+     "providers": 1,
+     "lowest": {
+      "hourly": 45,
+      "from": null
+     }
+    },
+    {
+     "key": "facility_management",
+     "family": "facility",
+     "name": "Facility Management",
+     "description": "Buildings, compounds and service contracts",
+     "icon": "buildings",
+     "tint": "#4f6475",
+     "photo": {
+      "small": "https://api.cleany.qa/media/catalogue/seed/facility_management-small.webp",
+      "medium": "https://api.cleany.qa/media/catalogue/seed/facility_management-medium.webp",
+      "large": "https://api.cleany.qa/media/catalogue/seed/facility_management-large.webp",
+      "width": 720,
+      "height": 420
+     },
+     "photoPosition": "55% 35%",
+     "pricing": "quote",
+     "providers": 1,
+     "lowest": {
+      "hourly": null,
+      "from": null
+     }
+    },
+    {
+     "key": "ac_maintenance",
+     "family": "maintenance",
+     "name": "AC Maintenance",
+     "description": "Servicing, repairs, gas and installation",
+     "icon": "snowflake",
+     "tint": "#2f7480",
+     "photo": {
+      "small": "https://api.cleany.qa/media/catalogue/seed/ac_maintenance-small.webp",
+      "medium": "https://api.cleany.qa/media/catalogue/seed/ac_maintenance-medium.webp",
+      "large": "https://api.cleany.qa/media/catalogue/seed/ac_maintenance-large.webp",
+      "width": 570,
+      "height": 325
+     },
+     "photoPosition": "50% 40%",
+     "pricing": "quote",
+     "providers": 1,
+     "lowest": {
+      "hourly": null,
+      "from": null
+     }
+    },
+    {
+     "key": "electrical_maintenance",
+     "family": "maintenance",
+     "name": "Electrical Maintenance",
+     "description": "Power, lights, sockets and wiring",
+     "icon": "lightning",
+     "tint": "#b38446",
+     "photo": {
+      "small": "https://api.cleany.qa/media/catalogue/seed/electrical_maintenance-small.webp",
+      "medium": "https://api.cleany.qa/media/catalogue/seed/electrical_maintenance-medium.webp",
+      "large": "https://api.cleany.qa/media/catalogue/seed/electrical_maintenance-large.webp",
+      "width": 343,
+      "height": 398
+     },
+     "photoPosition": "50% 35%",
+     "pricing": "quote",
+     "providers": 1,
+     "lowest": {
+      "hourly": null,
+      "from": null
+     }
+    },
+    {
+     "key": "plumbing",
+     "family": "maintenance",
+     "name": "Plumbing",
+     "description": "Leaks, blockages, heaters and fixtures",
+     "icon": "drop",
+     "tint": "#34506d",
+     "photo": {
+      "small": "https://api.cleany.qa/media/catalogue/seed/plumbing-small.webp",
+      "medium": "https://api.cleany.qa/media/catalogue/seed/plumbing-medium.webp",
+      "large": "https://api.cleany.qa/media/catalogue/seed/plumbing-large.webp",
+      "width": 528,
+      "height": 446
+     },
+     "photoPosition": "50% 45%",
+     "pricing": "quote",
+     "providers": 1,
+     "lowest": {
+      "hourly": null,
+      "from": null
+     }
+    },
+    {
+     "key": "general_repairs",
+     "family": "repair",
+     "name": "General Repairs",
+     "description": "Carpentry, painting, doors, ceilings and more",
+     "icon": "wrench",
+     "tint": "#8d4f3b",
+     "photo": {
+      "small": "https://api.cleany.qa/media/catalogue/seed/general_repairs-small.webp",
+      "medium": "https://api.cleany.qa/media/catalogue/seed/general_repairs-medium.webp",
+      "large": "https://api.cleany.qa/media/catalogue/seed/general_repairs-large.webp",
+      "width": 480,
+      "height": 709
+     },
+     "photoPosition": "50% 35%",
+     "pricing": "quote",
+     "providers": 1,
+     "lowest": {
+      "hourly": null,
+      "from": null
+     }
+    },
+    {
+     "key": "pest_control",
+     "family": "maintenance",
+     "name": "Pest Control",
+     "description": "Insects, rodents and termites",
+     "icon": "bug",
+     "tint": "#5c4a2c",
+     "photo": {
+      "small": "https://api.cleany.qa/media/catalogue/seed/pest_control-small.webp",
+      "medium": "https://api.cleany.qa/media/catalogue/seed/pest_control-medium.webp",
+      "large": "https://api.cleany.qa/media/catalogue/seed/pest_control-large.webp",
+      "width": 1137,
+      "height": 896
+     },
+     "photoPosition": "12% 55%",
+     "pricing": "quote",
+     "providers": 1,
+     "lowest": {
+      "hourly": null,
+      "from": null
+     }
+    },
+    {
+     "key": "other_services",
+     "family": "other",
+     "name": "Other Services",
+     "description": "Hospitality, car wash, babysitting and more",
+     "icon": "handshake",
+     "tint": "#7a3f50",
+     "photo": {
+      "small": "https://api.cleany.qa/media/catalogue/seed/other_services-small.webp",
+      "medium": "https://api.cleany.qa/media/catalogue/seed/other_services-medium.webp",
+      "large": "https://api.cleany.qa/media/catalogue/seed/other_services-large.webp",
+      "width": 470,
+      "height": 578
+     },
+     "photoPosition": "50% 64%",
+     "pricing": "quote",
+     "providers": 1,
+     "lowest": {
+      "hourly": null,
+      "from": null
+     }
+    }
+   ],
+   "shopOpen": true
+  }
+ },
+ "nearbyNoArea": {
+  "success": false,
+  "data": {
+   "area": null,
+   "items": [],
+   "total": 0,
+   "page": 1,
+   "pageSize": 20,
+   "pages": 1
+  },
+  "message": "Choose your area to see the companies near you.",
+  "code": "AREA_REQUIRED"
+ }
+}

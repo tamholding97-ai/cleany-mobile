@@ -19,6 +19,7 @@ import '../../domain/entities/kit_entities.dart';
 import '../booking_start.dart';
 import '../providers/catalog_providers.dart';
 import '../widgets/catalog_gate.dart';
+import '../widgets/catalog_skeletons.dart';
 import '../widgets/catalog_tiles.dart';
 import '../widgets/company_widgets.dart';
 import '../widgets/search_widgets.dart';
@@ -51,6 +52,7 @@ class _KitCategoryPageState extends ConsumerState<KitCategoryPage> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     return CatalogGate(
+      skeleton: (_) => CatalogSkeletons.hero(300),
       builder: (context, catalog) {
         _noteViewed(catalog);
         final fmt = context.fmt;
@@ -68,7 +70,7 @@ class _KitCategoryPageState extends ConsumerState<KitCategoryPage> {
         }
         final type = context.type;
         final rtl = context.isRtl;
-        final look = catLook[k];
+        final look = catalog.lookOf(k);
         final tint = look == null ? const Color(0xFF4A3824) : Color(look.tint);
         final cleany = catalog.cleany;
         final st = catalog.statsOf('cleany');

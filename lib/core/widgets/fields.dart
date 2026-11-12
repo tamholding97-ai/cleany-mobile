@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -129,10 +130,14 @@ class _InputBox extends StatefulWidget {
     required this.padding,
     required this.child,
     this.radius = 15,
+    this.onTap,
   });
 
   final FocusNode focusNode;
   final bool error;
+
+  /// A read-only field's own tap (a picker): the whole box opens it.
+  final VoidCallback? onTap;
   final double radius;
   final double? height;
   final EdgeInsets padding;
@@ -158,7 +163,35 @@ class _InputBoxState extends State<_InputBox> {
     }
   }
 
-  void _changed() => setState(() {});
+  void _changed() {
+    setState(() {});
+    if (widget.focusNode.hasFocus) _raiseKeyboard();
+  }
+
+  /// Flutter 3.50 on Android: the keyboard a first tap asks for is hidden
+  /// again straight away (the field keeps the focus, typing goes nowhere,
+  /// and only a second tap works). Asking again once the field is focused
+  /// brings it back. Harmless when it's already up.
+  void _raiseKeyboard() {
+    if (defaultTargetPlatform != TargetPlatform.android) return;
+    Future<void>.delayed(const Duration(milliseconds: 150), () {
+      if (!mounted || !widget.focusNode.hasFocus) return;
+      // What a second tap does: the field's own keyboard request, which
+      // reconnects it to the keyboard (a bare `TextInput.show` raised a
+      // keyboard that typed nowhere).
+      widget.focusNode.context
+          ?.findAncestorStateOfType<EditableTextState>()
+          ?.requestKeyboard();
+    });
+  }
+
+  void _focusField() {
+    if (widget.focusNode.hasFocus) {
+      _raiseKeyboard();
+    } else {
+      widget.focusNode.requestFocus();
+    }
+  }
 
   @override
   void dispose() {
@@ -178,13 +211,46 @@ class _InputBoxState extends State<_InputBox> {
     final target = widget.focusNode.hasFocus
         ? _focus
         : (widget.error ? _err : _rest);
-    return _AnimatedShadowBox(
+    final box = _AnimatedShadowBox(
       shadows: target,
       height: widget.height,
       radius: widget.radius,
       padding: widget.padding,
-      child: widget.child,
+      // The whole box is the field. The text line is only ~24 px of the
+      // 54, so a tap on the space around it used to fall through to the
+      // app's "tap outside closes the keyboard" and needed a second try.
+      // That space now focuses the field and opens the keyboard. It sits
+      // *behind* the field, so a tap on the text still goes to the text
+      // field itself (cursor placement, selection).
+      child: widget.onTap != null
+          ? widget.child
+          : Stack(
+              fit: StackFit.passthrough,
+              children: [
+                Positioned.fill(
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    excludeFromSemantics: true,
+                    onTap: _focusField,
+                  ),
+                ),
+                widget.child,
+              ],
+            ),
     );
+    // The icon, the prefix and a trailing button count as the field: a
+    // tap on them isn't "outside" (it doesn't close the keyboard).
+    final region = TextFieldTapRegion(child: box);
+    // A read-only field (a picker): the whole box opens it.
+    if (widget.onTap != null) {
+      return GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true,
+        onTap: widget.onTap,
+        child: region,
+      );
+    }
+    return region;
   }
 }
 
@@ -315,6 +381,10 @@ class _AppTextInputState extends State<AppTextInput> {
   FocusNode? _ownFocus;
   FocusNode get _focus => widget.focusNode ?? (_ownFocus ??= FocusNode());
 
+  /// A tap anywhere outside the field (the box counts as the field) closes
+  /// the keyboard.
+  void _tapOutside(PointerDownEvent _) => _focus.unfocus();
+
   @override
   void dispose() {
     _ownFocus?.dispose();
@@ -332,33 +402,36 @@ class _AppTextInputState extends State<AppTextInput> {
     return _InputBox(
       focusNode: _focus,
       error: widget.error,
+      onTap: widget.readOnly ? widget.onTap : null,
       height: widget.height,
       radius: widget.radius,
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
         children: [
           if (widget.icon != null) ...[
-            Ic(widget.icon!, size: 20, color: CustomColors.ink3),
+            Center(child: Ic(widget.icon!, size: 20, color: CustomColors.ink3)),
             Gaps.x10,
           ],
           if (widget.prefix != null) ...[
-            Container(
-              height: 24,
-              padding: const EdgeInsetsDirectional.only(end: 10),
-              alignment: Alignment.center,
-              decoration: const BoxDecoration(
-                border: BorderDirectional(
-                  end: BorderSide(color: CustomColors.line2),
+            Center(
+              child: Container(
+                height: 24,
+                padding: const EdgeInsetsDirectional.only(end: 10),
+                alignment: Alignment.center,
+                decoration: const BoxDecoration(
+                  border: BorderDirectional(
+                    end: BorderSide(color: CustomColors.line2),
+                  ),
                 ),
-              ),
-              child: Text(
-                widget.prefix!,
-                textDirection: TextDirection.ltr,
-                style: type.bodyFont(
-                  size: type.baseSize,
-                  weight: 600,
-                  height: type.baseHeight,
-                  color: CustomColors.ink2,
+                child: Text(
+                  widget.prefix!,
+                  textDirection: TextDirection.ltr,
+                  style: type.bodyFont(
+                    size: type.baseSize,
+                    weight: 600,
+                    height: type.baseHeight,
+                    color: CustomColors.ink2,
+                  ),
                 ),
               ),
             ),
@@ -381,6 +454,7 @@ class _AppTextInputState extends State<AppTextInput> {
               onTap: widget.onTap,
               maxLength: widget.maxLength,
               enableSuggestions: !widget.obscureText,
+              onTapOutside: _tapOutside,
               autocorrect: false,
               textDirection: ltr ? TextDirection.ltr : null,
               textAlign: ltr && rtl ? TextAlign.right : TextAlign.start,
@@ -396,7 +470,10 @@ class _AppTextInputState extends State<AppTextInput> {
                   ),
             ),
           ),
-          if (widget.trailing != null) ...[Gaps.x10, widget.trailing!],
+          if (widget.trailing != null) ...[
+            Gaps.x10,
+            Center(child: widget.trailing!),
+          ],
         ],
       ),
     );
@@ -504,6 +581,7 @@ class _AppTextAreaState extends State<AppTextArea> {
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 72),
         child: TextField(
+          onTapOutside: (_) => _focus.unfocus(),
           controller: widget.controller,
           focusNode: _focus,
           onChanged: widget.onChanged,

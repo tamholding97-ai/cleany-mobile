@@ -14,7 +14,8 @@ class BookingBurst extends StatefulWidget {
   State<BookingBurst> createState() => _BookingBurstState();
 }
 
-class _BookingBurstState extends State<BookingBurst> with SingleTickerProviderStateMixin {
+class _BookingBurstState extends State<BookingBurst>
+    with SingleTickerProviderStateMixin {
   static const _total = 1540.0; // the last spark: 120 + 7 × 30 + 1200 ms
   late final AnimationController _c;
 

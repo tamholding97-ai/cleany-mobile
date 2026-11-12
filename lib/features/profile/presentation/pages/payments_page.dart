@@ -12,6 +12,7 @@ import '../../../../core/widgets/icons.dart';
 import '../../../../core/widgets/media.dart';
 import '../../../../core/widgets/pills.dart';
 import '../../../../core/widgets/screen.dart';
+import '../../../../core/widgets/skeletons.dart';
 import '../../../../core/widgets/surfaces.dart';
 import '../../../catalog/presentation/providers/catalog_providers.dart';
 import '../../domain/entities/account_entities.dart';
@@ -38,9 +39,12 @@ class PaymentsPage extends ConsumerWidget {
     final l = context.l10n;
     final type = context.type;
     final fmt = context.fmt;
-    final payments = ref.watch(accountPaymentsProvider).value;
-    final bookings = ref.watch(accountBookingsProvider).value;
-    final catalog = ref.watch(catalogProvider).value;
+    final paymentsAsync = ref.watch(accountPaymentsProvider);
+    final bookingsAsync = ref.watch(accountBookingsProvider);
+    final catalogAsync = ref.watch(catalogProvider);
+    final payments = paymentsAsync.value;
+    final bookings = bookingsAsync.value;
+    final catalog = catalogAsync.value;
     final byId = {
       for (final b in bookings ?? const <AccountBooking>[]) b.id: b,
     };
@@ -50,6 +54,16 @@ class PaymentsPage extends ConsumerWidget {
         AppNavBar(title: l.paymentsReceipts, titleAlways: true),
         AppScroll(
           children: [
+            if (!ready &&
+                !paymentsAsync.hasError &&
+                !bookingsAsync.hasError &&
+                !catalogAsync.hasError)
+              const SkeletonArea(
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(kGutter, 8, kGutter, 0),
+                  child: SkeletonGroup(rows: 4, trail: true),
+                ),
+              ),
             if (ready)
               GapColumn(
                 gap: 8,

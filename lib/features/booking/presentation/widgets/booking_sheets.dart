@@ -23,6 +23,7 @@ import '../../domain/entities/booking_entities.dart';
 import '../../domain/kit/booking_kit.dart';
 import '../../domain/services/booking_engine.dart';
 import 'form_parts.dart';
+import 'visit_text.dart';
 
 class _GtkRow {
   const _GtkRow(this.icon, this.title, this.body);
@@ -55,7 +56,12 @@ List<_GtkRow> _goodToKnow(
       _GtkRow(
         AppIcon.spray,
         l.gtkMatT,
-        l.gtkMatB(fmt.money(BK.estimateRules['materials_per_hour'] as num)),
+        // The company's own price (the API's), else the form's.
+        l.gtkMatB(
+          fmt.money(
+            co.materialsRate ?? BK.estimateRules['materials_per_hour'] as num,
+          ),
+        ),
       ),
     ] else if (fam == 'facility')
       _GtkRow(AppIcon.buildings, l.gtkSurveyT, l.gtkSurveyB)
@@ -105,8 +111,6 @@ class GoodToKnowSheet extends StatelessWidget {
     final l = context.l10n;
     final type = context.type;
     final fmt = context.fmt;
-    final lang = context.lang;
-    final c = BK.cat(category);
     final co = catalog.companyById(providerId);
     final one = types.length == 1 ? BK.typeOf(types.first) : null;
     final rows = _goodToKnow(context, catalog, category, providerId);
@@ -136,11 +140,15 @@ class GoodToKnowSheet extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        one != null ? BK.L(one.type, lang) : BK.L(c, lang),
+                        one != null
+                            ? kitTypeName(context, catalog, types.first)
+                            : kitCatName(context, catalog, category),
                         style: type.h3.copyWith(height: 1.2),
                       ),
                       Text(
-                        one != null ? '${BK.L(c, lang)} · $by' : by,
+                        one != null
+                            ? '${kitCatName(context, catalog, category)} · $by'
+                            : by,
                         style: type.tiny.copyWith(color: CustomColors.ink3),
                       ),
                     ],
@@ -185,7 +193,10 @@ class GoodToKnowSheet extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(rows[i].title, style: type.rowTitle.size(14.5)),
+                              Text(
+                                rows[i].title,
+                                style: type.rowTitle.size(14.5),
+                              ),
                               RowSub(rows[i].body),
                             ],
                           ),

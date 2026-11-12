@@ -1007,7 +1007,7 @@ abstract class AppLocalizations {
   /// No description provided for @errPassword.
   ///
   /// In en, this message translates to:
-  /// **'Use at least 8 characters.'**
+  /// **'Use 8–72 characters with an uppercase letter, a lowercase letter, a number and a symbol.'**
   String get errPassword;
 
   /// No description provided for @errPasswordEmpty.
@@ -1325,7 +1325,7 @@ abstract class AppLocalizations {
   /// No description provided for @passwordHint.
   ///
   /// In en, this message translates to:
-  /// **'At least 8 characters.'**
+  /// **'8+ characters: upper and lower case, a number and a symbol.'**
   String get passwordHint;
 
   /// No description provided for @forgotPassword.
@@ -1403,7 +1403,7 @@ abstract class AppLocalizations {
   /// No description provided for @verifySub.
   ///
   /// In en, this message translates to:
-  /// **'Enter the 4-digit code we sent to {phone}.'**
+  /// **'Enter the 6-digit code we sent to {phone}.'**
   String verifySub(Object phone);
 
   /// No description provided for @verify.
@@ -8647,6 +8647,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Update now'**
   String get updateNow;
+
+  /// No description provided for @ctaUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Read more'**
+  String get ctaUrl;
+
+  /// No description provided for @tkConversation.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages'**
+  String get tkConversation;
+
+  /// No description provided for @tkFromCleany.
+  ///
+  /// In en, this message translates to:
+  /// **'Cleany'**
+  String get tkFromCleany;
+
+  /// No description provided for @tkFromYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get tkFromYou;
+
+  /// No description provided for @tkNoMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'No replies yet. Cleany\'s team will write to you here.'**
+  String get tkNoMessages;
+
+  /// No description provided for @tkReplyPh.
+  ///
+  /// In en, this message translates to:
+  /// **'Write to Cleany\'s team'**
+  String get tkReplyPh;
+
+  /// No description provided for @tkReplySend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get tkReplySend;
+
+  /// No description provided for @tkReplyReopens.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing again opens this request again.'**
+  String get tkReplyReopens;
+
+  /// No description provided for @tkNewReply.
+  ///
+  /// In en, this message translates to:
+  /// **'New reply'**
+  String get tkNewReply;
+
+  /// No description provided for @errPasswordSame.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a new password different from your current one.'**
+  String get errPasswordSame;
 }
 
 class _AppLocalizationsDelegate

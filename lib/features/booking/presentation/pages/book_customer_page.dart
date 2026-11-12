@@ -103,9 +103,8 @@ class _BookCustomerPageState extends ConsumerState<BookCustomerPage>
       if (_guest) {
         // Guests sign in first and come back here with everything kept.
         ref.read(pendingLinkProvider.notifier).keep(e.path);
-        GoRouter.of(
-          context,
-        ).pushReplacement('${AppRoutes.authGate}?reason=book');
+        GoRouter.of(context)
+            .pushReplacement('${AppRoutes.authGate}?reason=book');
         return;
       }
     });
@@ -260,4 +259,3 @@ class _BookCustomerPageState extends ConsumerState<BookCustomerPage>
     );
   }
 }
-

@@ -40,7 +40,7 @@ class _BookSchedulePageState extends ConsumerState<BookSchedulePage>
   Widget build(BuildContext context) {
     final data = ref.watch(bookingDataProvider);
     final d = ref.watch(bookingDraftProvider);
-    if (data == null) return const SizedBox.shrink();
+    if (data == null) return const FormShellSkeleton(n: 4);
     return ListenableBuilder(
       listenable: d,
       builder: (context, _) => _build(context, data, d),
@@ -86,6 +86,8 @@ class _BookSchedulePageState extends ConsumerState<BookSchedulePage>
         ? data.repo.windows(p, day, pid)
         : const <WindowInfo>[];
     final earliest = fam != 'facility' ? data.repo.earliest(p, pid) : null;
+    // The free times aren't in yet: they would all read as taken.
+    final pending = data.repo.availabilityPending(p, pid);
     if (window != null &&
         day != null &&
         wins.isNotEmpty &&
@@ -147,17 +149,20 @@ class _BookSchedulePageState extends ConsumerState<BookSchedulePage>
                 fl('date'),
                 sub: day != null ? fmt.monthYear(BK.dayNoon(day)) : null,
               ),
-              DayStrip(
-                days: days,
-                value: day,
-                now: now,
-                promo: cleaning,
-                onPick: (x) => d.patch((y) {
-                  final s = y['schedule'] as Map;
-                  s['date'] = x;
-                  if (s['alt_date'] == x) s['alt_date'] = null;
-                }),
-              ),
+              if (pending)
+                ScheduleSkeleton(windows: has('window'))
+              else
+                DayStrip(
+                  days: days,
+                  value: day,
+                  now: now,
+                  promo: cleaning,
+                  onPick: (x) => d.patch((y) {
+                    final s = y['schedule'] as Map;
+                    s['date'] = x;
+                    if (s['alt_date'] == x) s['alt_date'] = null;
+                  }),
+                ),
               if (cleaning)
                 Padding(
                   padding: const EdgeInsets.only(top: 4),
@@ -179,7 +184,7 @@ class _BookSchedulePageState extends ConsumerState<BookSchedulePage>
               ErrLine(E('date')),
             ],
           ),
-        if (has('window') && day != null)
+        if (has('window') && day != null && !pending)
           BfSection.stack(
             gap: 8,
             children: [

@@ -14,13 +14,16 @@ int _one(Object? v, List<int> list, int fallback) {
   return n != null && list.contains(n) ? n : fallback;
 }
 
-/// `normShopConfig`.
+/// `normShopConfig`. Reads the prototype's `home_banner` and the API's
+/// `homeBanner`.
 ShopConfig normalizeShopConfig(Map<String, dynamic>? c) => ShopConfig(
   enabled: c == null || c['enabled'] != false,
-  homeBanner: c == null || c['home_banner'] != false,
+  homeBanner:
+      c == null || (c['home_banner'] != false && c['homeBanner'] != false),
 );
 
-/// `normalizeConfig`: the dashboard's config made safe. Unknown or repeated
+/// `normalizeConfig`: the dashboard's config made safe (the prototype's
+/// snake_case, or `GET /app/config`'s camelCase with `key`). Unknown or repeated
 /// categories are dropped, missing ones follow in the form's order, and
 /// anything else outside its allowed values falls back to the default.
 DashboardConfig normalizeDashboardConfig(
@@ -33,19 +36,16 @@ DashboardConfig normalizeDashboardConfig(
   final raw = c?['categories'];
   if (raw is List) {
     for (final x in raw) {
-      if (x is! Map || !known.contains(x['k']) || seen.contains(x['k'])) {
-        continue;
-      }
-      seen.add(x['k'] as String);
-      cats.add(
-        CategorySetting(k: x['k'] as String, visible: x['visible'] != false),
-      );
+      final k = x is Map ? x['k'] ?? x['key'] : null;
+      if (k is! String || !known.contains(k) || seen.contains(k)) continue;
+      seen.add(k);
+      cats.add(CategorySetting(k: k, visible: x['visible'] != false));
     }
   }
   for (final k in knownCategories) {
     if (!seen.contains(k)) cats.add(CategorySetting(k: k, visible: true));
   }
-  final n = c?['next_available'];
+  final n = c?['next_available'] ?? c?['nextAvailable'];
   final next = n is Map ? n : const <String, dynamic>{};
   final shop = c?['shop'];
   return DashboardConfig(
@@ -54,8 +54,8 @@ DashboardConfig normalizeDashboardConfig(
       enabled: next['enabled'] != false,
       when: next['when'] == 'browse' ? 'browse' : 'open',
       who: next['who'] == 'all' ? 'all' : 'no_upcoming',
-      everyDays: _one(next['every_days'], _everyDays, 1),
-      aheadDays: _one(next['ahead_days'], _aheadDays, 3),
+      everyDays: _one(next['every_days'] ?? next['everyDays'], _everyDays, 1),
+      aheadDays: _one(next['ahead_days'] ?? next['aheadDays'], _aheadDays, 3),
     ),
     shop: normalizeShopConfig(shop is Map<String, dynamic> ? shop : null),
   );

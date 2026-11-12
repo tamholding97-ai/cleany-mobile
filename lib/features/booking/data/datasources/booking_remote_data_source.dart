@@ -78,11 +78,10 @@ class BookingRemoteDataSource {
     fromJson: _obj,
   );
 
-  Future<Json> _post(String path, [Json body = const {}]) =>
-      _dioClient.unwrap(
-        () => _dioClient.post(path, data: body),
-        fromJson: _obj,
-      );
+  Future<Json> _post(String path, [Json body = const {}]) => _dioClient.unwrap(
+    () => _dioClient.post(path, data: body),
+    fromJson: _obj,
+  );
 
   Future<Json> approveVisit(String id) =>
       _post(ApiEndpoints.bookingVisitApprove(id));
@@ -100,12 +99,51 @@ class BookingRemoteDataSource {
     {if (reason.isNotEmpty) 'reason': reason},
   );
 
-  Future<Json> reschedule(String id, {required String date, required String window}) =>
-      _post(ApiEndpoints.bookingReschedule(id), {'date': date, 'window': window});
+  Future<Json> reschedule(
+    String id, {
+    required String date,
+    required String window,
+  }) => _post(ApiEndpoints.bookingReschedule(id), {
+    'date': date,
+    'window': window,
+  });
 
-  Future<Json> cancelRequest(String id, {required String reason, String note = ''}) =>
-      _post(ApiEndpoints.bookingCancelRequest(id), {
-        'reason': reason,
-        if (note.isNotEmpty) 'note': note,
-      });
+  Future<Json> cancelRequest(
+    String id, {
+    required String reason,
+    String note = '',
+  }) => _post(ApiEndpoints.bookingCancelRequest(id), {
+    'reason': reason,
+    if (note.isNotEmpty) 'note': note,
+  });
+
+  /// Rate a completed visit: `{rating, tags, comment}`; answers `review`
+  /// and `can`.
+  Future<Json> review(
+    String id, {
+    required int rating,
+    List<String> tags = const [],
+    String comment = '',
+  }) => _post(ApiEndpoints.bookingReview(id), {
+    'rating': rating,
+    if (tags.isNotEmpty) 'tags': tags,
+    if (comment.trim().isNotEmpty) 'comment': comment.trim(),
+  });
+
+  /// The receipt (`number`, `lines`, `money`, `payments`); fails with
+  /// `NO_RECEIPT_YET` until the visit is completed or paid.
+  Future<Json> receipt(String id) => _dioClient.unwrap(
+    () => _dioClient.get(ApiEndpoints.bookingReceipt(id)),
+    fromJson: _obj,
+  );
+
+  /// A page of the customer's payments, newest first.
+  Future<Paged<Json>> payments({int page = 1, int pageSize = 50}) =>
+      _dioClient.unwrapPaged(
+        () => _dioClient.get(
+          ApiEndpoints.payments,
+          queryParameters: {'page': page, 'pageSize': pageSize},
+        ),
+        item: (json) => json,
+      );
 }

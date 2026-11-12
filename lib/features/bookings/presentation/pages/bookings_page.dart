@@ -20,6 +20,7 @@ import '../../../booking/presentation/providers/booking_providers.dart';
 import '../../../booking/presentation/widgets/form_parts.dart';
 import '../../../catalog/presentation/booking_start.dart';
 import '../widgets/booking_parts.dart';
+import '../widgets/bookings_skeletons.dart';
 import '../../../auth/presentation/viewmodels/current_user_viewmodel.dart';
 
 /// The Bookings tab: Upcoming, Active, Past.
@@ -47,7 +48,12 @@ class _BookingsPageState extends ConsumerState<BookingsPage> {
           if (!signedIn && known)
             _guest(context)
           else if (data == null || !known)
-            AppScroll(children: [LargeTitleFlush(l.tabBookings)])
+            AppScroll(
+              children: [
+                LargeTitleFlush(l.tabBookings),
+                const BookingsListSkeleton(),
+              ],
+            )
           else
             AppScroll(
               children: [
@@ -147,7 +153,18 @@ class _BookingsPageState extends ConsumerState<BookingsPage> {
       'active': [],
       'past': [],
     };
-    for (final b in data.repo.list()) {
+    final all = data.repo.list();
+    // Not read yet: a skeleton, not "no bookings".
+    if (!data.repo.loaded) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          LargeTitleFlush(l.tabBookings),
+          const BookingsListSkeleton(),
+        ],
+      );
+    }
+    for (final b in all) {
       by[data.repo.tabOf(b)]!.add(b);
     }
     by['upcoming']!.sort((a, b) => a.start.compareTo(b.start));

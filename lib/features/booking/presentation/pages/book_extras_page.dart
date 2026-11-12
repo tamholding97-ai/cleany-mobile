@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/providers/app_providers.dart';
+
 import 'package:image_picker/image_picker.dart';
 
 import '../../../../app/router/app_page.dart';
@@ -149,7 +150,8 @@ class _AttachPickerState extends State<AttachPicker> {
                       height: side,
                       child: _Item(
                         item: value[i],
-                        onRemove: () => widget.onChanged([...value]..removeAt(i)),
+                        onRemove: () =>
+                            widget.onChanged([...value]..removeAt(i)),
                       ),
                     ),
                   if (_busy)
@@ -219,7 +221,11 @@ class _AttachPickerState extends State<AttachPicker> {
 }
 
 class _PickBtn extends StatelessWidget {
-  const _PickBtn({required this.icon, required this.label, required this.onTap});
+  const _PickBtn({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
 
   final AppIcon icon;
   final String label;
@@ -439,9 +445,7 @@ class _BookExtrasPageState extends ConsumerState<BookExtrasPage>
                     DuoCard(
                       on: BK.get(p, 'equipment') == o['k'],
                       onTap: () => d.setP('equipment', o['k']),
-                      icon: o['k'] == 'cleany'
-                          ? AppIcon.toolbox
-                          : AppIcon.home,
+                      icon: o['k'] == 'cleany' ? AppIcon.toolbox : AppIcon.home,
                       title: BK.L(o, lang),
                     ),
                 ],
@@ -464,7 +468,14 @@ class _BookExtrasPageState extends ConsumerState<BookExtrasPage>
                       title: BK.L(o, lang),
                       sub: o['k'] == 'cleany'
                           ? BK.fill(BK.L(o, lang, 'sub'), {
-                              'rate': BK.estimateRules['materials_per_hour'],
+                              // The company's own price (the API's).
+                              'rate':
+                                  ref
+                                      .watch(bookingDataProvider)
+                                      ?.catalog
+                                      .companyById(d.providerId)
+                                      .materialsRate ??
+                                  BK.estimateRules['materials_per_hour'],
                             })
                           : null,
                     ),

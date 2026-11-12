@@ -14,22 +14,33 @@ import '../../../../core/widgets/fields.dart';
 import '../../../../core/widgets/icons.dart';
 import '../../../../core/widgets/pills.dart';
 import '../../../../core/widgets/screen.dart';
+import '../../../../core/widgets/skeletons.dart';
 import '../../domain/entities/shop_entities.dart';
+import '../providers/shop_providers.dart';
 import '../viewmodels/shop_store.dart';
 import '../widgets/product_art.dart';
 import '../widgets/shop_parts.dart';
+import '../widgets/shop_skeletons.dart';
 import '../widgets/shop_text.dart';
 
 /// `ProductPage`.
-class ProductPage extends StatelessWidget {
+class ProductPage extends ConsumerWidget {
   const ProductPage({super.key, required this.id});
 
   final String id;
 
   @override
-  Widget build(BuildContext context) => ShopGate(
+  Widget build(BuildContext context, WidgetRef ref) => ShopGate(
+    skeleton: ShopSkeletons.product,
     builder: (context, data) {
-      final p = data.catalog.productOf(id);
+      final listed = data.catalog.productOf(id);
+      // The catalogue's rows have no description: the product's own read
+      // (`GET /shop/products/{id}`) brings it.
+      final read = ref.watch(shopProductProvider(id));
+      final full = read.value;
+      final p = listed == null || full == null
+          ? listed
+          : listed.copyWith(desc: full.desc, how: full.how);
       if (p == null) {
         final l = context.l10n;
         return ShopNotFound(
@@ -38,16 +49,27 @@ class ProductPage extends StatelessWidget {
           body: l.spClosedB,
         );
       }
-      return _Product(data: data, product: p);
+      return _Product(
+        data: data,
+        product: p,
+        reading: full == null && read.isLoading,
+      );
     },
   );
 }
 
 class _Product extends ConsumerStatefulWidget {
-  const _Product({required this.data, required this.product});
+  const _Product({
+    required this.data,
+    required this.product,
+    this.reading = false,
+  });
 
   final ShopData data;
   final ShopProduct product;
+
+  /// The description is still on its way (`GET /shop/products/{id}`).
+  final bool reading;
 
   @override
   ConsumerState<_Product> createState() => _ProductState();
@@ -117,7 +139,11 @@ class _ProductState extends ConsumerState<_Product> {
                             height: artH,
                             cy: 0.66,
                             padding: EdgeInsets.fromLTRB(24, sat + 54, 24, 30),
-                            child: ProductArt(art: p.art, scale: 1.06),
+                            child: ProductArt(
+                              art: p.art,
+                              photo: p.photo,
+                              scale: 1.06,
+                            ),
                           ),
                         ),
                       ),
@@ -169,17 +195,30 @@ class _ProductState extends ConsumerState<_Product> {
                                 _StockPill(p: p, firstSlot: first),
                               ],
                             ),
-                            Gaps.y14,
-                            Text(
-                              fmt.l(p.desc),
-                              style: type.bodyFont(
-                                size: 15,
-                                height: 1.5,
-                                color: CustomColors.ink2,
+                            if (widget.reading) ...[
+                              Gaps.y14,
+                              const SkeletonArea(
+                                child: SkeletonLines(
+                                  lines: 3,
+                                  height: 13,
+                                  gap: 9,
+                                ),
                               ),
-                            ),
-                            Gaps.y14,
-                            _HowTo(text: fmt.l(p.how)),
+                            ] else if (fmt.l(p.desc).isNotEmpty) ...[
+                              Gaps.y14,
+                              Text(
+                                fmt.l(p.desc),
+                                style: type.bodyFont(
+                                  size: 15,
+                                  height: 1.5,
+                                  color: CustomColors.ink2,
+                                ),
+                              ),
+                            ],
+                            if (fmt.l(p.how).isNotEmpty) ...[
+                              Gaps.y14,
+                              _HowTo(text: fmt.l(p.how)),
+                            ],
                             if (!out)
                               Padding(
                                 padding: const EdgeInsets.only(top: 16),
@@ -255,22 +294,25 @@ class _Meta extends StatelessWidget {
     return Row(
       children: [
         Text(context.fmt.l(p.size), style: style),
-        Gaps.x8,
-        Text('·', style: style),
-        Gaps.x8,
-        const Ic(AppIcon.star, size: 14, color: CustomColors.gold),
-        const SizedBox(width: 3),
-        Text(
-          p.rating.toStringAsFixed(1),
-          style: type.bodyFont(
-            size: 13.5,
-            weight: 600,
-            height: type.baseHeight,
-            color: CustomColors.ink,
+        // No rating yet (the API has no product reviews): the size alone.
+        if (p.reviews > 0) ...[
+          Gaps.x8,
+          Text('·', style: style),
+          Gaps.x8,
+          const Ic(AppIcon.star, size: 14, color: CustomColors.gold),
+          const SizedBox(width: 3),
+          Text(
+            p.rating.toStringAsFixed(1),
+            style: type.bodyFont(
+              size: 13.5,
+              weight: 600,
+              height: type.baseHeight,
+              color: CustomColors.ink,
+            ),
           ),
-        ),
-        Gaps.x8,
-        Text('(${p.reviews})', style: style),
+          Gaps.x8,
+          Text('(${p.reviews})', style: style),
+        ],
       ],
     );
   }

@@ -91,8 +91,7 @@ int dowOf(String day) => _parts(at(day, 12 * 60)).dow;
 
 String addDaysTo(String day, int n) => dayOf(at(day, 12 * 60) + n * kDay);
 
-int diffDays(String a, String b) =>
-    ((at(a, 720) - at(b, 720)) / kDay).round();
+int diffDays(String a, String b) => ((at(a, 720) - at(b, 720)) / kDay).round();
 
 int hm(String s) {
   final b = s.split(':').map(int.parse).toList();
@@ -305,8 +304,7 @@ List<VisitSlot> slotsFor(BookingDb db, VisitArgs a, String day, int now) {
       company.id != a.providerId ||
       !a.lines.every(
         (l) =>
-            company.services.containsKey(l.serviceId) ||
-            isTechSvc(l.serviceId),
+            company.services.containsKey(l.serviceId) || isTechSvc(l.serviceId),
       )) {
     return const [];
   }
@@ -314,11 +312,7 @@ List<VisitSlot> slotsFor(BookingDb db, VisitArgs a, String day, int now) {
   final ids = [for (final l in a.lines) l.serviceId];
   final team = hasTeamFor(db, a.providerId, ids);
   final out = <VisitSlot>[];
-  for (
-    var m = sh[0];
-    m + hours * 60 <= sh[1];
-    m += BookingConfig.slotStepMin
-  ) {
+  for (var m = sh[0]; m + hours * 60 <= sh[1]; m += BookingConfig.slotStepMin) {
     final start = at(day, m);
     final end = start + (hours * kHour).round();
     String? reason;
@@ -342,7 +336,12 @@ List<VisitSlot> slotsFor(BookingDb db, VisitArgs a, String day, int now) {
       if (free < a.cleaners) reason = 'full';
     }
     out.add(
-      VisitSlot(start: start, end: end, reason: reason, promo: promoFor(day, m)),
+      VisitSlot(
+        start: start,
+        end: end,
+        reason: reason,
+        promo: promoFor(day, m),
+      ),
     );
   }
   return out;
@@ -424,11 +423,7 @@ EarliestWindowInfo? earliestWindow(
 /// A technical visit is planned for 2 hours until the quotation sets it.
 const techVisitHours = 2;
 
-List<BookingLine> formLines(
-  BookingDb db,
-  BookingPayload p,
-  String providerId,
-) {
+List<BookingLine> formLines(BookingDb db, BookingPayload p, String providerId) {
   final types = BK.typesIn(p);
   final fam = BK.family(BK.get(p, 'category'));
   if (fam == 'cleaning') {
@@ -454,11 +449,7 @@ List<BookingLine> formLines(
   final each = (techVisitHours / n).round().clamp(1, techVisitHours);
   return [
     for (final k in types)
-      BookingLine(
-        serviceId: kitSvcOf(k),
-        kitType: k,
-        hours: each.toDouble(),
-      ),
+      BookingLine(serviceId: kitSvcOf(k), kitType: k, hours: each.toDouble()),
   ];
 }
 
@@ -650,9 +641,12 @@ const _quoteBase = <String, num>{
       for (var i = 0; i < types.length; i++)
         QuoteLine(
           k: types[i],
-          amount: (base * (i == 0 ? 1 : 0.6) * (i == 0 ? (units < 4 ? units : 4) : 1))
-              .round()
-              .toDouble(),
+          amount:
+              (base *
+                      (i == 0 ? 1 : 0.6) *
+                      (i == 0 ? (units < 4 ? units : 4) : 1))
+                  .round()
+                  .toDouble(),
         ),
     ];
   }

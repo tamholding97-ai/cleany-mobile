@@ -17,6 +17,7 @@ import '../../../booking/domain/kit/booking_areas.dart';
 import '../../../booking/presentation/providers/booking_providers.dart';
 import '../../../booking/presentation/widgets/visit_text.dart';
 import '../widgets/booking_parts.dart';
+import '../widgets/bookings_skeletons.dart';
 
 /// `/receipts/:id`; the id is the payment's.
 class ReceiptPage extends ConsumerWidget {
@@ -30,7 +31,12 @@ class ReceiptPage extends ConsumerWidget {
     final p = data?.repo.paymentById(id);
     final b = p == null ? null : data!.repo.bookingOfPayment(p);
     final l = context.l10n;
-    if (data == null || p == null || b == null) {
+    if (data == null || (p == null && !data.repo.loaded)) {
+      // `list()` starts the first read, payments come with it.
+      data?.repo.list();
+      return BookingDetailSkeleton(title: l.receipt);
+    }
+    if (p == null || b == null) {
       return Screen(
         children: [
           const AppNavBar(),
@@ -135,8 +141,7 @@ class ReceiptPage extends ConsumerWidget {
                                 children: [
                                   KV(
                                     k: l.date,
-                                    v:
-                                        '${fmt.dateYear(paidAt)} · ${fmt.time(paidAt)}',
+                                    v: '${fmt.dateYear(paidAt)} · ${fmt.time(paidAt)}',
                                   ),
                                   KV(k: l.bookingRef, child: monoV(b.ref)),
                                   KV(

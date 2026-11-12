@@ -24,6 +24,8 @@ import 'booking_providers.dart';
 
 Bilingual _lineName(Catalog c, BookingLine l) {
   if (l.kitType != null) {
+    final api = c.typeName(l.kitType);
+    if (api != null) return api;
     final t = BK.typeOf(l.kitType)?.type;
     return Bilingual(BK.L(t, 'en'), BK.L(t, 'ar'));
   }
@@ -42,7 +44,7 @@ Bilingual _lineName(Catalog c, BookingLine l) {
   if (b.category == null) {
     return (img: base?.img, pos: base?.pos, icon: base?.icon, tint: null);
   }
-  final look = catLook[b.category];
+  final look = c.lookOf(b.category);
   return (
     img: look?.img,
     pos: look?.pos ?? base?.pos,

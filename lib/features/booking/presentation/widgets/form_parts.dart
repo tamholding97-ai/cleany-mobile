@@ -17,9 +17,11 @@ import '../../../../core/widgets/media.dart';
 import '../../../../core/widgets/pills.dart';
 import '../../../../core/widgets/press_scale.dart';
 import '../../../../core/widgets/screen.dart';
+import '../../../../core/widgets/skeletons.dart';
 import '../../../../core/widgets/surfaces.dart';
 import '../../../../core/widgets/toast.dart';
 import '../../../catalog/domain/entities/catalog.dart';
+import '../../../catalog/presentation/providers/catalog_providers.dart';
 import '../../domain/kit/booking_kit.dart';
 import '../providers/booking_providers.dart';
 
@@ -51,7 +53,9 @@ String familyOf(BookingPayload p) => BK.family(BK.get(p, 'category'));
     return e == null ? null : (day: e.day, window: e.window);
   }
   final date = BK.get(p, 'date') as String?;
-  return date == null ? null : (day: date, window: BK.get(p, 'window') as String?);
+  return date == null
+      ? null
+      : (day: date, window: BK.get(p, 'window') as String?);
 }
 
 /// `.field-err`, and where a failed step scrolls to.
@@ -110,8 +114,7 @@ mixin StepChecks<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   }
 
   /// The worded error for a field, or null.
-  String? E(String k) =>
-      errs[k] == null ? null : context.t('bf_e_${errs[k]}');
+  String? E(String k) => errs[k] == null ? null : context.t('bf_e_${errs[k]}');
 }
 
 /// `.bf-prog`: six bars; the current one has a moving sheen.
@@ -127,7 +130,9 @@ class FormProgress extends StatelessWidget {
       children: [
         for (var i = 0; i < bfSteps.length; i++) ...[
           if (i > 0) const SizedBox(width: 5),
-          Expanded(child: _ProgBar(on: i < n, cur: i == n - 1)),
+          Expanded(
+            child: _ProgBar(on: i < n, cur: i == n - 1),
+          ),
         ],
       ],
     ),
@@ -271,7 +276,11 @@ class BarPrice extends StatelessWidget {
 
 /// The last step's bar: the total over a full-width button.
 class _StackBar extends StatelessWidget {
-  const _StackBar({required this.data, required this.draft, required this.button});
+  const _StackBar({
+    required this.data,
+    required this.draft,
+    required this.button,
+  });
 
   final BookingData data;
   final BookingDraft draft;
@@ -337,6 +346,65 @@ class _StackBar extends StatelessWidget {
   }
 }
 
+/// Step [n] of the form while the catalogue and the bookings load: the
+/// frame, the progress and the step's name as they will be, the fields
+/// as placeholders.
+class FormShellSkeleton extends StatelessWidget {
+  const FormShellSkeleton({super.key, required this.n});
+
+  final int n;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final type = context.type;
+    final step = BK.steps[n - 1];
+    return Screen(
+      children: [
+        AppNavBar(title: l.bfTitle, sub: l.bfStep(n), titleAlways: true),
+        AppScroll(
+          children: [
+            Pad(
+              child: Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    FormProgress(n: n),
+                    Gaps.y18,
+                    Text(BK.L(step, context.lang), style: type.h1.size(26)),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 22),
+            const SkeletonArea(
+              child: Pad(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Skeleton(width: 120, height: 12, radius: 6),
+                    Gaps.y10,
+                    SkeletonCard(leading: 40, lines: 2, radius: 18),
+                    Gaps.y8,
+                    SkeletonCard(leading: 40, lines: 2, radius: 18),
+                    Gaps.y24,
+                    Skeleton(width: 150, height: 12, radius: 6),
+                    Gaps.y10,
+                    Skeleton(height: 54, radius: Radii.md),
+                    Gaps.y16,
+                    Skeleton(height: 54, radius: Radii.md),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
 /// `FormShell`: the frame of every step.
 class FormShell extends ConsumerWidget {
   const FormShell({
@@ -362,7 +430,7 @@ class FormShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final data = ref.watch(bookingDataProvider);
     final draft = ref.watch(bookingDraftProvider);
-    if (data == null) return Screen(children: const []);
+    if (data == null) return FormShellSkeleton(n: n);
     final l = context.l10n;
     final type = context.type;
     final co = data.catalog.companyById(draft.providerId);
@@ -478,7 +546,12 @@ class FormShell extends ConsumerWidget {
 
 /// `.bf-body > section`: fades up as a step opens.
 class BfSection extends StatelessWidget {
-  const BfSection({super.key, required this.child, this.gap = 0, this.children});
+  const BfSection({
+    super.key,
+    required this.child,
+    this.gap = 0,
+    this.children,
+  });
 
   final Widget? child;
   final double gap;
@@ -962,8 +1035,7 @@ class DuoCard extends StatelessWidget {
                     padding: const EdgeInsetsDirectional.only(end: 4),
                     child: Text(title, style: type.rowTitle.size(14.5)),
                   ),
-                  if (sub != null)
-                    Text(sub!, style: type.rowSub.size(12.5)),
+                  if (sub != null) Text(sub!, style: type.rowSub.size(12.5)),
                 ],
               ),
               PositionedDirectional(
@@ -1151,7 +1223,9 @@ class PickerInput extends StatelessWidget {
         height: 54,
         color: CustomColors.card,
         radius: const BorderRadius.all(Radius.circular(15)),
-        shadows: [CssShadow.line(error ? CustomColors.err : CustomColors.line2)],
+        shadows: [
+          CssShadow.line(error ? CustomColors.err : CustomColors.line2),
+        ],
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Row(
           children: [
@@ -1316,7 +1390,7 @@ class CatPicture extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final look = catLook[category];
+    final look = catLookOf(context, category);
     if (look?.img != null) {
       return Photo(
         src: look!.img!,

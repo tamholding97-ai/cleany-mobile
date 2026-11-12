@@ -9,6 +9,7 @@ import '../../../../core/widgets/icons.dart';
 import '../../../../core/widgets/media.dart';
 import '../../../../core/widgets/screen.dart';
 import '../widgets/shop_parts.dart';
+import '../widgets/shop_skeletons.dart';
 
 /// `ShopOrders`: My orders.
 class ShopOrdersPage extends StatelessWidget {
@@ -16,6 +17,7 @@ class ShopOrdersPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ShopGate(
+    skeleton: (context) => ShopSkeletons.list(context, context.l10n.spMyOrders),
     builder: (context, data) {
       final l = context.l10n;
       final list = data.orders;

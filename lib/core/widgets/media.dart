@@ -8,11 +8,17 @@ import 'app_image.dart';
 import 'icons.dart';
 
 /// `object-position: 52% 30%` as an [Alignment].
+/// One the API sends that can't be read is the centre.
 Alignment photoPos(String? pos) {
   if (pos == null) return Alignment.center;
-  final parts = pos.split(RegExp(r'\s+'));
-  double a(int i) =>
-      (double.parse(parts[i].replaceAll('%', '')) / 100 - 0.5) * 2;
+  final parts = pos.trim().split(RegExp(r'\s+'));
+  double a(int i) {
+    final v = i < parts.length
+        ? double.tryParse(parts[i].replaceAll('%', ''))
+        : null;
+    return v == null ? 0 : ((v / 100 - 0.5) * 2).clamp(-1.0, 1.0);
+  }
+
   return Alignment(a(0), a(1));
 }
 
@@ -48,7 +54,12 @@ class Photo extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         src.startsWith('http')
-            ? AppImage(src, width: width, height: height)
+            ? AppImage(
+                src,
+                width: width,
+                height: height,
+                alignment: photoPos(pos),
+              )
             : Image.asset(
                 _path,
                 fit: BoxFit.cover,
@@ -288,10 +299,15 @@ class CoMark extends StatelessWidget {
     required this.color2,
     this.size = 44,
     this.radius,
+    this.logo,
   });
 
   /// `.co-row-mark`'s own corner; default 30% of [size].
   final BorderRadius? radius;
+
+  /// The company's logo URL from the API, drawn over the mark (which
+  /// stays while it loads, and when there is none).
+  final String? logo;
 
   /// The prototype's `p.mark`: `cleany`, or a brand glyph name.
   final String mark;
@@ -315,6 +331,13 @@ class CoMark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cleany = mark == 'cleany';
+    final glyph = cleany
+        ? Sparkle(size: (size * 0.52).roundToDouble())
+        : Ic(
+            _markIcon[mark] ?? AppIcon.store,
+            size: (size * 0.5).roundToDouble(),
+            color: CustomColors.white,
+          );
     return CssBox(
       width: size,
       height: size,
@@ -337,12 +360,15 @@ class CoMark extends StatelessWidget {
         ),
       ],
       alignment: Alignment.center,
-      child: cleany
-          ? Sparkle(size: (size * 0.52).roundToDouble())
-          : Ic(
-              _markIcon[mark] ?? AppIcon.store,
-              size: (size * 0.5).roundToDouble(),
-              color: CustomColors.white,
+      clip: logo != null,
+      child: logo == null
+          ? glyph
+          : AppImage(
+              logo!,
+              width: size,
+              height: size,
+              placeholderBuilder: (_) => Center(child: glyph),
+              errorBuilder: (_, _) => Center(child: glyph),
             ),
     );
   }
@@ -482,12 +508,21 @@ class Progress extends StatelessWidget {
   }
 }
 
-/// `.skeleton`: a shimmering placeholder.
+/// `.skeleton`: a shimmering placeholder. Every one on screen shimmers in
+/// step (they share one clock); with reduced motion
+/// (`MediaQuery.disableAnimations`) it stays still. The building blocks
+/// shaped like the content are in `skeletons.dart`.
 class Skeleton extends StatefulWidget {
   const Skeleton({super.key, this.width, this.height, this.radius = 10});
 
   final double? width, height;
   final double radius;
+
+  /// One cycle of the sweep: `animation: shimmer 1.4s linear infinite`.
+  static const period = Duration(milliseconds: 1400);
+
+  /// The shared clock: a skeleton built later starts mid-sweep, in step.
+  static final _clock = Stopwatch()..start();
 
   @override
   State<Skeleton> createState() => _SkeletonState();
@@ -495,10 +530,20 @@ class Skeleton extends StatefulWidget {
 
 class _SkeletonState extends State<Skeleton>
     with SingleTickerProviderStateMixin {
-  late final _c = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1400),
-  )..repeat();
+  late final _c = AnimationController(vsync: this, duration: Skeleton.period);
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (still) {
+      _c.stop();
+    } else if (!_c.isAnimating) {
+      final ms = Skeleton.period.inMilliseconds;
+      _c.value = (Skeleton._clock.elapsedMilliseconds % ms) / ms;
+      _c.repeat();
+    }
+  }
 
   @override
   void dispose() {
@@ -509,19 +554,24 @@ class _SkeletonState extends State<Skeleton>
   @override
   Widget build(BuildContext context) {
     final r = BorderRadius.circular(widget.radius);
-    return SizedBox(
-      width: widget.width,
-      height: widget.height,
-      child: ClipRRect(
-        borderRadius: r,
-        child: RepaintBoundary(
-          child: AnimatedBuilder(
-            animation: _c,
-            builder: (context, _) => CustomPaint(
-              size: Size.infinite,
-              painter: _ShimmerPainter(_c.value),
-            ),
-          ),
+    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    return ExcludeSemantics(
+      child: SizedBox(
+        width: widget.width,
+        height: widget.height,
+        child: ClipRRect(
+          borderRadius: r,
+          child: still
+              ? const ColoredBox(color: CustomColors.paper2)
+              : RepaintBoundary(
+                  child: AnimatedBuilder(
+                    animation: _c,
+                    builder: (context, _) => CustomPaint(
+                      size: Size.infinite,
+                      painter: _ShimmerPainter(_c.value),
+                    ),
+                  ),
+                ),
         ),
       ),
     );

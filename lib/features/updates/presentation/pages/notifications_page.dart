@@ -11,11 +11,13 @@ import '../../../../core/theme/css_paint.dart';
 import '../../../../core/theme/custom_colors.dart';
 import '../../../../core/theme/design_tokens.dart';
 import '../../../../core/utils/i18n.dart';
+import '../../../../core/utils/safe_launch.dart';
 import '../../../../core/widgets/buttons.dart';
 import '../../../../core/widgets/icons.dart';
 import '../../../../core/widgets/media.dart';
 import '../../../../core/widgets/pills.dart';
 import '../../../../core/widgets/screen.dart';
+import '../../../../core/widgets/skeletons.dart';
 import '../../../../core/widgets/surfaces.dart';
 import '../../../catalog/domain/entities/catalog.dart';
 import '../../../catalog/presentation/booking_start.dart';
@@ -78,9 +80,34 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final signedIn = ref.watch(authSessionProvider).value ?? false;
-    final state = ref.watch(inboxStoreProvider).value;
-    if (state == null) return const Screen(children: [AppNavBar()]);
-    // No feed (the API has none yet): the notifications on their own.
+    final inbox = ref.watch(inboxStoreProvider);
+    final state = inbox.value;
+    if (state == null) {
+      if (!inbox.isLoading) return const Screen(children: [AppNavBar()]);
+      return PageSkeleton(
+        title: l.notificationsT,
+        sub: false,
+        children: const [
+          Padding(
+            padding: EdgeInsets.only(top: 14),
+            child: SkeletonChips(widths: [52, 96, 80, 88]),
+          ),
+          Padding(
+            padding: EdgeInsets.fromLTRB(kGutter, 22, kGutter, 8),
+            child: Skeleton(width: 70, height: 11, radius: 6),
+          ),
+          SkeletonList(
+            count: 5,
+            gap: 8,
+            item: SkeletonCard(
+              leading: 40,
+              padding: EdgeInsets.fromLTRB(17, 15, 15, 15),
+            ),
+          ),
+        ],
+      );
+    }
+    // No feed (none showing now): the notifications on their own.
     final tab = !state.hasFeed
         ? 'notifs'
         : _tab ??=
@@ -479,10 +506,33 @@ class _UpdatesFeedState extends ConsumerState<_UpdatesFeed> {
       case 'company':
         context.pushTo(AppRoutes.companyOf(item.ctaId!));
       case 'category':
-        context.pushTo(AppRoutes.categoryOf(item.ctaId!));
+        // The API links a form category (`deep_cleaning`); the sample a
+        // group of them.
+        final id = item.ctaId!;
+        final kit = ref.read(catalogProvider).value?.kitCat(id) != null;
+        context.pushTo(
+          kit ? AppRoutes.kitCategoryOf(id) : AppRoutes.categoryOf(id),
+        );
+      case 'url':
+        unawaited(safeLaunch(item.ctaId!));
+      case 'none':
+        break;
       default:
         startBooking(context);
     }
+  }
+
+  /// An item with no photo that opens a category: the category's photo
+  /// from the API (never the app's own pictures).
+  static ({String img, String? pos})? _linkPhoto(
+    Catalog? catalog,
+    FeedItem item,
+  ) {
+    if (item.img != null || item.ctaKind != 'category') return null;
+    final look = catalog?.kitCat(item.ctaId ?? '')?.look;
+    final img = look?.img;
+    if (img == null || !img.startsWith('http')) return null;
+    return (img: img, pos: look!.pos);
   }
 
   @override
@@ -522,10 +572,11 @@ class _UpdatesFeedState extends ConsumerState<_UpdatesFeed> {
                   child: FeedCard(
                     item: items[i].item,
                     at: items[i].at,
-                    isNew: items[i].at.isAfter(_seenAt),
+                    isNew: items[i].item.isNew ?? items[i].at.isAfter(_seenAt),
                     company: items[i].item.providerId == null || catalog == null
                         ? null
                         : catalog.companyById(items[i].item.providerId!),
+                    linkPhoto: _linkPhoto(catalog, items[i].item),
                     onOpen: () => _run(items[i].item),
                   ),
                 ),

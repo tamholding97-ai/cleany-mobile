@@ -31,12 +31,15 @@ class QuoteService {
   const QuoteService({
     required this.id,
     this.img,
+    this.pos,
     required this.icon,
     required this.name,
   });
 
   final String id, icon;
-  final String? img;
+
+  /// A prototype image name or the API's photo URL, and its focus.
+  final String? img, pos;
   final Bilingual name;
 }
 
@@ -97,6 +100,10 @@ class Company {
     this.offeredTypes,
     this.typeRates,
     this.website = '',
+    this.logo,
+    this.materialsRate,
+    this.hoursLabel = '',
+    this.areas = const [],
   });
 
   final String id, mark;
@@ -124,6 +131,18 @@ class Company {
   /// types priced by the hour). Null in the sample.
   final Map<String, int>? typeRates;
   final String website;
+
+  /// From the API: the company's logo URL, shown in place of its mark.
+  final String? logo;
+
+  /// From the API: the company's price for cleaning materials per
+  /// worker-hour; null for the catalogue's own rate.
+  final int? materialsRate;
+
+  /// From the API: its working days and hours (`Saturday to Thursday ·
+  /// 08:00–20:00`) and the areas it serves; empty when it has none.
+  final String hoursLabel;
+  final List<String> areas;
 
   bool get hasCover => coverImg != null;
 

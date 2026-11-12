@@ -5,6 +5,7 @@ import '../../../../core/theme/css_paint.dart';
 import '../../../../core/theme/custom_colors.dart';
 import '../../../../core/theme/design_tokens.dart';
 import '../../../../core/utils/i18n.dart';
+import '../../../../core/widgets/app_image.dart';
 import '../../../../core/widgets/icons.dart';
 import '../../../../core/widgets/media.dart';
 import '../../../../core/widgets/press_scale.dart';
@@ -31,6 +32,16 @@ CoMark coMarkOf(Company p, double size, {BorderRadius? radius}) => CoMark(
   color2: Color(p.color2),
   size: size,
   radius: radius,
+  logo: p.logo,
+);
+
+/// A company's cover picture: the API's photo URL, or a prototype image
+/// name (`co-cleany`).
+Widget coCoverImage(Company p) => AppImage(
+  p.coverImg!.startsWith('http')
+      ? p.coverImg!
+      : 'assets/images/${p.coverImg}.webp',
+  alignment: photoPos(p.coverPos),
 );
 
 /// A company's cover. `.co-photo` when it has one; otherwise its colours,
@@ -45,14 +56,7 @@ class CoCover extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => company.hasCover
-      ? Positioned.fill(
-          child: Image.asset(
-            'assets/images/${company.coverImg}.webp',
-            fit: BoxFit.cover,
-            alignment: photoPos(company.coverPos),
-            gaplessPlayback: true,
-          ),
-        )
+      ? Positioned.fill(child: coCoverImage(company))
       : Positioned.fill(
           child: Stack(fit: StackFit.expand, children: [const CoTex(), glyph]),
         );

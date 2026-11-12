@@ -20,6 +20,7 @@ import '../providers/shop_providers.dart';
 import '../viewmodels/shop_store.dart';
 import '../widgets/product_art.dart';
 import '../widgets/shop_parts.dart';
+import '../widgets/shop_skeletons.dart';
 import '../widgets/shop_text.dart';
 
 /// `ShopHome`: the Shop tab.
@@ -90,6 +91,7 @@ class _ShopHomePageState extends ConsumerState<ShopHomePage> {
       );
     }
     return ShopGate(
+      skeleton: ShopSkeletons.home,
       nav: false,
       builder: (context, data) => _ShopHome(data: data),
     );

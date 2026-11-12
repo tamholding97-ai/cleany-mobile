@@ -181,14 +181,14 @@ void main() {
           .createAccount(
             name: 'Sara Ali',
             email: 'sara@example.com',
-            password: 'longenough',
+            password: 'Longenough1!',
             phone: '6611 2233',
           );
       await _settle(tester);
       await created;
 
       await _type(tester, 0, 'sara@example.com');
-      await _type(tester, 1, 'longenough');
+      await _type(tester, 1, 'Longenough1!');
       await tester.tap(_button(l.signIn));
       await _settle(tester);
       expect(find.text(l.verifySub('sara@example.com')), findsOneWidget);
@@ -208,17 +208,32 @@ void main() {
       expect(find.text(l.errPassword), findsOneWidget);
     });
 
-    testWidgets('the code goes to the mobile', (tester) async {
-      final c = await _open(tester, AppRoutes.signUp);
+    testWidgets('a weak password is refused before anything is sent', (
+      tester,
+    ) async {
+      await _open(tester, AppRoutes.signUp);
       await _type(tester, 0, 'Sara Ali');
       await _type(tester, 1, '6611 2233');
       await _type(tester, 2, 'sara@example.com');
       await _type(tester, 3, 'longenough');
       await tester.tap(_button(l.createAccount));
       await _settle(tester);
+      expect(find.text(l.errPassword), findsOneWidget);
+      expect(find.text(l.errName), findsNothing);
+      expect(find.text(l.verifySub('+974 6611 2233')), findsNothing);
+    });
+
+    testWidgets('the code goes to the mobile', (tester) async {
+      final c = await _open(tester, AppRoutes.signUp);
+      await _type(tester, 0, 'Sara Ali');
+      await _type(tester, 1, '6611 2233');
+      await _type(tester, 2, 'sara@example.com');
+      await _type(tester, 3, 'Longenough1!');
+      await tester.tap(_button(l.createAccount));
+      await _settle(tester);
       expect(find.text(l.verifySub('+974 6611 2233')), findsOneWidget);
 
-      await _type(tester, 0, '2580');
+      await _type(tester, 0, '258025');
       await _settle(tester);
       expect(_signedIn(c), isTrue);
     });
@@ -232,7 +247,7 @@ void main() {
 
     testWidgets('a wrong code clears and can be retried', (tester) async {
       final c = await _open(tester, path('5512 3456', 'login'));
-      await _type(tester, 0, '1111');
+      await _type(tester, 0, '111111');
       await _settle(tester);
       expect(find.text(l.errBadCode), findsOneWidget);
       expect(
@@ -241,7 +256,7 @@ void main() {
       );
       expect(_signedIn(c), isFalse);
 
-      await _type(tester, 0, '2580');
+      await _type(tester, 0, '258025');
       await _settle(tester);
       expect(_signedIn(c), isTrue);
     });
@@ -249,7 +264,7 @@ void main() {
     testWidgets('an email identifier gets email wording', (tester) async {
       await _open(tester, path('noor@example.com', 'login'));
       expect(find.text(l.verifyEmailT), findsOneWidget);
-      await _type(tester, 0, '1111');
+      await _type(tester, 0, '111111');
       await _settle(tester);
       expect(find.text(l.errBadCodeEmail), findsOneWidget);
     });
@@ -283,15 +298,15 @@ void main() {
       await _settle(tester);
       expect(find.text(l.resetSub2('+974 5512 3456')), findsOneWidget);
 
-      await _type(tester, 0, '1234');
-      await _type(tester, 1, 'newpassword');
+      await _type(tester, 0, '123456');
+      await _type(tester, 1, 'Newpassword1!');
       await tester.pump();
       await tester.tap(_button(l.updatePassword));
       await _settle(tester);
       expect(find.text(l.errBadCode), findsOneWidget);
       expect(_signedIn(c), isFalse);
 
-      await _type(tester, 0, '2580');
+      await _type(tester, 0, '258025');
       await tester.pump();
       await tester.tap(_button(l.updatePassword));
       await _settle(tester);
@@ -309,7 +324,7 @@ void main() {
       await tester.tap(_button(l.sendCode));
       await _settle(tester);
       expect(find.text(l.resetSub2Email('noor@example.com')), findsOneWidget);
-      await _type(tester, 0, '2580');
+      await _type(tester, 0, '258025');
       await _type(tester, 1, 'short');
       await tester.pump();
       await tester.tap(_button(l.updatePassword));

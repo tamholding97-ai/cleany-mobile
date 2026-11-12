@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/network/network_exception.dart';
+import '../../../../core/utils/validators.dart';
 import '../../../../core/widgets/buttons.dart';
 import '../../../../core/widgets/fields.dart';
 import '../../../../core/widgets/otp_input.dart';
@@ -45,6 +46,14 @@ class _ForgotPageState extends ConsumerState<ForgotPage> {
     if (_busy) return;
     final l = context.l10n;
     final id = _identifier.text;
+    final idError = identifierError(l, id);
+    if (idError != null) {
+      setState(() {
+        _idError = idError;
+        _err = null;
+      });
+      return;
+    }
     setState(() {
       _busy = true;
       _err = null;
@@ -78,6 +87,14 @@ class _ForgotPageState extends ConsumerState<ForgotPage> {
   Future<void> _reset() async {
     if (_busy) return;
     final l = context.l10n;
+    // The API's rule, before the round trip (`POST /auth/reset-password`).
+    if (Validators.password(_password.text) != null) {
+      setState(() {
+        _pwError = l.errPassword;
+        _err = null;
+      });
+      return;
+    }
     setState(() {
       _busy = true;
       _err = null;
@@ -167,7 +184,7 @@ class _ForgotPageState extends ConsumerState<ForgotPage> {
                   variant: ButtonVariant.ink,
                   loading: _busy,
                   label: l.updatePassword,
-                  onPressed: _code.text.length == 4
+                  onPressed: _code.text.length == 6
                       ? () => unawaited(_reset())
                       : null,
                 ),

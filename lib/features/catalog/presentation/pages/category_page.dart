@@ -15,6 +15,7 @@ import '../../../../core/widgets/surfaces.dart';
 import '../../domain/entities/catalog.dart';
 import '../booking_start.dart';
 import '../widgets/catalog_gate.dart';
+import '../widgets/catalog_skeletons.dart';
 import '../widgets/catalog_tiles.dart';
 import '../widgets/catalog_paint.dart';
 
@@ -28,6 +29,7 @@ class CategoryPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CatalogGate(
+      skeleton: CatalogSkeletons.category,
       builder: (context, catalog) {
         final fmt = context.fmt;
         final type = context.type;
@@ -116,7 +118,7 @@ class _CatBlock extends StatelessWidget {
     final fmt = context.fmt;
     final type = context.type;
     final kc = catalog.kitCat(k)!;
-    final look = catLook[k];
+    final look = catalog.lookOf(k);
     final tint = look == null ? const Color(0xFF4A3824) : Color(look.tint);
     final from = kc.family == 'cleaning' ? catalog.catFrom(k) : null;
     return FadeUp(

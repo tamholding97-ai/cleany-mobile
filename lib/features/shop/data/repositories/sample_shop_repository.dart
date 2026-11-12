@@ -92,6 +92,9 @@ class SampleShopRepository implements ShopRepository {
   @override
   Stream<ShopOrderEvent> get events => _events.stream;
 
+  @override
+  bool get supportsOnlinePayment => true;
+
   // ---------------------------------------------------------- time
   static String _dayOf(DateTime t) {
     final d = Fmt.qatar(t);

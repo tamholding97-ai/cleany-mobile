@@ -6,7 +6,9 @@ import '../../../../core/theme/design_tokens.dart';
 import '../../../../core/widgets/controls.dart';
 import '../../../../core/widgets/fields.dart';
 import '../../../../core/widgets/icons.dart';
+import '../../../../core/widgets/media.dart';
 import '../../../../core/widgets/screen.dart';
+import '../../../../core/widgets/skeletons.dart';
 import '../../../../core/widgets/surfaces.dart';
 import '../../domain/entities/account_entities.dart';
 import '../providers/account_providers.dart';
@@ -18,9 +20,21 @@ class NotifPrefsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final data = ref.watch(accountStoreProvider).value;
-    if (data == null) return const Screen(children: []);
+    final async = ref.watch(accountStoreProvider);
+    final data = async.value;
     final l = context.l10n;
+    if (data == null) {
+      if (!async.isLoading) return const Screen(children: []);
+      return PageSkeleton(
+        navTitle: l.notifications,
+        children: const [
+          Padding(
+            padding: EdgeInsets.fromLTRB(kGutter, 8, kGutter, 0),
+            child: _PrefsSkeleton(),
+          ),
+        ],
+      );
+    }
     if (data.switches case final switches?) {
       return _ApiNotifPrefs(switches: switches);
     }
@@ -169,4 +183,27 @@ class _ApiNotifPrefs extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// The switches' groups while the account loads.
+class _PrefsSkeleton extends StatelessWidget {
+  const _PrefsSkeleton();
+
+  @override
+  Widget build(BuildContext context) => const Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Padding(
+        padding: EdgeInsets.fromLTRB(6, 0, 6, 8),
+        child: Skeleton(width: 110, height: 11, radius: 6),
+      ),
+      SkeletonGroup(rows: 4, trail: true),
+      SizedBox(height: 20),
+      Padding(
+        padding: EdgeInsets.fromLTRB(6, 0, 6, 8),
+        child: Skeleton(width: 90, height: 11, radius: 6),
+      ),
+      SkeletonGroup(rows: 2, trail: true),
+    ],
+  );
 }

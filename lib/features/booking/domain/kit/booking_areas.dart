@@ -108,7 +108,10 @@ class ReasonOption {
 const cancelReasons = <ReasonOption>[
   ReasonOption('plans', Bilingual('My plans changed', 'تغيّرت خططي')),
   ReasonOption('mistake', Bilingual('I booked by mistake', 'حجزت بالخطأ')),
-  ReasonOption('time', Bilingual('I need a different time', 'أحتاج موعدًا آخر')),
+  ReasonOption(
+    'time',
+    Bilingual('I need a different time', 'أحتاج موعدًا آخر'),
+  ),
   ReasonOption('price', Bilingual('The price', 'السعر')),
   ReasonOption('other', Bilingual('Something else', 'سبب آخر')),
 ];

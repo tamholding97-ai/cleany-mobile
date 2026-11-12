@@ -16,6 +16,7 @@ import '../../../../core/widgets/icons.dart';
 import '../../../../core/widgets/media.dart';
 import '../../../../core/widgets/pills.dart';
 import '../../../../core/widgets/screen.dart';
+import '../../../../core/widgets/skeletons.dart';
 import '../../../../core/widgets/surfaces.dart';
 import '../../../shop/presentation/providers/shop_search_provider.dart';
 import '../../domain/entities/catalog.dart';
@@ -59,7 +60,19 @@ class _SearchPageState extends ConsumerState<SearchPage> {
     setState(() => _q = q);
   }
 
-  void _save() => ref.read(catalogActivityProvider.notifier).searched(_q);
+  void _save() {
+    ref.read(catalogActivityProvider.notifier).searched(_q);
+    // Against the API the server keeps Recent searches (and trending).
+    final remote = ref.read(searchRemoteProvider);
+    final q = _q.trim();
+    if (remote == null || q.length < 2) return;
+    unawaited(
+      remote
+          .record(q.length > 60 ? q.substring(0, 60) : q)
+          .then((_) => ref.invalidate(searchHomeProvider))
+          .catchError((Object _) {}),
+    );
+  }
 
   void _openService(SearchService x) {
     _save();
@@ -91,9 +104,11 @@ class _SearchPageState extends ConsumerState<SearchPage> {
     final l = context.l10n;
     final type = context.type;
     final config = ref.watch(dashboardConfigProvider).value;
-    // Off in API mode too: the Shop has no backend yet.
     final shopOn = ref.watch(shopEnabledProvider);
-    final recents = ref.watch(catalogActivityProvider).searches;
+    final server = ref.watch(searchHomeProvider).value;
+    final recents = ref.watch(searchRemoteProvider) != null
+        ? <String>[for (final r in server?.recent ?? const []) r.query]
+        : ref.watch(catalogActivityProvider).searches;
     final catalog = ref.watch(catalogProvider).value;
     final engine = ref.watch(catalogSearchProvider).value;
     final q = _q.trim();
@@ -141,12 +156,16 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                 ),
               ),
               if (catalog == null)
-                const SizedBox(height: 40)
+                const _BrowseSkeleton()
               else if (!typed)
                 _Browse(
                   catalog: catalog,
                   config: config,
                   recents: recents,
+                  popular: <String>{
+                    ...?server?.trending,
+                    ...?server?.popular,
+                  }.take(8).toList(),
                   onPick: _set,
                   onCat: _openCat,
                 )
@@ -170,11 +189,37 @@ class _SearchPageState extends ConsumerState<SearchPage> {
   }
 }
 
+/// [_Browse] while the catalogue loads: the popular searches' chips,
+/// then the category grid.
+class _BrowseSkeleton extends StatelessWidget {
+  const _BrowseSkeleton();
+
+  @override
+  Widget build(BuildContext context) => const SkeletonArea(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: EdgeInsets.fromLTRB(kGutter, 20, kGutter, 12),
+          child: Skeleton(width: 110, height: 12, radius: 6),
+        ),
+        SkeletonChips(widths: [96, 120, 84, 132, 72]),
+        Padding(
+          padding: EdgeInsets.fromLTRB(kGutter, 26, kGutter, 12),
+          child: Skeleton(width: 140, height: 12, radius: 6),
+        ),
+        SkeletonGrid(count: 6),
+      ],
+    ),
+  );
+}
+
 class _Browse extends ConsumerWidget {
   const _Browse({
     required this.catalog,
     required this.config,
     required this.recents,
+    this.popular = const [],
     required this.onPick,
     required this.onCat,
   });
@@ -182,6 +227,9 @@ class _Browse extends ConsumerWidget {
   final Catalog catalog;
   final DashboardConfig? config;
   final List<String> recents;
+
+  /// The server's trending and popular searches; empty: the app's own.
+  final List<String> popular;
   final ValueChanged<String> onPick;
   final ValueChanged<String> onCat;
 
@@ -203,9 +251,19 @@ class _Browse extends ConsumerWidget {
                   trail: LinkButton(
                     label: l.searchRecentClear,
                     fontSize: 13,
-                    onPressed: () => ref
-                        .read(catalogActivityProvider.notifier)
-                        .clearSearches(),
+                    onPressed: () {
+                      ref
+                          .read(catalogActivityProvider.notifier)
+                          .clearSearches();
+                      final remote = ref.read(searchRemoteProvider);
+                      if (remote == null) return;
+                      unawaited(
+                        remote
+                            .clearRecent()
+                            .then((_) => ref.invalidate(searchHomeProvider))
+                            .catchError((Object _) {}),
+                      );
+                    },
                   ),
                 ),
                 ChipsRow(
@@ -229,12 +287,20 @@ class _Browse extends ConsumerWidget {
               BkLabel(l.searchPopular),
               ChipsRow(
                 children: [
-                  for (final (en, arabic) in popularSearches)
-                    AppChip(
-                      label: ar ? arabic : en,
-                      icon: AppIcon.pulse,
-                      onTap: () => onPick(ar ? arabic : en),
-                    ),
+                  if (popular.isNotEmpty)
+                    for (final x in popular)
+                      AppChip(
+                        label: x,
+                        icon: AppIcon.pulse,
+                        onTap: () => onPick(x),
+                      )
+                  else
+                    for (final (en, arabic) in popularSearches)
+                      AppChip(
+                        label: ar ? arabic : en,
+                        icon: AppIcon.pulse,
+                        onTap: () => onPick(ar ? arabic : en),
+                      ),
                 ],
               ),
             ],
@@ -343,8 +409,10 @@ class _Results extends ConsumerWidget {
               group([
                 for (final k in results.categories)
                   SrRow(
-                    icon: catLook[k]?.icon ?? 'sparkle',
-                    tint: catLook[k] == null ? null : Color(catLook[k]!.tint),
+                    icon: catalog.lookOf(k)?.icon ?? 'sparkle',
+                    tint: catalog.lookOf(k) == null
+                        ? null
+                        : Color(catalog.lookOf(k)!.tint),
                     title: fmt.l(catalog.kitCat(k)?.name),
                     sub: l.catsNCo(catalog.partnersOf(k).length, ''),
                     onOpen: () => onCat(k),
@@ -416,7 +484,7 @@ class _Results extends ConsumerWidget {
     final String how = x.cleany
         ? (rate != null ? l.bfRate(fmt.money(rate)) : l.bfByQuote)
         : l.searchByPartners(x.partners.length);
-    final look = catLook[x.category];
+    final look = catalog.lookOf(x.category);
     return SrRow(
       icon: catalog.typeIcon(x.k),
       tint: look == null ? null : Color(look.tint),

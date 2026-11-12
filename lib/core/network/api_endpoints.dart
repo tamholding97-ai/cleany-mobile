@@ -94,4 +94,66 @@ abstract final class ApiEndpoints {
   static String legal(String kind) => '/legal/$kind';
   static const legalStatus = '/legal/status';
   static const legalAccept = '/legal/accept';
+
+  // ---- app config (public) ----
+  /// Home's categories (order, visible), the next free times pop-up's
+  /// rules and the Shop switches, as the dashboard sets them.
+  static const appConfig = '/app/config';
+
+  // ---- shop ----
+  /// Public: `open`, the categories, a page of products, the delivery money.
+  static const shop = '/shop';
+  static String shopProduct(String id) => '/shop/products/$id';
+
+  /// Signed in, or a guest with `X-Device-Id`: GET the cart, POST
+  /// `{productId, qty}` (0 takes it out).
+  static const shopCart = '/shop/cart';
+
+  /// The windows of the next 7 days, `standard`, and (signed in) `visit`.
+  static const shopDelivery = '/shop/delivery';
+
+  /// The cart's totals for a `delivery`.
+  static const shopQuote = '/shop/quote';
+
+  /// GET (Bearer) the orders; POST places one (`Idempotency-Key`).
+  static const shopOrders = '/shop/orders';
+  static String shopOrder(String id) => '/shop/orders/$id';
+  static String shopOrderTrack(String id) => '/shop/orders/$id/track';
+  static String shopOrderCancel(String id) => '/shop/orders/$id/cancel';
+  static String shopOrderBuyAgain(String id) => '/shop/orders/$id/buy-again';
+
+  // ---- saved addresses (Bearer) ----
+  static const addresses = '/addresses';
+  static String address(String id) => '/addresses/$id';
+
+  // ---- reviews, receipts, payments ----
+  /// Bearer: `{rating, tags, comment}`, once, within 30 days.
+  static String bookingReview(String id) => '/bookings/$id/review';
+  static String bookingReceipt(String id) => '/bookings/$id/receipt';
+  static const payments = '/payments';
+
+  /// Public: the published reviews, `average`, `count`, `spread`.
+  static String companyReviews(String id) => '/companies/$id/reviews';
+  static const companiesNearby = '/companies/nearby';
+
+  // ---- search ----
+  static const search = '/search';
+  static const searchHome = '/search/home';
+  static const searchSuggest = '/search/suggest';
+  static const searchTrending = '/search/trending';
+  static const searchRecent = '/search/recent';
+  static String searchRecentOne(String id) => '/search/recent/$id';
+  static const searchRecentlyViewed = '/search/recently-viewed';
+
+  // ---- support requests (Bearer) ----
+  static const supportRequests = '/support-requests';
+  static String supportRequest(String id) => '/support-requests/$id';
+  static String supportRequestMessages(String id) =>
+      '/support-requests/$id/messages';
+  static String supportRequestPhoto(String id, String photoId) =>
+      '/support-requests/$id/photos/$photoId';
+
+  // ---- offers & news (public; signed in adds `unseen`) ----
+  static const updates = '/updates';
+  static const updatesSeen = '/updates/seen';
 }

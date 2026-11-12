@@ -22,6 +22,7 @@ import '../../domain/services/kit_windows.dart';
 import '../booking_start.dart';
 import '../providers/catalog_providers.dart';
 import '../widgets/catalog_gate.dart';
+import '../widgets/catalog_skeletons.dart';
 import '../widgets/company_widgets.dart';
 import '../widgets/negative_top_margin.dart';
 
@@ -61,6 +62,7 @@ class _ServiceDetailPageState extends ConsumerState<ServiceDetailPage> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     return CatalogGate(
+      skeleton: (_) => CatalogSkeletons.hero(390),
       builder: (context, catalog) {
         _noteViewed();
         final fmt = context.fmt;

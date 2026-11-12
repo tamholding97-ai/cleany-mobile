@@ -14,6 +14,7 @@ import '../../../../core/widgets/fields.dart';
 import '../../../../core/widgets/icons.dart';
 import '../../../../core/widgets/media.dart';
 import '../../../../core/widgets/screen.dart';
+import '../../../../core/widgets/skeletons.dart';
 import '../../../../core/widgets/surfaces.dart';
 import '../../../profile/presentation/widgets/profile_parts.dart';
 import '../../data/faq_data.dart';
@@ -80,7 +81,24 @@ class _HelpPageState extends ConsumerState<HelpPage> {
                     onChanged: (v) => setState(() => _q = v),
                   ),
                   if (help != null && help.isLoading && !help.hasValue)
-                    const Center(child: Spinner())
+                    const SkeletonArea(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Padding(
+                            padding: EdgeInsets.fromLTRB(6, 0, 6, 8),
+                            child: Skeleton(width: 120, height: 11, radius: 6),
+                          ),
+                          SkeletonGroup(rows: 4, leading: 0, lines: 1),
+                          SizedBox(height: 20),
+                          Padding(
+                            padding: EdgeInsets.fromLTRB(6, 0, 6, 8),
+                            child: Skeleton(width: 90, height: 11, radius: 6),
+                          ),
+                          SkeletonGroup(rows: 3, leading: 0, lines: 1),
+                        ],
+                      ),
+                    )
                   else if (help != null && help.hasError && !help.hasValue)
                     AppButton(
                       block: true,

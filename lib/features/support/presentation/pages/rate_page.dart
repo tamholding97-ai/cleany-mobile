@@ -1,5 +1,3 @@
-import '../../../../app/providers/api_mode_provider.dart';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -18,13 +16,13 @@ import '../../../../core/widgets/icons.dart';
 import '../../../../core/widgets/media.dart';
 import '../../../../core/widgets/pills.dart';
 import '../../../../core/widgets/screen.dart';
+import '../../../../core/widgets/skeletons.dart';
 import '../../../../core/widgets/toast.dart';
 import '../../../catalog/presentation/providers/catalog_providers.dart';
 import '../../../profile/domain/entities/account_entities.dart';
 import '../../../profile/presentation/providers/account_providers.dart';
 import '../../../profile/presentation/widgets/booking_text.dart';
 import '../../data/support_catalog.dart';
-import '../widgets/support_unavailable.dart';
 
 /// The prototype's `Rate`.
 class RatePage extends ConsumerStatefulWidget {
@@ -84,13 +82,32 @@ class _RatePageState extends ConsumerState<RatePage> {
 
   @override
   Widget build(BuildContext context) {
-    // No requests or ratings on the API yet.
-    if (ref.watch(useApiProvider)) {
-      return const SupportUnavailablePage(rating: true);
-    }
-    final bookings = ref.watch(accountBookingsProvider).value;
-    final catalog = ref.watch(catalogProvider).value;
+    final bookingsAsync = ref.watch(accountBookingsProvider);
+    final catalogAsync = ref.watch(catalogProvider);
+    final bookings = bookingsAsync.value;
+    final catalog = catalogAsync.value;
     final b = bookings?.where((x) => x.id == widget.id).firstOrNull;
+    if ((bookings == null && bookingsAsync.isLoading) ||
+        (catalog == null && catalogAsync.isLoading)) {
+      return PageSkeleton(
+        navTitle: context.l10n.rateClean,
+        children: const [
+          Padding(
+            padding: EdgeInsets.fromLTRB(kGutter, 8, kGutter, 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SkeletonCard(leading: 56, leadingRadius: 16),
+                SizedBox(height: 20),
+                Skeleton(height: 120, radius: Radii.lg),
+                SizedBox(height: 16),
+                Skeleton(height: 110, radius: Radii.md),
+              ],
+            ),
+          ),
+        ],
+      );
+    }
     if (b == null || catalog == null) {
       return const Screen(children: [AppNavBar()]);
     }

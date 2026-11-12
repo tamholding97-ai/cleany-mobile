@@ -332,11 +332,7 @@ const Map<String, dynamic> bookingKitData = <String, dynamic>{
           'en': 'AC not cooling / repair',
           'ar': 'المكيف لا يبرّد / إصلاح',
         },
-        <String, dynamic>{
-          'k': 'ac_gas',
-          'en': 'Gas refill',
-          'ar': 'تعبئة غاز',
-        },
+        <String, dynamic>{'k': 'ac_gas', 'en': 'Gas refill', 'ar': 'تعبئة غاز'},
         <String, dynamic>{
           'k': 'ac_install',
           'en': 'Installation or relocation',
@@ -548,11 +544,7 @@ const Map<String, dynamic> bookingKitData = <String, dynamic>{
   ],
   'form': <String, dynamic>{
     'cleaning': <String, dynamic>{
-      'service': <String, dynamic>{
-        'category': 1,
-        'types': 1,
-        'description': 0,
-      },
+      'service': <String, dynamic>{'category': 1, 'types': 1, 'description': 0},
       'property': <String, dynamic>{
         'property_type': 1,
         'size': 'size',
@@ -582,11 +574,7 @@ const Map<String, dynamic> bookingKitData = <String, dynamic>{
         'started': 1,
         'urgency': 1,
       },
-      'property': <String, dynamic>{
-        'property_type': 1,
-        'size': 0,
-        'units': 0,
-      },
+      'property': <String, dynamic>{'property_type': 1, 'size': 0, 'units': 0},
       'schedule': <String, dynamic>{
         'booking_type': 1,
         'date': 'scheduled',
@@ -608,10 +596,7 @@ const Map<String, dynamic> bookingKitData = <String, dynamic>{
         'problem_location': 1,
         'urgency': 1,
       },
-      'property': <String, dynamic>{
-        'property_type': 1,
-        'size': 0,
-      },
+      'property': <String, dynamic>{'property_type': 1, 'size': 0},
       'schedule': <String, dynamic>{
         'booking_type': 1,
         'date': 'scheduled',
@@ -639,11 +624,7 @@ const Map<String, dynamic> bookingKitData = <String, dynamic>{
         'floors': 0,
         'facility_units': 0,
       },
-      'schedule': <String, dynamic>{
-        'date': 1,
-        'window': 1,
-        'alt_date': 0,
-      },
+      'schedule': <String, dynamic>{'date': 1, 'window': 1, 'alt_date': 0},
       'extras': <String, dynamic>{
         'instructions': 0,
         'workers': 0,
@@ -651,14 +632,8 @@ const Map<String, dynamic> bookingKitData = <String, dynamic>{
       },
     },
     'other': <String, dynamic>{
-      'service': <String, dynamic>{
-        'category': 1,
-        'types': 1,
-        'description': 1,
-      },
-      'property': <String, dynamic>{
-        'property_type': 1,
-      },
+      'service': <String, dynamic>{'category': 1, 'types': 1, 'description': 1},
+      'property': <String, dynamic>{'property_type': 1},
       'schedule': <String, dynamic>{
         'booking_type': 1,
         'date': 'scheduled',
@@ -731,10 +706,7 @@ const Map<String, dynamic> bookingKitData = <String, dynamic>{
       'ph_en': 'As it should appear on the invoice',
       'ph_ar': 'كما يجب أن يظهر في الفاتورة',
     },
-    'category': <String, dynamic>{
-      'en': 'Service category',
-      'ar': 'فئة الخدمة',
-    },
+    'category': <String, dynamic>{'en': 'Service category', 'ar': 'فئة الخدمة'},
     'types': <String, dynamic>{
       'en': 'Service type',
       'ar': 'نوع الخدمة',
@@ -748,7 +720,8 @@ const Map<String, dynamic> bookingKitData = <String, dynamic>{
       'ph_ar': 'صف ما المطلوب إنجازه',
       'en_maintenance': 'Describe the problem',
       'ar_maintenance': 'صف المشكلة',
-      'ph_en_maintenance': 'What is happening, which room or unit, any error codes…',
+      'ph_en_maintenance':
+          'What is happening, which room or unit, any error codes…',
       'ph_ar_maintenance': 'ما الذي يحدث، وفي أي غرفة أو وحدة، وأي رموز أعطال…',
       'en_repair': 'Describe the damage',
       'ar_repair': 'صف الضرر',
@@ -759,10 +732,7 @@ const Map<String, dynamic> bookingKitData = <String, dynamic>{
       'en': 'When did the problem start?',
       'ar': 'متى بدأت المشكلة؟',
     },
-    'urgency': <String, dynamic>{
-      'en': 'Is it urgent?',
-      'ar': 'هل الأمر عاجل؟',
-    },
+    'urgency': <String, dynamic>{'en': 'Is it urgent?', 'ar': 'هل الأمر عاجل؟'},
     'problem_location': <String, dynamic>{
       'en': 'Where is the problem?',
       'ar': 'أين المشكلة؟',
@@ -775,10 +745,7 @@ const Map<String, dynamic> bookingKitData = <String, dynamic>{
       'hint_en': 'Choose all that apply',
       'hint_ar': 'اختر كل ما ينطبق',
     },
-    'contract': <String, dynamic>{
-      'en': 'Contract type',
-      'ar': 'نوع العقد',
-    },
+    'contract': <String, dynamic>{'en': 'Contract type', 'ar': 'نوع العقد'},
     'property_type': <String, dynamic>{
       'en': 'Property type',
       'ar': 'نوع العقار',
@@ -825,10 +792,7 @@ const Map<String, dynamic> bookingKitData = <String, dynamic>{
       'ph_en': 'e.g. 4,000',
       'ph_ar': 'مثال: 4000',
     },
-    'floors': <String, dynamic>{
-      'en': 'Number of floors',
-      'ar': 'عدد الطوابق',
-    },
+    'floors': <String, dynamic>{'en': 'Number of floors', 'ar': 'عدد الطوابق'},
     'facility_units': <String, dynamic>{
       'en': 'Number of units',
       'ar': 'عدد الوحدات',
@@ -887,20 +851,14 @@ const Map<String, dynamic> bookingKitData = <String, dynamic>{
       'ph_en': 'Security, parking, entry, gate code…',
       'ph_ar': 'الأمن والمواقف وطريقة الدخول ورمز البوابة…',
     },
-    'booking_type': <String, dynamic>{
-      'en': 'Booking type',
-      'ar': 'نوع الحجز',
-    },
+    'booking_type': <String, dynamic>{'en': 'Booking type', 'ar': 'نوع الحجز'},
     'date': <String, dynamic>{
       'en': 'Preferred date',
       'ar': 'التاريخ المفضل',
       'en_facility': 'Preferred date for a site visit',
       'ar_facility': 'التاريخ المفضل لزيارة الموقع',
     },
-    'window': <String, dynamic>{
-      'en': 'Preferred time',
-      'ar': 'الوقت المفضل',
-    },
+    'window': <String, dynamic>{'en': 'Preferred time', 'ar': 'الوقت المفضل'},
     'alt_date': <String, dynamic>{
       'en': 'Alternative date',
       'ar': 'تاريخ بديل',
@@ -944,17 +902,12 @@ const Map<String, dynamic> bookingKitData = <String, dynamic>{
     'attachments': <String, dynamic>{
       'en': 'Photos or videos',
       'ar': 'صور أو مقاطع فيديو',
-      'hint_en': 'Photos of the area or the problem help us send the right team',
+      'hint_en':
+          'Photos of the area or the problem help us send the right team',
       'hint_ar': 'تساعدنا صور المكان أو المشكلة على إرسال الفريق المناسب',
     },
-    'pricing': <String, dynamic>{
-      'en': 'Price',
-      'ar': 'السعر',
-    },
-    'payment': <String, dynamic>{
-      'en': 'Payment method',
-      'ar': 'طريقة الدفع',
-    },
+    'pricing': <String, dynamic>{'en': 'Price', 'ar': 'السعر'},
+    'payment': <String, dynamic>{'en': 'Payment method', 'ar': 'طريقة الدفع'},
     'tax_number': <String, dynamic>{
       'en': 'VAT / tax number',
       'ar': 'الرقم الضريبي',
@@ -968,72 +921,28 @@ const Map<String, dynamic> bookingKitData = <String, dynamic>{
   },
   'options': <String, dynamic>{
     'customer_type': <dynamic>[
-      <String, dynamic>{
-        'k': 'individual',
-        'en': 'Individual',
-        'ar': 'فرد',
-      },
-      <String, dynamic>{
-        'k': 'business',
-        'en': 'Business',
-        'ar': 'شركة',
-      },
+      <String, dynamic>{'k': 'individual', 'en': 'Individual', 'ar': 'فرد'},
+      <String, dynamic>{'k': 'business', 'en': 'Business', 'ar': 'شركة'},
     ],
     'property_type': <dynamic>[
-      <String, dynamic>{
-        'k': 'apartment',
-        'en': 'Apartment',
-        'ar': 'شقة',
-      },
-      <String, dynamic>{
-        'k': 'villa',
-        'en': 'Villa',
-        'ar': 'فيلا',
-      },
-      <String, dynamic>{
-        'k': 'office',
-        'en': 'Office',
-        'ar': 'مكتب',
-      },
+      <String, dynamic>{'k': 'apartment', 'en': 'Apartment', 'ar': 'شقة'},
+      <String, dynamic>{'k': 'villa', 'en': 'Villa', 'ar': 'فيلا'},
+      <String, dynamic>{'k': 'office', 'en': 'Office', 'ar': 'مكتب'},
       <String, dynamic>{
         'k': 'commercial',
         'en': 'Commercial building',
         'ar': 'مبنى تجاري',
       },
-      <String, dynamic>{
-        'k': 'other',
-        'en': 'Other',
-        'ar': 'أخرى',
-      },
+      <String, dynamic>{'k': 'other', 'en': 'Other', 'ar': 'أخرى'},
     ],
     'frequency': <dynamic>[
-      <String, dynamic>{
-        'k': 'once',
-        'en': 'One-time',
-        'ar': 'مرة واحدة',
-      },
-      <String, dynamic>{
-        'k': 'daily',
-        'en': 'Daily',
-        'ar': 'يومي',
-      },
-      <String, dynamic>{
-        'k': 'weekly',
-        'en': 'Weekly',
-        'ar': 'أسبوعي',
-      },
-      <String, dynamic>{
-        'k': 'monthly',
-        'en': 'Monthly',
-        'ar': 'شهري',
-      },
+      <String, dynamic>{'k': 'once', 'en': 'One-time', 'ar': 'مرة واحدة'},
+      <String, dynamic>{'k': 'daily', 'en': 'Daily', 'ar': 'يومي'},
+      <String, dynamic>{'k': 'weekly', 'en': 'Weekly', 'ar': 'أسبوعي'},
+      <String, dynamic>{'k': 'monthly', 'en': 'Monthly', 'ar': 'شهري'},
     ],
     'started': <dynamic>[
-      <String, dynamic>{
-        'k': 'today',
-        'en': 'Today',
-        'ar': 'اليوم',
-      },
+      <String, dynamic>{'k': 'today', 'en': 'Today', 'ar': 'اليوم'},
       <String, dynamic>{
         'k': 'days',
         'en': 'In the last few days',
@@ -1044,11 +953,7 @@ const Map<String, dynamic> bookingKitData = <String, dynamic>{
         'en': 'More than a week ago',
         'ar': 'منذ أكثر من أسبوع',
       },
-      <String, dynamic>{
-        'k': 'unsure',
-        'en': 'Not sure',
-        'ar': 'لست متأكدًا',
-      },
+      <String, dynamic>{'k': 'unsure', 'en': 'Not sure', 'ar': 'لست متأكدًا'},
     ],
     'urgency': <dynamic>[
       <String, dynamic>{
@@ -1074,48 +979,24 @@ const Map<String, dynamic> bookingKitData = <String, dynamic>{
       },
     ],
     'problem_location': <dynamic>[
-      <String, dynamic>{
-        'k': 'kitchen',
-        'en': 'Kitchen',
-        'ar': 'المطبخ',
-      },
-      <String, dynamic>{
-        'k': 'bathroom',
-        'en': 'Bathroom',
-        'ar': 'الحمام',
-      },
+      <String, dynamic>{'k': 'kitchen', 'en': 'Kitchen', 'ar': 'المطبخ'},
+      <String, dynamic>{'k': 'bathroom', 'en': 'Bathroom', 'ar': 'الحمام'},
       <String, dynamic>{
         'k': 'living',
         'en': 'Living room',
         'ar': 'غرفة المعيشة',
       },
-      <String, dynamic>{
-        'k': 'bedroom',
-        'en': 'Bedroom',
-        'ar': 'غرفة النوم',
-      },
-      <String, dynamic>{
-        'k': 'outdoor',
-        'en': 'Outdoor',
-        'ar': 'خارجي',
-      },
+      <String, dynamic>{'k': 'bedroom', 'en': 'Bedroom', 'ar': 'غرفة النوم'},
+      <String, dynamic>{'k': 'outdoor', 'en': 'Outdoor', 'ar': 'خارجي'},
       <String, dynamic>{
         'k': 'whole',
         'en': 'Whole property',
         'ar': 'العقار بالكامل',
       },
-      <String, dynamic>{
-        'k': 'other',
-        'en': 'Other',
-        'ar': 'أخرى',
-      },
+      <String, dynamic>{'k': 'other', 'en': 'Other', 'ar': 'أخرى'},
     ],
     'required_services': <dynamic>[
-      <String, dynamic>{
-        'k': 'cleaning',
-        'en': 'Cleaning',
-        'ar': 'التنظيف',
-      },
+      <String, dynamic>{'k': 'cleaning', 'en': 'Cleaning', 'ar': 'التنظيف'},
       <String, dynamic>{
         'k': 'hvac',
         'en': 'AC and ventilation',
@@ -1126,11 +1007,7 @@ const Map<String, dynamic> bookingKitData = <String, dynamic>{
         'en': 'Electrical',
         'ar': 'الكهرباء',
       },
-      <String, dynamic>{
-        'k': 'plumbing',
-        'en': 'Plumbing',
-        'ar': 'السباكة',
-      },
+      <String, dynamic>{'k': 'plumbing', 'en': 'Plumbing', 'ar': 'السباكة'},
       <String, dynamic>{
         'k': 'pest',
         'en': 'Pest control',
@@ -1141,11 +1018,7 @@ const Map<String, dynamic> bookingKitData = <String, dynamic>{
         'en': 'Landscaping',
         'ar': 'تنسيق الحدائق',
       },
-      <String, dynamic>{
-        'k': 'pools',
-        'en': 'Pools',
-        'ar': 'برك المياه',
-      },
+      <String, dynamic>{'k': 'pools', 'en': 'Pools', 'ar': 'برك المياه'},
       <String, dynamic>{
         'k': 'waste',
         'en': 'Waste management',
@@ -1168,21 +1041,9 @@ const Map<String, dynamic> bookingKitData = <String, dynamic>{
       },
     ],
     'contract': <dynamic>[
-      <String, dynamic>{
-        'k': 'one_time',
-        'en': 'One-time',
-        'ar': 'لمرة واحدة',
-      },
-      <String, dynamic>{
-        'k': 'monthly',
-        'en': 'Monthly',
-        'ar': 'شهري',
-      },
-      <String, dynamic>{
-        'k': 'yearly',
-        'en': 'Yearly',
-        'ar': 'سنوي',
-      },
+      <String, dynamic>{'k': 'one_time', 'en': 'One-time', 'ar': 'لمرة واحدة'},
+      <String, dynamic>{'k': 'monthly', 'en': 'Monthly', 'ar': 'شهري'},
+      <String, dynamic>{'k': 'yearly', 'en': 'Yearly', 'ar': 'سنوي'},
     ],
     'facility_type': <dynamic>[
       <String, dynamic>{
@@ -1190,11 +1051,7 @@ const Map<String, dynamic> bookingKitData = <String, dynamic>{
         'en': 'Residential building',
         'ar': 'مبنى سكني',
       },
-      <String, dynamic>{
-        'k': 'compound',
-        'en': 'Compound',
-        'ar': 'مجمع سكني',
-      },
+      <String, dynamic>{'k': 'compound', 'en': 'Compound', 'ar': 'مجمع سكني'},
       <String, dynamic>{
         'k': 'office_building',
         'en': 'Office building',
@@ -1205,31 +1062,15 @@ const Map<String, dynamic> bookingKitData = <String, dynamic>{
         'en': 'Retail or mall',
         'ar': 'محلات أو مركز تجاري',
       },
-      <String, dynamic>{
-        'k': 'hotel',
-        'en': 'Hotel',
-        'ar': 'فندق',
-      },
-      <String, dynamic>{
-        'k': 'warehouse',
-        'en': 'Warehouse',
-        'ar': 'مستودع',
-      },
-      <String, dynamic>{
-        'k': 'school',
-        'en': 'School',
-        'ar': 'مدرسة',
-      },
+      <String, dynamic>{'k': 'hotel', 'en': 'Hotel', 'ar': 'فندق'},
+      <String, dynamic>{'k': 'warehouse', 'en': 'Warehouse', 'ar': 'مستودع'},
+      <String, dynamic>{'k': 'school', 'en': 'School', 'ar': 'مدرسة'},
       <String, dynamic>{
         'k': 'healthcare',
         'en': 'Clinic or hospital',
         'ar': 'عيادة أو مستشفى',
       },
-      <String, dynamic>{
-        'k': 'other',
-        'en': 'Other',
-        'ar': 'أخرى',
-      },
+      <String, dynamic>{'k': 'other', 'en': 'Other', 'ar': 'أخرى'},
     ],
     'booking_type': <dynamic>[
       <String, dynamic>{
@@ -1271,31 +1112,15 @@ const Map<String, dynamic> bookingKitData = <String, dynamic>{
       },
     ],
     'duration': <dynamic>[
-      <String, dynamic>{
-        'k': 'unsure',
-        'en': 'Not sure',
-        'ar': 'لست متأكدًا',
-      },
+      <String, dynamic>{'k': 'unsure', 'en': 'Not sure', 'ar': 'لست متأكدًا'},
       <String, dynamic>{
         'k': 'short',
         'en': 'Under 2 hours',
         'ar': 'أقل من ساعتين',
       },
-      <String, dynamic>{
-        'k': 'half',
-        'en': 'Half a day',
-        'ar': 'نصف يوم',
-      },
-      <String, dynamic>{
-        'k': 'full',
-        'en': 'A full day',
-        'ar': 'يوم كامل',
-      },
-      <String, dynamic>{
-        'k': 'days',
-        'en': 'Several days',
-        'ar': 'عدة أيام',
-      },
+      <String, dynamic>{'k': 'half', 'en': 'Half a day', 'ar': 'نصف يوم'},
+      <String, dynamic>{'k': 'full', 'en': 'A full day', 'ar': 'يوم كامل'},
+      <String, dynamic>{'k': 'days', 'en': 'Several days', 'ar': 'عدة أيام'},
     ],
     'provider': <dynamic>[
       <String, dynamic>{
@@ -1329,31 +1154,11 @@ const Map<String, dynamic> bookingKitData = <String, dynamic>{
         'en': 'Let Cleany decide',
         'ar': 'تحددها كليني',
       },
-      <String, dynamic>{
-        'k': '1',
-        'en': '1',
-        'ar': '1',
-      },
-      <String, dynamic>{
-        'k': '2',
-        'en': '2',
-        'ar': '2',
-      },
-      <String, dynamic>{
-        'k': '3',
-        'en': '3',
-        'ar': '3',
-      },
-      <String, dynamic>{
-        'k': '4',
-        'en': '4',
-        'ar': '4',
-      },
-      <String, dynamic>{
-        'k': '5',
-        'en': '5+',
-        'ar': '+5',
-      },
+      <String, dynamic>{'k': '1', 'en': '1', 'ar': '1'},
+      <String, dynamic>{'k': '2', 'en': '2', 'ar': '2'},
+      <String, dynamic>{'k': '3', 'en': '3', 'ar': '3'},
+      <String, dynamic>{'k': '4', 'en': '4', 'ar': '4'},
+      <String, dynamic>{'k': '5', 'en': '5+', 'ar': '+5'},
     ],
     'pricing': <dynamic>[
       <String, dynamic>{
@@ -1395,46 +1200,18 @@ const Map<String, dynamic> bookingKitData = <String, dynamic>{
       },
     ],
     'areas': <dynamic>[
-      <String, dynamic>{
-        'k': 'lusail',
-        'en': 'Lusail',
-        'ar': 'لوسيل',
-      },
-      <String, dynamic>{
-        'k': 'the_pearl',
-        'en': 'The Pearl',
-        'ar': 'اللؤلؤة',
-      },
+      <String, dynamic>{'k': 'lusail', 'en': 'Lusail', 'ar': 'لوسيل'},
+      <String, dynamic>{'k': 'the_pearl', 'en': 'The Pearl', 'ar': 'اللؤلؤة'},
       <String, dynamic>{
         'k': 'west_bay',
         'en': 'West Bay',
         'ar': 'الخليج الغربي',
       },
-      <String, dynamic>{
-        'k': 'al_waab',
-        'en': 'Al Waab',
-        'ar': 'الوعب',
-      },
-      <String, dynamic>{
-        'k': 'al_sadd',
-        'en': 'Al Sadd',
-        'ar': 'السد',
-      },
-      <String, dynamic>{
-        'k': 'msheireb',
-        'en': 'Msheireb',
-        'ar': 'مشيرب',
-      },
-      <String, dynamic>{
-        'k': 'al_wakrah',
-        'en': 'Al Wakrah',
-        'ar': 'الوكرة',
-      },
-      <String, dynamic>{
-        'k': 'al_rayyan',
-        'en': 'Al Rayyan',
-        'ar': 'الريان',
-      },
+      <String, dynamic>{'k': 'al_waab', 'en': 'Al Waab', 'ar': 'الوعب'},
+      <String, dynamic>{'k': 'al_sadd', 'en': 'Al Sadd', 'ar': 'السد'},
+      <String, dynamic>{'k': 'msheireb', 'en': 'Msheireb', 'ar': 'مشيرب'},
+      <String, dynamic>{'k': 'al_wakrah', 'en': 'Al Wakrah', 'ar': 'الوكرة'},
+      <String, dynamic>{'k': 'al_rayyan', 'en': 'Al Rayyan', 'ar': 'الريان'},
       <String, dynamic>{
         'k': 'al_gharrafa',
         'en': 'Al Gharrafa',
@@ -1450,11 +1227,7 @@ const Map<String, dynamic> bookingKitData = <String, dynamic>{
         'en': 'Old Airport',
         'ar': 'المطار القديم',
       },
-      <String, dynamic>{
-        'k': 'al_khor',
-        'en': 'Al Khor',
-        'ar': 'الخور',
-      },
+      <String, dynamic>{'k': 'al_khor', 'en': 'Al Khor', 'ar': 'الخور'},
     ],
   },
   'estimate': <String, dynamic>{
@@ -1464,60 +1237,24 @@ const Map<String, dynamic> bookingKitData = <String, dynamic>{
     'max_visit_hours': 10,
     'max_types': 4,
     'auto_workers': <dynamic>[
-      <dynamic>[
-        4,
-        1,
-      ],
-      <dynamic>[
-        10,
-        2,
-      ],
-      <dynamic>[
-        18,
-        3,
-      ],
-      <dynamic>[
-        28,
-        4,
-      ],
-      <dynamic>[
-        9999,
-        5,
-      ],
+      <dynamic>[4, 1],
+      <dynamic>[10, 2],
+      <dynamic>[18, 3],
+      <dynamic>[28, 4],
+      <dynamic>[9999, 5],
     ],
     'how_en': 'Worker-hours come from the size, rooms and bathrooms; the team size from the total; each service keeps its minimum hours.',
     'how_ar': 'تُحسب ساعات العمل من المساحة وعدد الغرف ودورات المياه، ويُحدد عدد العمال حسب الإجمالي، ولكل خدمة حدها الأدنى من الساعات.',
   },
   'hours': <String, dynamic>{
     'days': <String, dynamic>{
-      'sat': <dynamic>[
-        '08:00',
-        '20:00',
-      ],
-      'sun': <dynamic>[
-        '08:00',
-        '20:00',
-      ],
-      'mon': <dynamic>[
-        '08:00',
-        '20:00',
-      ],
-      'tue': <dynamic>[
-        '08:00',
-        '20:00',
-      ],
-      'wed': <dynamic>[
-        '08:00',
-        '20:00',
-      ],
-      'thu': <dynamic>[
-        '08:00',
-        '20:00',
-      ],
-      'fri': <dynamic>[
-        '13:00',
-        '20:00',
-      ],
+      'sat': <dynamic>['08:00', '20:00'],
+      'sun': <dynamic>['08:00', '20:00'],
+      'mon': <dynamic>['08:00', '20:00'],
+      'tue': <dynamic>['08:00', '20:00'],
+      'wed': <dynamic>['08:00', '20:00'],
+      'thu': <dynamic>['08:00', '20:00'],
+      'fri': <dynamic>['13:00', '20:00'],
     },
     'lead_minutes': 120,
     'days_ahead': 30,
@@ -1529,19 +1266,8 @@ const Map<String, dynamic> bookingKitData = <String, dynamic>{
     'total_mb': 100,
     'description': 2000,
     'instructions': 1000,
-    'image_types': <dynamic>[
-      'jpg',
-      'jpeg',
-      'png',
-      'webp',
-      'heic',
-    ],
-    'video_types': <dynamic>[
-      'mp4',
-      'mov',
-      'webm',
-      'm4v',
-    ],
+    'image_types': <dynamic>['jpg', 'jpeg', 'png', 'webp', 'heic'],
+    'video_types': <dynamic>['mp4', 'mov', 'webm', 'm4v'],
   },
   'statuses': <String, dynamic>{
     'received': <String, dynamic>{
@@ -1581,7 +1307,8 @@ const Map<String, dynamic> bookingKitData = <String, dynamic>{
       'ar': 'تم تأكيد الحجز',
       'tone': 'ok',
       'step': 4,
-      'info_en': 'Your booking is confirmed. The team will arrive at the time below.',
+      'info_en':
+          'Your booking is confirmed. The team will arrive at the time below.',
       'info_ar': 'تم تأكيد حجزك، وسيصل الفريق في الموعد أدناه.',
     },
     'completed': <String, dynamic>{
@@ -1610,31 +1337,11 @@ const Map<String, dynamic> bookingKitData = <String, dynamic>{
     },
   },
   'stages': <dynamic>[
-    <String, dynamic>{
-      'k': 'received',
-      'en': 'Received',
-      'ar': 'الاستلام',
-    },
-    <String, dynamic>{
-      'k': 'review',
-      'en': 'Review',
-      'ar': 'المراجعة',
-    },
-    <String, dynamic>{
-      'k': 'price',
-      'en': 'Price',
-      'ar': 'السعر',
-    },
-    <String, dynamic>{
-      'k': 'confirmed',
-      'en': 'Confirmed',
-      'ar': 'التأكيد',
-    },
-    <String, dynamic>{
-      'k': 'done',
-      'en': 'Done',
-      'ar': 'الإنجاز',
-    },
+    <String, dynamic>{'k': 'received', 'en': 'Received', 'ar': 'الاستلام'},
+    <String, dynamic>{'k': 'review', 'en': 'Review', 'ar': 'المراجعة'},
+    <String, dynamic>{'k': 'price', 'en': 'Price', 'ar': 'السعر'},
+    <String, dynamic>{'k': 'confirmed', 'en': 'Confirmed', 'ar': 'التأكيد'},
+    <String, dynamic>{'k': 'done', 'en': 'Done', 'ar': 'الإنجاز'},
   ],
   'emails': <String, dynamic>{
     'received': <String, dynamic>{
@@ -1809,10 +1516,7 @@ const Map<String, dynamic> bookingKitData = <String, dynamic>{
       'en': 'Estimated total',
       'ar': 'الإجمالي التقديري',
     },
-    'est_per_visit': <String, dynamic>{
-      'en': 'per visit',
-      'ar': 'لكل زيارة',
-    },
+    'est_per_visit': <String, dynamic>{'en': 'per visit', 'ar': 'لكل زيارة'},
     'est_team': <String, dynamic>{
       'en': 'About {h} hours with {n} workers',
       'ar': 'نحو {h} ساعات بعدد {n} عمال',
@@ -1830,7 +1534,8 @@ const Map<String, dynamic> bookingKitData = <String, dynamic>{
       'ar': 'تُسعَّر هذه الخدمة بعد معاينة مجانية أو مراجعة التفاصيل، وسنرسل لك عرض سعر للموافقة عليه.',
     },
     'quote_big': <String, dynamic>{
-      'en': 'This job is longer than one visit, so we will send you a quotation.',
+      'en':
+          'This job is longer than one visit, so we will send you a quotation.',
       'ar': 'هذا العمل أطول من زيارة واحدة، لذلك سنرسل لك عرض سعر.',
     },
     'quote_mixed': <String, dynamic>{

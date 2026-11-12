@@ -84,4 +84,26 @@ class CatalogRemoteDataSource {
     ),
     fromJson: _obj,
   );
+
+  /// What the dashboard sets for Home: `categories` (order, `visible`),
+  /// `nextAvailable` and `shop`.
+  Future<Json> appConfig() => _dioClient.unwrap(
+    () => _dioClient.get(ApiEndpoints.appConfig, options: _public),
+    fromJson: _obj,
+  );
+
+  /// `average`, `count`, `spread` and a page of published `items`.
+  Future<Json> companyReviews(
+    String id, {
+    int page = 1,
+    int pageSize = 20,
+    String sort = 'newest',
+  }) => _dioClient.unwrap(
+    () => _dioClient.get(
+      ApiEndpoints.companyReviews(id),
+      queryParameters: {'page': page, 'pageSize': pageSize, 'sort': sort},
+      options: _public,
+    ),
+    fromJson: _obj,
+  );
 }

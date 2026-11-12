@@ -530,10 +530,7 @@ class _BookPropertyPageState extends ConsumerState<BookPropertyPage>
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
-                    formatters: [
-                      numeric,
-                      LengthLimitingTextInputFormatter(7),
-                    ],
+                    formatters: [numeric, LengthLimitingTextInputFormatter(7)],
                     value: s(sized),
                     onChanged: (x) => d.setP(sized, x),
                     placeholder: fl(sized, 'ph'),

@@ -27,8 +27,21 @@ String hoursShortText(BuildContext context, num h) {
   return context.lang == 'ar' ? '${numText(h)} س' : '${numText(h)} hrs';
 }
 
-String lineName(BuildContext context, Catalog c, BookingLine l) => l.kitType != null
-    ? BK.L(BK.typeOf(l.kitType)?.type, context.lang)
+/// A form type's name: the catalogue's (the API's), else the form's own.
+String kitTypeName(BuildContext context, Catalog c, String? k) {
+  final n = c.typeName(k);
+  return n != null ? context.fmt.l(n) : BK.L(BK.typeOf(k)?.type, context.lang);
+}
+
+/// A category's name: the catalogue's (the API's), else the form's own.
+String kitCatName(BuildContext context, Catalog c, String? k) {
+  final n = c.catName(k);
+  return n != null ? context.fmt.l(n) : BK.L(BK.cat(k), context.lang);
+}
+
+String lineName(BuildContext context, Catalog c, BookingLine l) =>
+    l.kitType != null
+    ? kitTypeName(context, c, l.kitType)
     : context.fmt.l(c.serviceById(l.serviceId)?.name);
 
 String lineIcon(Catalog c, BookingLine l) => l.kitType != null
@@ -38,7 +51,7 @@ String lineIcon(Catalog c, BookingLine l) => l.kitType != null
 /// The category's name while the services aren't known yet (a booking
 /// from the API before its detail is read).
 String visitName(BuildContext context, Catalog c, Booking b) => b.lines.isEmpty
-    ? BK.L(BK.cat(b.category), context.lang)
+    ? kitCatName(context, c, b.category)
     : b.lines.map((l) => lineName(context, c, l)).join(' + ');
 
 /// Keeps "+1" in one piece inside Arabic text.
@@ -46,9 +59,11 @@ String _iso(String s) => '\u2066$s\u2069';
 
 String visitShort(BuildContext context, Catalog c, Booking b) {
   final first = b.lines.isEmpty
-      ? BK.L(BK.cat(b.category), context.lang)
+      ? kitCatName(context, c, b.category)
       : lineName(context, c, b.lines.first);
-  return b.lines.length > 1 ? '$first ${_iso('+${b.lines.length - 1}')}' : first;
+  return b.lines.length > 1
+      ? '$first ${_iso('+${b.lines.length - 1}')}'
+      : first;
 }
 
 String whenDay(BuildContext context, Booking b) => b.tentative
@@ -171,7 +186,7 @@ class VisitVisual extends StatelessWidget {
     String? img = base?.img, pos = base?.pos, icon = base?.icon;
     int? tint;
     if (b.category != null) {
-      final look = catLook[b.category];
+      final look = catalog.lookOf(b.category);
       img = look?.img;
       pos = look?.pos ?? pos;
       icon = first != null ? lineIcon(catalog, first) : look?.icon;
@@ -281,7 +296,7 @@ class PriceLines extends StatelessWidget {
             name: x.kitType == 'materials'
                 ? l.bfQuoteMaterials
                 : x.kitType != null
-                ? BK.L(BK.typeOf(x.kitType)?.type, context.lang)
+                ? kitTypeName(context, catalog, x.kitType)
                 : x.serviceId != null
                 ? fmt.l(catalog.serviceById(x.serviceId!)?.name)
                 : l.cleaningWord,
@@ -323,11 +338,11 @@ class EstimateLines extends StatelessWidget {
         for (final x in price.lines)
           KvLine(
             name: BK.L(BK.typeOf(x.kitType)?.type, lang),
-            calc: BK.text(price.cleaners > 1 ? 'est_line' : 'est_line_1', lang, {
-              'h': x.hours,
-              'n': price.cleaners,
-              'rate': x.rate,
-            }),
+            calc: BK.text(
+              price.cleaners > 1 ? 'est_line' : 'est_line_1',
+              lang,
+              {'h': x.hours, 'n': price.cleaners, 'rate': x.rate},
+            ),
             value: x.subtotal,
           ),
         if (price.supplies != 0)
@@ -342,9 +357,7 @@ class EstimateLines extends StatelessWidget {
             v: '−${fmt.money(d.amount, exact: true)}',
           ),
         KV(
-          k: BK.text('est_vat', lang, {
-            'rate': BK.estimateRules['vat_rate'],
-          }),
+          k: BK.text('est_vat', lang, {'rate': BK.estimateRules['vat_rate']}),
           child: Money(price.tax, exact: true),
         ),
         if (recurring)
@@ -459,7 +472,9 @@ Map<String, List<AnswerRow>> answerRows(
   String? opt(String list, Object? v) {
     if (v == null || v == '') return null;
     if (v is List) {
-      return v.map((x) => BK.optLabel(list, x, lg)).join(lg == 'ar' ? '، ' : ', ');
+      return v
+          .map((x) => BK.optLabel(list, x, lg))
+          .join(lg == 'ar' ? '، ' : ', ');
     }
     return BK.optLabel(list, v, lg);
   }
@@ -477,12 +492,17 @@ Map<String, List<AnswerRow>> answerRows(
       AnswerRow(fl('name'), str(BK.get(p, 'name'))),
       AnswerRow(
         fl('mobile'),
-        str(BK.get(p, 'mobile')) == null ? null : BK.fmtPhone(BK.get(p, 'mobile')),
+        str(BK.get(p, 'mobile')) == null
+            ? null
+            : BK.fmtPhone(BK.get(p, 'mobile')),
         ltr: true,
       ),
       AnswerRow(fl('email'), str(BK.get(p, 'email')), ltr: true),
       AnswerRow(fl('customer_type'), opt('customer_type', c)),
-      AnswerRow(fl('company'), c == 'business' ? str(BK.get(p, 'company')) : null),
+      AnswerRow(
+        fl('company'),
+        c == 'business' ? str(BK.get(p, 'company')) : null,
+      ),
     ],
     'service': [
       AnswerRow(fl('category'), cat != null ? BK.L(cat, lg) : null),
@@ -502,10 +522,15 @@ Map<String, List<AnswerRow>> answerRows(
     ],
     'property': [
       AnswerRow(fl('property_type'), opt('property_type', pt)),
-      AnswerRow(fl('facility_type'), opt('facility_type', BK.get(p, 'facility_type'))),
+      AnswerRow(
+        fl('facility_type'),
+        opt('facility_type', BK.get(p, 'facility_type')),
+      ),
       AnswerRow(
         fl('size'),
-        str(BK.get(p, 'size')) == null ? null : '${BK.get(p, 'size')} ${unit('size')}',
+        str(BK.get(p, 'size')) == null
+            ? null
+            : '${BK.get(p, 'size')} ${unit('size')}',
       ),
       AnswerRow(
         fl('total_area'),
@@ -513,7 +538,10 @@ Map<String, List<AnswerRow>> answerRows(
             ? null
             : '${BK.get(p, 'total_area')} ${unit('total_area')}',
       ),
-      AnswerRow(fl('rooms'), fam == 'cleaning' ? str(BK.get(p, 'rooms')) : null),
+      AnswerRow(
+        fl('rooms'),
+        fam == 'cleaning' ? str(BK.get(p, 'rooms')) : null,
+      ),
       AnswerRow(
         fl('bathrooms'),
         fam == 'cleaning' ? str(BK.get(p, 'bathrooms')) : null,

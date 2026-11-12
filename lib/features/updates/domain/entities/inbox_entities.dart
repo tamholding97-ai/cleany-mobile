@@ -96,9 +96,16 @@ class FeedItem {
     required this.body,
     required this.ctaKind,
     this.ctaId,
+    this.isNew,
   });
 
+  /// `company`, `category`, `book`, `url` (a web page in [ctaId]) or
+  /// `none` (no button).
   final String id, kind, ctaKind;
+
+  /// The server's own "new" (`GET /updates`); null: newer than the last
+  /// visit.
+  final bool? isNew;
   final double days;
   final String? providerId, img, pos, ctaId;
   final Bilingual title, body;
@@ -112,7 +119,11 @@ class InboxState {
     required this.feedSeenAt,
     this.hasFeed = true,
     this.unreadTotal,
+    this.unseenFeed,
   });
+
+  /// The server's count of offers and news not seen yet (`unseen`).
+  final int? unseenFeed;
 
   final List<AppNotification> items;
 
@@ -130,7 +141,8 @@ class InboxState {
   int get unread => unreadTotal ?? items.where((n) => !n.read).length;
 
   /// `feed.unseen`.
-  int get fresh => feed.where((f) => f.at.isAfter(feedSeenAt)).length;
+  int get fresh =>
+      unseenFeed ?? feed.where((f) => f.at.isAfter(feedSeenAt)).length;
 
   /// [unreadTotal] is recounted from [items] when they change locally
   /// (one read, all read), as the server would.
@@ -144,5 +156,7 @@ class InboxState {
     feedSeenAt: feedSeenAt ?? this.feedSeenAt,
     hasFeed: hasFeed,
     unreadTotal: unreadTotal != null ? unreadTotal() : this.unreadTotal,
+    // Looking at the feed sees it all.
+    unseenFeed: feedSeenAt != null && unseenFeed != null ? 0 : unseenFeed,
   );
 }

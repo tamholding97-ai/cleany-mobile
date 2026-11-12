@@ -22,6 +22,7 @@ const _ctaLabel = {
   'company': 'cta_company',
   'category': 'cta_category',
   'book': 'cta_book',
+  'url': 'cta_url',
 };
 
 /// `FeedCard`.
@@ -33,9 +34,14 @@ class FeedCard extends StatelessWidget {
     required this.isNew,
     required this.company,
     required this.onOpen,
+    this.linkPhoto,
   });
 
   final FeedItem item;
+
+  /// The linked category's photo from the API, for an item with none of
+  /// its own.
+  final ({String img, String? pos})? linkPhoto;
   final DateTime at;
   final bool isNew;
   final Company? company;
@@ -70,6 +76,8 @@ class FeedCard extends StatelessWidget {
                   children: [
                     if (item.img != null)
                       Photo(src: item.img!, pos: item.pos)
+                    else if (linkPhoto case final x?)
+                      Photo(src: x.img, pos: x.pos)
                     else
                       _FeedArt(company: p),
                     PositionedDirectional(
@@ -120,6 +128,7 @@ class FeedCard extends StatelessWidget {
                         mark: p.mark,
                         color: Color(p.color),
                         color2: Color(p.color2),
+                        logo: p.logo,
                         size: 20,
                       )
                     else
@@ -156,13 +165,16 @@ class FeedCard extends StatelessWidget {
                       style: type.tiny.copyWith(color: CustomColors.ink3),
                     ),
                     Gaps.x10,
-                    AppButton(
-                      size: ButtonSize.sm,
-                      variant: offer ? ButtonVariant.gold : ButtonVariant.soft,
-                      iconEnd: AppIcon.arrow,
-                      label: context.t(_ctaLabel[item.ctaKind] ?? 'cta_book'),
-                      onPressed: onOpen,
-                    ),
+                    if (item.ctaKind != 'none')
+                      AppButton(
+                        size: ButtonSize.sm,
+                        variant: offer
+                            ? ButtonVariant.gold
+                            : ButtonVariant.soft,
+                        iconEnd: AppIcon.arrow,
+                        label: context.t(_ctaLabel[item.ctaKind] ?? 'cta_book'),
+                        onPressed: onOpen,
+                      ),
                   ],
                 ),
               ],
@@ -256,6 +268,7 @@ class _FeedArt extends StatelessWidget {
                       mark: p.mark,
                       color: Color(p.color),
                       color2: Color(p.color2),
+                      logo: p.logo,
                       size: 64,
                     ),
                   )

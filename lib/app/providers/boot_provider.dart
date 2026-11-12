@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/catalog/presentation/providers/catalog_providers.dart';
-import 'api_mode_provider.dart';
 
 /// The loading screen: [splash] → [reveal] (it opens, the first screen
 /// settles in) → [done].
@@ -18,10 +17,9 @@ final bootProvider = NotifierProvider<BootController, BootPhase>(
   BootController.new,
 );
 
-/// The Shop tab follows the dashboard's `shop.enabled`; on until it's known.
-/// Off against the API: it has no Shop yet, so no sample products show.
+/// The Shop tab follows the dashboard's `shop.enabled` (`GET /app/config`
+/// against the API); on until it's known, and when the config can't be
+/// read.
 final shopEnabledProvider = Provider<bool>(
-  (ref) =>
-      !ref.watch(useApiProvider) &&
-      (ref.watch(dashboardConfigProvider).value?.shop.enabled ?? true),
+  (ref) => ref.watch(dashboardConfigProvider).value?.shop.enabled ?? true,
 );

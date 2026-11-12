@@ -13,6 +13,7 @@ import '../../../../core/widgets/screen.dart';
 import '../../domain/entities/catalog.dart';
 import '../../domain/entities/catalog_entities.dart';
 import '../widgets/catalog_gate.dart';
+import '../widgets/catalog_skeletons.dart';
 import '../widgets/catalog_tiles.dart';
 import '../widgets/company_widgets.dart';
 
@@ -50,6 +51,7 @@ class _CompaniesPageState extends State<CompaniesPage> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     return CatalogGate(
+      skeleton: CatalogSkeletons.companies,
       builder: (context, catalog) {
         final list = catalog.shownPartners
             .where((p) => _matches(catalog, p))

@@ -34,6 +34,7 @@ import '../../../catalog/domain/entities/catalog.dart';
 import '../../../catalog/domain/entities/catalog_entities.dart';
 import '../../../support/presentation/providers/support_providers.dart';
 import '../widgets/booking_parts.dart';
+import '../widgets/bookings_skeletons.dart';
 
 /// A booking: status, quotation, payment and what can still be changed.
 class BookingDetailPage extends ConsumerWidget {
@@ -46,7 +47,10 @@ class BookingDetailPage extends ConsumerWidget {
     final data = ref.watch(bookingDataProvider);
     final b = data?.repo.get(id);
     final l = context.l10n;
-    if (data == null || b == null) {
+    if (data == null || (b == null && data.repo.reading(id))) {
+      return const BookingDetailSkeleton();
+    }
+    if (b == null) {
       return Screen(
         children: [
           const AppNavBar(),
@@ -131,10 +135,7 @@ class _Detail extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    visitName(context, catalog, b),
-                    style: type.h1.size(25),
-                  ),
+                  Text(visitName(context, catalog, b), style: type.h1.size(25)),
                   Gaps.y8,
                   Wrap(
                     spacing: 8,
@@ -289,7 +290,11 @@ class _Detail extends ConsumerWidget {
                 ? Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      sub(l.bfPreferred(BK.windowText(b.when!.date, b.when!.window, lang))),
+                      sub(
+                        l.bfPreferred(
+                          BK.windowText(b.when!.date, b.when!.window, lang),
+                        ),
+                      ),
                       if (b.when!.alt != null)
                         sub(l.bfAltLine(fmt.date(BK.dayNoon(b.when!.alt!)))),
                       if (confirming)
@@ -454,7 +459,8 @@ class _Detail extends ConsumerWidget {
         ],
       ),
       if (b.isForm) AnswersCard(b: b),
-      if (b.isForm && b.attachments.isNotEmpty) _Attachments(list: b.attachments),
+      if (b.isForm && b.attachments.isNotEmpty)
+        _Attachments(list: b.attachments),
       if (recurring && active)
         Note(icon: AppIcon.repeat, text: l.bfRecurringNote(company)),
       if (b.status == 'completed') _Checklist(b: b, skipped: skipped),
@@ -516,9 +522,7 @@ class _Detail extends ConsumerWidget {
       Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: _spaced(8, [
-          if (b.status == 'completed' &&
-              review == null &&
-              repo.supportsReviews)
+          if (b.status == 'completed' && review == null && repo.supportsReviews)
             AppButton(
               block: true,
               icon: AppIcon.starLine,
@@ -545,11 +549,8 @@ class _Detail extends ConsumerWidget {
                   ? () => showSheet<void>(
                       context,
                       label: l.crT,
-                      builder: (ctx, close) => CancelRequestSheet(
-                        b: b,
-                        data: data,
-                        close: close,
-                      ),
+                      builder: (ctx, close) =>
+                          CancelRequestSheet(b: b, data: data, close: close),
                     )
                   : null,
             ),
@@ -706,6 +707,7 @@ class _CompanyRow extends StatelessWidget {
               mark: company.mark,
               color: Color(company.color),
               color2: Color(company.color2),
+              logo: company.logo,
               size: 36,
             ),
             Gaps.x14,
@@ -991,10 +993,7 @@ class _PaymentCard extends StatelessWidget {
             else ...[
               PriceLines(price: x, catalog: catalog),
               if (x.supplies != 0)
-                KV(
-                  k: l.kvSuppliesShort,
-                  child: Money(x.supplies, exact: true),
-                ),
+                KV(k: l.kvSuppliesShort, child: Money(x.supplies, exact: true)),
               if (x.discount != null)
                 KV(
                   k: context.t('kv_discount_${x.discount!.kind}', {

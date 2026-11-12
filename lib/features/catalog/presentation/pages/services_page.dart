@@ -18,6 +18,7 @@ import '../../domain/entities/catalog.dart';
 import '../../domain/entities/catalog_entities.dart';
 import '../booking_start.dart';
 import '../widgets/catalog_gate.dart';
+import '../widgets/catalog_skeletons.dart';
 import '../widgets/company_widgets.dart';
 import '../widgets/catalog_paint.dart';
 
@@ -36,6 +37,7 @@ class _ServicesPageState extends State<ServicesPage> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     return CatalogGate(
+      skeleton: CatalogSkeletons.services,
       builder: (context, catalog) {
         final type = context.type;
         final list = catalog.services

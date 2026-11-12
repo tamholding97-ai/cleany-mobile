@@ -7,8 +7,10 @@ import '../../../../core/theme/design_tokens.dart';
 import '../../../../core/utils/haptics.dart';
 import '../../../../core/utils/i18n.dart';
 import '../../../../core/widgets/icons.dart';
+import '../../../../core/widgets/media.dart';
 import '../../../../core/widgets/press_scale.dart';
 import '../../../../core/widgets/screen.dart';
+import '../../../../core/widgets/skeletons.dart';
 import '../../../../core/widgets/toast.dart';
 import '../../domain/entities/booking_entities.dart';
 import '../../domain/kit/booking_kit.dart';
@@ -60,8 +62,11 @@ class _DayStripState extends State<DayStrip> {
     final i = widget.days.indexWhere((x) => x.day == widget.value);
     if (i < 0) return;
     final pos = _c.position;
-    final target = (kGutter + i * (_w + _gap) + _w / 2 - pos.viewportDimension / 2)
-        .clamp(pos.minScrollExtent, pos.maxScrollExtent);
+    final target =
+        (kGutter + i * (_w + _gap) + _w / 2 - pos.viewportDimension / 2).clamp(
+          pos.minScrollExtent,
+          pos.maxScrollExtent,
+        );
     if (animate) {
       _c.animateTo(
         target,
@@ -405,4 +410,49 @@ class WindowCards extends StatelessWidget {
       ),
     );
   }
+}
+
+/// [DayStrip] and [WindowCards] while the free times are on their way
+/// (`availabilityPending`): the days and three times of day.
+class ScheduleSkeleton extends StatelessWidget {
+  const ScheduleSkeleton({super.key, this.windows = true});
+
+  /// Also the times of day under the days.
+  final bool windows;
+
+  @override
+  Widget build(BuildContext context) => SkeletonArea(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SizedBox(
+          height: 94,
+          child: OverflowBox(
+            maxWidth: MediaQuery.sizeOf(context).width,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              physics: const NeverScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(kGutter, 4, kGutter, 8),
+              itemCount: 7,
+              separatorBuilder: (_, _) => Gaps.x8,
+              itemBuilder: (_, _) =>
+                  const Skeleton(width: 58, height: 82, radius: 18),
+            ),
+          ),
+        ),
+        if (windows) ...[
+          Gaps.y12,
+          const Row(
+            children: [
+              Expanded(child: Skeleton(height: 104, radius: 18)),
+              Gaps.x8,
+              Expanded(child: Skeleton(height: 104, radius: 18)),
+              Gaps.x8,
+              Expanded(child: Skeleton(height: 104, radius: 18)),
+            ],
+          ),
+        ],
+      ],
+    ),
+  );
 }

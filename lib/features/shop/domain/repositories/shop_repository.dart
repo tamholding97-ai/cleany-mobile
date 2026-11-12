@@ -7,6 +7,10 @@ import '../entities/shop_entities.dart';
 /// `visit_unavailable`, `no_address`, `outside_area`, `price_changed`,
 /// `card_declined`, `card_invalid`, `too_late`, `signed_out`, `validation`.
 abstract interface class ShopRepository {
+  /// Paying by card in the app. False where the backend has no card
+  /// gateway yet: Checkout offers card or cash on delivery only.
+  bool get supportsOnlinePayment;
+
   Future<ApiResult<ShopCatalog>> catalog();
 
   Future<ApiResult<ShopProduct>> product(String id);

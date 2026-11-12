@@ -6,10 +6,12 @@ import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/utils/app_message.dart';
 import '../../../../core/utils/i18n.dart';
 import '../../../../core/theme/design_tokens.dart';
+import '../../../../core/utils/validators.dart';
 import '../../../../core/widgets/buttons.dart';
 import '../../../../core/widgets/fields.dart';
 import '../../../../core/widgets/icons.dart';
 import '../../../../core/widgets/screen.dart';
+import '../../../../core/widgets/skeletons.dart';
 import '../../../../core/widgets/surfaces.dart';
 import '../../../../core/widgets/toast.dart';
 import '../providers/account_providers.dart';
@@ -38,6 +40,17 @@ class _SecurityPageState extends ConsumerState<SecurityPage> {
 
   Future<void> _change() async {
     final l = context.l10n;
+    final check = _cur.text.isEmpty
+        ? l.errPasswordEmpty
+        : Validators.password(_next.text) != null
+        ? l.errPassword
+        : _next.text == _cur.text
+        ? l.errPasswordSame
+        : null;
+    if (check != null) {
+      setState(() => _err = check);
+      return;
+    }
     setState(() {
       _busy = true;
       _err = null;
@@ -70,7 +83,9 @@ class _SecurityPageState extends ConsumerState<SecurityPage> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final type = context.type;
-    final devices = ref.watch(accountStoreProvider).value?.devices ?? const [];
+    final account = ref.watch(accountStoreProvider);
+    final devices = account.value?.devices ?? const [];
+    final devicesLoading = account.value == null && account.isLoading;
     // The API lists the devices but can't sign the others out (a new
     // password does).
     final api = ref.watch(useApiProvider);
@@ -117,7 +132,17 @@ class _SecurityPageState extends ConsumerState<SecurityPage> {
                     ],
                   ),
                 ),
-                if (!api || devices.isNotEmpty)
+                if (devicesLoading)
+                  SkeletonArea(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        GroupLabel(l.signedInDevices),
+                        const SkeletonGroup(rows: 2),
+                      ],
+                    ),
+                  )
+                else if (!api || devices.isNotEmpty)
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [

@@ -13,15 +13,19 @@ import '../../../updates/presentation/providers/inbox_providers.dart';
 import '../../data/datasources/help_remote_data_source.dart';
 import '../../data/repositories/api_help_repository.dart';
 import '../../data/repositories/sample_support_repository.dart';
-import '../../data/repositories/unavailable_support_repository.dart';
+import '../../data/datasources/support_requests_remote_data_source.dart';
+import '../../data/repositories/api_support_repository.dart';
 import '../../domain/entities/support_entities.dart';
 import '../../domain/repositories/help_repository.dart';
 import '../../domain/repositories/support_repository.dart';
 
-/// Support requests: the sample's, or none against the API (it has no
-/// requests yet).
+/// Support requests: the API's (`/support-requests`), or the sample's.
 final supportRepositoryProvider = Provider<SupportRepository>((ref) {
-  if (ref.watch(useApiProvider)) return UnavailableSupportRepository();
+  if (ref.watch(useApiProvider)) {
+    return ApiSupportRepository(
+      SupportRequestsRemoteDataSource(ref.watch(dioClientProvider)),
+    );
+  }
   final repo = SampleSupportRepository(
     ref.watch(sampleAccountSeedProvider),
     ownsBooking: (id) async {
@@ -66,6 +70,23 @@ class SupportStore extends AsyncNotifier<List<Ticket>> {
         );
   }
 
+  /// Writes back to Cleany on a request; the list and the request's page
+  /// show it as it is now.
+  Future<ApiResult<Ticket>> reply(String id, String body) async {
+    final r = await ref.read(supportRepositoryProvider).reply(id, body);
+    r.when(
+      success: (t) {
+        state = AsyncData([
+          for (final x in state.value ?? const <Ticket>[])
+            if (x.id == t.id) t else x,
+        ]);
+        ref.invalidate(ticketDetailProvider(id));
+      },
+      error: (_) {},
+    );
+    return r;
+  }
+
   Future<ApiResult<Ticket>> create({
     String? bookingId,
     required String type,
@@ -105,6 +126,20 @@ class SupportStore extends AsyncNotifier<List<Ticket>> {
 
 final supportStoreProvider = AsyncNotifierProvider<SupportStore, List<Ticket>>(
   SupportStore.new,
+);
+
+/// One request with its photos and conversation (`GET
+/// /support-requests/{id}`); the sample's comes from the list.
+final ticketDetailProvider = FutureProvider.autoDispose.family<Ticket?, String>(
+  (ref, id) async {
+    final signedIn = await ref.watch(authSessionProvider.future);
+    if (!signedIn) return null;
+    final r = await ref.watch(supportRepositoryProvider).detail(id);
+    return r.when(
+      success: (t) => t,
+      error: (e) => e.errorCode == 'not_found' ? null : throw e,
+    );
+  },
 );
 
 /// Help & Support and feedback from the API (`GET /support`,

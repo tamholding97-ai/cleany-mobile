@@ -58,7 +58,7 @@ class _NextFreeTimesSheetState extends State<NextFreeTimesSheet> {
     final first = widget.slots.first;
     final c = catalog.kitCat(first.category);
     final ty = catalog.typeOf(first.type);
-    final look = catLook[first.category];
+    final look = catalog.lookOf(first.category);
     final tint = look == null ? const Color(0xFF4A3824) : Color(look.tint);
     final windows = KitWindows(catalog.windows, catalog.hours);
     return Column(

@@ -91,7 +91,7 @@ void main() {
     );
     r = await repo.verifyEmail(identifier: '66112233', otp: '0000');
     expect(code(r), 'bad_code');
-    r = await repo.verifyEmail(identifier: 'sara@example.com', otp: '2580');
+    r = await repo.verifyEmail(identifier: 'sara@example.com', otp: '258025');
     expect(r.dataOrNull?.isEmailVerified, isTrue);
   });
 

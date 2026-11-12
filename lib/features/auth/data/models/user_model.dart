@@ -33,9 +33,10 @@ class UserModel extends UserEntity {
     mustChangePassword: json['mustChangePassword'] == true,
     twoFactorEnabled: json['twoFactorEnabled'] == true,
     legalPending: [
-      for (final p in json['legalPending'] is List
-          ? json['legalPending'] as List
-          : const [])
+      for (final p
+          in json['legalPending'] is List
+              ? json['legalPending'] as List
+              : const [])
         if (p is Map)
           PendingLegal(
             kind: '${p['kind']}',

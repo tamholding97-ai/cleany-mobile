@@ -67,6 +67,9 @@ String appErrorCode(String code, {String? action}) => switch (code) {
   'TOO_LATE_TO_MOVE' => 'too_late',
   'CANNOT_CANCEL' => 'cannot_cancel',
   'BOOKING_NOT_FOUND' => 'not_found',
+  'ALREADY_REVIEWED' => 'already_reviewed',
+  'CANNOT_REVIEW' => 'not_completed',
+  'NO_RECEIPT_YET' => 'no_receipt',
   'VALIDATION_ERROR' => 'validation',
   _ => code.toLowerCase(),
 };
@@ -98,9 +101,11 @@ const _unavailable = BadRequestException(
 /// them, fetches what's missing, and fires [changes] when it lands. Until a
 /// price arrives the kit's own estimate (the same rules) stands in.
 ///
-/// No card gateway, reviews, receipts, checklist or live team in the API
-/// yet: those answer `unavailable` or nothing, and [supportsOnlinePayment]
-/// / [supportsReviews] tell the screens to hide them.
+/// Ratings (`POST /bookings/{id}/review`, the detail's `review`) and the
+/// payments behind receipts (`GET /payments`, the receipt's number from
+/// `GET /bookings/{id}/receipt`) are the API's. No card gateway, checklist
+/// or live team yet: those answer `unavailable` or nothing, and
+/// [supportsOnlinePayment] tells the screens to hide them.
 class ApiBookingRepository implements BookingRepository {
   ApiBookingRepository({
     required this._remote,
@@ -131,6 +136,9 @@ class ApiBookingRepository implements BookingRepository {
   final _estimates = <String, Map<String, dynamic>?>{};
   final _availability = <String, Map<String, dynamic>?>{};
   final _availabilityAt = <String, int>{};
+  final _reviews = <String, BookingReview>{};
+  var _payments = const <Payment>[];
+  final _receiptAsked = <String>{};
 
   int get _now => _nowFn();
 
@@ -152,6 +160,9 @@ class ApiBookingRepository implements BookingRepository {
     _detailAt.clear();
     _policies.clear();
     _estimates.clear();
+    _reviews.clear();
+    _payments = const [];
+    _receiptAsked.clear();
   }
 
   Future<ApiResult<T>> _guard<T>(
@@ -175,7 +186,7 @@ class ApiBookingRepository implements BookingRepository {
   bool get supportsOnlinePayment => false;
 
   @override
-  bool get supportsReviews => false;
+  bool get supportsReviews => true;
 
   // ------------------------------------------------------ the bookings
   @override
@@ -212,6 +223,7 @@ class ApiBookingRepository implements BookingRepository {
       _bookings = list;
       _loadedAt = _now;
       _changed();
+      unawaited(_loadPayments());
       // The rows don't say which services: read each booking once.
       await Future.wait([
         for (final b in list)
@@ -223,6 +235,43 @@ class ApiBookingRepository implements BookingRepository {
       _bookings ??= const [];
       _changed();
     }
+  }
+
+  /// `GET /payments`, every page (a few at most).
+  Future<void> _loadPayments() async {
+    final owner = _owner;
+    try {
+      final rows = <Map<String, dynamic>>[];
+      for (var page = 1; page <= 10; page++) {
+        final p = await _remote.payments(page: page);
+        rows.addAll(p.items);
+        if (!p.hasMore) break;
+      }
+      if (owner != _owner) return;
+      _payments = paymentsFromJson(rows, userId: owner ?? '');
+      _changed();
+    } on AppException {
+      // No payments shown; the next load asks again.
+    }
+  }
+
+  /// The receipt's own number, once per payment shown with one.
+  void _askReceipt(Payment p) {
+    if (!_receiptAsked.add(p.bookingId)) return;
+    final owner = _owner;
+    unawaited(() async {
+      try {
+        final r = await _remote.receipt(p.bookingId);
+        if (owner != _owner) return;
+        final number = _str(r['number']);
+        if (number != null && number != p.receiptNo) {
+          p.receiptNo = number;
+          _changed();
+        }
+      } on AppException {
+        // Not yet (`NO_RECEIPT_YET`): the booking's ref stands in.
+      }
+    }());
   }
 
   Future<void> _loadDetail(String id) async {
@@ -258,6 +307,39 @@ class ApiBookingRepository implements BookingRepository {
   }
 
   @override
+  bool get loaded {
+    _checkOwner();
+    return _customerId() == null || _bookings != null;
+  }
+
+  @override
+  bool reading(String id) {
+    _checkOwner();
+    if (_customerId() == null || _byId.containsKey(id)) return false;
+    return _bookings == null || _loading != null || _detailAt.containsKey(id);
+  }
+
+  @override
+  bool availabilityPending(BookingPayload p, String providerId) {
+    if (BK.typesIn(p).isEmpty) return false;
+    final v = _visit(p, providerId);
+    return _pending(providerId, v.types, v.hours, v.team);
+  }
+
+  @override
+  bool bookingAvailabilityPending(String id) {
+    final b = _byId[id];
+    if (b == null) return false;
+    return _pending(b.providerId, b.types, b.hours, b.cleaners);
+  }
+
+  /// Asked for ([_daysOf] has started the read) and not in yet.
+  bool _pending(String providerId, List<String> types, double hours, int team) {
+    final key = jsonEncode([providerId, types, hours, team]);
+    return _availabilityAt.containsKey(key) && !_availability.containsKey(key);
+  }
+
+  @override
   List<Booking> list() {
     _checkOwner();
     if (_customerId() == null) return const [];
@@ -283,21 +365,32 @@ class ApiBookingRepository implements BookingRepository {
     return b;
   }
 
-  // No payments, reviews or team tracking in the API yet.
+  // No live team tracking or amounts due in the app yet.
   @override
-  Payment? payment(Booking b) => null;
+  Payment? payment(Booking b) {
+    final p = _payments.where((x) => x.bookingId == b.id).firstOrNull;
+    if (p != null && p.receiptNo != null) _askReceipt(p);
+    return p;
+  }
 
   @override
-  Payment? paymentById(String id) => null;
+  Payment? paymentById(String id) {
+    final p = _payments.where((x) => x.id == id).firstOrNull;
+    if (p != null) {
+      _askReceipt(p);
+      if (!_byId.containsKey(p.bookingId)) unawaited(_loadDetail(p.bookingId));
+    }
+    return p;
+  }
 
   @override
-  Booking? bookingOfPayment(Payment p) => null;
+  Booking? bookingOfPayment(Payment p) => _byId[p.bookingId];
 
   @override
   Payment? dueFor(Booking b) => null;
 
   @override
-  BookingReview? reviewOf(Booking b) => null;
+  BookingReview? reviewOf(Booking b) => _reviews[b.id];
 
   @override
   List<TeamMember> teamOf(Booking b) => [
@@ -387,7 +480,9 @@ class ApiBookingRepository implements BookingRepository {
         for (final e in hours.entries)
           if (BK.num_(e.value) > 0) e.key: BK.num_(e.value),
       },
-      'materials': BK.get(p, 'materials') == 'customer' ? 'customer' : 'company',
+      'materials': BK.get(p, 'materials') == 'customer'
+          ? 'customer'
+          : 'company',
       'date': ?day,
       'window': ?window,
       'wantsQuote': BK.get(p, 'pricing') == 'quote',
@@ -481,9 +576,7 @@ class ApiBookingRepository implements BookingRepository {
       return FormPrice(pricing: 'quote', reason: est.quote);
     }
     final pricing = BK.pricing(p);
-    final e = _estimate(
-      _estimateBody(p, providerId, day: day, window: window),
-    );
+    final e = _estimate(_estimateBody(p, providerId, day: day, window: window));
     if (e != null && e['pricing'] == 'quote') {
       return FormPrice(pricing: 'quote', reason: _str(e['quote']) ?? 'chosen');
     }
@@ -655,8 +748,10 @@ class ApiBookingRepository implements BookingRepository {
   ) async => const ApiResult.error(_unavailable);
 
   @override
-  Future<ApiResult<void>> payOnline(String checkoutId, CardDetails card) async =>
-      const ApiResult.error(_unavailable);
+  Future<ApiResult<void>> payOnline(
+    String checkoutId,
+    CardDetails card,
+  ) async => const ApiResult.error(_unavailable);
 
   @override
   Future<ApiResult<void>> verifyPayment(String checkoutId) async =>
@@ -672,7 +767,19 @@ class ApiBookingRepository implements BookingRepository {
     required int rating,
     List<String> tags = const [],
     String comment = '',
-  }) async => const ApiResult.error(_unavailable);
+  }) => _guard(() async {
+    final r = await _remote.review(
+      id,
+      rating: rating,
+      tags: tags,
+      comment: comment,
+    );
+    final review = reviewFromJson(_map(r['review']), id, now: _now);
+    if (review != null) _reviews[id] = review;
+    _detailAt.remove(id);
+    _changed();
+    await _loadDetail(id);
+  });
 
   /// `POST /bookings`'s body for the form's answers.
   Map<String, dynamic> submitBody(BookingPayload p, SubmitOptions o) {
@@ -956,6 +1063,12 @@ class ApiBookingRepository implements BookingRepository {
   /// `GET /bookings/{id}`: `booking`, `quotes`, `siteVisit`, `can`.
   Booking _fromDetail(Map<String, dynamic> d, Booking? was) {
     final b = _fromJson({..._map(d['booking'])}, was);
+    final review = reviewFromJson(
+      _map(d['review'] ?? _map(d['booking'])['review']),
+      b.id,
+      now: _now,
+    );
+    if (review != null) _reviews[b.id] = review;
     final quotes = _map(d['quotes']);
     final can = _map(d['can']);
     final initial = _map(quotes['initial']);
@@ -1093,4 +1206,102 @@ class ApiBookingRepository implements BookingRepository {
       idem: o.idem,
     );
   }
+}
+
+/// A booking's `review`, or null when there's none.
+BookingReview? reviewFromJson(
+  Map<String, dynamic> r,
+  String bookingId, {
+  required int now,
+}) {
+  final rating = _num(r['rating'])?.round();
+  if (rating == null || rating < 1) return null;
+  return BookingReview(
+    id: '${r['id'] ?? bookingId}',
+    bookingId: bookingId,
+    rating: rating.clamp(1, 5),
+    comment: '${r['comment'] ?? ''}',
+    // The API's `pending` (a comment with a link) is the app's moderation.
+    status: switch ('${r['status'] ?? 'published'}') {
+      'pending' || 'pending_moderation' || 'moderation' => 'pending_moderation',
+      final x => x,
+    },
+    at: _ms(r['createdAt']) ?? now,
+    tags: [for (final t in _list(r['tags'])) '$t'],
+  );
+}
+
+/// The API's payment methods in the app's (`cash`, `card_on_site`,
+/// `online`, `pay_link`).
+String _payMethod(String? m) => switch (m) {
+  'card' ||
+  'card_on_site' ||
+  'card_on_delivery' ||
+  'terminal' => 'card_on_site',
+  'online' || 'card_online' => 'online',
+  'pay_link' || 'link' => 'pay_link',
+  _ => 'cash',
+};
+
+/// `GET /payments`' rows as the app's: one payment per booking (its
+/// charge), refunds attached to it.
+List<Payment> paymentsFromJson(
+  List<Map<String, dynamic>> rows, {
+  required String userId,
+}) {
+  final out = <Payment>[];
+  final byBooking = <String, Payment>{};
+  final refunds = <Map<String, dynamic>>[];
+  for (final r in rows) {
+    final kind = '${r['kind'] ?? 'charge'}';
+    if (kind == 'refund') {
+      refunds.add(r);
+      continue;
+    }
+    final bookingId = '${r['bookingId'] ?? ''}';
+    if (byBooking.containsKey(bookingId)) continue;
+    final method = _payMethod(_str(r['method']));
+    final at = _ms(r['createdAt']) ?? 0;
+    final done = const {
+      'succeeded',
+      'paid',
+      'captured',
+      'collected',
+    }.contains(r['status']);
+    final status = switch ('${r['status'] ?? ''}') {
+      _ when done => method == 'online' ? 'paid' : 'collected',
+      'refunded' => 'refunded',
+      'partially_refunded' => 'partially_refunded',
+      'failed' || 'void' || 'cancelled' || 'canceled' => 'void',
+      _ => 'due',
+    };
+    final p = Payment(
+      id: '${r['id']}',
+      bookingId: bookingId,
+      userId: userId,
+      method: method,
+      amount: _num(r['amount']) ?? 0,
+      status: status,
+      receiptNo: done || status.contains('refund') ? _str(r['ref']) : null,
+      paidAt: done ? at : null,
+      createdAt: at,
+    );
+    byBooking[bookingId] = p;
+    out.add(p);
+  }
+  for (final r in refunds) {
+    final p = byBooking['${r['bookingId'] ?? ''}'];
+    if (p == null) continue;
+    final at = _ms(r['createdAt']) ?? 0;
+    final done = r['status'] == 'succeeded' || r['status'] == 'done';
+    p.refunds.add(
+      Refund(
+        amount: (_num(r['amount']) ?? 0).abs(),
+        at: at,
+        ref: '${r['ref'] ?? ''}',
+        status: done ? 'done' : 'pending',
+      )..doneAt = done ? at : null,
+    );
+  }
+  return out;
 }

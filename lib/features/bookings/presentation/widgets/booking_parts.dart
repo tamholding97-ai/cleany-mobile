@@ -97,7 +97,13 @@ class BookingTimeline extends StatelessWidget {
         ],
       );
     }
-    const steps = ['pending', 'confirmed', 'assigned', 'in_progress', 'completed'];
+    const steps = [
+      'pending',
+      'confirmed',
+      'assigned',
+      'in_progress',
+      'completed',
+    ];
     final idx = steps.indexOf(b.status);
     return _Tl(
       items: [
@@ -148,7 +154,11 @@ class BookingTimeline extends StatelessWidget {
     }
 
     final quote = b.pricing == 'quote';
-    final closed = const ['cancelled', 'unable', 'quote_declined'].contains(b.status);
+    final closed = const [
+      'cancelled',
+      'unable',
+      'quote_declined',
+    ].contains(b.status);
     final ownTeam = data.repo.appTeam(b);
     final team = teamNames(context, data, b);
     final now = <String, String Function()>{
@@ -160,11 +170,19 @@ class BookingTimeline extends StatelessWidget {
         ownTeam ? 'tl_now_assign' : 'tl_now_own_team',
         {'company': company},
       ),
-      'in_progress': () => context.t('st_long_assigned', {'names': team, 'time': fmt.time(b.startAt)}),
+      'in_progress': () => context.t('st_long_assigned', {
+        'names': team,
+        'time': fmt.time(b.startAt),
+      }),
       'completed': () => l.tlNowWorking,
     };
     final steps = <(String, String, HistoryEntry?, String?)>[
-      ('received', l.tlReceived, last('received'), b.rescheduled > 0 ? l.tlRescheduled : null),
+      (
+        'received',
+        l.tlReceived,
+        last('received'),
+        b.rescheduled > 0 ? l.tlRescheduled : null,
+      ),
       if (quote) ...[
         ('reviewing', l.tlReview(company), last('reviewing'), null),
         (
@@ -184,7 +202,9 @@ class BookingTimeline extends StatelessWidget {
         'confirmed',
         l.tlConfirmed,
         b.timeSet == true ? last('confirmed') : null,
-        b.timeSet == true ? '${fmt.date(b.startAt)}, ${fmt.time(b.startAt)}' : null,
+        b.timeSet == true
+            ? '${fmt.date(b.startAt)}, ${fmt.time(b.startAt)}'
+            : null,
       ),
       (
         'assigned',
@@ -196,7 +216,9 @@ class BookingTimeline extends StatelessWidget {
         'in_progress',
         l.tlInProgress,
         last('in_progress'),
-        b.arrivedAt != null ? l.arrivedAt(fmt.time(msToDate(b.arrivedAt!))) : null,
+        b.arrivedAt != null
+            ? l.arrivedAt(fmt.time(msToDate(b.arrivedAt!)))
+            : null,
       ),
       ('completed', l.tlCompleted, last('completed'), null),
     ];
@@ -392,7 +414,8 @@ class _DotState extends State<_Dot> with SingleTickerProviderStateMixin {
             shadows: [
               CssShadow(
                 spread: 5 + 4 * t,
-                color: const Color(0xFFC9A86A).withValues(alpha: 0.25 - 0.13 * t),
+                color: const Color(0xFFC9A86A)
+                    .withValues(alpha: 0.25 - 0.13 * t),
               ),
             ],
             child: const Sparkle(size: 12, color: CustomColors.white),
@@ -464,11 +487,21 @@ class CancelRequestCard extends StatelessWidget {
     if (r == null) return const SizedBox.shrink();
     final l = context.l10n;
     final fmt = context.fmt;
-    final reason = cancelReasons
-        .where((x) => x.id == r.reason)
-        .map((x) => fmt.l(x.name))
-        .firstOrNull ?? '';
-    final (bg, line, fg, Widget ic, title, body, String? extra) = switch (r.status) {
+    final reason =
+        cancelReasons
+            .where((x) => x.id == r.reason)
+            .map((x) => fmt.l(x.name))
+            .firstOrNull ??
+        '';
+    final (
+      bg,
+      line,
+      fg,
+      Widget ic,
+      title,
+      body,
+      String? extra,
+    ) = switch (r.status) {
       'pending' => (
         CustomColors.warnSoft,
         const Color(0x3393600F),
@@ -485,7 +518,8 @@ class CancelRequestCard extends StatelessWidget {
         CustomColors.infoSoft,
         const Color(0x2E2F5876),
         CustomColors.info,
-        const Ic(AppIcon.calCheck, size: 19, color: CustomColors.info) as Widget,
+        const Ic(AppIcon.calCheck, size: 19, color: CustomColors.info)
+            as Widget,
         l.crDeclinedT,
         l.crDeclinedB(company),
         r.answer != null && r.answer!.isNotEmpty && r.answer != 'started'
@@ -567,7 +601,9 @@ class _QcBox extends StatelessWidget {
             )
           : null,
       radius: const BorderRadius.all(Radius.circular(22)),
-      border: Border.all(color: ready ? CustomColors.goldLine : CustomColors.line),
+      border: Border.all(
+        color: ready ? CustomColors.goldLine : CustomColors.line,
+      ),
       shadows: flat
           ? const []
           : [
@@ -588,7 +624,12 @@ class _QcBox extends StatelessWidget {
 
 /// The quotation on a request: being prepared, to answer, or declined.
 class QuoteCard extends ConsumerStatefulWidget {
-  const QuoteCard({super.key, required this.b, required this.data, required this.now});
+  const QuoteCard({
+    super.key,
+    required this.b,
+    required this.data,
+    required this.now,
+  });
 
   final Booking b;
   final BookingData data;
@@ -1007,8 +1048,7 @@ class _DeclineQuoteSheetState extends State<_DeclineQuoteSheet> {
                   AppChip(
                     on: _pick == k,
                     label: context.t(k),
-                    onTap: () =>
-                        setState(() => _pick = _pick == k ? null : k),
+                    onTap: () => setState(() => _pick = _pick == k ? null : k),
                   ),
               ],
             ),
@@ -1064,11 +1104,22 @@ class _AnswersCardState extends State<AnswersCard> {
     final rows = answerRows(context, b.form!, b.attachments);
     final steps = {for (final x in BK.steps) x['k']: BK.L(x, lang)};
     final groups = [
-      for (final k in const ['service', 'property', 'schedule', 'extras', 'customer', 'review'])
+      for (final k in const [
+        'service',
+        'property',
+        'schedule',
+        'extras',
+        'customer',
+        'review',
+      ])
         if (rows[k]!.any((r) => r.shown))
           (k, rows[k]!.where((r) => r.shown).toList()),
     ];
-    final body = type.bodyFont(size: 13.5, height: 1.4, color: CustomColors.ink3);
+    final body = type.bodyFont(
+      size: 13.5,
+      height: 1.4,
+      color: CustomColors.ink3,
+    );
     final value = body.weight(500).copyWith(color: CustomColors.ink);
     return AppCard(
       child: Column(
@@ -1083,7 +1134,11 @@ class _AnswersCardState extends State<AnswersCard> {
               child: Row(
                 children: [
                   const RowIc(
-                    child: Ic(AppIcon.clipboard, size: 19, color: CustomColors.ink2),
+                    child: Ic(
+                      AppIcon.clipboard,
+                      size: 19,
+                      color: CustomColors.ink2,
+                    ),
                   ),
                   Gaps.x14,
                   Expanded(
@@ -1249,6 +1304,7 @@ class _CancelRequestSheetState extends State<CancelRequestSheet> {
                     mark: co.mark,
                     color: Color(co.color),
                     color2: Color(co.color2),
+                    logo: co.logo,
                     size: 34,
                   ),
                   Gaps.x12,
@@ -1268,7 +1324,10 @@ class _CancelRequestSheetState extends State<CancelRequestSheet> {
                 icon: AppIcon.checkCircle,
                 tone: NoteTone.ok,
                 text: card
-                    ? context.t('cr_free_refund', {'v': refund, 'company': company})
+                    ? context.t('cr_free_refund', {
+                        'v': refund,
+                        'company': company,
+                      })
                     : context.t('cr_free', {'v': refund, 'company': company}),
               )
             else
@@ -1460,6 +1519,7 @@ class BookingCard extends ConsumerWidget {
                                   mark: co.mark,
                                   color: Color(co.color),
                                   color2: Color(co.color2),
+                                  logo: co.logo,
                                   size: 16,
                                 ),
                                 Gaps.x6,

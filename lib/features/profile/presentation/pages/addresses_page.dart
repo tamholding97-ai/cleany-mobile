@@ -14,6 +14,7 @@ import '../../../../core/widgets/icons.dart';
 import '../../../../core/widgets/media.dart';
 import '../../../../core/widgets/pills.dart';
 import '../../../../core/widgets/screen.dart';
+import '../../../../core/widgets/skeletons.dart';
 import '../../domain/entities/account_entities.dart';
 import '../providers/account_providers.dart';
 import '../widgets/profile_parts.dart';
@@ -25,12 +26,20 @@ class AddressesPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final list = ref.watch(savedAddressesProvider).value;
+    final async = ref.watch(savedAddressesProvider);
+    final list = async.value;
     return Screen(
       children: [
         AppNavBar(title: l.savedAddresses, titleAlways: true),
         AppScroll(
           children: [
+            if (list == null && async.isLoading)
+              const SkeletonArea(
+                child: Padding(
+                  padding: EdgeInsets.only(top: 8),
+                  child: SkeletonList(count: 3, gap: 12),
+                ),
+              ),
             if (list != null)
               GapColumn(
                 gap: 12,

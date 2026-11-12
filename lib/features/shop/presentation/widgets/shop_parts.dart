@@ -17,6 +17,7 @@ import '../../../../core/widgets/media.dart';
 import '../../../../core/widgets/pills.dart';
 import '../../../../core/widgets/press_scale.dart';
 import '../../../../core/widgets/screen.dart';
+import '../../../../core/widgets/skeletons.dart';
 import '../../../../core/widgets/surfaces.dart';
 import '../../../../core/widgets/toast.dart';
 import '../../../../core/widgets/app_error.dart';
@@ -213,7 +214,7 @@ class _ProductCardState extends ConsumerState<ProductCard> {
     final out = p.state == StockState.out;
     Widget art = Padding(
       padding: const EdgeInsets.fromLTRB(4, 6, 4, 2),
-      child: ProductArt(art: p.art),
+      child: ProductArt(art: p.art, photo: p.photo),
     );
     if (out) {
       art = Opacity(
@@ -681,7 +682,7 @@ class _Thumbs extends StatelessWidget {
         height: 40,
         radius: _r,
         shadows: const [CssShadow(spread: 2, color: CustomColors.card)],
-        child: ProductArt(art: items[i].art),
+        child: ProductArt(art: items[i].art, photo: items[i].photo),
       );
       children.add(
         i == 0
@@ -971,19 +972,33 @@ class ShopNotFound extends StatelessWidget {
   );
 }
 
-/// Waits for the shop's data; the first read is brief (no skeleton in
-/// the prototype, whose data is synchronous). On an error, a retry.
+/// Waits for the shop's data: the page's [skeleton] meanwhile (the
+/// prototype's data is synchronous and has none; the API's isn't). On an
+/// error, a retry.
 class ShopGate extends ConsumerWidget {
-  const ShopGate({super.key, required this.builder, this.nav = true});
+  const ShopGate({
+    super.key,
+    required this.builder,
+    this.nav = true,
+    this.skeleton,
+  });
 
   final Widget Function(BuildContext context, ShopData data) builder;
   final bool nav;
+
+  /// The page's own skeleton (`ShopSkeletons`); a plain page skeleton if
+  /// null and [nav], else paper.
+  final WidgetBuilder? skeleton;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(shopStoreProvider);
     if (async.value case final data?) return builder(context, data);
     final hasError = async.hasError && !async.isLoading;
+    if (!hasError) {
+      if (skeleton != null) return skeleton!(context);
+      if (nav) return const PageSkeleton();
+    }
     return Screen(
       children: [
         if (nav) const AppNavBar() else const SizedBox.shrink(),
@@ -1039,11 +1054,12 @@ class ShopItemRow extends StatelessWidget {
     required this.size,
     required this.qty,
     required this.total,
+    this.photo,
     this.divider = false,
     this.onTap,
   });
 
-  final String? category;
+  final String? category, photo;
   final String art, name, size;
   final int qty;
   final num total;
@@ -1067,7 +1083,7 @@ class ShopItemRow extends StatelessWidget {
             width: 46,
             height: 46,
             radius: const BorderRadius.all(Radius.circular(12)),
-            child: ProductArt(art: art),
+            child: ProductArt(art: art, photo: photo),
           ),
           Gaps.x12,
           Expanded(

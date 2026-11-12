@@ -178,10 +178,7 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
     Widget gapped(List<Widget> c) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (var i = 0; i < c.length; i++) ...[
-          if (i > 0) Gaps.y20,
-          c[i],
-        ],
+        for (var i = 0; i < c.length; i++) ...[if (i > 0) Gaps.y20, c[i]],
       ],
     );
     final noUnit = _f.propertyType == 'villa' || _f.propertyType == 'townhouse';
@@ -217,9 +214,8 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
                                       ? AppIcon.briefcase
                                       : AppIcon.pin,
                                   label: context.t('addr_$k'),
-                                  onTap: () => setState(
-                                    () => _f = _f.copyWith(kind: k),
-                                  ),
+                                  onTap: () =>
+                                      setState(() => _f = _f.copyWith(kind: k)),
                                 ),
                             ],
                           ),
@@ -244,7 +240,8 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
                           for (final p in propertyTypes)
                             PTypeCell(
                               hPad: 4,
-                              icon: AppIcon.fromName(p.icon) ?? AppIcon.apartment,
+                              icon:
+                                  AppIcon.fromName(p.icon) ?? AppIcon.apartment,
                               label: fmt.l(p.name),
                               on: _f.propertyType == p.id,
                               onTap: () => setState(

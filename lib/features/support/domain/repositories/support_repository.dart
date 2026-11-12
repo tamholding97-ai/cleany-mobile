@@ -3,8 +3,18 @@ import '../entities/support_entities.dart';
 
 /// The prototype's `support`.
 abstract interface class SupportRepository {
+  /// Writing back to Cleany on a request (the API's conversation).
+  bool get supportsReplies;
+
   /// Newest first.
   Future<ApiResult<List<Ticket>>> list();
+
+  /// One request with its photos and conversation.
+  Future<ApiResult<Ticket>> detail(String id);
+
+  /// Adds to the conversation (a resolved request opens again); answers the
+  /// request as it is now.
+  Future<ApiResult<Ticket>> reply(String id, String body);
 
   /// Fails with validation on `type`, `description` or `contactPhone`.
   Future<ApiResult<Ticket>> create({

@@ -33,28 +33,36 @@ final bookingRoutes = <RouteBase>[
           child: BookIntroGate(entry: entry),
         );
       }
-      return AppPage(key: s.pageKey, child: BookCustomerPage(entry: entry));
+      return AppPage(
+        key: s.pageKey,
+        child: BookCustomerPage(entry: entry),
+      );
     },
   ),
   GoRoute(
     path: AppRoutes.bookService,
-    pageBuilder: (_, s) => AppPage(key: s.pageKey, child: const BookServicePage()),
+    pageBuilder: (_, s) =>
+        AppPage(key: s.pageKey, child: const BookServicePage()),
   ),
   GoRoute(
     path: AppRoutes.bookProperty,
-    pageBuilder: (_, s) => AppPage(key: s.pageKey, child: const BookPropertyPage()),
+    pageBuilder: (_, s) =>
+        AppPage(key: s.pageKey, child: const BookPropertyPage()),
   ),
   GoRoute(
     path: AppRoutes.bookSchedule,
-    pageBuilder: (_, s) => AppPage(key: s.pageKey, child: const BookSchedulePage()),
+    pageBuilder: (_, s) =>
+        AppPage(key: s.pageKey, child: const BookSchedulePage()),
   ),
   GoRoute(
     path: AppRoutes.bookExtras,
-    pageBuilder: (_, s) => AppPage(key: s.pageKey, child: const BookExtrasPage()),
+    pageBuilder: (_, s) =>
+        AppPage(key: s.pageKey, child: const BookExtrasPage()),
   ),
   GoRoute(
     path: AppRoutes.bookReview,
-    pageBuilder: (_, s) => AppPage(key: s.pageKey, child: const BookReviewPage()),
+    pageBuilder: (_, s) =>
+        AppPage(key: s.pageKey, child: const BookReviewPage()),
   ),
   GoRoute(
     path: AppRoutes.bookSent,

@@ -9,6 +9,7 @@ import '../../../../core/theme/css_paint.dart';
 import '../../../../core/theme/custom_colors.dart';
 import '../../../../core/theme/design_tokens.dart';
 import '../../../../core/utils/app_message.dart';
+import '../../../../core/utils/validators.dart';
 import '../../../../core/widgets/bars.dart';
 import '../../../../core/widgets/buttons.dart';
 import '../../../../core/widgets/fields.dart';
@@ -51,6 +52,16 @@ class _PersonalPageState extends ConsumerState<PersonalPage> {
     final api = ref.read(useApiProvider);
     final newEmail = _email.text.trim();
     final emailChanged = api && newEmail != user.email;
+    final l = context.l10n;
+    final errors = {
+      if (Validators.name(_name.text) != null) 'name': l.errName,
+      if (newEmail.isNotEmpty && Validators.email(newEmail) != null)
+        'email': l.errEmail,
+    };
+    if (errors.isNotEmpty) {
+      setState(() => _fe = errors);
+      return;
+    }
     setState(() {
       _busy = true;
       _fe = const {};

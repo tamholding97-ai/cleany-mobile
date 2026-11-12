@@ -2,8 +2,11 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../app/providers/api_mode_provider.dart';
 import '../../../../app/providers/locale_provider.dart';
 import '../../data/shop_catalog.dart';
+import '../../domain/entities/shop_entities.dart';
+import 'shop_providers.dart';
 
 /// A product or shop category found by the app-wide Search.
 class ShopSearchHit extends Equatable {
@@ -55,41 +58,82 @@ class _Entry {
   final List<String> name, text;
 }
 
-final _productIndex = shopProducts.map((p) {
-  final c = shopCategories.firstWhere((x) => x.key == p.category);
-  return _Entry(
-    p.id,
-    _words('${p.name.en} ${p.name.ar}'),
-    _words(
-      [
-        p.name.en,
-        p.name.ar,
-        c.name.en,
-        c.name.ar,
-        shopProductAlso[p.id] ?? '',
-        shopCategoryAlso[p.category] ?? '',
-      ].join(' '),
-    ),
-  );
-}).toList();
+typedef _Index = ({List<_Entry> products, List<_Entry> categories});
 
-final _categoryIndex = shopCategories
-    .map(
-      (c) => _Entry(
-        c.key,
-        _words('${c.name.en} ${c.name.ar}'),
-        _words(
-          [
-            c.name.en,
-            c.name.ar,
-            c.desc.en,
-            c.desc.ar,
-            shopCategoryAlso[c.key] ?? '',
-          ].join(' '),
+_Index _build({
+  required Iterable<({String id, String cat, String name, String also})> ps,
+  required Iterable<({String key, String name, String desc})> cs,
+}) {
+  final catNames = {for (final c in cs) c.key: c.name};
+  return (
+    products: [
+      for (final p in ps)
+        _Entry(
+          p.id,
+          _words(p.name),
+          _words(
+            [
+              p.name,
+              catNames[p.cat] ?? '',
+              p.also,
+              shopCategoryAlso[p.cat] ?? '',
+            ].join(' '),
+          ),
         ),
+    ],
+    categories: [
+      for (final c in cs)
+        _Entry(
+          c.key,
+          _words(c.name),
+          _words([c.name, c.desc, shopCategoryAlso[c.key] ?? ''].join(' ')),
+        ),
+    ],
+  );
+}
+
+final _sampleIndex = _build(
+  ps: [
+    for (final p in shopProducts)
+      (
+        id: p.id,
+        cat: p.category,
+        name: '${p.name.en} ${p.name.ar}',
+        also: shopProductAlso[p.id] ?? '',
       ),
-    )
-    .toList();
+  ],
+  cs: [
+    for (final c in shopCategories)
+      (
+        key: c.key,
+        name: '${c.name.en} ${c.name.ar}',
+        desc: '${c.desc.en} ${c.desc.ar}',
+      ),
+  ],
+);
+
+final _indexes = Expando<_Index>();
+
+/// A loaded catalogue's index (the API's, in the app's language).
+_Index _indexOf(ShopCatalog c) => _indexes[c] ??= _build(
+  ps: [
+    for (final p in c.products)
+      (
+        id: p.id,
+        cat: p.category,
+        name: '${p.name.en} ${p.name.ar}',
+        also: shopProductAlso[p.id] ?? '',
+      ),
+  ],
+  cs: [
+    for (final x in c.categories)
+      (
+        key: x.key,
+        name: '${x.name.en} ${x.name.ar}',
+        desc: '${x.desc.en} ${x.desc.ar}',
+      ),
+  ],
+);
 
 // How well the query's words fit an entry: every word must start one of
 // the entry's words; words in the name count more.
@@ -119,15 +163,18 @@ List<String> _rank(List<String> qw, List<_Entry> list, int max) {
 }
 
 /// `searchShop`: products first, then categories, for the shop's own search.
+/// In [catalog] (the loaded one), or the sample's when there's none.
 ({List<String> products, List<String> shopCats}) searchShop(
   String q, {
   int max = 18,
+  ShopCatalog? catalog,
 }) {
   final qw = _words(q);
   if (qw.isEmpty) return (products: const [], shopCats: const []);
+  final index = catalog == null ? _sampleIndex : _indexOf(catalog);
   return (
-    products: _rank(qw, _productIndex, max),
-    shopCats: _rank(qw, _categoryIndex, max),
+    products: _rank(qw, index.products, max),
+    shopCats: _rank(qw, index.categories, max),
   );
 }
 
@@ -142,6 +189,30 @@ final shopSearchProvider = FutureProvider.family<List<ShopSearchHit>, String>((
       ref.watch(localeProvider)?.languageCode ??
       WidgetsBinding.instance.platformDispatcher.locale.languageCode;
   final ar = code == 'ar';
+  if (ref.watch(useApiProvider)) {
+    // The API's catalogue (`GET /shop`), in the app's language.
+    final c = await ref.watch(shopCatalogProvider.future);
+    final r = searchShop(query, max: 6, catalog: c);
+    return [
+      for (final id in r.products)
+        if (c.productOf(id) case final p?)
+          ShopSearchHit(
+            isCategory: false,
+            id: p.id,
+            name: p.name.en,
+            subtitle: p.size.en,
+            price: p.price,
+          ),
+      for (final k in r.shopCats)
+        if (c.categoryOf(k) case final x?)
+          ShopSearchHit(
+            isCategory: true,
+            id: x.key,
+            name: x.name.en,
+            subtitle: x.desc.en,
+          ),
+    ];
+  }
   final r = searchShop(query, max: 6);
   return [
     for (final id in r.products)

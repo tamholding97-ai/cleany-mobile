@@ -73,8 +73,16 @@ class DohaMap extends StatelessWidget {
       for (final id in areaPos.keys)
         id: '${id == 'khor' ? '↑ ' : ''}${fmt.l(serviceAreaById(id)?.name)}',
     };
-    final base = type.bodyFont(size: 8.5, weight: 600, color: const Color(0xFF8A7E72));
-    final on = type.bodyFont(size: 9.5, weight: 700, color: const Color(0xFF5D461F));
+    final base = type.bodyFont(
+      size: 8.5,
+      weight: 600,
+      color: const Color(0xFF8A7E72),
+    );
+    final on = type.bodyFont(
+      size: 9.5,
+      weight: 700,
+      color: const Color(0xFF5D461F),
+    );
     return Semantics(
       button: onPin != null,
       label: l.mapLabel,
@@ -153,7 +161,10 @@ class DohaMap extends StatelessWidget {
 /// `M`, `H`, `L`, `C` and `Z`, absolute: all the map's shapes need.
 Path _path(String d) {
   final p = Path();
-  final tokens = RegExp(r'[MHLCZ]|-?\d*\.?\d+').allMatches(d).map((m) => m[0]!).toList();
+  final tokens = RegExp(r'[MHLCZ]|-?\d*\.?\d+')
+      .allMatches(d)
+      .map((m) => m[0]!)
+      .toList();
   var i = 0;
   var x = 0.0, y = 0.0;
   double n() => double.parse(tokens[i++]);
@@ -279,7 +290,8 @@ class _MapPainter extends CustomPainter {
       canvas.drawCircle(
         Offset(x, y - 7),
         isOn ? 3.2 : 2,
-        Paint()..color = isOn ? const Color(0xFF80612F) : const Color(0xFFA99C8C),
+        Paint()
+          ..color = isOn ? const Color(0xFF80612F) : const Color(0xFFA99C8C),
       );
       final tp = TextPainter(
         text: TextSpan(text: labels[e.key], style: isOn ? on : base),
@@ -334,7 +346,10 @@ class _MapPainter extends CustomPainter {
         ..color = const Color(0xFF17120E).withValues(alpha: 0.35 * alpha)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2),
     );
-    canvas.drawPath(body, Paint()..color = const Color(0xFF1E1914).withValues(alpha: alpha));
+    canvas.drawPath(
+      body,
+      Paint()..color = const Color(0xFF1E1914).withValues(alpha: alpha),
+    );
     const r = Rect.fromLTRB(-5.2, -26.2, 5.2, -15.8);
     canvas.drawOval(r, Paint()..shader = CustomColors.champ.createShader(r));
     canvas.restore();

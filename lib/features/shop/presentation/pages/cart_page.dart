@@ -21,6 +21,7 @@ import '../../domain/entities/shop_entities.dart';
 import '../viewmodels/shop_store.dart';
 import '../widgets/product_art.dart';
 import '../widgets/shop_parts.dart';
+import '../widgets/shop_skeletons.dart';
 import '../widgets/shop_text.dart';
 
 /// `Cart`.
@@ -49,6 +50,7 @@ class CartPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => ShopGate(
+    skeleton: (context) => ShopSkeletons.list(context, context.l10n.spCart),
     builder: (context, data) {
       final l = context.l10n;
       final type = context.type;
@@ -192,7 +194,7 @@ class _Line extends StatelessWidget {
               width: 76,
               height: 76,
               radius: const BorderRadius.all(Radius.circular(14)),
-              child: ProductArt(art: p.art),
+              child: ProductArt(art: p.art, photo: p.photo),
             ),
           ),
           Gaps.x12,

@@ -39,7 +39,7 @@ class _Attempts {
 }
 
 /// Mirrors the prototype's `server/api.js` `auth`: in memory, with its
-/// checks, its error codes and its one-code-fits-all (`2580`). Signing in
+/// checks, its error codes and its one-code-fits-all (`258025`). Signing in
 /// accepts an email or a Qatar mobile number.
 class SampleAuthRepository implements AuthRepository, SamplePasswords {
   SampleAuthRepository(this._storage, {DateTime Function()? clock})
@@ -48,7 +48,7 @@ class SampleAuthRepository implements AuthRepository, SamplePasswords {
   final StorageManager _storage;
   final DateTime Function() _now;
 
-  static const _demoCode = '2580';
+  static const _demoCode = '258025';
   static const _sampleToken = 'sample-session';
 
   final _users = <_SampleUser>[

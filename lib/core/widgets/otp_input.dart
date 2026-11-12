@@ -16,7 +16,7 @@ class OtpInput extends StatefulWidget {
   const OtpInput({
     super.key,
     this.controller,
-    this.length = 4,
+    this.length = 6,
     this.onChanged,
     this.onCompleted,
     this.autofocus = true,
@@ -101,21 +101,32 @@ class _OtpInputState extends State<OtpInput>
         child: Stack(
           alignment: Alignment.center,
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                for (var i = 0; i < widget.length; i++) ...[
-                  if (i != 0) const SizedBox(width: 12),
-                  _Box(
-                    digit: i < code.length ? code[i] : null,
-                    active: focused && i == active,
-                    error: widget.error,
-                    caret: focused && i == code.length,
-                    blink: _blink,
-                    style: digitStyle,
-                  ),
-                ],
-              ],
+            // Six boxes of 60 don't fit a phone: each box takes its share
+            // of the width, up to 60, and the gaps narrow with it.
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final n = widget.length;
+                final gap = n > 4 ? 8.0 : 12.0;
+                final width = ((constraints.maxWidth - gap * (n - 1)) / n)
+                    .clamp(36.0, 60.0);
+                return Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    for (var i = 0; i < n; i++) ...[
+                      if (i != 0) SizedBox(width: gap),
+                      _Box(
+                        width: width,
+                        digit: i < code.length ? code[i] : null,
+                        active: focused && i == active,
+                        error: widget.error,
+                        caret: focused && i == code.length,
+                        blink: _blink,
+                        style: digitStyle,
+                      ),
+                    ],
+                  ],
+                );
+              },
             ),
             // The real input, invisible over the boxes so a tap anywhere
             // focuses it. Kept for screen readers.
@@ -126,6 +137,7 @@ class _OtpInputState extends State<OtpInput>
                 child: TextField(
                   controller: _controller,
                   focusNode: _focus,
+                  onTapOutside: (_) => _focus.unfocus(),
                   keyboardType: TextInputType.number,
                   autofillHints: const [AutofillHints.oneTimeCode],
                   enableInteractiveSelection: false,
@@ -154,6 +166,7 @@ class _OtpInputState extends State<OtpInput>
 
 class _Box extends StatelessWidget {
   const _Box({
+    required this.width,
     required this.digit,
     required this.active,
     required this.error,
@@ -162,6 +175,7 @@ class _Box extends StatelessWidget {
     required this.style,
   });
 
+  final double width;
   final String? digit;
   final bool active, error, caret;
   final Animation<double> blink;
@@ -169,7 +183,7 @@ class _Box extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => CssBox(
-    width: 60,
+    width: width,
     height: 68,
     color: CustomColors.card,
     radius: const BorderRadius.all(Radius.circular(18)),

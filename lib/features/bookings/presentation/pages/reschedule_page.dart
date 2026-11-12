@@ -21,6 +21,7 @@ import '../../../booking/presentation/providers/booking_providers.dart';
 import '../../../booking/presentation/widgets/form_parts.dart';
 import '../../../booking/presentation/widgets/schedule_parts.dart';
 import '../../../booking/presentation/widgets/visit_text.dart';
+import '../widgets/bookings_skeletons.dart';
 
 /// A new date and time of day. The company confirms the arrival time again;
 /// the price stays the same.
@@ -59,7 +60,8 @@ class _ReschedulePageState extends ConsumerState<ReschedulePage> {
         context.back();
       },
       error: (e) => setState(
-        () => _err = e.errorCode == 'slot_taken' || e.errorCode == 'window_closed'
+        () =>
+            _err = e.errorCode == 'slot_taken' || e.errorCode == 'window_closed'
             ? l.coErrSlotTaken
             : e.errorCode == 'cancel_pending'
             ? l.errCancelPending
@@ -73,7 +75,10 @@ class _ReschedulePageState extends ConsumerState<ReschedulePage> {
     final data = ref.watch(bookingDataProvider);
     final b = data?.repo.get(widget.id);
     final l = context.l10n;
-    if (data == null || b == null) {
+    if (data == null || (b == null && data.repo.reading(widget.id))) {
+      return BookingDetailSkeleton(title: l.rescheduleT);
+    }
+    if (b == null) {
       return Screen(
         children: [
           const AppNavBar(),
@@ -95,6 +100,7 @@ class _ReschedulePageState extends ConsumerState<ReschedulePage> {
     final wins = day != null
         ? data.repo.bookingWindows(b.id, day)
         : const <WindowInfo>[];
+    final pending = data.repo.bookingAvailabilityPending(b.id);
     final same =
         b.when != null &&
         b.when!.date == day &&
@@ -120,9 +126,7 @@ class _ReschedulePageState extends ConsumerState<ReschedulePage> {
                           Gaps.y4,
                           Text(
                             visitName(context, data.catalog, b),
-                            style: type.tiny.copyWith(
-                              color: CustomColors.ink2,
-                            ),
+                            style: type.tiny.copyWith(color: CustomColors.ink2),
                           ),
                         ],
                       ),
@@ -137,18 +141,21 @@ class _ReschedulePageState extends ConsumerState<ReschedulePage> {
                             : null,
                       ),
                     ),
-                    DayStrip(
-                      days: days,
-                      value: day,
-                      now: ref.read(bookingClockProvider)(),
-                      promo: false,
-                      onPick: (x) => setState(() {
-                        _dayChosen = true;
-                        _day = x;
-                        _win = null;
-                      }),
-                    ),
-                    if (day != null) ...[
+                    if (pending)
+                      const ScheduleSkeleton()
+                    else
+                      DayStrip(
+                        days: days,
+                        value: day,
+                        now: ref.read(bookingClockProvider)(),
+                        promo: false,
+                        onPick: (x) => setState(() {
+                          _dayChosen = true;
+                          _day = x;
+                          _win = null;
+                        }),
+                      ),
+                    if (day != null && !pending) ...[
                       Gaps.y20,
                       Padding(
                         padding: const EdgeInsets.only(bottom: 12),
@@ -198,10 +205,7 @@ class _ReschedulePageState extends ConsumerState<ReschedulePage> {
                         fmt.l(data.catalog.companyById(b.providerId).name),
                       ),
                     ),
-                    if (_err != null) ...[
-                      Gaps.y20,
-                      FormError(message: _err),
-                    ],
+                    if (_err != null) ...[Gaps.y20, FormError(message: _err)],
                   ],
                 ),
               ),

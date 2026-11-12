@@ -17,6 +17,7 @@ import '../../../../core/utils/i18n.dart';
 import '../../../../core/widgets/buttons.dart';
 import '../../../../core/widgets/icons.dart';
 import '../../../../core/widgets/sheets.dart';
+import '../../../../core/widgets/skeletons.dart';
 import '../../../../core/widgets/surfaces.dart';
 import '../../../../core/widgets/toast.dart';
 import '../../data/support_catalog.dart';
@@ -162,8 +163,9 @@ class _ContactSheet extends ConsumerWidget {
   }
 
   /// Contact Support as the dashboard sets it (`GET /support` `contact`):
-  /// its title, text, email and tips. The API has no phone, office address
-  /// or support requests: signed-in members can send feedback instead.
+  /// its title, text, email and tips, then the support requests
+  /// (`/support-requests`) and, signed in, feedback. The API has no phone
+  /// or office address.
   Widget _apiContact(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final type = context.type;
@@ -184,7 +186,16 @@ class _ContactSheet extends ConsumerWidget {
           gap: 16,
           children: [
             if (help.isLoading && c == null)
-              const Center(child: Spinner())
+              const SkeletonArea(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SkeletonCard(leading: 40, radius: Radii.lg),
+                    SizedBox(height: 16),
+                    SkeletonLines(lines: 3, height: 12),
+                  ],
+                ),
+              )
             else if (help.hasError && c == null)
               AppButton(
                 block: true,
@@ -212,11 +223,29 @@ class _ContactSheet extends ConsumerWidget {
                   onCopy: () => _copy(email, l.copied),
                 ),
               ),
+            AppGroup(
+              children: [
+                AppRow(
+                  icon: AppIcon.chat,
+                  title: l.sendRequest,
+                  sub: l.sendRequestB,
+                  chevron: true,
+                  onTap: () => _open(ref, AppRoutes.newTicket),
+                ),
+                AppRow(
+                  icon: AppIcon.list,
+                  title: l.myRequests,
+                  sub: l.myRequestsB,
+                  chevron: true,
+                  onTap: () => _open(ref, AppRoutes.tickets),
+                ),
+              ],
+            ),
             if (signedIn)
               AppGroup(
                 children: [
                   AppRow(
-                    icon: AppIcon.chat,
+                    icon: AppIcon.edit,
                     title: l.feedbackT,
                     sub: l.feedbackSub,
                     chevron: true,

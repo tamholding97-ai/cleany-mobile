@@ -498,7 +498,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errEmailTaken => 'This email is already in use.';
 
   @override
-  String get errPassword => 'Use at least 8 characters.';
+  String get errPassword =>
+      'Use 8–72 characters with an uppercase letter, a lowercase letter, a number and a symbol.';
 
   @override
   String get errPasswordEmpty => 'Enter your password.';
@@ -673,7 +674,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get password => 'Password';
 
   @override
-  String get passwordHint => 'At least 8 characters.';
+  String get passwordHint =>
+      '8+ characters: upper and lower case, a number and a symbol.';
 
   @override
   String get forgotPassword => 'Forgot password?';
@@ -714,7 +716,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String verifySub(Object phone) {
-    return 'Enter the 4-digit code we sent to $phone.';
+    return 'Enter the 6-digit code we sent to $phone.';
   }
 
   @override
@@ -5030,4 +5032,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updateNow => 'Update now';
+
+  @override
+  String get ctaUrl => 'Read more';
+
+  @override
+  String get tkConversation => 'Messages';
+
+  @override
+  String get tkFromCleany => 'Cleany';
+
+  @override
+  String get tkFromYou => 'You';
+
+  @override
+  String get tkNoMessages =>
+      'No replies yet. Cleany\'s team will write to you here.';
+
+  @override
+  String get tkReplyPh => 'Write to Cleany\'s team';
+
+  @override
+  String get tkReplySend => 'Send';
+
+  @override
+  String get tkReplyReopens => 'Writing again opens this request again.';
+
+  @override
+  String get tkNewReply => 'New reply';
+
+  @override
+  String get errPasswordSame =>
+      'Choose a new password different from your current one.';
 }

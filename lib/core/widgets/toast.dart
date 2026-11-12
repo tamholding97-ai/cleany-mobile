@@ -26,12 +26,38 @@ class AppOverlayLayer extends StatelessWidget {
   );
 }
 
-/// `ui.toast(text, icon)`: one at a time, gone after 2.3s. Takes no
-/// [BuildContext], so a ViewModel can raise one (through `ToastService`).
+enum ToastType { success, error, warning, info }
+
+/// Feedback after an action: a dark card at the bottom with a status
+/// badge, a title (Done · Error · Heads up · Good to know), the message,
+/// a close button and a bar that runs down while it's up (the same toast
+/// as Tam Elite's `CustomToastMessage`, in Cleany's colours). One at a
+/// time, gone after 4 s. Takes no [BuildContext], so a ViewModel can raise
+/// one (through `ToastService`).
 abstract final class AppToast {
   static OverlayEntry? _entry;
 
+  static const duration = Duration(seconds: 4);
+
+  static void success(String text) => _show(text, ToastType.success);
+  static void error(String text) => _show(text, ToastType.error);
+  static void warning(String text) => _show(text, ToastType.warning);
+  static void info(String text) => _show(text, ToastType.info);
+
+  /// The prototype's `ui.toast(text, icon)`: the icon says which kind it
+  /// is (`warning` an error, `alert` a warning, `info` …), any other icon
+  /// a success that keeps its own icon.
   static void show(String text, {AppIcon icon = AppIcon.checkCircle}) {
+    final type = switch (icon) {
+      AppIcon.warning || AppIcon.xcircle => ToastType.error,
+      AppIcon.alert => ToastType.warning,
+      AppIcon.info || AppIcon.lock => ToastType.info,
+      _ => ToastType.success,
+    };
+    _show(text, type, icon: icon);
+  }
+
+  static void _show(String text, ToastType type, {AppIcon? icon}) {
     OverlayState? overlay;
     try {
       overlay = AppOverlayLayer.overlayKey.currentState;
@@ -45,6 +71,7 @@ abstract final class AppToast {
       builder: (context) => _Toast(
         key: UniqueKey(),
         text: localizedAppMessage(context, text),
+        type: type,
         icon: icon,
         onDone: () {
           if (identical(_entry, entry)) _entry = null;
@@ -61,12 +88,14 @@ class _Toast extends StatefulWidget {
   const _Toast({
     super.key,
     required this.text,
-    required this.icon,
+    required this.type,
     required this.onDone,
+    this.icon,
   });
 
   final String text;
-  final AppIcon icon;
+  final ToastType type;
+  final AppIcon? icon;
   final VoidCallback onDone;
 
   @override
@@ -85,10 +114,11 @@ class _ToastState extends State<_Toast> with SingleTickerProviderStateMixin {
   void initState() {
     super.initState();
     _c.forward();
-    _timer = Timer(const Duration(milliseconds: 2300), _close);
+    _timer = Timer(AppToast.duration, _close);
   }
 
   Future<void> _close() async {
+    _timer?.cancel();
     if (!mounted) return;
     await _c.reverse();
     if (mounted) widget.onDone();
@@ -104,13 +134,41 @@ class _ToastState extends State<_Toast> with SingleTickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context);
+    final l = context.l10n;
     final type = context.type;
+    final (color, icon, title) = switch (widget.type) {
+      ToastType.success => (
+        CustomColors.ok,
+        AppIcon.checkBold,
+        l.toastSuccessTitle,
+      ),
+      ToastType.error => (CustomColors.err, AppIcon.warning, l.toastErrorTitle),
+      ToastType.warning => (
+        CustomColors.warn,
+        AppIcon.alert,
+        l.toastWarningTitle,
+      ),
+      ToastType.info => (CustomColors.info, AppIcon.info, l.toastInfoTitle),
+    };
+    // Lifted: the muted status colours read too dark on the night card.
+    final accent = Color.lerp(color, CustomColors.white, 0.3)!;
+    final badgeIcon =
+        widget.type == ToastType.success &&
+            widget.icon != null &&
+            widget.icon != AppIcon.checkCircle
+        ? widget.icon!
+        : icon;
+    // Above the tab bar, and above the keyboard when it's up.
+    final bottom = media.viewInsets.bottom > 0
+        ? media.viewInsets.bottom + 14
+        : media.padding.bottom + 96;
     return Positioned(
-      left: 20,
-      right: 20,
-      bottom: media.viewInsets.bottom + media.padding.bottom + 96,
-      child: IgnorePointer(
-        child: Center(
+      left: 16,
+      right: 16,
+      bottom: bottom,
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 520),
           child: AnimatedBuilder(
             animation: _c,
             builder: (context, child) {
@@ -122,35 +180,117 @@ class _ToastState extends State<_Toast> with SingleTickerProviderStateMixin {
                 opacity: t.clamp(0, 1),
                 child: Transform.translate(
                   offset: Offset(0, 16 * (1 - t)),
-                  child: Transform.scale(scale: 0.96 + 0.04 * t, child: child),
+                  child: child,
                 ),
               );
             },
             child: Semantics(
               liveRegion: true,
               child: CssBox(
-                color: CustomColors.ink,
-                radius: const BorderRadius.all(Radius.circular(Radii.pill)),
-                shadows: Shadows.sh3,
-                padding: const EdgeInsets.symmetric(
-                  vertical: 12,
-                  horizontal: 18,
+                gradient: const CssLinearGradient(
+                  angle: 135,
+                  colors: [CustomColors.night, Color(0xFF2E241D)],
+                  stops: [0, 1],
                 ),
-                child: Row(
+                radius: const BorderRadius.all(Radius.circular(Radii.lg)),
+                border: Border.all(color: const Color(0x1FFFFFFF)),
+                shadows: Shadows.sh3,
+                clip: true,
+                child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Ic(widget.icon, size: 18, color: CustomColors.gold),
-                    Gaps.x10,
-                    Flexible(
-                      child: Text(
-                        widget.text,
-                        style: type
-                            .bodyFont(
-                              size: 14,
-                              weight: 500,
-                              height: type.baseHeight,
-                            )
-                            .copyWith(color: CustomColors.paper),
+                    Padding(
+                      padding: const EdgeInsetsDirectional.fromSTEB(
+                        14,
+                        14,
+                        6,
+                        14,
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            width: 34,
+                            height: 34,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [accent, color],
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: accent.withValues(alpha: 0.45),
+                                  blurRadius: 14,
+                                  spreadRadius: -2,
+                                ),
+                              ],
+                            ),
+                            child: Ic(
+                              badgeIcon,
+                              size: 18,
+                              color: CustomColors.white,
+                            ),
+                          ),
+                          Gaps.x12,
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  title,
+                                  style: type
+                                      .bodyFont(
+                                        size: 13.5,
+                                        weight: 700,
+                                        height: type.baseHeight,
+                                      )
+                                      .copyWith(color: CustomColors.nightFg),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  widget.text,
+                                  style: type
+                                      .bodyFont(
+                                        size: 13,
+                                        height: type.baseHeight,
+                                      )
+                                      .copyWith(color: CustomColors.nightFg2),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Semantics(
+                            button: true,
+                            label: l.close,
+                            child: GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTap: _close,
+                              child: const Padding(
+                                padding: EdgeInsets.all(8),
+                                child: Ic(
+                                  AppIcon.close,
+                                  size: 17,
+                                  color: CustomColors.nightFg2,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    // Time left, drawn from the start edge.
+                    TweenAnimationBuilder<double>(
+                      tween: Tween(begin: 1, end: 0),
+                      duration: AppToast.duration,
+                      builder: (context, value, _) => Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: FractionallySizedBox(
+                          widthFactor: value,
+                          child: Container(height: 3, color: accent),
+                        ),
                       ),
                     ),
                   ],

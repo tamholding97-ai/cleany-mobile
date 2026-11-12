@@ -14,6 +14,7 @@ import '../../../../core/widgets/screen.dart';
 import '../../domain/entities/catalog.dart';
 import '../booking_start.dart';
 import '../widgets/catalog_gate.dart';
+import '../widgets/catalog_skeletons.dart';
 import '../widgets/catalog_tiles.dart';
 import '../widgets/catalog_paint.dart';
 
@@ -25,6 +26,7 @@ class CategoriesPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     return CatalogGate(
+      skeleton: CatalogSkeletons.categories,
       builder: (context, catalog) {
         final fmt = context.fmt;
         final cl = catalog.groups[0];
@@ -189,7 +191,7 @@ class _CleanCatRow extends StatelessWidget {
     final fmt = context.fmt;
     final type = context.type;
     final c = catalog.kitCat(k)!;
-    final look = catLook[k];
+    final look = catalog.lookOf(k);
     final from = catalog.catFrom(k);
     return LineBox(
       color: CustomColors.card,
@@ -303,7 +305,7 @@ class _MaintCard extends StatelessWidget {
     final fmt = context.fmt;
     final l = context.l10n;
     final c = catalog.kitCat(k)!;
-    final look = catLook[k];
+    final look = catalog.lookOf(k);
     final tint = look == null ? const Color(0xFF4A3824) : Color(look.tint);
     final ph = SizedBox(
       height: 120,

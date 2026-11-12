@@ -80,7 +80,7 @@ class _KcTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final type = context.type;
-    final look = catLook[k];
+    final look = catalog.lookOf(k);
     final c = catalog.kitCat(k);
     final tint = look == null ? const Color(0xFFB38446) : Color(look.tint);
     final icon = look?.icon ?? 'sparkle';

@@ -503,7 +503,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get errEmailTaken => 'هذا البريد مستخدم بالفعل.';
 
   @override
-  String get errPassword => 'استخدم 8 أحرف على الأقل.';
+  String get errPassword =>
+      'استخدم من 8 إلى 72 حرفًا تتضمن حرفًا كبيرًا وحرفًا صغيرًا ورقمًا ورمزًا.';
 
   @override
   String get errPasswordEmpty => 'أدخل كلمة المرور.';
@@ -678,7 +679,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get password => 'كلمة المرور';
 
   @override
-  String get passwordHint => '8 أحرف على الأقل.';
+  String get passwordHint => '8 أحرف على الأقل: حروف كبيرة وصغيرة ورقم ورمز.';
 
   @override
   String get forgotPassword => 'نسيت كلمة المرور؟';
@@ -719,7 +720,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String verifySub(Object phone) {
-    return 'أدخل الرمز المكوّن من 4 أرقام الذي أرسلناه إلى $phone.';
+    return 'أدخل الرمز المكوّن من 6 أرقام الذي أرسلناه إلى $phone.';
   }
 
   @override
@@ -5035,4 +5036,34 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get updateNow => 'حدّث الآن';
+
+  @override
+  String get ctaUrl => 'اقرأ المزيد';
+
+  @override
+  String get tkConversation => 'الرسائل';
+
+  @override
+  String get tkFromCleany => 'كليني';
+
+  @override
+  String get tkFromYou => 'أنت';
+
+  @override
+  String get tkNoMessages => 'لا توجد ردود بعد. سيراسلك فريق كليني هنا.';
+
+  @override
+  String get tkReplyPh => 'اكتب إلى فريق كليني';
+
+  @override
+  String get tkReplySend => 'إرسال';
+
+  @override
+  String get tkReplyReopens => 'الكتابة مجددًا تعيد فتح هذا الطلب.';
+
+  @override
+  String get tkNewReply => 'رد جديد';
+
+  @override
+  String get errPasswordSame => 'اختر كلمة مرور جديدة مختلفة عن الحالية.';
 }

@@ -19,6 +19,7 @@ import '../../../../core/widgets/icons.dart';
 import '../../../../core/widgets/pills.dart';
 import '../../../../core/widgets/screen.dart';
 import '../../../../core/widgets/sheets.dart';
+import '../../../../core/widgets/skeletons.dart';
 import '../../../../core/widgets/surfaces.dart';
 import '../../../../core/widgets/toast.dart';
 import '../../../auth/presentation/viewmodels/current_user_viewmodel.dart';
@@ -28,6 +29,7 @@ import '../../../catalog/domain/entities/dashboard_config.dart';
 import '../../../catalog/presentation/booking_start.dart';
 import '../../../catalog/presentation/providers/catalog_providers.dart';
 import '../../../catalog/presentation/widgets/catalog_paint.dart';
+import '../../../catalog/presentation/widgets/catalog_skeletons.dart';
 import '../../../catalog/presentation/widgets/category_grid.dart';
 import '../../../catalog/presentation/widgets/company_widgets.dart';
 import '../../../shop/presentation/widgets/shop_banner.dart';
@@ -207,7 +209,8 @@ class _HomePageState extends ConsumerState<HomePage> {
                 signedIn: signedIn,
                 known:
                     ref.watch(visitorKnownProvider) &&
-                    !(signedIn && ref.watch(bookingAddressesProvider).isLoading),
+                    !(signedIn &&
+                        ref.watch(bookingAddressesProvider).isLoading),
                 address: addresses.isEmpty ? null : addresses.first,
                 firstName: firstName,
                 greeting: _greeting(),
@@ -268,7 +271,17 @@ class _HomePageState extends ConsumerState<HomePage> {
                     ),
                   ),
                 ),
-                if (config != null && config.visibleCategories.isNotEmpty)
+                if (config == null && configValue.isLoading)
+                  const Padding(
+                    padding: EdgeInsets.only(top: 28),
+                    child: SkeletonArea(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [SkeletonSecHead(), SkeletonGrid(count: 6)],
+                      ),
+                    ),
+                  )
+                else if (config != null && config.visibleCategories.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 28),
                     child: Reveal(
@@ -306,6 +319,13 @@ class _HomePageState extends ConsumerState<HomePage> {
                   ),
                 ),
               ],
+              if (catalog == null && catalogValue.isLoading)
+                Padding(
+                  padding: EdgeInsets.only(
+                    top: next == null && !showBanner ? 30 : 26,
+                  ),
+                  child: const _HomeSkeleton(),
+                ),
               if (signedIn) const HomeRatePrompt(),
               if (!hasBookings)
                 Pad(
@@ -361,8 +381,37 @@ class _HomePageState extends ConsumerState<HomePage> {
       ),
     for (final m in catalog.maintenance)
       if (m.img != null)
-        ShowSlide(isCleaning: false, id: m.id, name: m.name, img: m.img!),
+        ShowSlide(
+          isCleaning: false,
+          id: m.id,
+          name: m.name,
+          img: m.img!,
+          pos: m.pos,
+        ),
   ];
+}
+
+/// The catalogue's sections while it loads: the slideshow, the
+/// categories and the featured companies.
+class _HomeSkeleton extends StatelessWidget {
+  const _HomeSkeleton();
+
+  @override
+  Widget build(BuildContext context) => const SkeletonArea(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SkeletonSecHead(),
+        SkeletonShow(),
+        SizedBox(height: 28),
+        SkeletonSecHead(),
+        SkeletonGrid(count: 6),
+        SizedBox(height: 30),
+        SkeletonSecHead(),
+        SkeletonCompanyRail(),
+      ],
+    ),
+  );
 }
 
 class _CompanyRail extends StatelessWidget {

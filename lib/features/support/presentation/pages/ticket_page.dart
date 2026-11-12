@@ -1,5 +1,3 @@
-import '../../../../app/providers/api_mode_provider.dart';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -11,18 +9,21 @@ import '../../../../core/theme/custom_colors.dart';
 import '../../../../core/theme/custom_text_styles.dart';
 import '../../../../core/theme/design_tokens.dart';
 import '../../../../core/utils/i18n.dart';
+import '../../../../core/utils/app_message.dart';
+import '../../../../core/widgets/buttons.dart';
 import '../../../../core/widgets/fields.dart';
 import '../../../../core/widgets/icons.dart';
 import '../../../../core/widgets/media.dart';
 import '../../../../core/widgets/photo_picker.dart';
 import '../../../../core/widgets/screen.dart';
+import '../../../../core/widgets/skeletons.dart';
 import '../../../../core/widgets/surfaces.dart';
 import '../../../profile/presentation/providers/account_providers.dart';
 import '../../../profile/presentation/widgets/booking_text.dart';
 import '../../../profile/presentation/widgets/profile_parts.dart';
+import '../../domain/entities/support_entities.dart';
 import '../providers/support_providers.dart';
 import '../widgets/ticket_parts.dart';
-import '../widgets/support_unavailable.dart';
 
 const _order = ['open', 'in_review', 'resolved'];
 
@@ -34,16 +35,37 @@ class TicketPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // No requests or ratings on the API yet.
-    if (ref.watch(useApiProvider)) {
-      return const SupportUnavailablePage();
-    }
     final l = context.l10n;
     final type = context.type;
     final fmt = context.fmt;
-    final list = ref.watch(supportStoreProvider).value;
+    final replies = ref.watch(supportRepositoryProvider).supportsReplies;
+    final store = ref.watch(supportStoreProvider);
+    final list = store.value;
+    // The API's request is read on its own: its photos and conversation.
+    final detail = replies ? ref.watch(ticketDetailProvider(id)) : null;
+    if ((list == null && store.isLoading) ||
+        (detail != null && detail.isLoading && !detail.hasValue)) {
+      return const PageSkeleton(
+        largeTitle: false,
+        children: [
+          Padding(
+            padding: EdgeInsets.fromLTRB(kGutter, 8, kGutter, 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SkeletonCard(leading: 0, lines: 3),
+                SizedBox(height: 20),
+                SkeletonGroup(rows: 3),
+                SizedBox(height: 20),
+                SkeletonCard(leading: 34, leadingRadius: 17, lines: 3),
+              ],
+            ),
+          ),
+        ],
+      );
+    }
     if (list == null) return const Screen(children: [AppNavBar()]);
-    final t = list.where((x) => x.id == id).firstOrNull;
+    final t = detail?.value ?? list.where((x) => x.id == id).firstOrNull;
     if (t == null) {
       return Screen(
         children: [
@@ -150,12 +172,111 @@ class TicketPage extends ConsumerWidget {
                       ),
                     ],
                   ),
+                if (replies) _Conversation(ticket: t),
               ],
             ),
             const EndSpace(small: true),
           ],
         ),
       ],
+    );
+  }
+}
+
+/// The API's conversation with Cleany, and a box to write back.
+class _Conversation extends ConsumerStatefulWidget {
+  const _Conversation({required this.ticket});
+
+  final Ticket ticket;
+
+  @override
+  ConsumerState<_Conversation> createState() => _ConversationState();
+}
+
+class _ConversationState extends ConsumerState<_Conversation> {
+  final _body = TextEditingController();
+  bool _busy = false;
+  String? _err;
+
+  @override
+  void dispose() {
+    _body.dispose();
+    super.dispose();
+  }
+
+  Future<void> _send() async {
+    final text = _body.text.trim();
+    if (text.isEmpty || _busy) return;
+    setState(() {
+      _busy = true;
+      _err = null;
+    });
+    final r = await ref
+        .read(supportStoreProvider.notifier)
+        .reply(widget.ticket.id, text);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    r.when(
+      success: (_) => _body.clear(),
+      error: (e) =>
+          setState(() => _err = localizedAppMessage(context, e.message)),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final type = context.type;
+    final t = widget.ticket;
+    final label = type.bodyFont(size: 15, weight: 650, color: CustomColors.ink);
+    return AppCard(
+      padding: 16,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(l.tkConversation, style: label),
+          for (final m in t.messages) ...[
+            Gaps.y10,
+            Text(
+              '${m.fromCleany ? l.tkFromCleany : l.tkFromYou}'
+              '\u00a0· ${context.ago(m.at)}',
+              style: type.tiny.copyWith(
+                color: m.fromCleany ? CustomColors.goldInk : CustomColors.ink3,
+              ),
+            ),
+            Gaps.y4,
+            Text(m.body, style: type.body.copyWith(color: CustomColors.ink2)),
+          ],
+          if (t.messages.isEmpty) ...[
+            Gaps.y6,
+            Text(
+              l.tkNoMessages,
+              style: type.small.copyWith(color: CustomColors.ink3),
+            ),
+          ],
+          Gaps.y14,
+          AppTextArea(controller: _body, placeholder: l.tkReplyPh, rows: 3),
+          if (_err != null) ...[Gaps.y8, FormError(message: _err)],
+          if (!t.isOpen) ...[
+            Gaps.y8,
+            Text(
+              l.tkReplyReopens,
+              style: type.tiny.copyWith(color: CustomColors.ink3),
+            ),
+          ],
+          Gaps.y10,
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: AppButton(
+              size: ButtonSize.sm,
+              icon: AppIcon.send,
+              label: l.tkReplySend,
+              loading: _busy,
+              onPressed: _send,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

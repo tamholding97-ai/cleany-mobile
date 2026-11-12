@@ -206,11 +206,7 @@ class _DueCard extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Flexible(
-                      child: Eyebrow(
-                        l.plDueLabel,
-                        onDark: true,
-                        inline: false,
-                      ),
+                      child: Eyebrow(l.plDueLabel, onDark: true, inline: false),
                     ),
                     Gaps.x10,
                     CssBox(
@@ -305,7 +301,11 @@ class _HowStep extends StatelessWidget {
         Expanded(
           child: Text(
             text,
-            style: type.bodyFont(size: 14, height: 1.45, color: CustomColors.ink2),
+            style: type.bodyFont(
+              size: 14,
+              height: 1.45,
+              color: CustomColors.ink2,
+            ),
           ),
         ),
       ],

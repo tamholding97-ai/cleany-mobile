@@ -49,7 +49,11 @@ class BookSentPage extends ConsumerWidget {
     final p = b.form!;
     final st = b.status;
     final timeDone = b.timeSet == true;
-    final assigned = const ['assigned', 'in_progress', 'completed'].contains(st);
+    final assigned = const [
+      'assigned',
+      'in_progress',
+      'completed',
+    ].contains(st);
     final reviewDone = const [
       'quote_sent',
       'quote_accepted',
@@ -99,7 +103,7 @@ class BookSentPage extends ConsumerWidget {
                   : l.bfSsQuoteRun,
             ),
           ];
-    final tint = catLook[b.category]?.tint ?? 0xFF4A3824;
+    final tint = data.catalog.lookOf(b.category)?.tint ?? 0xFF4A3824;
     final tiny = type.tiny.copyWith(color: CustomColors.nightFg2);
     return Screen(
       dark: true,
@@ -204,7 +208,9 @@ class BookSentPage extends ConsumerWidget {
                                 ),
                                 alignment: Alignment.center,
                                 child: Ic(
-                                  AppIcon.fromName(catLook[b.category]?.icon) ??
+                                  AppIcon.fromName(
+                                        data.catalog.lookOf(b.category)?.icon,
+                                      ) ??
                                       AppIcon.sparkle,
                                   size: 22,
                                   color: CustomColors.white,
@@ -225,7 +231,11 @@ class BookSentPage extends ConsumerWidget {
                                       ),
                                     ),
                                     Text(
-                                      BK.L(BK.cat(b.category), lang) +
+                                      kitCatName(
+                                            context,
+                                            data.catalog,
+                                            b.category,
+                                          ) +
                                           (Catalog.isCleany(co.id)
                                               ? ''
                                               : ' · ${l.byCompany(fmt.l(co.name))}'),

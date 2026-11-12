@@ -23,6 +23,21 @@ abstract class BookingRepository {
   Future<void> refresh();
 
   // ---- reading ----
+  /// False until the first read of the bookings is in (always true in
+  /// memory): until then [list] is empty only because it isn't known yet.
+  bool get loaded;
+
+  /// Whether booking [id] is still on its way (not yet in, and being
+  /// read): [get] is null for that, not because there's no such booking.
+  bool reading(String id);
+
+  /// Whether the free times for this visit are still on their way: the
+  /// days and windows read as taken until they arrive.
+  bool availabilityPending(BookingPayload p, String providerId);
+
+  /// [availabilityPending] for moving booking [id].
+  bool bookingAvailabilityPending(String id);
+
   List<Booking> list();
   Booking? get(String id);
   Payment? payment(Booking b);
@@ -58,10 +73,7 @@ abstract class BookingRepository {
   List<DayInfo> bookingDays(String id);
 
   /// Online payment at the estimate: price it before the card is taken.
-  Future<ApiResult<FormCheckout>> checkout(
-    BookingPayload p,
-    String providerId,
-  );
+  Future<ApiResult<FormCheckout>> checkout(BookingPayload p, String providerId);
 
   /// Authorize the card, then have the server verify it with the provider.
   Future<ApiResult<void>> payOnline(String checkoutId, CardDetails card);
@@ -77,11 +89,7 @@ abstract class BookingRepository {
   Future<ApiResult<void>> declineVisit(String id, String reason);
   Future<ApiResult<void>> acceptQuote(String id, {CardDetails? card});
   Future<ApiResult<void>> declineQuote(String id, String reason);
-  Future<ApiResult<void>> requestCancel(
-    String id,
-    String reason,
-    String note,
-  );
+  Future<ApiResult<void>> requestCancel(String id, String reason, String note);
   Future<ApiResult<void>> rescheduleWindow(
     String id, {
     required String date,

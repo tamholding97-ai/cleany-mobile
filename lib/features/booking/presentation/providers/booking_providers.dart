@@ -8,7 +8,9 @@ import '../../../../app/providers/app_providers.dart';
 import '../../../auth/presentation/viewmodels/current_user_viewmodel.dart';
 import '../../../catalog/domain/entities/catalog.dart';
 import '../../../catalog/presentation/providers/catalog_providers.dart';
+import '../../data/datasources/address_remote_data_source.dart';
 import '../../data/datasources/booking_remote_data_source.dart';
+import '../../data/repositories/api_address_repository.dart';
 import '../../data/repositories/api_booking_repository.dart';
 import '../../data/repositories/sample_address_repository.dart';
 import '../../data/repositories/sample_booking_repository.dart';
@@ -31,12 +33,18 @@ final bookingCustomerIdProvider = Provider<String? Function()>((ref) {
   };
 });
 
-/// The customer's saved addresses. Any feature may use this.
-///
-/// The API has no addresses yet: in both modes they're kept in memory on
-/// this device, per member (the sample's seeded ones belong to its own
-/// customer only, so an API member starts with none).
+/// The customer's saved addresses. Any feature may use this: the API's
+/// (`/addresses`), or the sample's in memory (its seeded ones belong to
+/// its own customer only).
 final addressRepositoryProvider = Provider<AddressRepository>((ref) {
+  if (!ref.watch(appConfigProvider).useSampleData) {
+    final api = ApiAddressRepository(
+      AddressRemoteDataSource(ref.watch(dioClientProvider)),
+      customerId: ref.watch(bookingCustomerIdProvider),
+    );
+    ref.onDispose(api.dispose);
+    return api;
+  }
   final repo = SampleAddressRepository(
     customerId: ref.watch(bookingCustomerIdProvider),
   );
@@ -46,7 +54,9 @@ final addressRepositoryProvider = Provider<AddressRepository>((ref) {
 
 /// `addresses.list()`, default first; rebuilds on any change and when the
 /// customer signs in or out.
-final bookingAddressesProvider = StreamProvider<List<SavedAddress>>((ref) async* {
+final bookingAddressesProvider = StreamProvider<List<SavedAddress>>((
+  ref,
+) async* {
   ref.watch(currentUserProvider);
   final repo = ref.watch(addressRepositoryProvider);
   yield repo.list();

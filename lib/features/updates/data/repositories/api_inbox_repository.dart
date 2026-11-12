@@ -5,8 +5,8 @@ import '../../domain/repositories/inbox_repository.dart';
 import '../datasources/inbox_remote_data_source.dart';
 
 /// The member's inbox from the API (`GET /notifications`, the first 50,
-/// newest first). It has no offers, news and tips feed: [InboxState.hasFeed]
-/// is false and the feed stays empty.
+/// newest first), and offers, news and tips (`GET /updates`, for guests
+/// too).
 class ApiInboxRepository implements InboxRepository {
   ApiInboxRepository(this._remote);
 
@@ -14,27 +14,51 @@ class ApiInboxRepository implements InboxRepository {
 
   static final _epoch = DateTime.fromMillisecondsSinceEpoch(0);
 
+  bool _signedIn = false;
+
+  /// The feed failing leaves the bell with the notifications alone.
+  Future<({List<({FeedItem item, DateTime at})> items, int? unseen})?>
+  _feed() async {
+    try {
+      final j = await _remote.updates();
+      final unseen = j['unseen'];
+      return (
+        items: feedFromJson(j),
+        unseen: unseen is num ? unseen.toInt() : null,
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
   @override
   Future<ApiResult<InboxState>> load({required bool signedIn}) async {
+    _signedIn = signedIn;
     if (!signedIn) {
+      final feed = await _feed();
       return ApiResult.success(
         InboxState(
           items: const [],
-          feed: const [],
+          feed: feed?.items ?? const [],
           feedSeenAt: _epoch,
-          hasFeed: false,
+          hasFeed: feed != null && feed.items.isNotEmpty,
+          // A guest has no "seen": nothing counts on the bell.
+          unseenFeed: 0,
         ),
       );
     }
+    final feeding = _feed();
     try {
       final page = await _remote.page();
+      final feed = await feeding;
       return ApiResult.success(
         InboxState(
           items: page.items,
-          feed: const [],
+          feed: feed?.items ?? const [],
           feedSeenAt: _epoch,
-          hasFeed: false,
+          hasFeed: feed != null && feed.items.isNotEmpty,
           unreadTotal: page.unreadCount,
+          unseenFeed: feed?.unseen ?? 0,
         ),
       );
     } on AppException catch (e) {
@@ -67,5 +91,12 @@ class ApiInboxRepository implements InboxRepository {
   }
 
   @override
-  Future<void> markFeedSeen(DateTime at) async {}
+  Future<void> markFeedSeen(DateTime at) async {
+    if (!_signedIn) return;
+    try {
+      await _remote.updatesSeen();
+    } on AppException {
+      // Counted again on the next load.
+    }
+  }
 }

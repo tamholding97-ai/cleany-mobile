@@ -19,6 +19,8 @@ import '../../../../core/widgets/pills.dart';
 import '../../../../core/widgets/press_scale.dart';
 import '../../../../core/widgets/toast.dart';
 import '../../../catalog/domain/entities/catalog.dart';
+import '../widgets/visit_text.dart';
+import '../../../catalog/presentation/providers/catalog_providers.dart';
 import '../../domain/kit/booking_kit.dart';
 import '../providers/booking_providers.dart';
 import '../widgets/form_parts.dart';
@@ -73,7 +75,7 @@ class _BookServicePageState extends ConsumerState<BookServicePage>
   Widget build(BuildContext context) {
     final data = ref.watch(bookingDataProvider);
     final d = ref.watch(bookingDraftProvider);
-    if (data == null) return const SizedBox.shrink();
+    if (data == null) return const FormShellSkeleton(n: 2);
     return ListenableBuilder(
       listenable: d,
       builder: (context, _) => _build(context, data.catalog, d),
@@ -113,7 +115,7 @@ class _BookServicePageState extends ConsumerState<BookServicePage>
               _Chosen(
                 category: catKey!,
                 label: fl('category'),
-                name: BK.L(c, lang),
+                name: kitCatName(context, catalog, catKey),
                 family: BK.familyLabel(fam, lang),
                 changeLabel: l.bfCatChange,
                 onChange: _clearCat,
@@ -131,7 +133,7 @@ class _BookServicePageState extends ConsumerState<BookServicePage>
                     if (offered.contains(ty['k']))
                       _TypeRow(
                         icon: catalog.typeIcon(ty['k'] as String),
-                        title: BK.L(ty, lang),
+                        title: kitTypeName(context, catalog, ty['k'] as String),
                         sub: () {
                           final rate = catalog.typeRate(pid, ty['k'] as String);
                           return rate != null
@@ -426,15 +428,12 @@ class _Chosen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final type = context.type;
-    final tint = Color(catLook[category]?.tint ?? 0xFFB38446);
+    final tint = Color(catLookOf(context, category)?.tint ?? 0xFFB38446);
     return BfSection(
       child: CssBox(
         color: Color.lerp(CustomColors.card, tint, 0.07),
         radius: const BorderRadius.all(Radius.circular(22)),
-        shadows: [
-          ...Shadows.sh1,
-          CssShadow.line(tint.withValues(alpha: 0.22)),
-        ],
+        shadows: [...Shadows.sh1, CssShadow.line(tint.withValues(alpha: 0.22))],
         padding: const EdgeInsets.fromLTRB(13, 13, 15, 13),
         child: Row(
           children: [

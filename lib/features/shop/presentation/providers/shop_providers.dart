@@ -1,9 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../app/providers/api_mode_provider.dart';
+import '../../../../app/providers/app_providers.dart';
 import '../../../../app/providers/auth_session_provider.dart';
 import '../../../auth/presentation/viewmodels/current_user_viewmodel.dart';
 import '../../../booking/presentation/providers/booking_providers.dart';
 import '../../../booking/presentation/providers/booking_seams.dart';
+import '../../data/datasources/shop_remote_data_source.dart';
+import '../../data/repositories/api_shop_repository.dart';
 import '../../data/repositories/sample_shop_repository.dart';
 import '../../domain/entities/shop_entities.dart';
 import '../../domain/repositories/shop_repository.dart';
@@ -57,13 +61,35 @@ final shopCustomerIdProvider = FutureProvider<String?>((ref) async {
 
 // --- Layers. ---------------------------------------------------------------
 
-/// Sample data only: the planned `api/shop.php` doesn't exist yet.
-final shopRepositoryProvider = Provider<ShopRepository>(
-  (ref) => SampleShopRepository(
+/// The API's Shop (`/shop/*`), or the prototype's sample (`SAMPLE_DATA`).
+final shopRepositoryProvider = Provider<ShopRepository>((ref) {
+  if (ref.watch(useApiProvider)) {
+    final repo = ApiShopRepository(
+      ShopRemoteDataSource(ref.watch(dioClientProvider)),
+      visitLookup: ref.watch(shopVisitLookupProvider),
+    );
+    ref.onDispose(repo.dispose);
+    return repo;
+  }
+  return SampleShopRepository(
     nextVisit: () => ref.read(shopNextVisitProvider).value,
     visitLookup: ref.watch(shopVisitLookupProvider),
-  ),
-);
+  );
+});
+
+/// The catalogue on its own, for the app-wide Search (no cart, no orders).
+final shopCatalogProvider = FutureProvider<ShopCatalog>((ref) async {
+  final r = await ref.watch(shopRepositoryProvider).catalog();
+  return r.when(success: (c) => c, error: (e) => throw e);
+});
+
+/// One product with its description and how to use (the catalogue's rows
+/// have neither against the API).
+final shopProductProvider = FutureProvider.autoDispose
+    .family<ShopProduct, String>((ref, id) async {
+      final r = await ref.watch(shopRepositoryProvider).product(id);
+      return r.when(success: (p) => p, error: (e) => throw e);
+    });
 
 final setCartQtyUseCaseProvider = Provider(
   (ref) => SetCartQtyUseCase(ref.watch(shopRepositoryProvider)),

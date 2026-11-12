@@ -21,6 +21,7 @@ import '../../../../core/widgets/fields.dart';
 import '../../../../core/widgets/icons.dart';
 import '../../../../core/widgets/media.dart';
 import '../../../../core/widgets/screen.dart';
+import '../../../../core/widgets/skeletons.dart';
 import '../../../../core/widgets/surfaces.dart';
 import '../../../../core/widgets/toast.dart';
 import '../../../auth/domain/entities/user_entity.dart';
@@ -69,7 +70,8 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
       }
     });
     final signedIn = ref.watch(authSessionProvider).value ?? false;
-    final user = ref.watch(currentUserProvider).value;
+    final userAsync = ref.watch(currentUserProvider);
+    final user = userAsync.value;
     final known = ref.watch(visitorKnownProvider);
     return ScrolledBuilder(
       threshold: 40,
@@ -84,7 +86,9 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                 if (signedIn && user != null)
                   _Member(user: user, onSignOut: _signOut)
                 else if (!signedIn && known)
-                  _Guest(onGate: _gate, onLeave: _leaveGuest),
+                  _Guest(onGate: _gate, onLeave: _leaveGuest)
+                else if (!userAsync.hasError)
+                  const _MemberSkeleton(),
                 const EndSpace(),
               ],
             ),
@@ -97,6 +101,31 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
 
 const _body = EdgeInsets.fromLTRB(kGutter, 22, kGutter, 0);
 const _top = EdgeInsets.fromLTRB(kGutter, 14, kGutter, 0);
+
+/// [_Member] while the account loads: the card, then the settings.
+class _MemberSkeleton extends StatelessWidget {
+  const _MemberSkeleton();
+
+  @override
+  Widget build(BuildContext context) => const SkeletonArea(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: _top,
+          child: SkeletonCard(
+            leading: 64,
+            leadingRadius: Radii.pill,
+            padding: EdgeInsets.all(17),
+            radius: 24,
+          ),
+        ),
+        Padding(padding: _body, child: SkeletonGroup(rows: 4)),
+        Padding(padding: _body, child: SkeletonGroup(rows: 3)),
+      ],
+    ),
+  );
+}
 
 /// `.me-card`.
 class _MeCard extends StatelessWidget {
@@ -176,19 +205,15 @@ class _Member extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final type = context.type;
-    // Against the API: no saved addresses, payments, Shop or support
-    // requests yet, so their rows aren't offered; feedback is.
+    // Against the API feedback (`POST /feedback`) is offered too.
     final api = ref.watch(useApiProvider);
     final shopOn = ref.watch(shopEnabledProvider);
     final deletion = ref.watch(accountStoreProvider).value?.deletionDueAt;
-    final open = api
-        ? 0
-        : (ref.watch(supportStoreProvider).value ?? const [])
-              .where((t) => t.isOpen)
-              .length;
-    final addrCount = api
-        ? 0
-        : (ref.watch(savedAddressesProvider).value ?? const []).length;
+    final open = (ref.watch(supportStoreProvider).value ?? const [])
+        .where((t) => t.isOpen)
+        .length;
+    final addrCount =
+        (ref.watch(savedAddressesProvider).value ?? const []).length;
     final liveOrders = !shopOn
         ? 0
         : (ref.watch(shopStoreProvider).value?.orders ?? const [])
@@ -285,17 +310,16 @@ class _Member extends ConsumerWidget {
                     l.personalDetails,
                     AppRoutes.personal,
                   ),
-                  if (!api)
-                    _link(
-                      context,
-                      AppIcon.pin,
-                      l.savedAddresses,
-                      AppRoutes.addresses,
-                      trail: Text(
-                        '$addrCount',
-                        style: type.small.copyWith(color: CustomColors.ink3),
-                      ),
+                  _link(
+                    context,
+                    AppIcon.pin,
+                    l.savedAddresses,
+                    AppRoutes.addresses,
+                    trail: Text(
+                      '$addrCount',
+                      style: type.small.copyWith(color: CustomColors.ink3),
                     ),
+                  ),
                   _link(context, AppIcon.lock, l.security, AppRoutes.security),
                 ],
               ),
@@ -318,13 +342,12 @@ class _Member extends ConsumerWidget {
                       AppRoutes.shopOrders,
                       trail: liveOrders > 0 ? CountPill(liveOrders) : null,
                     ),
-                  if (!api)
-                    _link(
-                      context,
-                      AppIcon.receipt,
-                      l.paymentsReceipts,
-                      AppRoutes.payments,
-                    ),
+                  _link(
+                    context,
+                    AppIcon.receipt,
+                    l.paymentsReceipts,
+                    AppRoutes.payments,
+                  ),
                 ],
               ),
             ),
@@ -347,20 +370,19 @@ class _Member extends ConsumerWidget {
               child: AppGroup(
                 children: [
                   _link(context, AppIcon.help, l.helpCenter, AppRoutes.help),
+                  _link(
+                    context,
+                    AppIcon.chat,
+                    l.myRequests,
+                    AppRoutes.tickets,
+                    trail: open > 0 ? CountPill(open) : null,
+                  ),
                   if (api)
                     AppRow(
-                      icon: AppIcon.chat,
+                      icon: AppIcon.edit,
                       title: l.feedbackT,
                       chevron: true,
                       onTap: () => showFeedbackSheet(context),
-                    )
-                  else
-                    _link(
-                      context,
-                      AppIcon.chat,
-                      l.myRequests,
-                      AppRoutes.tickets,
-                      trail: open > 0 ? CountPill(open) : null,
                     ),
                   _contactRow(context),
                 ],
@@ -413,7 +435,6 @@ class _Guest extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final type = context.type;
-    final api = ProviderScope.containerOf(context).read(useApiProvider);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -471,10 +492,8 @@ class _Guest extends StatelessWidget {
               child: AppGroup(
                 children: [
                   _locked(AppIcon.user, l.personalDetails, 'profile'),
-                  if (!api) ...[
-                    _locked(AppIcon.pin, l.savedAddresses, 'address'),
-                    _locked(AppIcon.receipt, l.paymentsReceipts, 'profile'),
-                  ],
+                  _locked(AppIcon.pin, l.savedAddresses, 'address'),
+                  _locked(AppIcon.receipt, l.paymentsReceipts, 'profile'),
                 ],
               ),
             ),

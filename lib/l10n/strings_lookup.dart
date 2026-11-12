@@ -876,6 +876,7 @@ String? lookupString(
   'cta_company' => l.ctaCompany,
   'cta_book' => l.ctaBook,
   'cta_category' => l.ctaCategory,
+  'cta_url' => l.ctaUrl,
   'manage_offers' => l.manageOffers,
   'take_photo' => l.takePhoto,
   'choose_photos' => l.choosePhotos,

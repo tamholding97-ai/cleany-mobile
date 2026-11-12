@@ -51,6 +51,7 @@ class ShopProduct extends Equatable {
     required this.how,
     this.best = false,
     this.team = false,
+    this.photo,
   });
 
   final String id, category, art;
@@ -58,12 +59,35 @@ class ShopProduct extends Equatable {
   final num price;
   final int left;
   final StockState state;
+
+  /// 0 reviews: no rating to show (the API has none for products yet).
   final double rating;
   final int reviews;
   final bool best, team;
 
+  /// The dashboard's photo URL, shown instead of [art] when there is one.
+  final String? photo;
+
+  ShopProduct copyWith({Bilingual? desc, Bilingual? how}) => ShopProduct(
+    id: id,
+    category: category,
+    art: art,
+    name: name,
+    size: size,
+    price: price,
+    left: left,
+    state: state,
+    rating: rating,
+    reviews: reviews,
+    desc: desc ?? this.desc,
+    how: how ?? this.how,
+    best: best,
+    team: team,
+    photo: photo,
+  );
+
   @override
-  List<Object?> get props => [id, price, left, state];
+  List<Object?> get props => [id, price, left, state, desc, how];
 }
 
 class ShopSettings extends Equatable {
@@ -373,9 +397,11 @@ class OrderItem extends Equatable {
     required this.price,
     required this.qty,
     required this.total,
+    this.photo,
   });
 
   final String id, art;
+  final String? photo;
   final Bilingual name, size;
   final num price;
   final int qty;
