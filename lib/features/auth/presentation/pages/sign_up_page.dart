@@ -16,6 +16,7 @@ import '../../../../core/widgets/buttons.dart';
 import '../../../../core/widgets/fields.dart';
 import '../../../../core/widgets/icons.dart';
 import '../../../legal/presentation/widgets/legal_sheet.dart';
+import '../../../profile/presentation/widgets/phone_verify_gate.dart';
 import '../viewmodels/sign_up_viewmodel.dart';
 import '../widgets/auth_layout.dart';
 import '../widgets/identifier_field.dart';
@@ -75,6 +76,9 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
       _err = null;
       _fe = const {};
     });
+    // The API signs up with the email; the mobile is verified with its
+    // own code right after (`PhoneVerifyGate`).
+    ref.read(pendingPhoneProvider.notifier).keep(_phone.text);
     await ref
         .read(signUpViewModelProvider.notifier)
         .createAccount(

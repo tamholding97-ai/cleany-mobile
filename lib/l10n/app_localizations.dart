@@ -8707,6 +8707,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose a new password different from your current one.'**
   String get errPasswordSame;
+
+  /// No description provided for @phoneAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your mobile number'**
+  String get phoneAdd;
+
+  /// No description provided for @phoneAddHint.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll text you a 6-digit code to verify it.'**
+  String get phoneAddHint;
 }
 
 class _AppLocalizationsDelegate

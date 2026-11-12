@@ -13,6 +13,10 @@ abstract interface class ShopRepository {
 
   Future<ApiResult<ShopCatalog>> catalog();
 
+  /// One category's products ([category] a category key, `best` for the
+  /// best sellers, `all` for everything).
+  Future<ApiResult<List<ShopProduct>>> categoryProducts(String category);
+
   Future<ApiResult<ShopProduct>> product(String id);
 
   /// The cart with the home-delivery fee.

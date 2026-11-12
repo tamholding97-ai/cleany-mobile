@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/router/app_page.dart';
 import '../../../../app/router/app_routes.dart';
@@ -8,40 +9,34 @@ import '../../../../core/theme/custom_colors.dart';
 import '../../../../core/theme/custom_text_styles.dart';
 import '../../../../core/theme/design_tokens.dart';
 import '../../../../core/utils/i18n.dart';
+import '../../../../core/widgets/app_error.dart';
 import '../../../../core/widgets/screen.dart';
+import '../../../../core/widgets/skeletons.dart';
 import '../../../../core/widgets/surfaces.dart';
+import '../providers/shop_providers.dart';
 import '../widgets/product_art.dart';
 import '../widgets/shop_parts.dart';
 import '../widgets/shop_skeletons.dart';
 import '../widgets/shop_text.dart';
 
-/// `ShopCategory`: a category, the best sellers, or everything.
-class ShopCategoryPage extends StatelessWidget {
+/// `ShopCategory`: a category, the best sellers, or everything. Its
+/// products are read from the server when it opens (`GET /shop?category=`).
+class ShopCategoryPage extends ConsumerWidget {
   const ShopCategoryPage({super.key, required this.categoryKey});
 
   final String categoryKey;
 
   @override
-  Widget build(BuildContext context) => ShopGate(
+  Widget build(BuildContext context, WidgetRef ref) => ShopGate(
     skeleton: ShopSkeletons.products,
     builder: (context, data) {
       final k = categoryKey;
+      final products = ref.watch(shopCategoryProductsProvider(k));
       final l = context.l10n;
       final fmt = context.fmt;
       final type = context.type;
       final c = data.catalog.categoryOf(k);
-      final all = data.catalog.products;
-      final list = c != null
-          ? [
-              for (final p in all)
-                if (p.category == k) p,
-            ]
-          : k == 'best'
-          ? [
-              for (final p in all)
-                if (p.best) p,
-            ]
-          : all;
+      final list = products.value;
       final title = c != null
           ? fmt.l(c.name)
           : k == 'best'
@@ -118,18 +113,35 @@ class ShopCategoryPage extends StatelessWidget {
                   )
                 else
                   UnderBarTitle(title),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(kGutter, 14, kGutter, 0),
-                  child: Text(
-                    context.productsLabel(list.length),
-                    style: type.tiny.copyWith(color: CustomColors.ink3),
+                if (list != null) ...[
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(kGutter, 14, kGutter, 0),
+                    child: Text(
+                      context.productsLabel(list.length),
+                      style: type.tiny.copyWith(color: CustomColors.ink3),
+                    ),
                   ),
-                ),
-                Gaps.y10,
-                ProductGrid(
-                  products: list,
-                  onOpen: (p) => context.pushTo(AppRoutes.productOf(p.id)),
-                ),
+                  Gaps.y10,
+                  ProductGrid(
+                    products: list,
+                    onOpen: (p) => context.pushTo(AppRoutes.productOf(p.id)),
+                  ),
+                ] else if (products.hasError && !products.isLoading)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 24),
+                    child: AppError(
+                      error: products.error,
+                      onRetry: () =>
+                          ref.invalidate(shopCategoryProductsProvider(k)),
+                    ),
+                  )
+                else ...[
+                  const Padding(
+                    padding: EdgeInsets.fromLTRB(kGutter, 18, kGutter, 10),
+                    child: SkeletonLines(lines: 1, height: 11, first: 0.25),
+                  ),
+                  const SkeletonProductGrid(),
+                ],
                 const EndSpace(small: true),
               ],
             ),

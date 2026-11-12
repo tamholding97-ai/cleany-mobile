@@ -238,6 +238,24 @@ void main() {
 
     tearDown(() => repo.dispose());
 
+    test('a category asks the API with the API\'s own key', () async {
+      when(
+        () => remote.categoryProducts(
+          category: any(named: 'category'),
+          bestSeller: any(named: 'bestSeller'),
+        ),
+      ).thenAnswer((_) async => _data('shop'));
+      final r = await repo.categoryProducts('kitchen');
+      expect(r.isError, isFalse);
+      verify(
+        () => remote.categoryProducts(category: 'kitchen_care'),
+      ).called(1);
+      await repo.categoryProducts('best');
+      verify(
+        () => remote.categoryProducts(category: null, bestSeller: true),
+      ).called(1);
+    });
+
     test('no card gateway; a guest has no orders', () async {
       expect(repo.supportsOnlinePayment, isFalse);
       final r = await repo.orders();

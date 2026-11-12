@@ -1,3 +1,4 @@
+import '../../../auth/data/repositories/sample_auth_repository.dart';
 import '../../../../core/network/api_result.dart';
 import '../../../../core/network/network_exception.dart';
 import '../../../../core/storage/storage_manager.dart';
@@ -109,7 +110,10 @@ class ApiAccountRepository implements AccountRepository {
     required bool email,
     required String value,
   }) => _guard(
-    () => _remote.requestContactChange(email: email, value: value.trim()),
+    () => _remote.requestContactChange(
+      email: email,
+      value: _contact(email, value),
+    ),
   );
 
   @override
@@ -120,10 +124,16 @@ class ApiAccountRepository implements AccountRepository {
   }) => _guard(() async {
     final user = await _remote.confirmContactChange(
       email: email,
-      value: value.trim(),
+      value: _contact(email, value),
       code: code.trim(),
     );
     await _storage.saveProfile(user.toJson());
     return user;
   });
 }
+
+/// A Qatar mobile as the API takes it (`+974 5512 3456`), whatever the
+/// member typed: `55123456`, `+97455123456`, Arabic digits.
+String _contact(bool email, String value) => email
+    ? value.trim()
+    : SampleAuthRepository.normPhone(value) ?? value.trim();

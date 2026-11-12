@@ -289,6 +289,18 @@ class SampleShopRepository implements ShopRepository {
   }
 
   @override
+  Future<ApiResult<List<ShopProduct>>> categoryProducts(String category) async {
+    await _delay(30, 80);
+    final all = [for (final p in shopProducts) _toEntity(p)];
+    return ApiResult.success([
+      for (final p in all)
+        if (category == 'all' ||
+            (category == 'best' ? p.best : p.category == category))
+          p,
+    ]);
+  }
+
+  @override
   Future<ApiResult<ShopCatalog>> catalog() async {
     await _delay(30, 80);
     _tick();

@@ -262,13 +262,6 @@ class _Member extends ConsumerWidget {
                   ],
                 ),
               ),
-              Gaps.x14,
-              AppIconButton(
-                icon: AppIcon.edit,
-                label: l.editProfile,
-                variant: IconButtonVariant.soft,
-                onPressed: () => context.pushTo(AppRoutes.personal),
-              ),
             ],
           ),
         ),

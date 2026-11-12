@@ -5064,4 +5064,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errPasswordSame =>
       'Choose a new password different from your current one.';
+
+  @override
+  String get phoneAdd => 'Add your mobile number';
+
+  @override
+  String get phoneAddHint => 'We\'ll text you a 6-digit code to verify it.';
 }

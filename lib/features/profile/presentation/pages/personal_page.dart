@@ -10,6 +10,7 @@ import '../../../../core/theme/custom_colors.dart';
 import '../../../../core/theme/design_tokens.dart';
 import '../../../../core/utils/app_message.dart';
 import '../../../../core/utils/validators.dart';
+import '../../../../core/utils/i18n.dart';
 import '../../../../core/widgets/bars.dart';
 import '../../../../core/widgets/buttons.dart';
 import '../../../../core/widgets/fields.dart';
@@ -134,20 +135,37 @@ class _PersonalPageState extends ConsumerState<PersonalPage> {
                     autofillHints: const [AutofillHints.name],
                   ),
                 ),
-                Field(
-                  label: l.mobile,
-                  hint: api ? l.contactChangeHint : l.phoneChangeHint,
-                  child: _VerifiedPhone(phone: phone),
-                ),
-                if (api)
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: LinkButton(
-                      label: l.change,
+                // No mobile yet (signed up with the email): add one, with
+                // its own code. Never a "verified" seal on an empty number.
+                if (phone.isEmpty && api)
+                  Field(
+                    label: l.mobile,
+                    hint: l.phoneAddHint,
+                    child: AppButton(
+                      block: true,
+                      variant: ButtonVariant.ghost,
+                      icon: AppIcon.phone,
+                      label: l.phoneAdd,
                       onPressed: () =>
                           showContactChangeSheet(context, email: false),
                     ),
+                  )
+                else ...[
+                  Field(
+                    label: l.mobile,
+                    hint: api ? l.contactChangeHint : l.phoneChangeHint,
+                    child: _VerifiedPhone(phone: formatPhone(phone)),
                   ),
+                  if (api)
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: LinkButton(
+                        label: l.change,
+                        onPressed: () =>
+                            showContactChangeSheet(context, email: false),
+                      ),
+                    ),
+                ],
                 Field(
                   label: l.email,
                   error: _fe['email'],

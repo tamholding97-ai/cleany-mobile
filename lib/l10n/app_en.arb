@@ -2903,5 +2903,7 @@
   "tkReplySend": "Send",
   "tkReplyReopens": "Writing again opens this request again.",
   "tkNewReply": "New reply",
-  "errPasswordSame": "Choose a new password different from your current one."
+  "errPasswordSame": "Choose a new password different from your current one.",
+  "phoneAdd": "Add your mobile number",
+  "phoneAddHint": "We'll text you a 6-digit code to verify it."
 }

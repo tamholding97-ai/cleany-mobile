@@ -83,6 +83,16 @@ final shopCatalogProvider = FutureProvider<ShopCatalog>((ref) async {
   return r.when(success: (c) => c, error: (e) => throw e);
 });
 
+/// One category's products, read from the server when the category opens
+/// (`GET /shop?category=`), so it shows the current stock and prices.
+final shopCategoryProductsProvider = FutureProvider.autoDispose
+    .family<List<ShopProduct>, String>((ref, category) async {
+      final r = await ref
+          .watch(shopRepositoryProvider)
+          .categoryProducts(category);
+      return r.when(success: (p) => p, error: (e) => throw e);
+    });
+
 /// One product with its description and how to use (the catalogue's rows
 /// have neither against the API).
 final shopProductProvider = FutureProvider.autoDispose

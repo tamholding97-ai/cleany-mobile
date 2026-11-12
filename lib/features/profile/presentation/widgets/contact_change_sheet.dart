@@ -11,6 +11,7 @@ import '../../../../core/widgets/icons.dart';
 import '../../../../core/widgets/otp_input.dart';
 import '../../../../core/widgets/sheets.dart';
 import '../../../../core/widgets/toast.dart';
+import '../../../auth/presentation/viewmodels/current_user_viewmodel.dart';
 import '../providers/account_providers.dart';
 
 /// Adds or changes the member's email ([email]) or mobile against the API:
@@ -134,7 +135,11 @@ class _ContactChangeState extends ConsumerState<_ContactChange> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SheetHead(
-          title: widget.email ? l.changeEmailT : l.changePhoneT,
+          title: widget.email
+              ? l.changeEmailT
+              : (ref.watch(currentUserProvider).value?.phone ?? '').isEmpty
+              ? l.phoneAdd
+              : l.changePhoneT,
           sub: sent == null ? l.contactChangeHint : null,
           onClose: () => widget.close(false),
         ),
@@ -146,7 +151,9 @@ class _ContactChangeState extends ConsumerState<_ContactChange> {
                 label: widget.email ? l.newEmail : l.newMobile,
                 child: AppTextInput(
                   controller: _value,
-                  icon: widget.email ? AppIcon.mail : AppIcon.call,
+                  icon: widget.email ? AppIcon.mail : null,
+                  prefix: widget.email ? null : '+974',
+                  placeholder: widget.email ? null : '5566 7788',
                   ltr: true,
                   keyboardType: widget.email
                       ? TextInputType.emailAddress

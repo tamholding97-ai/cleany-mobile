@@ -56,6 +56,21 @@ class ShopRemoteDataSource {
     return {...first, 'products': products};
   }
 
+  /// `GET /shop?category=` (or `bestSeller=true`): one category's
+  /// products, read from the server each time a category opens.
+  Future<Map<String, dynamic>> categoryProducts({
+    String? category,
+    bool bestSeller = false,
+  }) => _get(
+    ApiEndpoints.shop,
+    query: {
+      'pageSize': 100,
+      'category': ?category,
+      if (bestSeller) 'bestSeller': true,
+    },
+    options: _public,
+  );
+
   Future<Map<String, dynamic>> product(String id) =>
       _get(ApiEndpoints.shopProduct(id), options: _public);
 

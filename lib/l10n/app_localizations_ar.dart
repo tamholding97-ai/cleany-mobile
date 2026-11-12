@@ -5066,4 +5066,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get errPasswordSame => 'اختر كلمة مرور جديدة مختلفة عن الحالية.';
+
+  @override
+  String get phoneAdd => 'أضف رقم جوالك';
+
+  @override
+  String get phoneAddHint => 'سنرسل لك رمزًا من 6 أرقام للتحقق منه.';
 }

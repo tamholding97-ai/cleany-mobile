@@ -41,6 +41,14 @@ const shopCategoryKeys = <String, String>{
 
 String _cat(Object? key) => shopCategoryKeys['$key'] ?? '${key ?? ''}';
 
+/// Back to the API's key for a request (`kitchen` → `kitchen_care`).
+String _apiCat(String key) {
+  for (final e in shopCategoryKeys.entries) {
+    if (e.value == key) return e.key;
+  }
+  return key;
+}
+
 /// The drawing for a product the API sends no art for: from words in its
 /// name (English or Arabic), else its category's typical product.
 String shopArtOf(String name, String category) {
@@ -492,6 +500,18 @@ class ApiShopRepository implements ShopRepository {
     _baseFee = c.settings.fee;
     return c;
   });
+
+  @override
+  Future<ApiResult<List<ShopProduct>>> categoryProducts(String category) =>
+      _guard(() async {
+        final json = await _remote.categoryProducts(
+          category: category == 'best' || category == 'all'
+              ? null
+              : _apiCat(category),
+          bestSeller: category == 'best',
+        );
+        return shopCatalogFromJson(json).products;
+      });
 
   @override
   Future<ApiResult<ShopProduct>> product(String id) =>
