@@ -1,0 +1,174 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../app/providers/api_mode_provider.dart';
+import '../../../../core/extensions/context_extensions.dart';
+import '../../../../core/utils/app_message.dart';
+import '../../../../core/utils/i18n.dart';
+import '../../../../core/theme/design_tokens.dart';
+import '../../../../core/widgets/buttons.dart';
+import '../../../../core/widgets/fields.dart';
+import '../../../../core/widgets/icons.dart';
+import '../../../../core/widgets/screen.dart';
+import '../../../../core/widgets/surfaces.dart';
+import '../../../../core/widgets/toast.dart';
+import '../providers/account_providers.dart';
+import '../widgets/profile_parts.dart';
+
+/// The prototype's `Security`.
+class SecurityPage extends ConsumerStatefulWidget {
+  const SecurityPage({super.key});
+
+  @override
+  ConsumerState<SecurityPage> createState() => _SecurityPageState();
+}
+
+class _SecurityPageState extends ConsumerState<SecurityPage> {
+  final _cur = TextEditingController();
+  final _next = TextEditingController();
+  String? _err;
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _cur.dispose();
+    _next.dispose();
+    super.dispose();
+  }
+
+  Future<void> _change() async {
+    final l = context.l10n;
+    setState(() {
+      _busy = true;
+      _err = null;
+    });
+    final r = await ref
+        .read(accountStoreProvider.notifier)
+        .changePassword(current: _cur.text, next: _next.text);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    r.when(
+      success: (_) {
+        _cur.clear();
+        _next.clear();
+        setState(() {});
+        AppToast.show(l.passwordUpdated);
+      },
+      // The API's own message (in the app's language) says which rule
+      // the new password misses.
+      error: (e) => setState(
+        () => _err = e.errorCode == 'bad_password'
+            ? l.errBadPassword
+            : ref.read(useApiProvider)
+            ? localizedAppMessage(context, e.message)
+            : l.errPassword,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final type = context.type;
+    final devices = ref.watch(accountStoreProvider).value?.devices ?? const [];
+    // The API lists the devices but can't sign the others out (a new
+    // password does).
+    final api = ref.watch(useApiProvider);
+    final canChange = _cur.text.isNotEmpty && _next.text.isNotEmpty;
+    return Screen(
+      children: [
+        AppNavBar(title: l.security, titleAlways: true),
+        AppScroll(
+          children: [
+            GapColumn(
+              gap: 20,
+              padding: const EdgeInsets.fromLTRB(kGutter, 8, kGutter, 0),
+              children: [
+                AppCard(
+                  padding: 20,
+                  child: GapColumn(
+                    gap: 16,
+                    children: [
+                      Text(l.changePassword, style: type.h3),
+                      Field(
+                        label: l.currentPassword,
+                        child: PasswordInput(
+                          controller: _cur,
+                          onChanged: (_) => setState(() {}),
+                        ),
+                      ),
+                      Field(
+                        label: l.newPassword,
+                        hint: api ? l.pwRulesHint : l.passwordHint,
+                        child: PasswordInput(
+                          controller: _next,
+                          autofillHints: const [AutofillHints.newPassword],
+                          onChanged: (_) => setState(() {}),
+                        ),
+                      ),
+                      if (_err != null) FormError(message: _err),
+                      AppButton(
+                        block: true,
+                        variant: ButtonVariant.ink,
+                        loading: _busy,
+                        label: l.updatePassword,
+                        onPressed: canChange ? _change : null,
+                      ),
+                    ],
+                  ),
+                ),
+                if (!api || devices.isNotEmpty)
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      GroupLabel(l.signedInDevices),
+                      AppGroup(
+                        children: [
+                          for (final d in devices)
+                            AppRow(
+                              icon: AppIcon.device,
+                              title: d.current
+                                  ? '${d.name} · ${l.thisDevice}'
+                                  : d.name,
+                              sub: api
+                                  ? [
+                                      ?d.appVersion,
+                                      if (d.lastSeenAt case final at?)
+                                        d.current
+                                            ? l.activeNow
+                                            : l.lastSeenOn(
+                                                context.fmt.dateYear(at),
+                                              ),
+                                    ].join(' · ')
+                                  : '${d.city} · ${l.activeNow}',
+                            ),
+                        ],
+                      ),
+                      Gaps.y12,
+                      if (api)
+                        Note(icon: AppIcon.info, text: l.devicesNote)
+                      else
+                        AppButton(
+                          block: true,
+                          variant: ButtonVariant.ghost,
+                          icon: AppIcon.signout,
+                          label: l.signOutOthers,
+                          onPressed: () async {
+                            final done = l.othersSignedOut;
+                            await ref
+                                .read(accountStoreProvider.notifier)
+                                .signOutOthers();
+                            AppToast.show(done);
+                          },
+                        ),
+                    ],
+                  ),
+                Note(icon: AppIcon.shield, text: l.securityNote),
+              ],
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}

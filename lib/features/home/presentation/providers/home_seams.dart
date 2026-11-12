@@ -1,0 +1,43 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../updates/presentation/providers/inbox_providers.dart';
+import '../../../booking/presentation/providers/booking_providers.dart';
+import '../../../booking/presentation/providers/booking_seams.dart';
+import '../../domain/entities/upcoming_visit.dart';
+
+/// The customer's next visit for Home's card and the pop-up's "no upcoming
+/// booking" rule, or null when there is none (or for a guest). Bookings
+/// isn't built yet, so null for now: its feature overrides this provider
+/// with `UpcomingVisit` built from `upcoming[0]` of `bookings.list()`.
+final upcomingVisitProvider = Provider<UpcomingVisit?>(
+  (ref) => nextUpcomingVisit(
+    ref.watch(bookingDataProvider),
+    ref.read(bookingClockProvider)(),
+  ),
+);
+
+/// `isNew`'s inverse: has the customer ever made a booking? The bookings
+/// feature wires this (it hides the welcome offer).
+final hasBookingsProvider = Provider<bool>(
+  (ref) => customerHasBookings(ref.watch(bookingDataProvider)),
+);
+
+/// `inbox.unread + feed.unseen`, the bell's badge.
+final homeUnreadProvider = Provider<int>((ref) => ref.watch(bellCountProvider));
+
+/// The customer's saved addresses, default first. Wired by the feature that
+/// owns addresses; empty until then.
+class HomeAddresses extends Notifier<List<HomeAddress>> {
+  @override
+  List<HomeAddress> build() => homeAddressesOf(
+    ref,
+    ref.watch(bookingAddressesProvider).value ?? const [],
+  );
+
+  /// `addresses.setDefault`.
+  void select(String id) =>
+      ref.read(addressRepositoryProvider).setDefault(id);
+}
+
+final homeAddressesProvider =
+    NotifierProvider<HomeAddresses, List<HomeAddress>>(HomeAddresses.new);

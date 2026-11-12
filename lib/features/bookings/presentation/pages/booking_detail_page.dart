@@ -1,0 +1,1071 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../app/router/app_page.dart';
+import '../../../../app/router/app_routes.dart';
+import '../../../../core/extensions/context_extensions.dart';
+import '../../../../core/theme/css_paint.dart';
+import '../../../../core/theme/custom_colors.dart';
+import '../../../../core/theme/custom_text_styles.dart';
+import '../../../../core/theme/design_tokens.dart';
+import '../../../../core/utils/i18n.dart';
+import '../../../../core/utils/safe_launch.dart';
+import '../../../../core/widgets/buttons.dart';
+import '../../../../core/widgets/controls.dart';
+import '../../../../core/widgets/fields.dart';
+import '../../../../core/widgets/icons.dart';
+import '../../../../core/widgets/media.dart';
+import '../../../../core/widgets/photo_picker.dart';
+import '../../../../core/widgets/pills.dart';
+import '../../../../core/widgets/press_scale.dart';
+import '../../../../core/widgets/screen.dart';
+import '../../../../core/widgets/sheets.dart';
+import '../../../../core/widgets/surfaces.dart';
+import '../../../../core/widgets/toast.dart';
+import '../../../booking/domain/entities/booking_entities.dart';
+import '../../../booking/domain/kit/booking_areas.dart';
+import '../../../booking/domain/kit/booking_kit.dart';
+import '../../../booking/domain/services/booking_engine.dart';
+import '../../../booking/presentation/providers/booking_providers.dart';
+import '../../../booking/presentation/widgets/form_parts.dart';
+import '../../../booking/presentation/widgets/visit_text.dart';
+import '../../../catalog/domain/entities/catalog.dart';
+import '../../../catalog/domain/entities/catalog_entities.dart';
+import '../../../support/presentation/providers/support_providers.dart';
+import '../widgets/booking_parts.dart';
+
+/// A booking: status, quotation, payment and what can still be changed.
+class BookingDetailPage extends ConsumerWidget {
+  const BookingDetailPage({super.key, required this.id});
+
+  final String id;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final data = ref.watch(bookingDataProvider);
+    final b = data?.repo.get(id);
+    final l = context.l10n;
+    if (data == null || b == null) {
+      return Screen(
+        children: [
+          const AppNavBar(),
+          Empty(title: l.notFound),
+        ],
+      );
+    }
+    return NowTicker(
+      every: const Duration(seconds: 20),
+      builder: (context) => _Detail(b: b, data: data),
+    );
+  }
+}
+
+class _Detail extends ConsumerWidget {
+  const _Detail({required this.b, required this.data});
+
+  final Booking b;
+  final BookingData data;
+
+  void _help(BuildContext context) => context.pushTo(
+    Uri(
+      path: AppRoutes.newTicket,
+      queryParameters: {'bookingId': b.id},
+    ).toString(),
+  );
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final type = context.type;
+    final fmt = context.fmt;
+    final lang = context.lang;
+    final repo = data.repo;
+    final catalog = data.catalog;
+    final now = ref.read(bookingClockProvider)();
+    final co = catalog.companyById(b.providerId);
+    final cleany = Catalog.isCleany(co.id);
+    final company = fmt.l(co.name);
+    final stats = catalog.statsOf(co.id);
+    final p = repo.payment(b);
+    final due = repo.dueFor(b);
+    final review = repo.reviewOf(b);
+    final team = repo.teamOf(b);
+    final cq = repo.cancelQuote(b);
+    final rr = repo.rescheduleRule(b);
+    final active = upcomingStatuses.contains(b.status);
+    final skipped = b.checklist.where((c) => c.state == 'skipped').toList();
+    final tickets = [
+      for (final t in ref.watch(supportStoreProvider).value ?? const [])
+        if (t.bookingId == b.id) t,
+    ];
+    final tentative = b.tentative;
+    final appTeam = repo.appTeam(b);
+    final quoted = b.pricing == 'quote';
+    final tech = b.isForm && b.family != 'cleaning';
+    final freq = b.isForm ? BK.get(b.form, 'frequency') : null;
+    final recurring = freq != null && freq != 'once';
+    final confirming =
+        tentative &&
+        (b.status == 'quote_accepted' ||
+            (b.status == 'received' &&
+                (!quoted || b.quote?.status == 'accepted')));
+    final names = teamNames(context, data, b);
+    final price = b.price;
+    final sep = ' · ';
+    Widget sub(String s) => RowSub(s);
+    final sections = <Widget>[
+      Padding(
+        padding: const EdgeInsets.only(top: 4),
+        child: Row(
+          children: [
+            VisitVisual(
+              booking: b,
+              catalog: catalog,
+              width: 84,
+              height: 84,
+              radius: const BorderRadius.all(Radius.circular(22)),
+            ),
+            Gaps.x14,
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    visitName(context, catalog, b),
+                    style: type.h1.size(25),
+                  ),
+                  Gaps.y8,
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      StatusPill(status: b.status),
+                      _RefMini(text: b.ref),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+      if (due != null)
+        FadeUp(
+          duration: const Duration(milliseconds: 400),
+          child: CssBox(
+            color: CustomColors.goldSoft,
+            radius: const BorderRadius.all(Radius.circular(20)),
+            shadows: const [CssShadow.line(CustomColors.goldLine)],
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    RowIc(
+                      gold: true,
+                      child: Ic(
+                        payIcon(due.method),
+                        size: 19,
+                        color: CustomColors.goldInk,
+                      ),
+                    ),
+                    Gaps.x12,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(l.payDueT, style: context.strong),
+                          Text(
+                            l.payDueB(fmt.money(due.amount, exact: true)),
+                            style: context.smallMuted,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                Gaps.y12,
+                AppButton(
+                  block: true,
+                  icon: AppIcon.lock,
+                  label: l.payDueBtn(fmt.money(due.amount, exact: true)),
+                  onPressed: () => openPayDue(context, ref, data, b, due),
+                ),
+              ],
+            ),
+          ),
+        ),
+      if (b.cancelRequest != null) CancelRequestCard(b: b, company: company),
+      if (b.status == 'quote_sent') QuoteCard(b: b, data: data, now: now),
+      AppCard(
+        padding: 20,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            BkLabelRow(left: Text(l.status)),
+            const SizedBox(height: 2),
+            Text(
+              b.status == 'in_progress' && b.startedAt != null
+                  ? l.progressNote(
+                      fmt.time(msToDate(b.startedAt!)),
+                      fmt.duration(Duration(milliseconds: now - b.startedAt!)),
+                      '${numText(b.hours)}:00',
+                    )
+                  : b.status == 'confirmed' && !appTeam
+                  ? l.bfTeamCompany(company)
+                  : statusText(
+                      context,
+                      b,
+                      names: names,
+                      time: fmt.time(b.startAt),
+                      company: company,
+                    ),
+              style: context.smallMuted,
+            ),
+            Gaps.y14,
+            BookingTimeline(b: b, data: data),
+          ],
+        ),
+      ),
+      if (b.status != 'quote_sent' &&
+          b.pricing == 'quote' &&
+          b.quote?.status != 'accepted' &&
+          (b.quote != null ||
+              const ['received', 'reviewing'].contains(b.status)))
+        QuoteCard(b: b, data: data, now: now),
+      if (team.isNotEmpty)
+        AppCard(
+          padding: 16,
+          child: Row(
+            children: [
+              // `.avatars`: overlapped by 10, without leaving the gap behind.
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final (i, e) in team.indexed)
+                    i == team.length - 1
+                        ? Avatar(name: fmt.l(e.name), tone: Color(e.tone))
+                        : Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            widthFactor: 30 / 40,
+                            child: Avatar(
+                              name: fmt.l(e.name),
+                              tone: Color(e.tone),
+                            ),
+                          ),
+                ],
+              ),
+              Gaps.x14,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      team.map((e) => fmt.l(e.name)).join(l.listSep),
+                      style: context.strong,
+                    ),
+                    Text(l.teamRole(company), style: context.tinyMuted),
+                  ],
+                ),
+              ),
+              Gaps.x14,
+              const Ic(AppIcon.sealFill, size: 22, color: CustomColors.gold),
+            ],
+          ),
+        ),
+      AppGroup(
+        children: [
+          _CompanyRow(company: co, name: company, rating: stats.rating),
+          AppRow(
+            icon: tentative ? AppIcon.calendar : AppIcon.calCheck,
+            title: fmt.dateLong(
+              tentative ? BK.dayNoon(b.when!.date) : b.startAt,
+            ),
+            child: tentative
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      sub(l.bfPreferred(BK.windowText(b.when!.date, b.when!.window, lang))),
+                      if (b.when!.alt != null)
+                        sub(l.bfAltLine(fmt.date(BK.dayNoon(b.when!.alt!)))),
+                      if (confirming)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 6),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Spinner(
+                                size: 11,
+                                color: CustomColors.goldInk,
+                              ),
+                              Gaps.x6,
+                              Flexible(
+                                child: Text(
+                                  l.bfConfirming(company),
+                                  style: type.tiny
+                                      .weight(600)
+                                      .copyWith(color: CustomColors.goldInk),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                    ],
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      b.timeSet == true
+                          ? sub(
+                              l.bfArrival(
+                                fmt.time(b.startAt),
+                                hoursText(context, b.hours),
+                              ),
+                            )
+                          : Text(
+                              fmt.timeRange(b.startAt, b.endAt),
+                              style: mono(type.rowSub),
+                            ),
+                      if (b.confirmedWhen?.alt == true)
+                        sub(l.bfConfirmedAlt(company)),
+                    ],
+                  ),
+          ),
+          if (b.lines.length > 1)
+            AppRow(
+              icon: AppIcon.list,
+              title: l.servicesInVisit(b.lines.length),
+              child: Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final (i, x) in b.lines.indexed) ...[
+                      if (i > 0) Gaps.y6,
+                      Row(
+                        children: [
+                          Ic(
+                            AppIcon.fromName(lineIcon(catalog, x)) ??
+                                AppIcon.broom,
+                            size: 16,
+                            color: CustomColors.goldInk,
+                          ),
+                          Gaps.x8,
+                          Expanded(
+                            child: Text(
+                              lineName(context, catalog, x),
+                              style: type.bodyFont(
+                                size: 13.5,
+                                height: type.baseHeight,
+                                color: CustomColors.ink2,
+                              ),
+                            ),
+                          ),
+                          if (!quoted)
+                            Text(
+                              hoursShortText(context, x.hours),
+                              style: type.bodyFont(
+                                size: 12.5,
+                                weight: 600,
+                                height: type.baseHeight,
+                                color: CustomColors.ink,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          AppRow(
+            icon: tech ? AppIcon.toolbox : AppIcon.users,
+            title: quoted
+                ? l.bfTimeOnSite(hoursText(context, b.hours))
+                : b.lines.length > 1
+                ? l.visitOf(hoursText(context, b.hours))
+                : hoursText(context, b.hours),
+            sub:
+                (tech
+                    ? fmt.techLabel(b.cleaners)
+                    : fmt.cleanersLabel(b.cleaners)) +
+                (b.supplies ? '$sep${l.withSupplies}' : '') +
+                (recurring
+                    ? '$sep${l.bfRepeats(BK.optLabel('frequency', freq, lang))}'
+                    : ''),
+          ),
+          AppRow(
+            icon: AppIcon.pin,
+            title: addrLabel(context, b.address),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                sub(
+                  '${addrLine(context, b.address)}$sep'
+                  '${l.plateLine(b.address.zone, b.address.street, b.address.building)}'
+                  '${b.address.unit.isNotEmpty ? '$sep${l.unitShort(b.address.unit)}' : ''}',
+                ),
+                if (b.address.map.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: PressScale(
+                      scale: 1,
+                      haptic: false,
+                      onTap: () => safeLaunch(BK.mapUrl(b.address.map)),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Ic(
+                            AppIcon.map,
+                            size: 15,
+                            color: CustomColors.goldInk,
+                          ),
+                          Gaps.x6,
+                          Text(
+                            l.bfOpenMap,
+                            style: type.bodyFont(
+                              size: 13,
+                              weight: 650,
+                              height: type.baseHeight,
+                              color: CustomColors.goldInk,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          if (b.notes.any)
+            AppRow(
+              icon: AppIcon.notepad,
+              title: l.instructions,
+              sub: [
+                b.notes.access,
+                b.notes.parking,
+                b.notes.special,
+              ].where((x) => x.isNotEmpty).join(sep),
+            ),
+        ],
+      ),
+      if (b.isForm) AnswersCard(b: b),
+      if (b.isForm && b.attachments.isNotEmpty) _Attachments(list: b.attachments),
+      if (recurring && active)
+        Note(icon: AppIcon.repeat, text: l.bfRecurringNote(company)),
+      if (b.status == 'completed') _Checklist(b: b, skipped: skipped),
+      if (p != null)
+        _PaymentCard(
+          b: b,
+          p: p,
+          catalog: catalog,
+          recurring: recurring,
+          tentative: tentative,
+          price: price,
+          collector: team
+              .where((e) => e.id == p.collectedBy)
+              .map((e) => fmt.l(e.name))
+              .join(),
+        ),
+      if (review != null)
+        AppCard(
+          padding: 16,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(child: BkLabelRow(left: Text(l.yourReview))),
+                  Stars(value: review.rating),
+                ],
+              ),
+              if (review.comment.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 10),
+                  child: Text(
+                    '“${review.comment}”',
+                    style: type.body.copyWith(color: CustomColors.ink2),
+                  ),
+                ),
+              if (review.status == 'pending_moderation')
+                TinyMuted(
+                  l.reviewModeration,
+                  margin: const EdgeInsets.only(top: 8),
+                ),
+            ],
+          ),
+        ),
+      if (tickets.isNotEmpty)
+        AppGroup(
+          children: [
+            for (final t in tickets)
+              AppRow(
+                icon: AppIcon.chat,
+                title: l.requestRef(t.ref),
+                sub: context.t('tk_${t.status}'),
+                chevron: true,
+                onTap: () => context.pushTo(AppRoutes.ticketOf(t.id)),
+              ),
+          ],
+        ),
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: _spaced(8, [
+          if (b.status == 'completed' &&
+              review == null &&
+              repo.supportsReviews)
+            AppButton(
+              block: true,
+              icon: AppIcon.starLine,
+              label: l.rateClean,
+              onPressed: () => context.pushTo(AppRoutes.rateOf(b.id)),
+            ),
+          if (active)
+            AppButton(
+              block: true,
+              variant: ButtonVariant.soft,
+              icon: AppIcon.calendar,
+              label: l.reschedule,
+              onPressed: rr.allowed
+                  ? () => context.pushTo(AppRoutes.rescheduleOf(b.id))
+                  : null,
+            ),
+          if (active && !cleany && cq.reason != 'quote')
+            AppButton(
+              block: true,
+              variant: ButtonVariant.danger,
+              icon: AppIcon.calX,
+              label: cq.reason == 'requested' ? l.crSentBtn : l.requestCancel,
+              onPressed: cq.allowed
+                  ? () => showSheet<void>(
+                      context,
+                      label: l.crT,
+                      builder: (ctx, close) => CancelRequestSheet(
+                        b: b,
+                        data: data,
+                        close: close,
+                      ),
+                    )
+                  : null,
+            ),
+          if (active && !rr.allowed && rr.reason == 'late')
+            Text(
+              l.reschedLate(BookingConfig.rescheduleMinHours),
+              textAlign: TextAlign.center,
+              style: context.tinyMuted,
+            ),
+          if (const [
+            'completed',
+            'cancelled',
+            'unable',
+            'quote_declined',
+          ].contains(b.status))
+            AppButton(
+              block: true,
+              variant: ButtonVariant.ink,
+              icon: AppIcon.refresh,
+              label: l.bookAgain,
+              onPressed: () => rebookOf(context, ref, b),
+            ),
+          AppButton(
+            block: true,
+            variant: ButtonVariant.ghost,
+            icon: AppIcon.chat,
+            label: l.reportProblem,
+            onPressed: () => _help(context),
+          ),
+        ]),
+      ),
+      if (active)
+        () {
+          final pct = BookingConfig.lateCancelFeePct;
+          final deadline = cq.deadline == null ? null : msToDate(cq.deadline!);
+          final text = cleany
+              ? l.cleanyNoCancelNote
+              : cq.allowed && cq.free && deadline != null
+              ? l.policyPartnerFree(
+                  company,
+                  '${fmt.date(deadline)}, ${fmt.time(deadline)}',
+                  pct,
+                )
+              : cq.allowed
+              ? l.policyPartnerLate(company, pct)
+              : '';
+          return Text(
+            text,
+            textAlign: TextAlign.center,
+            style: context.tinyMuted,
+          );
+        }(),
+    ];
+    return ScrolledBuilder(
+      threshold: 60,
+      builder: (context, scrolled) => Screen(
+        children: [
+          AppNavBar(
+            title: visitShort(context, catalog, b),
+            sub: b.ref,
+            scrolled: scrolled,
+            right: AppIconButton(
+              icon: AppIcon.help,
+              label: l.getHelp,
+              onPressed: () => _help(context),
+            ),
+          ),
+          AppScroll(
+            children: [
+              Pad(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: _spaced(20, sections),
+                ),
+              ),
+              const EndSpace(small: true),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+List<Widget> _spaced(double gap, List<Widget> c) => [
+  for (var i = 0; i < c.length; i++) ...[
+    if (i > 0) SizedBox(height: gap),
+    c[i],
+  ],
+];
+
+class _RefMini extends StatelessWidget {
+  const _RefMini({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => PressScale(
+    scale: 1,
+    semanticLabel: context.l10n.copyRef,
+    onTap: () async {
+      final copied = context.l10n.copied;
+      await Clipboard.setData(ClipboardData(text: text));
+      AppToast.show(copied, icon: AppIcon.copy);
+    },
+    child: CssBox(
+      height: 26,
+      color: CustomColors.paper2,
+      radius: const BorderRadius.all(Radius.circular(Radii.pill)),
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            text,
+            style: mono(
+              context.type.bodyFont(
+                size: 12.5,
+                height: context.type.baseHeight,
+                color: CustomColors.ink2,
+              ),
+            ),
+          ),
+          const SizedBox(width: 5),
+          const Ic(AppIcon.copy, size: 13, color: CustomColors.ink2),
+        ],
+      ),
+    ),
+  );
+}
+
+class _CompanyRow extends StatelessWidget {
+  const _CompanyRow({
+    required this.company,
+    required this.name,
+    required this.rating,
+  });
+
+  final Company company;
+  final String name;
+  final double rating;
+
+  @override
+  Widget build(BuildContext context) {
+    final type = context.type;
+    return FillPress(
+      onTap: () => context.pushTo(AppRoutes.companyOf(company.id)),
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 58),
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+        child: Row(
+          children: [
+            CoMark(
+              mark: company.mark,
+              color: Color(company.color),
+              color2: Color(company.color2),
+              size: 36,
+            ),
+            Gaps.x14,
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(context.l10n.providedBy, style: type.rowSub),
+                  Text(name, style: type.rowTitle),
+                ],
+              ),
+            ),
+            Gaps.x14,
+            Rating(value: rating),
+            Gaps.x6,
+            const Ic(
+              AppIcon.chev,
+              size: 16,
+              color: CustomColors.ink4,
+              flip: true,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Attachments extends StatelessWidget {
+  const _Attachments({required this.list});
+
+  final List<BookingAttachment> list;
+
+  @override
+  Widget build(BuildContext context) {
+    final images = [
+      for (final a in list)
+        if (a.kind == 'image' && a.path != null) a.path!,
+    ];
+    final videos = list.where((a) => a.kind == 'video').toList();
+    final type = context.type;
+    return AppCard(
+      padding: 16,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: BkLabelRow(left: Text(context.l10n.bfAttachments)),
+          ),
+          PhotoGrid(photos: images),
+          if (videos.isNotEmpty) ...[
+            if (images.isNotEmpty) Gaps.y10,
+            GridView.count(
+              crossAxisCount: 2,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              mainAxisSpacing: 8,
+              crossAxisSpacing: 8,
+              childAspectRatio: 16 / 10,
+              children: [
+                for (final v in videos)
+                  CssBox(
+                    radius: const BorderRadius.all(Radius.circular(14)),
+                    color: CustomColors.night2,
+                    clip: true,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        const DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: CssLinearGradient(
+                              angle: 150,
+                              colors: [Color(0xFF4A3824), Color(0xFF17120E)],
+                              stops: [0, 1],
+                            ),
+                          ),
+                        ),
+                        const Center(
+                          child: CssBox(
+                            width: 36,
+                            height: 36,
+                            color: Color(0x8C17120E),
+                            radius: BorderRadius.all(Radius.circular(18)),
+                            alignment: Alignment.center,
+                            child: Ic(
+                              AppIcon.play,
+                              size: 16,
+                              color: CustomColors.white,
+                            ),
+                          ),
+                        ),
+                        Positioned(
+                          left: 8,
+                          right: 8,
+                          bottom: 6,
+                          child: Text(
+                            v.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: type.bodyFont(
+                              size: 11,
+                              height: type.baseHeight,
+                              color: CustomColors.white,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _Checklist extends StatelessWidget {
+  const _Checklist({required this.b, required this.skipped});
+
+  final Booking b;
+  final List<ChecklistItem> skipped;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final fmt = context.fmt;
+    final type = context.type;
+    return AppCard(
+      padding: 16,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(child: BkLabelRow(left: Text(l.checklist))),
+              Text(
+                l.checklistDone(
+                  b.checklist.length - skipped.length,
+                  b.checklist.length,
+                ),
+                style: type.small.weight(600),
+              ),
+            ],
+          ),
+          if (skipped.isEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(l.checklistAllDone, style: context.smallMuted),
+            )
+          else ...[
+            Gaps.y10,
+            for (final (i, c) in skipped.indexed) ...[
+              if (i > 0) Gaps.y8,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Padding(
+                    padding: EdgeInsets.only(top: 3),
+                    child: Ic(
+                      AppIcon.skipCircle,
+                      size: 16,
+                      color: CustomColors.warn,
+                    ),
+                  ),
+                  Gaps.x8,
+                  Expanded(
+                    child: Text.rich(
+                      TextSpan(
+                        text: '${fmt.l(c.label)} — ',
+                        children: [
+                          TextSpan(
+                            text: fmt.l(
+                              skipReasons
+                                  .where((r) => r.id == c.reason)
+                                  .map((r) => r.name)
+                                  .firstOrNull,
+                            ),
+                            style: const TextStyle(color: CustomColors.ink3),
+                          ),
+                        ],
+                      ),
+                      style: type.bodyFont(
+                        size: 14,
+                        height: type.baseHeight,
+                        color: CustomColors.ink,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _PaymentCard extends StatelessWidget {
+  const _PaymentCard({
+    required this.b,
+    required this.p,
+    required this.catalog,
+    required this.recurring,
+    required this.tentative,
+    required this.price,
+    required this.collector,
+  });
+
+  final String collector;
+  final Booking b;
+  final Payment p;
+  final Catalog catalog;
+  final bool recurring, tentative;
+  final BookingPrice? price;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final fmt = context.fmt;
+    final lang = context.lang;
+    final x = price;
+    final v = fmt.money(p.amount, exact: true);
+    final afterDue =
+        isAfterVisit(p.method) &&
+        p.status == 'due' &&
+        b.status != 'cancelled' &&
+        b.status != 'completed';
+    return AppCard(
+      padding: 16,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Row(
+                  children: [
+                    RowIc(
+                      child: Ic(
+                        payIconOf(p),
+                        size: 19,
+                        color: CustomColors.ink2,
+                      ),
+                    ),
+                    Gaps.x10,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(payLine(context, p), style: context.strong),
+                          Text(
+                            afterDue
+                                ? (p.method == 'cash'
+                                      ? l.payCodV(v)
+                                      : l.payAfterV(v))
+                                : l.paymentStatusSep,
+                            style: context.tinyMuted,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Gaps.x10,
+              PayPill(status: p.status),
+            ],
+          ),
+          Container(
+            margin: const EdgeInsets.fromLTRB(0, 14, 0, 6),
+            height: 1,
+            color: CustomColors.line,
+          ),
+          if (x != null)
+            if (x.kind == 'estimate')
+              EstimateLines(price: x, recurring: recurring)
+            else ...[
+              PriceLines(price: x, catalog: catalog),
+              if (x.supplies != 0)
+                KV(
+                  k: l.kvSuppliesShort,
+                  child: Money(x.supplies, exact: true),
+                ),
+              if (x.discount != null)
+                KV(
+                  k: context.t('kv_discount_${x.discount!.kind}', {
+                    'pct': x.discount!.pct,
+                  }),
+                  kind: KvKind.discount,
+                  v: '−${fmt.money(x.discount!.amount, exact: true)}',
+                ),
+              KV(
+                k: x.kind == 'quote' ? l.bfQuoteTotal : l.total,
+                kind: KvKind.total,
+                child: Money(x.total, exact: true),
+              ),
+            ],
+          if (x?.kind == 'estimate' && tentative)
+            TinyMuted(
+              BK.text('est_note', lang),
+              margin: const EdgeInsets.only(top: 8),
+            ),
+          if (p.refunds.isNotEmpty)
+            Note(
+              icon: AppIcon.card,
+              tone: NoteTone.ok,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (final r in p.refunds)
+                    Text(
+                      context.t(
+                        r.status == 'done'
+                            ? 'refund_done_line'
+                            : 'refund_pending_line',
+                        {'v': fmt.money(r.amount, exact: true), 'ref': r.ref},
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          if ((b.cancel?.fee ?? 0) != 0)
+            TinyMuted(
+              l.feeApplied(fmt.money(b.cancel!.fee, exact: true)),
+              margin: const EdgeInsets.only(top: 8),
+            ),
+          if (p.collectedAt != null)
+            TinyMuted(
+              l.collectedBy(collector, fmt.time(msToDate(p.collectedAt!))),
+              margin: const EdgeInsets.only(top: 8),
+            ),
+          if (p.receiptNo != null &&
+              const [
+                'paid',
+                'collected',
+                'refunded',
+                'partially_refunded',
+                'refund_pending',
+              ].contains(p.status))
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: AppButton(
+                  size: ButtonSize.sm,
+                  variant: ButtonVariant.soft,
+                  icon: AppIcon.receipt,
+                  label: l.viewReceipt,
+                  onPressed: () => context.pushTo(AppRoutes.receiptOf(p.id)),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}

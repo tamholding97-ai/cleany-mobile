@@ -1,0 +1,144 @@
+import 'package:flutter/material.dart';
+
+import '../../../../core/extensions/context_extensions.dart';
+import '../../../../core/theme/css_paint.dart';
+import '../../../../core/theme/custom_colors.dart';
+import '../../../../core/theme/design_tokens.dart';
+import '../../../../core/utils/i18n.dart';
+import '../../../../core/widgets/icons.dart';
+import '../../../../core/widgets/media.dart';
+import '../../../../core/widgets/press_scale.dart';
+import '../../domain/entities/catalog.dart';
+import 'catalog_paint.dart';
+
+/// `.kc-grid`: the booking categories, three to a row.
+class CategoryGrid extends StatelessWidget {
+  const CategoryGrid({
+    super.key,
+    required this.catalog,
+    required this.keys,
+    required this.onOpen,
+  });
+
+  final Catalog catalog;
+  final List<String> keys;
+  final ValueChanged<String> onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = <List<String>>[];
+    for (var i = 0; i < keys.length; i += 3) {
+      rows.add(keys.sublist(i, i + 3 > keys.length ? keys.length : i + 3));
+    }
+    final indexOf = {for (final (i, k) in keys.indexed) k: i};
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: kGutter),
+      child: Column(
+        children: [
+          for (final (ri, row) in rows.indexed) ...[
+            if (ri > 0) Gaps.y10,
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var i = 0; i < 3; i++) ...[
+                    if (i > 0) Gaps.x10,
+                    Expanded(
+                      child: i < row.length
+                          ? _KcTile(
+                              catalog: catalog,
+                              k: row[i],
+                              delayMs: indexOf[row[i]]! * 35,
+                              onTap: () => onOpen(row[i]),
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _KcTile extends StatelessWidget {
+  const _KcTile({
+    required this.catalog,
+    required this.k,
+    required this.delayMs,
+    required this.onTap,
+  });
+
+  final Catalog catalog;
+  final String k;
+  final int delayMs;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final type = context.type;
+    final look = catLook[k];
+    final c = catalog.kitCat(k);
+    final tint = look == null ? const Color(0xFFB38446) : Color(look.tint);
+    final icon = look?.icon ?? 'sparkle';
+    return FadeUp(
+      duration: const Duration(milliseconds: 450),
+      delay: Duration(milliseconds: delayMs),
+      child: PressScale(
+        scale: 0.96,
+        onTap: onTap,
+        child: LineBox(
+          color: CustomColors.card,
+          radius: BorderRadius.circular(20),
+          shadows: Shadows.sh1,
+          padding: const EdgeInsets.fromLTRB(12, 13, 12, 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              CssBox(
+                width: 40,
+                height: 40,
+                radius: BorderRadius.circular(13),
+                color: cssMix(tint, 13, CustomColors.card),
+                shadows: [CssShadow.line(cssAlpha(tint, 18))],
+                alignment: Alignment.center,
+                child: icon == 'sparkle'
+                    ? const Sparkle(size: 20)
+                    : Ic(
+                        AppIcon.fromName(icon) ?? AppIcon.sparkle,
+                        size: 21,
+                        color: tint,
+                      ),
+              ),
+              Gaps.y8,
+              ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 13 * 2.5),
+                child: Text(
+                  c == null ? k : context.fmt.l(c.name),
+                  style: type.bodyFont(
+                    size: 13,
+                    weight: 650,
+                    height: 1.25,
+                    color: CustomColors.ink,
+                  ),
+                ),
+              ),
+              Gaps.y8,
+              Text(
+                context.l10n.catsNCo(catalog.partnersOf(k).length, ''),
+                style: type.bodyFont(
+                  size: 11,
+                  height: 1.3,
+                  color: CustomColors.ink3,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

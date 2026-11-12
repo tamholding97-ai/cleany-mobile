@@ -1,0 +1,109 @@
+import 'package:flutter/widgets.dart';
+
+import '../../../../core/extensions/context_extensions.dart';
+import '../../../../core/network/network_exception.dart';
+import '../../../../core/utils/i18n.dart';
+import '../../data/shop_catalog.dart' show shopAreas;
+import '../../domain/entities/shop_entities.dart';
+
+/// The shop's words: `shop.jsx`'s small helpers.
+extension ShopText on BuildContext {
+  /// `productsLabel`: 1 product / 2 products, with the Arabic forms.
+  String productsLabel(int n) =>
+      fmt.countLabel(n, '1 product', '{n} products', const {
+        'one': 'منتج واحد',
+        'two': 'منتجان',
+        'few': '{n} منتجات',
+        'many': '{n} منتجًا',
+        'other': '{n} منتج',
+      });
+
+  /// "10 AM–2 PM", "4–6 PM" (one AM/PM when both ends share it).
+  String slotText(DateTime from, DateTime to) {
+    final ar = fmt.isAr;
+    final a = Fmt.qatar(from);
+    final b = Fmt.qatar(to);
+    String h(DateTime d) {
+      final hh = d.hour % 12 == 0 ? 12 : d.hour % 12;
+      return d.minute > 0
+          ? '$hh:${d.minute.toString().padLeft(2, '0')}'
+          : '$hh';
+    }
+
+    String m(DateTime d) =>
+        ar ? (d.hour >= 12 ? 'م' : 'ص') : (d.hour >= 12 ? 'PM' : 'AM');
+    return m(a) == m(b)
+        ? '${h(a)}–${h(b)} ${m(b)}'
+        : '${h(a)} ${m(a)}–${h(b)} ${m(b)}';
+  }
+
+  /// "today" and "tomorrow" in the middle of an English sentence.
+  String relLower(DateTime t) {
+    final s = relDay(t);
+    return !fmt.isAr && (s == l10n.today || s == l10n.tomorrow)
+        ? s.toLowerCase()
+        : s;
+  }
+
+  /// "Tomorrow, 10 AM–2 PM" (or lower case inside a sentence).
+  String whenText(DateTime from, DateTime to, {bool inside = false}) =>
+      '${inside ? relLower(from) : relDay(from)}${l10n.comma} ${slotText(from, to)}';
+
+  String orderWhen(ShopOrder o, {bool inside = false}) =>
+      whenText(o.delivery.from, o.delivery.to, inside: inside);
+
+  /// `orderTitle`.
+  String orderTitle(ShopOrder o) => o.status == ShopStatus.out && o.isVisit
+      ? l10n.spStWithTeam
+      : t('sp_st_${o.status}');
+
+  String stockLine(ShopProduct p) => switch (p.state) {
+    StockState.out => l10n.spOut,
+    StockState.low => l10n.spLeft(p.left),
+    StockState.inStock => l10n.spIn,
+  };
+
+  /// `errText`.
+  String shopError(AppException e) {
+    final code = e.errorCode ?? '';
+    if (code == 'out_of_stock') {
+      final left = _leftInStock(e);
+      return left != null && left > 0 ? l10n.spELeft(left) : l10n.spEOut;
+    }
+    return switch (code) {
+      'max_qty' => l10n.spEMaxQty(ShopRules.maxQty),
+      'shop_closed' => l10n.spEShopClosed,
+      'price_changed' => l10n.spEPriceChanged,
+      'window_closed' => l10n.spEWindowClosed,
+      'visit_unavailable' => l10n.spEVisitUnavailable,
+      'cart_empty' => l10n.spECartEmpty,
+      'too_late' => l10n.spETooLate,
+      'no_address' => l10n.spENoAddress,
+      'outside_area' => l10n.spEOutsideArea,
+      'card_declined' => l10n.spECardDeclined,
+      'card_invalid' => l10n.spECardInvalid,
+      _ => l10n.errGeneric,
+    };
+  }
+
+  int? _leftInStock(AppException e) {
+    if (!e.message.startsWith('t:')) return null;
+    final q = Uri.parse(e.message.substring(2)).queryParameters['left'];
+    return q == null ? null : int.tryParse(q);
+  }
+
+  /// `addrLabel`.
+  String addrLabel(ShopAddress a) => a.label.isNotEmpty
+      ? a.label
+      : (a.kind == 'work'
+            ? l10n.addrWork
+            : a.kind == 'other'
+            ? l10n.addrOther
+            : l10n.addrHome);
+
+  /// `addrLine`.
+  String addrLine(ShopAddress a) => [
+    if (a.buildingName.isNotEmpty) iso(a.buildingName),
+    fmt.l(shopAreas[a.area]),
+  ].where((x) => x.isNotEmpty).join(l10n.listSep);
+}

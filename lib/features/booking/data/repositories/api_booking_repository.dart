@@ -1,0 +1,1096 @@
+import 'dart:async';
+import 'dart:convert';
+
+import '../../../../core/network/api_result.dart';
+import '../../../../core/network/network_exception.dart';
+import '../../../../core/utils/i18n.dart';
+import '../../../catalog/domain/entities/catalog.dart';
+import '../../domain/entities/booking_entities.dart';
+import '../../domain/kit/booking_areas.dart';
+import '../../domain/kit/booking_kit.dart';
+import '../../domain/repositories/booking_repository.dart';
+import '../../domain/services/booking_engine.dart';
+import '../datasources/booking_remote_data_source.dart';
+
+Map<String, dynamic> _map(Object? v) =>
+    v is Map ? v.cast<String, dynamic>() : const <String, dynamic>{};
+
+List<dynamic> _list(Object? v) => v is List ? v : const [];
+
+double? _num(Object? v) => v is num ? v.toDouble() : double.tryParse('$v');
+
+String? _str(Object? v) {
+  final s = v?.toString();
+  return s == null || s.isEmpty || s == 'null' ? null : s;
+}
+
+int? _ms(Object? iso) =>
+    DateTime.tryParse('${iso ?? ''}')?.millisecondsSinceEpoch;
+
+/// The API's booking statuses in the app's vocabulary (`booking_engine`'s
+/// `upcomingStatuses` / `pastStatuses`). The API doesn't list them all, so
+/// anything unknown reads as a request just received.
+String appStatus(String? s) => switch (s) {
+  'received' || 'new' || 'requested' => 'received',
+  'reviewing' ||
+  'under_review' ||
+  'visit_approved' ||
+  'visit_scheduled' ||
+  'visit_done' ||
+  'site_visit' => 'reviewing',
+  'quote_sent' || 'initial_quote_sent' || 'final_quote_sent' => 'quote_sent',
+  'quote_accepted' => 'quote_accepted',
+  'quote_declined' || 'visit_declined' => 'quote_declined',
+  'pending' => 'pending',
+  'confirmed' || 'accepted' || 'scheduled' => 'confirmed',
+  'assigned' || 'on_the_way' || 'on_way' || 'en_route' => 'assigned',
+  'in_progress' || 'started' || 'arrived' => 'in_progress',
+  'completed' || 'done' => 'completed',
+  'cancelled' || 'canceled' => 'cancelled',
+  'declined' || 'rejected' || 'expired' || 'unable' || 'no_show' => 'unable',
+  _ => 'received',
+};
+
+/// The API's error codes in the ones the pages branch on (`slot_taken`,
+/// `quote_expired`...). The server's message (in the app's language) stays.
+String appErrorCode(String code, {String? action}) => switch (code) {
+  'SLOT_TAKEN' => 'slot_taken',
+  'NO_TIME_FREE' => 'no_times',
+  'SERVICE_NOT_OFFERED' || 'SERVICE_NOT_FOUND' => 'not_offered',
+  'AREA_NOT_FOUND' || 'AREA_NOT_SERVED' => 'outside_area',
+  'DATE_OUT_OF_RANGE' => action == 'reschedule' ? 'window_closed' : 'far',
+  'ALT_DATE_INVALID' => 'same',
+  'TOO_MANY_SERVICES' => 'too_many',
+  'QUOTE_EXPIRED' => 'quote_expired',
+  'CANCEL_PENDING' =>
+    action == 'cancel' ? 'already_requested' : 'cancel_pending',
+  'TOO_LATE_TO_MOVE' => 'too_late',
+  'CANNOT_CANCEL' => 'cannot_cancel',
+  'BOOKING_NOT_FOUND' => 'not_found',
+  'VALIDATION_ERROR' => 'validation',
+  _ => code.toLowerCase(),
+};
+
+AppException _recode(AppException e, {String? action}) {
+  final code = e.errorCode;
+  if (code == null || code != code.toUpperCase()) return e;
+  final c = appErrorCode(code, action: action);
+  return switch (e) {
+    BadRequestException() => BadRequestException(e.message, errorCode: c),
+    UnauthorizedException() => UnauthorizedException(e.message, c),
+    TooManyRequestsException() => TooManyRequestsException(e.message, c),
+    ServerException() => ServerException(e.message, e.statusCode, c),
+    _ => UnknownException(e.message, c),
+  };
+}
+
+const _unavailable = BadRequestException(
+  't:err_generic',
+  errorCode: 'unavailable',
+);
+
+/// The booking form, bookings and their decisions against the Cleany API.
+///
+/// [BookingRepository]'s reads are synchronous (the form re-prices and
+/// re-reads the free times on every tap), the API's are not: this keeps
+/// caches — the bookings, each booking's detail and policy, prices from
+/// `POST /estimate` and free times from `GET /availability` — answers from
+/// them, fetches what's missing, and fires [changes] when it lands. Until a
+/// price arrives the kit's own estimate (the same rules) stands in.
+///
+/// No card gateway, reviews, receipts, checklist or live team in the API
+/// yet: those answer `unavailable` or nothing, and [supportsOnlinePayment]
+/// / [supportsReviews] tell the screens to hide them.
+class ApiBookingRepository implements BookingRepository {
+  ApiBookingRepository({
+    required this._remote,
+    required Catalog catalog,
+    required this._customerId,
+    int Function()? now,
+  }) : _catalog = catalog,
+       _nowFn = now ?? (() => DateTime.now().millisecondsSinceEpoch),
+       _db = BookingDb(catalog: catalog, employees: const []);
+
+  final BookingRemoteDataSource _remote;
+  final Catalog _catalog;
+  final String? Function() _customerId;
+  final int Function() _nowFn;
+
+  /// Only for the interim estimate (no bookings in it).
+  final BookingDb _db;
+  final _changes = StreamController<void>.broadcast();
+
+  /// Whose these caches are: they go when the customer changes.
+  String? _owner;
+  List<Booking>? _bookings;
+  var _loadedAt = 0;
+  Future<void>? _loading;
+  final _byId = <String, Booking>{};
+  final _detailAt = <String, int>{};
+  final _policies = <String, Map<String, dynamic>>{};
+  final _estimates = <String, Map<String, dynamic>?>{};
+  final _availability = <String, Map<String, dynamic>?>{};
+  final _availabilityAt = <String, int>{};
+
+  int get _now => _nowFn();
+
+  void _changed() {
+    if (!_changes.isClosed) _changes.add(null);
+  }
+
+  void dispose() => _changes.close();
+
+  /// Drops the previous customer's bookings when someone else signs in.
+  void _checkOwner() {
+    final me = _customerId();
+    if (me == _owner) return;
+    _owner = me;
+    _bookings = null;
+    _loadedAt = 0;
+    _loading = null;
+    _byId.clear();
+    _detailAt.clear();
+    _policies.clear();
+    _estimates.clear();
+  }
+
+  Future<ApiResult<T>> _guard<T>(
+    Future<T> Function() call, {
+    String? action,
+  }) async {
+    try {
+      return ApiResult.success(await call());
+    } on AppException catch (e) {
+      return ApiResult.error(_recode(e, action: action));
+    } catch (e) {
+      return ApiResult.error(UnknownException(e.toString()));
+    }
+  }
+
+  // ------------------------------------------------------ capabilities
+  @override
+  Stream<void> get changes => _changes.stream;
+
+  @override
+  bool get supportsOnlinePayment => false;
+
+  @override
+  bool get supportsReviews => false;
+
+  // ------------------------------------------------------ the bookings
+  @override
+  Future<void> refresh() {
+    _checkOwner();
+    if (_customerId() == null) return Future.value();
+    return _loading ??= _load().whenComplete(() => _loading = null);
+  }
+
+  Future<void> _load() async {
+    final owner = _owner;
+    try {
+      final items = <Map<String, dynamic>>[];
+      for (var page = 1; page <= 20; page++) {
+        final p = await _remote.page(page: page);
+        items.addAll(p.items);
+        if (!p.hasMore) break;
+      }
+      if (owner != _owner) return;
+      final list = <Booking>[];
+      for (final j in items) {
+        final id = '${j['id']}';
+        final known = _byId[id];
+        // A detail already read knows more than the list's row.
+        final b = known != null && _detailAt.containsKey(id)
+            ? known
+            : _fromJson(j);
+        if (known != null && _detailAt.containsKey(id)) {
+          b.status = appStatus(_str(j['status']));
+        }
+        _byId[id] = b;
+        list.add(b);
+      }
+      _bookings = list;
+      _loadedAt = _now;
+      _changed();
+      // The rows don't say which services: read each booking once.
+      await Future.wait([
+        for (final b in list)
+          if (!_detailAt.containsKey(b.id)) _loadDetail(b.id),
+      ]);
+    } on AppException {
+      // Tried: not again on every read (the next minute will).
+      _loadedAt = _now;
+      _bookings ??= const [];
+      _changed();
+    }
+  }
+
+  Future<void> _loadDetail(String id) async {
+    final owner = _owner;
+    _detailAt[id] = _now;
+    try {
+      final d = await _remote.detail(id);
+      if (owner != _owner) return;
+      final b = _fromDetail(d, _byId[id]);
+      _byId[id] = b;
+      final list = _bookings;
+      if (list != null) {
+        final i = list.indexWhere((x) => x.id == id);
+        _bookings = i >= 0 ? ([...list]..[i] = b) : [b, ...list];
+      }
+      _changed();
+    } on AppException {
+      _detailAt.remove(id);
+    }
+  }
+
+  Future<void> _loadPolicy(String id) async {
+    final owner = _owner;
+    _policies[id] = const {'loading': true};
+    try {
+      final p = await _remote.policy(id);
+      if (owner != _owner) return;
+      _policies[id] = p;
+      _changed();
+    } on AppException {
+      _policies.remove(id);
+    }
+  }
+
+  @override
+  List<Booking> list() {
+    _checkOwner();
+    if (_customerId() == null) return const [];
+    // Read again when older than a minute (statuses move on the server).
+    if (_bookings == null || _now - _loadedAt > 60000) unawaited(refresh());
+    return _bookings ?? const [];
+  }
+
+  @override
+  Booking? get(String id) {
+    _checkOwner();
+    if (_customerId() == null) return null;
+    final b = _byId[id];
+    final at = _detailAt[id];
+    // The detail is read again at most every 20 seconds while it's shown.
+    if (at == null || _now - at > 20000) unawaited(_loadDetail(id));
+    if (b != null &&
+        upcomingStatuses.contains(b.status) &&
+        !_policies.containsKey(id)) {
+      unawaited(_loadPolicy(id));
+    }
+    if (b == null && _bookings == null) unawaited(refresh());
+    return b;
+  }
+
+  // No payments, reviews or team tracking in the API yet.
+  @override
+  Payment? payment(Booking b) => null;
+
+  @override
+  Payment? paymentById(String id) => null;
+
+  @override
+  Booking? bookingOfPayment(Payment p) => null;
+
+  @override
+  Payment? dueFor(Booking b) => null;
+
+  @override
+  BookingReview? reviewOf(Booking b) => null;
+
+  @override
+  List<TeamMember> teamOf(Booking b) => [
+    for (final id in b.staff)
+      TeamMember(
+        id: id,
+        providerId: b.providerId,
+        name: Bilingual(id, id),
+        short: Bilingual(id.split(' ').first, id.split(' ').first),
+        shift: const [],
+        tone: id.hashCode.abs() % 6,
+      ),
+  ];
+
+  @override
+  bool appTeam(Booking b) => false;
+
+  @override
+  CancelQuote cancelQuote(Booking b) {
+    final c = _map(_policies[b.id]?['cancel']);
+    if (c.isEmpty) return cancelQuoteRule(b, _now);
+    final allowed = c['allowed'] == true;
+    final fee = _num(c['fee']) ?? 0;
+    final reason = _str(c['reason']);
+    return CancelQuote(
+      allowed: allowed,
+      reason: allowed
+          ? null
+          : switch (reason) {
+              _ when Catalog.isCleany(b.providerId) => 'cleany',
+              final r? when r.contains('pending') || r.contains('request') =>
+                'requested',
+              final r? when r.contains('quote') => 'quote',
+              final r? when r.contains('start') => 'started',
+              _ => 'closed',
+            },
+      free: fee == 0,
+      fee: fee,
+      deadline: _ms(c['freeUntil']),
+    );
+  }
+
+  @override
+  RescheduleRule rescheduleRule(Booking b) {
+    final r = _map(_policies[b.id]?['reschedule']);
+    if (r.isEmpty) return rescheduleRuleOf(b, _now);
+    final allowed = r['allowed'] == true;
+    final reason = _str(r['reason']);
+    return RescheduleRule(
+      allowed: allowed,
+      reason: allowed
+          ? null
+          : switch (reason) {
+              final x? when x.contains('cancel') => 'cancel_pending',
+              final x? when x.contains('late') || x.contains('24') => 'late',
+              _ => 'closed',
+            },
+      deadline: _ms(r['until']),
+      tentative: requestedStatuses.contains(b.status),
+    );
+  }
+
+  @override
+  String tabOf(Booking b) => bookingTab(b, _now);
+
+  // ------------------------------------------------------ the form
+  String? _companyParam(String providerId) =>
+      Catalog.isCleany(providerId) ? null : providerId;
+
+  /// `POST /estimate`'s body for the form's answers.
+  Map<String, dynamic> _estimateBody(
+    BookingPayload p,
+    String providerId, {
+    String? day,
+    String? window,
+  }) {
+    final hours = _map(_map(p['schedule'])['hours']);
+    return {
+      'companyId': ?_companyParam(providerId),
+      'category': BK.get(p, 'category'),
+      'types': BK.typesIn(p),
+      'rooms': BK.num_(BK.get(p, 'rooms')).floor(),
+      'bathrooms': BK.num_(BK.get(p, 'bathrooms')).floor(),
+      'size': BK.num_(BK.get(p, 'size')),
+      'workers': _workers(p),
+      'hours': {
+        for (final e in hours.entries)
+          if (BK.num_(e.value) > 0) e.key: BK.num_(e.value),
+      },
+      'materials': BK.get(p, 'materials') == 'customer' ? 'customer' : 'company',
+      'date': ?day,
+      'window': ?window,
+      'wantsQuote': BK.get(p, 'pricing') == 'quote',
+    };
+  }
+
+  static Object _workers(BookingPayload p) {
+    final w = '${BK.get(p, 'workers') ?? 'auto'}';
+    return RegExp(r'^[1-9]$').hasMatch(w) ? int.parse(w) : 'auto';
+  }
+
+  BookingPrice _priceOf(Map<String, dynamic> e, String providerId) {
+    final lines = [
+      for (final x in _list(e['lines']))
+        () {
+          final l = _map(x);
+          final k = '${l['k']}';
+          final h = _num(l['h']);
+          final n = _num(l['n']) ?? 1;
+          return PriceLine(
+            serviceId: kitSvcOf(k),
+            kitType: k,
+            hours: h,
+            rate: _num(l['rate']) ?? _num(l['fixed']),
+            billable: h == null ? null : h * n,
+            subtotal: _num(l['amount']) ?? 0,
+          );
+        }(),
+    ];
+    final d = _map(e['discount']);
+    final workers = (_num(e['workers']) ?? 1).round();
+    final hours = _num(e['hours']) ?? 0;
+    final materials = _num(e['materials']) ?? 0;
+    return BookingPrice(
+      providerId: providerId,
+      kind: 'estimate',
+      lines: lines,
+      rate: lines.length == 1 ? lines.first.rate : null,
+      hours: hours,
+      cleaners: workers,
+      billable: hours * workers,
+      subtotal: _num(e['services']) ?? 0,
+      suppliesRate: hours * workers > 0
+          ? round2(materials / (hours * workers))
+          : 0,
+      supplies: materials,
+      discount: d.isEmpty
+          ? null
+          : PriceDiscount(
+              kind: switch ('${d['kind']}') {
+                'firstBooking' || 'first_booking' || 'first' => 'first',
+                'morning' => 'morning',
+                _ => 'provider',
+              },
+              pct: (_num(d['pct']) ?? 0).round(),
+              amount: _num(d['amount']) ?? 0,
+              providerId: d['kind'] == 'provider' ? providerId : null,
+            ),
+      tax: _num(e['vat']) ?? 0,
+      total: _num(e['total']) ?? 0,
+    );
+  }
+
+  Map<String, dynamic>? _estimate(Map<String, dynamic> body) {
+    final key = jsonEncode([_owner, body]);
+    if (_estimates.containsKey(key)) return _estimates[key];
+    _estimates[key] = null;
+    unawaited(() async {
+      try {
+        final e = await _remote.estimate(body);
+        _estimates[key] = e;
+        _changed();
+      } on AppException {
+        // Keep the kit's estimate; ask again next time.
+        _estimates.remove(key);
+      }
+    }());
+    return null;
+  }
+
+  @override
+  FormPrice price(
+    BookingPayload p,
+    String providerId, {
+    String? day,
+    String? window,
+  }) {
+    _checkOwner();
+    final est = BK.estimate(p, _catalog.coRates(providerId));
+    if (est.quote != null) {
+      return FormPrice(pricing: 'quote', reason: est.quote);
+    }
+    final pricing = BK.pricing(p);
+    final e = _estimate(
+      _estimateBody(p, providerId, day: day, window: window),
+    );
+    if (e != null && e['pricing'] == 'quote') {
+      return FormPrice(pricing: 'quote', reason: _str(e['quote']) ?? 'chosen');
+    }
+    return FormPrice(
+      pricing: pricing,
+      reason: pricing == 'quote' ? 'chosen' : null,
+      price: e != null
+          ? _priceOf(e, providerId)
+          : formPrice(
+              _db,
+              p: p,
+              providerId: providerId,
+              day: day,
+              window: window,
+            ),
+    );
+  }
+
+  /// The visit's length and team for `GET /availability`.
+  ({List<String> types, double hours, int team}) _visit(
+    BookingPayload p,
+    String providerId,
+  ) {
+    final lines = formLines(_db, p, providerId);
+    final hours = lines.fold<double>(0, (s, l) => s + l.hours);
+    return (
+      types: BK.typesIn(p),
+      hours: hours > 0 ? hours : techVisitHours.toDouble(),
+      team: formTeam(_db, p, providerId),
+    );
+  }
+
+  /// The free times for a visit, day by day: from the cache, fetched when
+  /// missing or older than a minute.
+  Map<String, Map<String, dynamic>> _daysOf({
+    required String providerId,
+    required List<String> types,
+    required double hours,
+    required int team,
+  }) {
+    final key = jsonEncode([providerId, types, hours, team]);
+    final at = _availabilityAt[key];
+    if (at == null || _now - at > 60000) {
+      _availabilityAt[key] = _now;
+      unawaited(() async {
+        try {
+          final days = (_catalog.hours.daysAhead + 1).clamp(1, 31);
+          _availability[key] = await _remote.availability(
+            companyId: _companyParam(providerId),
+            types: types,
+            hours: hours,
+            teamSize: team,
+            days: days,
+          );
+          _changed();
+        } on AppException {
+          _availabilityAt.remove(key);
+        }
+      }());
+    }
+    return {
+      for (final d in _list(_availability[key]?['days']))
+        '${_map(d)['day']}': _map(d),
+    };
+  }
+
+  List<WindowInfo> _windowsFrom(Map<String, dynamic>? day, String dayKey) {
+    final byK = {
+      for (final w in _list(day?['windows'])) '${_map(w)['k']}': _map(w),
+    };
+    return [
+      for (final w in _catalog.windows)
+        () {
+          final x = byK[w.k];
+          final ok = x?['ok'] == true;
+          return WindowInfo(
+            k: w.k,
+            span: [BK.mins(w.from), BK.mins(w.to)],
+            ok: ok,
+            // Not read yet: shown as taken until it arrives.
+            reason: ok ? null : _str(x?['reason']) ?? 'full',
+            start: _ms(x?['start']),
+            promo: _promo(dayKey, w.k),
+          );
+        }(),
+    ];
+  }
+
+  bool _promo(String day, String window) =>
+      window == 'morning' &&
+      _catalog.policy.morningPct > 0 &&
+      _catalog.policy.morningDays.contains(dowOf(day));
+
+  @override
+  List<WindowInfo> windows(BookingPayload p, String day, String providerId) {
+    if (BK.typesIn(p).isEmpty) {
+      return [
+        for (final w in BK.opts('window'))
+          WindowInfo(
+            k: w['k'] as String,
+            ok: BK.windowOpen(day, w['k'], _now),
+            reason: BK.windowOpen(day, w['k'], _now) ? null : 'past',
+            promo: _promo(day, w['k'] as String),
+          ),
+      ];
+    }
+    final v = _visit(p, providerId);
+    final days = _daysOf(
+      providerId: providerId,
+      types: v.types,
+      hours: v.hours,
+      team: v.team,
+    );
+    return _windowsFrom(days[day], day);
+  }
+
+  List<DayInfo> _dayInfos(List<WindowInfo> Function(String day) of) => [
+    for (final day in BK.days(_now))
+      () {
+        final ws = of(day);
+        return DayInfo(
+          day: day,
+          any: ws.any((w) => w.ok),
+          promo: ws.any((w) => w.ok && w.promo),
+        );
+      }(),
+  ];
+
+  @override
+  List<DayInfo> days(BookingPayload p, String providerId) =>
+      _dayInfos((day) => windows(p, day, providerId));
+
+  @override
+  EarliestWindowInfo? earliest(BookingPayload p, String providerId) {
+    if (BK.typesIn(p).isEmpty) return null;
+    for (final d in days(p, providerId)) {
+      if (!d.any) continue;
+      for (final w in windows(p, d.day, providerId)) {
+        if (w.ok) {
+          return EarliestWindowInfo(day: d.day, window: w.k, start: w.start);
+        }
+      }
+    }
+    return null;
+  }
+
+  @override
+  List<WindowInfo> bookingWindows(String id, String day) {
+    final b = _byId[id];
+    if (b == null) return const [];
+    final days = _daysOf(
+      providerId: b.providerId,
+      types: b.types,
+      hours: b.hours,
+      team: b.cleaners,
+    );
+    return _windowsFrom(days[day], day);
+  }
+
+  @override
+  List<DayInfo> bookingDays(String id) =>
+      _dayInfos((day) => bookingWindows(id, day));
+
+  // No card gateway in the API yet ("online comes with the card gateway").
+  @override
+  Future<ApiResult<FormCheckout>> checkout(
+    BookingPayload p,
+    String providerId,
+  ) async => const ApiResult.error(_unavailable);
+
+  @override
+  Future<ApiResult<void>> payOnline(String checkoutId, CardDetails card) async =>
+      const ApiResult.error(_unavailable);
+
+  @override
+  Future<ApiResult<void>> verifyPayment(String checkoutId) async =>
+      const ApiResult.error(_unavailable);
+
+  @override
+  Future<ApiResult<void>> payDue(String id, CardDetails card) async =>
+      const ApiResult.error(_unavailable);
+
+  @override
+  Future<ApiResult<void>> submitReview(
+    String id, {
+    required int rating,
+    List<String> tags = const [],
+    String comment = '',
+  }) async => const ApiResult.error(_unavailable);
+
+  /// `POST /bookings`'s body for the form's answers.
+  Map<String, dynamic> submitBody(BookingPayload p, SubmitOptions o) {
+    final loc = _map(p['location']);
+    final customer = _map(p['customer']);
+    final immediate =
+        BK.family(BK.get(p, 'category')) != 'facility' &&
+        BK.get(p, 'booking_type') == 'immediate';
+    final pay = BK.get(p, 'payment');
+    // The form's own answers the API has no field for go to the company
+    // as part of the instructions.
+    final extra = [
+      _str(BK.get(p, 'description')),
+      _str(BK.get(p, 'instructions')),
+    ].whereType<String>().join('\n\n');
+    return {
+      ..._estimateBody(p, o.providerId)..remove('wantsQuote'),
+      'wantsQuote': BK.pricing(p) == 'quote',
+      'schedule': immediate
+          ? {'type': 'immediate'}
+          : {
+              'type': 'scheduled',
+              'date': BK.get(p, 'date'),
+              'window': BK.get(p, 'window'),
+              'altDate': ?_str(BK.get(p, 'alt_date')),
+            },
+      'contact': {
+        'type': customer['type'] ?? 'individual',
+        'name': '${customer['name'] ?? ''}'.trim(),
+        'phone': BK.fmtPhone(customer['mobile']),
+        'email': ?_str(customer['email']),
+        'company': ?_str(customer['company']),
+      },
+      'address': {
+        'area': loc['area'],
+        'zone': '${loc['zone'] ?? ''}',
+        'street': '${loc['street'] ?? ''}',
+        'building': [
+          _str(loc['building_number']),
+          _str(loc['building_name']),
+        ].whereType<String>().join(', '),
+        'unit': '${loc['unit'] ?? ''}',
+        'mapLink': BK.mapUrl('${loc['map'] ?? ''}'.trim()),
+        'notes': '${BK.get(p, 'access') ?? ''}',
+      },
+      'instructions': extra,
+      // Cash, or a card to the team; online comes with the card gateway.
+      'payment': pay == 'card' ? 'card_on_site' : 'cash',
+      'idempotencyKey': ?o.idem,
+    };
+  }
+
+  @override
+  Future<ApiResult<String>> submit(BookingPayload p, SubmitOptions o) =>
+      _guard(() async {
+        _checkOwner();
+        final r = await _remote.create(submitBody(p, o));
+        final b = _fromPayload(r, p, o);
+        _byId[b.id] = b;
+        _bookings = [b, ...?_bookings?.where((x) => x.id != b.id)];
+        _changed();
+        unawaited(_loadDetail(b.id));
+        return b.id;
+      });
+
+  Future<ApiResult<void>> _act(
+    String id,
+    Future<Map<String, dynamic>> Function() call, {
+    String? action,
+  }) => _guard(() async {
+    final r = await call();
+    final b = _byId[id];
+    final st = _str(_map(r['booking'])['status']);
+    if (b != null && st != null) b.status = appStatus(st);
+    _policies.remove(id);
+    _detailAt.remove(id);
+    _changed();
+    await _loadDetail(id);
+  }, action: action);
+
+  @override
+  Future<ApiResult<void>> approveVisit(String id) =>
+      _act(id, () => _remote.approveVisit(id));
+
+  @override
+  Future<ApiResult<void>> declineVisit(String id, String reason) =>
+      _act(id, () => _remote.declineVisit(id, reason));
+
+  @override
+  Future<ApiResult<void>> acceptQuote(String id, {CardDetails? card}) =>
+      card != null
+      ? Future.value(const ApiResult.error(_unavailable))
+      : _act(id, () => _remote.acceptQuote(id));
+
+  @override
+  Future<ApiResult<void>> declineQuote(String id, String reason) =>
+      _act(id, () => _remote.declineQuote(id, reason));
+
+  @override
+  Future<ApiResult<void>> requestCancel(
+    String id,
+    String reason,
+    String note,
+  ) => _act(
+    id,
+    () => _remote.cancelRequest(id, reason: reason, note: note),
+    action: 'cancel',
+  );
+
+  @override
+  Future<ApiResult<void>> rescheduleWindow(
+    String id, {
+    required String date,
+    required String window,
+  }) => _act(
+    id,
+    () => _remote.reschedule(id, date: date, window: window),
+    action: 'reschedule',
+  );
+
+  // ------------------------------------------------------ mapping
+  String _providerOf(Object? company, Object? companyId) {
+    final c = _map(company);
+    final id = _str(companyId) ?? _str(c['id']);
+    if (c['kind'] == 'cleany') return 'cleany';
+    if (id != null && _catalog.companies.any((x) => x.id == id)) return id;
+    final name = _str(c['name']) ?? (company is String ? company : null);
+    if (name != null) {
+      for (final x in _catalog.companies) {
+        if (x.name.en == name || x.name.ar == name) return x.id;
+      }
+    }
+    return id ?? 'cleany';
+  }
+
+  /// A window's start on a day, Qatar time.
+  int _windowStart(String? day, String? window) {
+    if (day == null) return _now;
+    String from = '08:00';
+    for (final w in _catalog.windows) {
+      if (w.k == window) from = w.from;
+    }
+    return BK.dayTs(day, BK.mins(from));
+  }
+
+  List<String> _types(Object? raw) => [
+    for (final t in _list(raw))
+      t is Map ? '${t['key'] ?? t['typeKey'] ?? t['k']}' : '$t',
+  ];
+
+  /// A row of `GET /bookings`, or a detail's `booking`.
+  Booking _fromJson(Map<String, dynamic> j, [Booking? was]) {
+    final category =
+        _str(j['categoryKey']) ??
+        _str(_map(j['category'])['key']) ??
+        _str(j['category']) ??
+        was?.category;
+    final types = _types(j['types']).isNotEmpty
+        ? _types(j['types'])
+        : was?.types ?? const <String>[];
+    final fam = category == null ? 'cleaning' : BK.family(category);
+    final date = _str(j['preferredDate']) ?? was?.when?.date;
+    final window = _str(j['timeWindow']) ?? was?.when?.window;
+    final startAt = _ms(j['startAt']);
+    final workers = (_num(j['workers']) ?? _num(j['teamSize']) ?? 1).round();
+    final hours =
+        _num(j['hours']) ??
+        _num(_map(j['duration'])['value']) ??
+        was?.hours ??
+        techVisitHours.toDouble();
+    final start = startAt ?? _windowStart(date, window);
+    final end = _ms(j['endAt']) ?? start + (hours * kHour).round();
+    final money = _map(j['money']);
+    final total = _num(money['total']) ?? _num(j['total']);
+    final pricing = _str(j['pricing']) ?? was?.pricing ?? 'estimate';
+    final providerId = _providerOf(j['company'], j['companyId']);
+    final addr = _map(j['address']);
+    final contact = _map(j['contact']);
+    final status = appStatus(_str(j['status']));
+    final n = types.isEmpty ? 1 : types.length;
+    final b = Booking(
+      id: '${j['id'] ?? was?.id}',
+      ref: _str(j['ref']) ?? was?.ref ?? '',
+      providerId: providerId,
+      companyName:
+          _str(_map(j['company'])['name']) ??
+          (j['company'] is String ? j['company'] as String : null) ??
+          was?.companyName,
+      userId: _owner,
+      source: 'form',
+      family: fam,
+      category: category,
+      types: types,
+      serviceId: types.isEmpty ? 'tech' : kitSvcOf(types.first),
+      lines: [
+        for (final k in types)
+          BookingLine(serviceId: kitSvcOf(k), kitType: k, hours: hours / n),
+      ],
+      hours: hours,
+      cleaners: workers,
+      start: start,
+      end: end,
+      // An exact arrival time once the company has set one.
+      timeSet:
+          startAt != null && !requestedStatuses.contains(status) ||
+          status == 'in_progress' ||
+          status == 'completed',
+      when: date == null
+          ? null
+          : BookingWhen(
+              date: date,
+              window: window ?? 'morning',
+              alt: _str(j['altDate']),
+            ),
+      address: addr.isEmpty && was != null
+          ? was.address
+          : SavedAddress(
+              kind: 'other',
+              area: areaToApp(_str(addr['area'])) ?? '${addr['area'] ?? ''}',
+              zone: '${addr['zone'] ?? ''}',
+              street: '${addr['street'] ?? ''}',
+              building: '${addr['building'] ?? ''}',
+              buildingName: '${addr['building'] ?? ''}',
+              unit: '${addr['unit'] ?? ''}',
+              map: '${addr['mapLink'] ?? ''}',
+            ),
+      notes: BookingNotes(
+        access: '${addr['notes'] ?? was?.notes.access ?? ''}',
+        special: '${j['instructions'] ?? was?.notes.special ?? ''}',
+      ),
+      contactPhone: _str(contact['phone']) ?? was?.contactPhone ?? '',
+      customer: contact.isEmpty
+          ? was?.customer
+          : BookingCustomer(
+              name: '${contact['name'] ?? ''}',
+              type: '${contact['type'] ?? 'individual'}',
+              company: '${contact['company'] ?? ''}',
+              email: '${contact['email'] ?? ''}',
+            ),
+      supplies: fam == 'cleaning' && j['materials'] != 'customer',
+      pricing: pricing,
+      price: total == null
+          ? was?.price
+          : BookingPrice(
+              providerId: providerId,
+              kind: pricing == 'quote' ? 'quote' : 'estimate',
+              lines: const [],
+              hours: hours,
+              cleaners: workers,
+              subtotal: total,
+              total: total,
+            ),
+      payMethod: _str(j['payment']) ?? was?.payMethod ?? 'cash',
+      status: status,
+      history: [
+        for (final h in _list(j['timeline'] ?? j['history']))
+          if (_ms(_map(h)['at']) case final at?)
+            HistoryEntry(appStatus(_str(_map(h)['status'])), at),
+      ],
+      staff: [
+        for (final t in _list(j['team']))
+          ?(t is Map ? _str(t['name']) : _str(t)),
+      ],
+      checklist: [],
+      createdAt: _ms(j['createdAt']) ?? was?.createdAt ?? start,
+    );
+    if (b.history.isEmpty) {
+      b.history.addAll(was?.history ?? [HistoryEntry(status, b.createdAt)]);
+    }
+    if (was != null) {
+      b
+        ..quote = was.quote
+        ..initialQuote = was.initialQuote
+        ..siteVisit = was.siteVisit
+        ..canApproveVisit = was.canApproveVisit
+        ..canDeclineVisit = was.canDeclineVisit;
+    }
+    return b;
+  }
+
+  /// `GET /bookings/{id}`: `booking`, `quotes`, `siteVisit`, `can`.
+  Booking _fromDetail(Map<String, dynamic> d, Booking? was) {
+    final b = _fromJson({..._map(d['booking'])}, was);
+    final quotes = _map(d['quotes']);
+    final can = _map(d['can']);
+    final initial = _map(quotes['initial']);
+    final fin = _map(quotes['final']);
+    b
+      ..canApproveVisit = can['approveVisit'] == true
+      ..canDeclineVisit = can['declineVisit'] == true
+      ..initialQuote = initial.isEmpty
+          ? null
+          : InitialQuote(
+              amount: _num(initial['amount']) ?? 0,
+              min: _num(initial['min']),
+              max: _num(initial['max']),
+              status: '${initial['status'] ?? 'sent'}',
+            );
+    final visit = _map(d['siteVisit']);
+    b.siteVisit = visit.isEmpty
+        ? null
+        : SiteVisit(
+            start: DateTime.tryParse('${visit['start'] ?? ''}'),
+            end: DateTime.tryParse('${visit['end'] ?? ''}'),
+            status: '${visit['status'] ?? ''}',
+            technician: '${visit['technician'] ?? ''}',
+            issue: '${visit['issue'] ?? ''}',
+          );
+    if (fin.isNotEmpty) {
+      final first = b.types.isEmpty ? 'labour' : b.types.first;
+      final materials = [
+        for (final m in _list(fin['materials'])) _num(_map(m)['amount']) ?? 0,
+      ].fold<double>(0, (s, x) => s + x);
+      final amount = _num(fin['amount']) ?? 0;
+      final labour = _num(fin['labour']) ?? amount - materials;
+      final status = switch ('${fin['status']}') {
+        'accepted' || 'approved' => 'accepted',
+        'declined' || 'rejected' => 'declined',
+        _ => 'sent',
+      };
+      b.quote = Quotation(
+        id: '${b.id}-final',
+        lines: [
+          QuoteLine(k: first, amount: labour),
+          if (materials > 0) QuoteLine(k: 'materials', amount: materials),
+        ],
+        amount: amount,
+        status: status,
+        sentAt: b.createdAt,
+        validUntil: _ms(fin['validUntil']) ?? _now + 3 * kDay,
+        note: 'inspection',
+      );
+      if (status == 'accepted') {
+        b.price = BookingPrice(
+          providerId: b.providerId,
+          kind: 'quote',
+          lines: const [],
+          hours: b.hours,
+          cleaners: b.cleaners,
+          subtotal: amount,
+          total: amount,
+        );
+      }
+    } else {
+      b.quote = null;
+    }
+    return b;
+  }
+
+  /// The booking just sent, until its detail is read.
+  Booking _fromPayload(
+    Map<String, dynamic> r,
+    BookingPayload p,
+    SubmitOptions o,
+  ) {
+    final loc = _map(p['location']);
+    final customer = _map(p['customer']);
+    final v = _visit(p, o.providerId);
+    final b = _fromJson({
+      ...r,
+      'categoryKey': BK.get(p, 'category'),
+      'types': v.types,
+      'hours': v.hours,
+      'workers': v.team,
+      'companyId': o.providerId,
+      'payment': BK.get(p, 'payment') == 'card' ? 'card_on_site' : 'cash',
+      'instructions': BK.get(p, 'instructions'),
+      'createdAt': DateTime.fromMillisecondsSinceEpoch(_now).toIso8601String(),
+    });
+    final area = '${loc['area'] ?? ''}';
+    return Booking(
+      id: b.id,
+      ref: b.ref,
+      providerId: Catalog.isCleany(o.providerId) ? 'cleany' : o.providerId,
+      userId: _owner,
+      source: 'form',
+      form: p,
+      family: b.family,
+      category: b.category,
+      types: b.types,
+      serviceId: b.serviceId,
+      lines: b.lines,
+      hours: b.hours,
+      cleaners: b.cleaners,
+      start: b.start,
+      end: b.end,
+      timeSet: false,
+      when: b.when,
+      address: SavedAddress(
+        kind: 'other',
+        label: '${loc['building_name'] ?? ''}',
+        propertyType: '${BK.get(p, 'property_type') ?? 'apartment'}',
+        area: areaToApp(area) ?? area,
+        zone: '${loc['zone'] ?? ''}',
+        street: '${loc['street'] ?? ''}',
+        building: '${loc['building_number'] ?? ''}',
+        buildingName: '${loc['building_name'] ?? ''}',
+        unit: '${loc['unit'] ?? ''}',
+        map: '${loc['map'] ?? ''}',
+      ),
+      notes: b.notes,
+      contactPhone: BK.fmtPhone(customer['mobile']),
+      customer: BookingCustomer(
+        name: '${customer['name'] ?? ''}',
+        type: '${customer['type'] ?? 'individual'}',
+        company: '${customer['company'] ?? ''}',
+        email: '${customer['email'] ?? ''}',
+      ),
+      supplies: b.supplies,
+      pricing: b.pricing,
+      price: b.price,
+      payMethod: b.payMethod,
+      status: b.status,
+      history: b.history,
+      staff: const [],
+      checklist: [],
+      createdAt: _now,
+      idem: o.idem,
+    );
+  }
+}

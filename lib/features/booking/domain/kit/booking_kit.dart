@@ -1,0 +1,836 @@
+// The Cleany booking form's rules: `data/bookingForm.js`, line for line.
+// Which fields each kind of service asks for, the checks, the time-of-day
+// windows and the price estimate. The same rules as cleany.qa/book.
+import 'booking_kit_data.dart';
+
+/// A booking-form answer sheet: the same JSON the website posts.
+typedef BookingPayload = Map<String, dynamic>;
+
+Map<String, dynamic> _map(Object? v) =>
+    v is Map ? v.cast<String, dynamic>() : <String, dynamic>{};
+
+List<dynamic> _list(Object? v) => v is List ? v : const [];
+
+/// A deep copy of a payload (`clone`).
+BookingPayload clonePayload(BookingPayload p) {
+  Object? copy(Object? v) {
+    if (v is Map) {
+      return <String, dynamic>{
+        for (final e in v.entries) '${e.key}': copy(e.value),
+      };
+    }
+    if (v is List) return <dynamic>[for (final x in v) copy(x)];
+    return v;
+  }
+
+  return copy(p)! as BookingPayload;
+}
+
+/// A price line of the estimate: one chosen service type.
+class EstimateLine {
+  EstimateLine({
+    required this.k,
+    required this.h,
+    required this.n,
+    required this.rate,
+    required this.auto,
+    required this.min,
+  });
+
+  final String k;
+  double h;
+  final int n;
+  final num rate;
+  final bool auto;
+  final num min;
+  double amount = 0;
+}
+
+/// `BK.estimate`: [quote] is why it can't stand (`family`, `type`, `mixed`,
+/// `big`, `empty`), or null.
+class KitEstimate {
+  String? quote;
+  final lines = <EstimateLine>[];
+  int workers = 0;
+  double hours = 0, workerHours = 0, materials = 0, vat = 0, subtotal = 0;
+  double total = 0;
+}
+
+double _round100(num v) => (v * 100).round() / 100;
+
+/// `3` for 3.0, `2.5` for 2.5, for the kit's `{h}` placeholders.
+String numText(num v) => v == v.roundToDouble() ? '${v.toInt()}' : '$v';
+
+abstract final class BK {
+  static const Map<String, dynamic> kit = bookingKitData;
+
+  // ---------------------------------------------------------- labels
+  static String L(Object? o, String lang, [String? key]) {
+    if (o == null) return '';
+    if (o is String) return o;
+    final m = _map(o);
+    final l = lang == 'ar' ? 'ar' : 'en';
+    if (key != null) {
+      return (m['${key}_$l'] ?? m['${key}_en'] ?? '') as String;
+    }
+    return (m[l] ?? m['en'] ?? '') as String;
+  }
+
+  static String fill(Object? s, Map<String, Object?>? vars) =>
+      '${s ?? ''}'.replaceAllMapped(RegExp(r'\{(\w+)\}'), (m) {
+        final v = vars?[m[1]];
+        if (v == null) return m[0]!;
+        return v is num ? numText(v) : '$v';
+      });
+
+  static String text(String k, String lang, [Map<String, Object?>? vars]) =>
+      fill(L(_map(kit['text'])[k], lang), vars);
+
+  static List<Map<String, dynamic>> opts(String list) => [
+    for (final o in _list(_map(kit['options'])[list])) _map(o),
+  ];
+
+  static Map<String, dynamic>? opt(String list, Object? k) {
+    final key = '$k';
+    for (final o in opts(list)) {
+      if (o['k'] == key) return o;
+    }
+    return null;
+  }
+
+  static String optLabel(String list, Object? k, String lang) {
+    final x = opt(list, k);
+    return x != null ? L(x, lang) : (k == null ? '' : '$k');
+  }
+
+  static List<Map<String, dynamic>> cats() => [
+    for (final c in _list(kit['categories'])) _map(c),
+  ];
+
+  static Map<String, dynamic>? cat(Object? k) {
+    for (final c in cats()) {
+      if (c['k'] == k) return c;
+    }
+    return null;
+  }
+
+  static List<Map<String, dynamic>> typesOf(Map<String, dynamic> c) => [
+    for (final t in _list(c['types'])) _map(t),
+  ];
+
+  /// `{type, cat}` of a service type, or null.
+  static ({Map<String, dynamic> type, Map<String, dynamic> cat})? typeOf(
+    Object? k,
+  ) {
+    for (final c in cats()) {
+      for (final t in typesOf(c)) {
+        if (t['k'] == k) return (type: t, cat: c);
+      }
+    }
+    return null;
+  }
+
+  static String family(Object? catKey) =>
+      (cat(catKey)?['family'] ?? '') as String;
+
+  static String familyLabel(String fam, String lang) =>
+      L(_map(kit['families'])[fam], lang);
+
+  static Map<String, dynamic> get estimateRules => _map(kit['estimate']);
+
+  static Map<String, dynamic> get limits => _map(kit['limits']);
+
+  static Map<String, dynamic> get hours => _map(kit['hours']);
+
+  static List<Map<String, dynamic>> get steps => [
+    for (final s in _list(kit['steps'])) _map(s),
+  ];
+
+  static int get maxTypes => estimateRules['max_types'] as int;
+
+  /// A field's label, using the variant for this kind of service.
+  static String fieldLabel(
+    String k,
+    String lang,
+    String? fam, [
+    Object? propType,
+    String? part,
+  ]) {
+    final f = _map(_map(kit['fields'])[k]);
+    final l = lang == 'ar' ? 'ar' : 'en';
+    final p = part != null ? '${part}_' : '';
+    final variants = <String>[];
+    if (fam == 'maintenance' || fam == 'repair') variants.add(fam!);
+    if (fam == 'facility') variants.add('facility');
+    if ((fam == 'maintenance' || fam == 'repair') && k == 'equipment') {
+      variants.add('maint');
+    }
+    if (propType == 'office' || propType == 'commercial') {
+      variants.add('office');
+    }
+    for (final v in variants) {
+      final key = '${part != null ? '${part}_$l' : l}_$v';
+      final s = f[key];
+      if (s is String && s.isNotEmpty) return s;
+    }
+    return (f['$p$l'] ?? f['${p}en'] ?? '') as String;
+  }
+
+  // ---------------------------------------------------------- payload
+  static const _sections = <String, List<String>>{
+    'customer': ['name', 'mobile', 'email', 'customer_type', 'company'],
+    'service': [
+      'category',
+      'types',
+      'description',
+      'started',
+      'urgency',
+      'problem_location',
+      'required_services',
+      'contract',
+    ],
+    'property': [
+      'property_type',
+      'size',
+      'rooms',
+      'bathrooms',
+      'frequency',
+      'units',
+      'facility_type',
+      'total_area',
+      'floors',
+      'facility_units',
+    ],
+    'location': [
+      'area',
+      'street',
+      'zone',
+      'building_name',
+      'building_number',
+      'unit',
+      'map',
+      'access',
+    ],
+    'schedule': [
+      'booking_type',
+      'date',
+      'window',
+      'alt_date',
+      'hours',
+      'duration',
+    ],
+    'extras': [
+      'instructions',
+      'equipment',
+      'materials',
+      'workers',
+      'attachments',
+    ],
+    'review': ['pricing', 'payment', 'tax_number', 'consent'],
+  };
+
+  static final Map<String, String> _section = {
+    for (final e in _sections.entries)
+      for (final k in e.value) k: e.key,
+  };
+
+  static BookingPayload blank() => {
+    'customer': <String, dynamic>{'type': 'individual'},
+    'service': <String, dynamic>{
+      'types': <dynamic>[],
+      'problem_location': <dynamic>[],
+      'required_services': <dynamic>[],
+    },
+    'property': <String, dynamic>{},
+    'location': <String, dynamic>{},
+    'schedule': <String, dynamic>{
+      'booking_type': 'scheduled',
+      'hours': <String, dynamic>{},
+    },
+    'extras': <String, dynamic>{
+      'equipment': 'cleany',
+      'materials': 'cleany',
+      'workers': 'auto',
+    },
+    'review': <String, dynamic>{
+      'pricing': 'estimate',
+      'payment': 'cash',
+      'consent': false,
+    },
+  };
+
+  static Object? get(BookingPayload? p, String k) {
+    final s = _section[k];
+    final key = k == 'customer_type' ? 'type' : k;
+    final sec = p?[s];
+    return sec is Map ? sec[key] : null;
+  }
+
+  static void set(BookingPayload p, String k, Object? v) {
+    final s = _section[k]!;
+    final key = k == 'customer_type' ? 'type' : k;
+    p[s] ??= <String, dynamic>{};
+    (p[s] as Map)[key] = v;
+  }
+
+  static List<String> typesIn(BookingPayload? p) => [
+    for (final x in _list(_map(p?['service'])['types'])) '$x',
+  ];
+
+  static Object? _catOf(BookingPayload? p) => _map(p?['service'])['category'];
+
+  // ---------------------------------------------------------- which fields
+  static bool isHome(BookingPayload? p) =>
+      const ['apartment', 'villa'].contains(get(p, 'property_type'));
+
+  static bool ruleOn(Object? rule, BookingPayload? p) {
+    if (rule == 1 || rule == true) return true;
+    if (rule == null || rule == 0 || rule == false || rule == '') return false;
+    if (rule == 'home') return isHome(p);
+    if (rule == 'business') return get(p, 'customer_type') == 'business';
+    if (rule == 'scheduled') return get(p, 'booking_type') != 'immediate';
+    if (rule == 'size') {
+      return const ['office', 'commercial'].contains(get(p, 'property_type'));
+    }
+    return false;
+  }
+
+  /// Fields of one step for this payload, in display order.
+  static List<({String k, bool req})> fields(String step, BookingPayload? p) {
+    final famRaw = family(_catOf(p));
+    final fam = famRaw.isEmpty ? 'cleaning' : famRaw;
+    final form = _map(_map(kit['form'])[fam]);
+    final common = _map(kit['common']);
+    final Map<String, dynamic> src;
+    if (step == 'customer') {
+      src = _map(common['customer']);
+    } else if (step == 'review') {
+      src = _map(common['review']);
+    } else if (step == 'property') {
+      src = {..._map(form['property']), ..._map(common['location'])};
+    } else {
+      src = _map(form[step]);
+    }
+    final out = <({String k, bool req})>[];
+    for (final e in src.entries) {
+      final k = e.key;
+      if (k == 'company' && get(p, 'customer_type') != 'business') continue;
+      if (k == 'tax_number' && get(p, 'customer_type') != 'business') continue;
+      if ((k == 'date' || k == 'window') &&
+          fam != 'facility' &&
+          get(p, 'booking_type') == 'immediate') {
+        continue;
+      }
+      if ((k == 'rooms' || k == 'bathrooms') &&
+          !isHome(p) &&
+          get(p, 'property_type') != 'office') {
+        continue;
+      }
+      if (k == 'hours' && !estimable(p).any((x) => x != null)) continue;
+      out.add((k: k, req: ruleOn(e.value, p)));
+    }
+    return out;
+  }
+
+  // ---------------------------------------------------------- estimate
+  static double num_(Object? v) {
+    final s = '${v ?? ''}'.replaceAll(RegExp(r'[^\d.]'), '');
+    if (s.isEmpty) return 0;
+    return double.tryParse(s) ?? 0;
+  }
+
+  static double _roundUp(double x, num step) =>
+      (x / step - 1e-9).ceil() * step.toDouble();
+
+  /// For each chosen type: its estimate rules, or null when it's quoted.
+  static List<Map<String, dynamic>?> estimable(BookingPayload? p) => [
+    for (final k in typesIn(p))
+      () {
+        final e = typeOf(k)?.type['est'];
+        return e == null ? null : _map(e);
+      }(),
+  ];
+
+  static KitEstimate estimate(BookingPayload p, [Map<String, int>? rates]) {
+    final e = estimateRules;
+    final fam = family(_catOf(p));
+    final types = typesIn(p);
+    final res = KitEstimate();
+    if (fam != 'cleaning') return res..quote = 'family';
+    if (types.isEmpty) return res..quote = 'empty';
+    final rules = estimable(p);
+    if (rules.every((r) => r == null)) return res..quote = 'type';
+    final rooms = num_(get(p, 'rooms')).floor();
+    final baths = num_(get(p, 'bathrooms')).floor();
+    final size = num_(get(p, 'size'));
+    final items = <({String k, Map<String, dynamic> r, double ch, num rate})>[];
+    for (var i = 0; i < types.length; i++) {
+      final r = rules[i];
+      if (r == null) continue;
+      final k = types[i];
+      final sqm = r['sqm'] as num?;
+      final a =
+          (r['base'] as num) +
+          (r['room'] as num) * rooms +
+          (r['bath'] as num) * baths;
+      final b = sqm != null && sqm != 0 && size != 0 ? size / sqm : 0.0;
+      var ch = (a > b ? a : b).toDouble();
+      if (!(ch > 0)) ch = (r['min_h'] as num).toDouble();
+      items.add((k: k, r: r, ch: ch, rate: rates?[k] ?? (r['rate'] as num)));
+    }
+    final totalCh = items.fold<double>(0, (a, x) => a + x.ch);
+    final w = '${get(p, 'workers') ?? 'auto'}';
+    var workers = RegExp(r'^[1-5]$').hasMatch(w) ? int.parse(w) : 0;
+    if (workers == 0) {
+      workers = 5;
+      for (final x in _list(e['auto_workers'])) {
+        final pair = x as List;
+        if (totalCh <= (pair[0] as num)) {
+          workers = pair[1] as int;
+          break;
+        }
+      }
+    }
+    final over = _map(_map(p['schedule'])['hours']);
+    final roundTo = e['round_to'] as num;
+    final lines = [
+      for (final x in items)
+        () {
+          final o = num_(over[x.k]);
+          final isSet = o >= 1 && o <= 8;
+          final calc = _roundUp(x.ch / workers, roundTo);
+          return EstimateLine(
+            k: x.k,
+            h: isSet ? o : (calc > 1 ? calc : 1.0),
+            n: workers,
+            rate: x.rate,
+            auto: !isSet,
+            min: x.r['min_h'] as num,
+          );
+        }(),
+    ];
+    final minVisit = lines.map((l) => l.min).reduce((a, b) => a > b ? a : b);
+    final short = minVisit - lines.fold<double>(0, (a, l) => a + l.h);
+    if (short > 0) {
+      final l = lines.reduce((a, b) => b.min > a.min ? b : a);
+      l.h += short;
+    }
+    var hours = 0.0;
+    var sub = 0.0;
+    for (final l in lines) {
+      l.amount = _round100(l.h * workers * l.rate);
+      res.lines.add(l);
+      hours += l.h;
+      sub += l.amount;
+    }
+    res.workers = workers;
+    res.hours = hours;
+    res.workerHours = hours * workers;
+    res.materials = get(p, 'materials') == 'customer'
+        ? 0
+        : _round100((e['materials_per_hour'] as num) * hours * workers);
+    res.subtotal = _round100(sub + res.materials);
+    res.vat = (res.subtotal * ((e['vat_rate'] as num?) ?? 0)).round() / 100;
+    res.total = _round100(res.subtotal + res.vat);
+    if (rules.any((r) => r == null)) {
+      res.quote = 'mixed';
+    } else if (hours > (e['max_visit_hours'] as num)) {
+      res.quote = 'big';
+    }
+    return res;
+  }
+
+  /// `estimate` only when the estimate stands and the customer accepted it.
+  static String pricing(BookingPayload p) {
+    final e = estimate(p);
+    if (e.quote != null) return 'quote';
+    return get(p, 'pricing') == 'quote' ? 'quote' : 'estimate';
+  }
+
+  // ---------------------------------------------------------- dates (Qatar)
+  static const _doha = 3 * 3600 * 1000;
+
+  static String _pad(int n) => n.toString().padLeft(2, '0');
+
+  static String _ymd(DateTime d) =>
+      '${d.year.toString().padLeft(4, '0')}-${_pad(d.month)}-${_pad(d.day)}';
+
+  static DateTime _utcDay(String day) {
+    final b = day.split('-').map(int.parse).toList();
+    return DateTime.utc(b[0], b[1], b[2]);
+  }
+
+  static String today(int now) =>
+      _ymd(DateTime.fromMillisecondsSinceEpoch(now + _doha, isUtc: true));
+
+  static String addDays(String day, int n) {
+    final d = _utcDay(day);
+    return _ymd(DateTime.utc(d.year, d.month, d.day + n));
+  }
+
+  static const _dows = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+
+  static String dow(String day) => _dows[_utcDay(day).weekday % 7];
+
+  static int mins(String? t) {
+    final m = RegExp(r'^(\d{1,2}):(\d{2})$').firstMatch(t ?? '');
+    return m == null ? 0 : int.parse(m[1]!) * 60 + int.parse(m[2]!);
+  }
+
+  static int dayTs(String day, [int minutes = 0]) =>
+      _utcDay(day).millisecondsSinceEpoch - _doha + minutes * 60000;
+
+  /// Noon on a Qatar day, for formatting that day.
+  static DateTime dayNoon(String day) =>
+      DateTime.fromMillisecondsSinceEpoch(dayTs(day, 12 * 60), isUtc: true);
+
+  /// The part of a window Cleany works on that day, in minutes, or null.
+  static List<int>? windowSpan(String day, Object? w) {
+    final win = opt('window', w);
+    final hrs = _map(hours['days'])[dow(day)];
+    if (win == null || hrs is! List) return null;
+    final from = mins(win['from'] as String?);
+    final to = mins(win['to'] as String?);
+    final h0 = mins(hrs[0] as String?);
+    final h1 = mins(hrs[1] as String?);
+    final a = from > h0 ? from : h0;
+    final b = to < h1 ? to : h1;
+    return b > a ? [a, b] : null;
+  }
+
+  /// At least an hour of the window must remain after the lead time.
+  static bool windowOpen(String day, Object? w, int now) {
+    final sp = windowSpan(day, w);
+    if (sp == null) return false;
+    final first = today(now);
+    final last = addDays(first, hours['days_ahead'] as int);
+    if (day.compareTo(first) < 0 || day.compareTo(last) > 0) return false;
+    final earliest = now + (hours['lead_minutes'] as int) * 60000;
+    final a = dayTs(day, sp[0]);
+    final start = a > earliest ? a : earliest;
+    return dayTs(day, sp[1]) - start >= 3600000;
+  }
+
+  static bool dayOpen(String day, int now) =>
+      opts('window').any((w) => windowOpen(day, w['k'], now));
+
+  static List<String> days(int now) {
+    final t = today(now);
+    return [
+      for (var i = 0; i <= (hours['days_ahead'] as int); i++) addDays(t, i),
+    ];
+  }
+
+  /// Compact drops ":00" ("8 AM"); exact arrival times keep the minutes.
+  static String fmtTime(String hm, String lang, [bool compact = false]) {
+    final m = mins(hm);
+    var h = m ~/ 60;
+    final mm = _pad(m % 60);
+    final pm = h >= 12;
+    h = h % 12 == 0 ? 12 : h % 12;
+    final t = compact && mm == '00' ? '$h' : '$h:$mm';
+    return lang == 'ar' ? '$t ${pm ? 'م' : 'ص'}' : '$t ${pm ? 'PM' : 'AM'}';
+  }
+
+  static String windowText(String? day, Object? w, String lang) {
+    final win = opt('window', w);
+    if (win == null) return '';
+    final sp = day != null ? windowSpan(day, w) : null;
+    final a = sp != null
+        ? '${_pad(sp[0] ~/ 60)}:${_pad(sp[0] % 60)}'
+        : win['from'] as String;
+    final b = sp != null
+        ? '${_pad(sp[1] ~/ 60)}:${_pad(sp[1] % 60)}'
+        : win['to'] as String;
+    return '${L(win, lang)}${lang == 'ar' ? '، ' : ', '}'
+        '${fmtTime(a, lang, true)}–${fmtTime(b, lang, true)}';
+  }
+
+  static const _enDays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  static const _arDays = [
+    'الأحد',
+    'الاثنين',
+    'الثلاثاء',
+    'الأربعاء',
+    'الخميس',
+    'الجمعة',
+    'السبت',
+  ];
+  static const _enMonths = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
+  static const _arMonths = [
+    'يناير',
+    'فبراير',
+    'مارس',
+    'أبريل',
+    'مايو',
+    'يونيو',
+    'يوليو',
+    'أغسطس',
+    'سبتمبر',
+    'أكتوبر',
+    'نوفمبر',
+    'ديسمبر',
+  ];
+
+  /// As Chrome's `Intl` words it: "Mon 9 Nov", "الاثنين، 9 نوفمبر".
+  static String dateText(String? day, String lang) {
+    if (day == null || day.isEmpty) return '';
+    final d = _utcDay(day);
+    final w = d.weekday % 7;
+    return lang == 'ar'
+        ? '${_arDays[w]}، ${d.day} ${_arMonths[d.month - 1]}'
+        : '${_enDays[w]} ${d.day} ${_enMonths[d.month - 1]}';
+  }
+
+  static String whenText(BookingPayload p, String lang) {
+    final s = _map(p['schedule']);
+    if (family(_catOf(p)) != 'facility' && s['booking_type'] == 'immediate') {
+      final o = opt('booking_type', 'immediate');
+      return '${L(o, lang)} · ${L(o, lang, 'sub')}';
+    }
+    final date = s['date'] as String?;
+    if (date == null || date.isEmpty) return '';
+    return dateText(date, lang) +
+        (s['window'] != null
+            ? ' · ${windowText(date, s['window'], lang)}'
+            : '');
+  }
+
+  // ---------------------------------------------------------- text
+  static String typesText(BookingPayload p, String lang) => [
+    for (final k in typesIn(p))
+      () {
+        final x = typeOf(k);
+        return x != null ? L(x.type, lang) : k;
+      }(),
+  ].join(lang == 'ar' ? '، ' : ', ');
+
+  static String addressText(BookingPayload p, String lang) {
+    final l = _map(p['location']);
+    final ar = lang == 'ar';
+    final area = opt('areas', l['area']) != null
+        ? optLabel('areas', l['area'], lang)
+        : '${l['area'] ?? ''}';
+    bool isNum(Object? v) => RegExp(r'^\d+$').hasMatch('${v ?? ''}'.trim());
+    String str(Object? v) => '${v ?? ''}';
+    final parts = [
+      str(l['building_name']),
+      str(l['unit']),
+      if (str(l['building_number']).isNotEmpty)
+        '${ar ? 'مبنى ' : 'Bldg '}${l['building_number']}',
+      if (str(l['street']).isNotEmpty)
+        '${isNum(l['street']) ? (ar ? 'شارع ' : 'St ') : ''}${l['street']}',
+      if (str(l['zone']).isNotEmpty) '${ar ? 'منطقة ' : 'Zone '}${l['zone']}',
+      area,
+    ];
+    return parts.where((x) => x.isNotEmpty).join(ar ? '، ' : ', ');
+  }
+
+  static String phoneDigits(Object? s) {
+    var d = '${s ?? ''}'.replaceAll(RegExp(r'\D'), '');
+    if (d.length == 11 && d.startsWith('974')) d = d.substring(3);
+    if (d.length == 13 && d.startsWith('00974')) d = d.substring(5);
+    return d;
+  }
+
+  static bool phoneOk(Object? s) =>
+      RegExp(r'^[34567]\d{7}$').hasMatch(phoneDigits(s));
+
+  static String fmtPhone(Object? s) {
+    final d = phoneDigits(s);
+    return d.length == 8
+        ? '+974 ${d.substring(0, 4)} ${d.substring(4)}'
+        : '${s ?? ''}';
+  }
+
+  static bool emailOk(Object? s) =>
+      RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]{2,}$').hasMatch('${s ?? ''}'.trim());
+
+  /// A Google Maps link (exact hosts only) or "lat,lng".
+  static bool mapOk(Object? v) {
+    final s = '${v ?? ''}'.trim();
+    if (s.isEmpty ||
+        RegExp(r'^-?\d{1,2}\.\d+,\s*-?\d{1,3}\.\d+$').hasMatch(s)) {
+      return true;
+    }
+    if (RegExp(r'[\s\\]').hasMatch(s)) return false;
+    final m = RegExp(
+      r'^(https?):\/\/([^/?#]*)([^?#]*)',
+      caseSensitive: false,
+    ).firstMatch(s);
+    if (m == null || RegExp('[@:]').hasMatch(m[2]!)) return false;
+    final h = m[2]!.toLowerCase();
+    final maps = m[3]!.startsWith('/maps');
+    if (const [
+      'maps.app.goo.gl',
+      'maps.google.com',
+      'maps.google.com.qa',
+    ].contains(h)) {
+      return true;
+    }
+    return maps &&
+        const [
+          'goo.gl',
+          'google.com',
+          'www.google.com',
+          'google.com.qa',
+          'www.google.com.qa',
+        ].contains(h);
+  }
+
+  static String mapUrl(String s) {
+    if (s.isEmpty) return '';
+    return RegExp(r'^-?\d').hasMatch(s)
+        ? 'https://www.google.com/maps?q=${Uri.encodeComponent(s.replaceAll(RegExp(r'\s'), ''))}'
+        : s;
+  }
+
+  // ---------------------------------------------------------- checks
+  static bool _empty(Object? v) =>
+      v == null || (v is List ? v.isEmpty : '$v'.trim().isEmpty);
+
+  /// Errors of one step: `{field: code}`.
+  static Map<String, String> validateStep(
+    String step,
+    BookingPayload p,
+    int now,
+  ) {
+    final err = <String, String>{};
+    final fam = family(_catOf(p));
+    for (final f in fields(step, p)) {
+      final k = f.k;
+      final v = get(p, k);
+      if (k == 'attachments' || k == 'hours') continue;
+      if (k == 'consent') {
+        if (v != true) err['consent'] = 'required';
+        continue;
+      }
+      if (f.req && _empty(v)) {
+        err[k] = 'required';
+        continue;
+      }
+      if (_empty(v)) continue;
+      if (k == 'mobile' && !phoneOk(v)) {
+        err[k] = 'phone';
+      } else if (k == 'email' && !emailOk(v)) {
+        err[k] = 'email';
+      } else if (k == 'description' && f.req && '$v'.trim().length < 10) {
+        err[k] = 'short';
+      } else if (const [
+            'size',
+            'rooms',
+            'bathrooms',
+            'units',
+            'total_area',
+            'floors',
+            'facility_units',
+          ].contains(k) &&
+          !(num_(v) >=
+              (k == 'size' || k == 'total_area'
+                  ? 5
+                  : k == 'bathrooms' || k == 'rooms'
+                  ? 0
+                  : 1))) {
+        err[k] = 'number';
+      } else if (k == 'map' && !mapOk(v)) {
+        err[k] = 'map';
+      } else if (k == 'types' && (v! as List).length > maxTypes) {
+        err[k] = 'too_many';
+      }
+    }
+    if (step == 'schedule') {
+      final s = _map(p['schedule']);
+      final sched = fam == 'facility' || s['booking_type'] != 'immediate';
+      final date = s['date'] as String?;
+      final daysAhead = hours['days_ahead'] as int;
+      if (sched && date != null && !_empty(date) && err['date'] == null) {
+        final first = today(now);
+        final last = addDays(first, daysAhead);
+        if (date.compareTo(first) < 0) {
+          err['date'] = 'past';
+        } else if (date.compareTo(last) > 0) {
+          err['date'] = 'far';
+        } else if (!dayOpen(date, now)) {
+          err['date'] = 'closed';
+        } else if (s['window'] != null && !windowOpen(date, s['window'], now)) {
+          err['window'] = 'closed';
+        }
+      }
+      final alt = s['alt_date'] as String?;
+      if (alt != null && alt.isNotEmpty) {
+        final first = today(now);
+        final last = addDays(first, daysAhead);
+        if (alt.compareTo(first) < 0) {
+          err['alt_date'] = 'past';
+        } else if (alt.compareTo(last) > 0) {
+          err['alt_date'] = 'far';
+        } else if (sched && alt == date) {
+          err['alt_date'] = 'same';
+        }
+      }
+    }
+    return err;
+  }
+
+  static List<String> stepKeys() => [for (final s in steps) s['k'] as String];
+
+  static Map<String, Map<String, String>> validateAll(
+    BookingPayload p,
+    int now,
+  ) {
+    final out = <String, Map<String, String>>{};
+    for (final s in stepKeys()) {
+      final e = validateStep(s, p, now);
+      if (e.isNotEmpty) out[s] = e;
+    }
+    return out;
+  }
+
+  /// A copy of the payload with only the fields that apply.
+  static BookingPayload clean(BookingPayload p) {
+    final out = <String, dynamic>{
+      'lang': p['lang'] ?? 'en',
+      'source': p['source'] ?? 'website',
+    };
+    for (final s in stepKeys()) {
+      for (final f in fields(s, p)) {
+        if (f.k == 'attachments') continue;
+        final v = get(p, f.k);
+        if (v == null ||
+            (v is String && v.trim().isEmpty) ||
+            (v is List && v.isEmpty)) {
+          continue;
+        }
+        set(out, f.k, v is String ? v.trim() : v);
+      }
+    }
+    final sched = out['schedule'];
+    if (sched is Map && sched['hours'] != null) {
+      final keep = <String, dynamic>{
+        for (final l in estimate(p).lines)
+          if (!l.auto) l.k: l.h,
+      };
+      if (keep.isNotEmpty) {
+        sched['hours'] = keep;
+      } else {
+        sched.remove('hours');
+      }
+    }
+    final review = (out['review'] ??= <String, dynamic>{}) as Map;
+    review['pricing'] = pricing(p);
+    return out;
+  }
+}

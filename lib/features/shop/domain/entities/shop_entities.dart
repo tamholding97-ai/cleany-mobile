@@ -1,0 +1,586 @@
+import 'package:equatable/equatable.dart';
+
+import '../../../../core/utils/i18n.dart' show Bilingual;
+
+/// The shop's rules: `SHOP_RULES` in `data/shopCatalog.js`.
+abstract final class ShopRules {
+  static const num fee = 10;
+  static const num freeOver = 150;
+  static const int maxQty = 10;
+  static const int lowStock = 5;
+  static const int days = 7;
+  static const int cutoffMin = 120;
+  static const int visitCutoffMin = 180;
+  static const int fridayFrom = 14 * 60;
+}
+
+/// `stockState`.
+enum StockState { inStock, low, out }
+
+/// One of the six categories. [tint1] and [tint2] are `0xAARRGGBB`.
+class ShopCategory extends Equatable {
+  const ShopCategory({
+    required this.key,
+    required this.name,
+    required this.desc,
+    required this.tint1,
+    required this.tint2,
+  });
+
+  final String key;
+  final Bilingual name, desc;
+  final int tint1, tint2;
+
+  @override
+  List<Object?> get props => [key];
+}
+
+class ShopProduct extends Equatable {
+  const ShopProduct({
+    required this.id,
+    required this.category,
+    required this.art,
+    required this.name,
+    required this.size,
+    required this.price,
+    required this.left,
+    required this.state,
+    required this.rating,
+    required this.reviews,
+    required this.desc,
+    required this.how,
+    this.best = false,
+    this.team = false,
+  });
+
+  final String id, category, art;
+  final Bilingual name, size, desc, how;
+  final num price;
+  final int left;
+  final StockState state;
+  final double rating;
+  final int reviews;
+  final bool best, team;
+
+  @override
+  List<Object?> get props => [id, price, left, state];
+}
+
+class ShopSettings extends Equatable {
+  const ShopSettings({required this.fee, required this.freeOver});
+
+  final num fee, freeOver;
+
+  @override
+  List<Object?> get props => [fee, freeOver];
+}
+
+/// `shop.catalog()`.
+class ShopCatalog extends Equatable {
+  const ShopCatalog({
+    required this.categories,
+    required this.products,
+    required this.settings,
+    required this.open,
+  });
+
+  final List<ShopCategory> categories;
+  final List<ShopProduct> products;
+  final ShopSettings settings;
+  final bool open;
+
+  ShopProduct? productOf(String id) {
+    for (final p in products) {
+      if (p.id == id) return p;
+    }
+    return null;
+  }
+
+  ShopCategory? categoryOf(String key) {
+    for (final c in categories) {
+      if (c.key == key) return c;
+    }
+    return null;
+  }
+
+  @override
+  List<Object?> get props => [categories, products, settings, open];
+}
+
+class CartLine extends Equatable {
+  const CartLine({
+    required this.product,
+    required this.qty,
+    required this.price,
+    required this.total,
+    required this.left,
+  });
+
+  final ShopProduct product;
+  final int qty;
+  final num price, total;
+  final int left;
+
+  String get id => product.id;
+
+  @override
+  List<Object?> get props => [product, qty, price, total, left];
+}
+
+/// `shop.cart()` / `shop.quote()`: lines and the server's totals.
+class ShopCart extends Equatable {
+  const ShopCart({
+    required this.lines,
+    required this.count,
+    required this.subtotal,
+    required this.fee,
+    required this.total,
+    required this.freeOver,
+    required this.baseFee,
+    required this.toFree,
+  });
+
+  static const empty = ShopCart(
+    lines: [],
+    count: 0,
+    subtotal: 0,
+    fee: 0,
+    total: 0,
+    freeOver: ShopRules.freeOver,
+    baseFee: ShopRules.fee,
+    toFree: 0,
+  );
+
+  final List<CartLine> lines;
+  final int count;
+  final num subtotal, fee, total, freeOver, baseFee, toFree;
+
+  int qtyOf(String id) {
+    for (final l in lines) {
+      if (l.id == id) return l.qty;
+    }
+    return 0;
+  }
+
+  @override
+  List<Object?> get props => [lines, count, subtotal, fee, total, toFree];
+}
+
+/// Why a delivery window can't be chosen.
+enum SlotClosed { friday, closed }
+
+class DeliverySlot extends Equatable {
+  const DeliverySlot({
+    required this.id,
+    required this.from,
+    required this.to,
+    required this.open,
+    this.why,
+  });
+
+  /// `w10`, `w14` or `w18`.
+  final String id;
+  final DateTime from, to;
+  final bool open;
+  final SlotClosed? why;
+
+  @override
+  List<Object?> get props => [id, from, to, open, why];
+}
+
+class DeliveryDay extends Equatable {
+  const DeliveryDay({required this.day, required this.slots});
+
+  /// `yyyy-MM-dd`, in Qatar.
+  final String day;
+  final List<DeliverySlot> slots;
+
+  DeliverySlot? slotOf(String? id) {
+    for (final s in slots) {
+      if (s.id == id && s.open) return s;
+    }
+    return null;
+  }
+
+  DeliverySlot? get firstOpen {
+    for (final s in slots) {
+      if (s.open) return s;
+    }
+    return null;
+  }
+
+  bool get anyOpen => firstOpen != null;
+
+  @override
+  List<Object?> get props => [day, slots];
+}
+
+/// A saved place, or the snapshot of one kept on an order.
+class ShopAddress extends Equatable {
+  const ShopAddress({
+    required this.id,
+    required this.kind,
+    this.label = '',
+    required this.propertyType,
+    required this.area,
+    this.zone = '',
+    this.street = '',
+    this.building = '',
+    this.buildingName = '',
+    this.unit = '',
+    this.isDefault = false,
+  });
+
+  final String id;
+
+  /// `home`, `work` or `other`.
+  final String kind;
+  final String label;
+
+  /// `apartment`, `villa` or `office`.
+  final String propertyType;
+
+  /// An `AREAS` id: `pearl`, `lusail`...
+  final String area;
+  final String zone, street, building, buildingName, unit;
+  final bool isDefault;
+
+  @override
+  List<Object?> get props => [
+    id,
+    kind,
+    label,
+    propertyType,
+    area,
+    zone,
+    street,
+    building,
+    buildingName,
+    unit,
+    isDefault,
+  ];
+}
+
+/// The customer's next visit: what `shop.delivery().visit` reads from the
+/// bookings. [status] uses the booking statuses (`confirmed`, `assigned`,
+/// `in_progress`, `completed`, `cancelled`, `unable`).
+class ShopVisit extends Equatable {
+  const ShopVisit({
+    required this.bookingId,
+    required this.ref,
+    required this.from,
+    required this.to,
+    required this.address,
+    this.status = 'confirmed',
+    this.startedAt,
+    this.completedAt,
+  });
+
+  final String bookingId, ref;
+  final DateTime from, to;
+  final ShopAddress address;
+  final String status;
+  final DateTime? startedAt, completedAt;
+
+  @override
+  List<Object?> get props => [bookingId, ref, from, to, address, status];
+}
+
+class DeliveryOptions extends Equatable {
+  const DeliveryOptions({required this.days, this.visit});
+
+  final List<DeliveryDay> days;
+  final ShopVisit? visit;
+
+  /// The first window still open, today or later.
+  DeliverySlot? get firstOpen {
+    for (final d in days) {
+      final s = d.firstOpen;
+      if (s != null) return s;
+    }
+    return null;
+  }
+
+  DeliveryDay? dayOf(String? day) {
+    for (final d in days) {
+      if (d.day == day) return d;
+    }
+    return null;
+  }
+
+  @override
+  List<Object?> get props => [days, visit];
+}
+
+/// What the customer picked on Checkout.
+sealed class DeliveryChoice {
+  const DeliveryChoice();
+}
+
+class WindowChoice extends DeliveryChoice {
+  const WindowChoice({required this.day, required this.slot});
+
+  final String day, slot;
+}
+
+class VisitChoice extends DeliveryChoice {
+  const VisitChoice({required this.bookingId});
+
+  final String bookingId;
+}
+
+/// `online`, `card_on_delivery` or `cash`.
+abstract final class ShopPay {
+  static const online = 'online';
+  static const cardOnDelivery = 'card_on_delivery';
+  static const cash = 'cash';
+  static const all = [online, cardOnDelivery, cash];
+}
+
+/// The card typed in the payment sheet. Goes to the provider, never kept.
+class ShopCard {
+  const ShopCard({required this.number});
+
+  final String number;
+}
+
+class PlaceOrderRequest {
+  const PlaceOrderRequest({
+    required this.idempotencyKey,
+    required this.delivery,
+    required this.payMethod,
+    required this.expectTotal,
+    this.address,
+    this.card,
+  });
+
+  final String idempotencyKey;
+  final DeliveryChoice delivery;
+
+  /// Null for a delivery with a visit.
+  final ShopAddress? address;
+  final String payMethod;
+  final ShopCard? card;
+  final num expectTotal;
+}
+
+class OrderItem extends Equatable {
+  const OrderItem({
+    required this.id,
+    required this.art,
+    required this.name,
+    required this.size,
+    required this.price,
+    required this.qty,
+    required this.total,
+  });
+
+  final String id, art;
+  final Bilingual name, size;
+  final num price;
+  final int qty;
+  final num total;
+
+  @override
+  List<Object?> get props => [id, price, qty];
+}
+
+class OrderDelivery extends Equatable {
+  const OrderDelivery({
+    required this.isVisit,
+    this.day,
+    this.slot,
+    this.bookingId,
+    this.bookingRef,
+    required this.from,
+    required this.to,
+    required this.fee,
+    this.movedFrom,
+  });
+
+  final bool isVisit;
+  final String? day, slot, bookingId, bookingRef;
+  final DateTime from, to;
+  final num fee;
+
+  /// The visit's ref, when a cancelled visit moved this delivery.
+  final String? movedFrom;
+
+  OrderDelivery copyWith({DateTime? from, DateTime? to}) => OrderDelivery(
+    isVisit: isVisit,
+    day: day,
+    slot: slot,
+    bookingId: bookingId,
+    bookingRef: bookingRef,
+    from: from ?? this.from,
+    to: to ?? this.to,
+    fee: fee,
+    movedFrom: movedFrom,
+  );
+
+  @override
+  List<Object?> get props => [isVisit, day, slot, bookingId, from, to, fee];
+}
+
+class OrderPayment extends Equatable {
+  const OrderPayment({
+    required this.method,
+    required this.status,
+    required this.amount,
+    this.txn,
+    this.cardBrand,
+    this.cardLast4,
+    this.paidAt,
+    this.refundedAt,
+    this.receiptNo,
+  });
+
+  /// [ShopPay].
+  final String method;
+
+  /// `paid`, `refunded`, `due`, `collected` or `void`.
+  final String status;
+  final num amount;
+  final String? txn, cardBrand, cardLast4;
+  final DateTime? paidAt, refundedAt;
+  final String? receiptNo;
+
+  bool get hasCard => cardBrand != null;
+
+  OrderPayment copyWith({
+    String? status,
+    DateTime? paidAt,
+    DateTime? refundedAt,
+    String? receiptNo,
+  }) => OrderPayment(
+    method: method,
+    status: status ?? this.status,
+    amount: amount,
+    txn: txn,
+    cardBrand: cardBrand,
+    cardLast4: cardLast4,
+    paidAt: paidAt ?? this.paidAt,
+    refundedAt: refundedAt ?? this.refundedAt,
+    receiptNo: receiptNo ?? this.receiptNo,
+  );
+
+  @override
+  List<Object?> get props => [method, status, amount, receiptNo];
+}
+
+class OrderStep extends Equatable {
+  const OrderStep({required this.status, required this.at, required this.by});
+
+  final String status;
+  final DateTime at;
+  final String by;
+
+  @override
+  List<Object?> get props => [status, at, by];
+}
+
+/// `confirmed` → `packed` → `out_for_delivery` → `delivered`, or `cancelled`.
+abstract final class ShopStatus {
+  static const confirmed = 'confirmed';
+  static const packed = 'packed';
+  static const out = 'out_for_delivery';
+  static const delivered = 'delivered';
+  static const cancelled = 'cancelled';
+  static const steps = [confirmed, packed, out, delivered];
+}
+
+class ShopOrder extends Equatable {
+  const ShopOrder({
+    required this.id,
+    required this.ref,
+    required this.items,
+    required this.subtotal,
+    required this.fee,
+    required this.total,
+    required this.delivery,
+    required this.address,
+    required this.payment,
+    required this.status,
+    required this.history,
+    required this.placedAt,
+    this.deliveredAt,
+    this.cancelledAt,
+  });
+
+  final String id, ref;
+  final List<OrderItem> items;
+  final num subtotal, fee, total;
+  final OrderDelivery delivery;
+  final ShopAddress address;
+  final OrderPayment payment;
+  final String status;
+  final List<OrderStep> history;
+  final DateTime placedAt;
+  final DateTime? deliveredAt, cancelledAt;
+
+  bool get isVisit => delivery.isVisit;
+  bool get isLive =>
+      status != ShopStatus.delivered && status != ShopStatus.cancelled;
+
+  /// `shop.canCancel`.
+  bool get canCancel => status == ShopStatus.confirmed;
+
+  int get itemCount => items.fold(0, (s, x) => s + x.qty);
+
+  DateTime? timeOf(String s) {
+    for (final h in history) {
+      if (h.status == s) return h.at;
+    }
+    return null;
+  }
+
+  ShopOrder copyWith({
+    OrderDelivery? delivery,
+    OrderPayment? payment,
+    String? status,
+    List<OrderStep>? history,
+    DateTime? deliveredAt,
+    DateTime? cancelledAt,
+  }) => ShopOrder(
+    id: id,
+    ref: ref,
+    items: items,
+    subtotal: subtotal,
+    fee: fee,
+    total: total,
+    delivery: delivery ?? this.delivery,
+    address: address,
+    payment: payment ?? this.payment,
+    status: status ?? this.status,
+    history: history ?? this.history,
+    placedAt: placedAt,
+    deliveredAt: deliveredAt ?? this.deliveredAt,
+    cancelledAt: cancelledAt ?? this.cancelledAt,
+  );
+
+  @override
+  List<Object?> get props => [id, status, delivery, payment];
+}
+
+class BuyAgainResult extends Equatable {
+  const BuyAgainResult({required this.added, required this.skipped});
+
+  final int added;
+  final List<String> skipped;
+
+  @override
+  List<Object?> get props => [added, skipped];
+}
+
+/// An order reached a new step, for the push banner and the bell:
+/// `kind` is `shop_placed`, `shop_packed`, `shop_out`, `shop_delivered`,
+/// `shop_cancelled` or `shop_moved`.
+class ShopOrderEvent extends Equatable {
+  const ShopOrderEvent({required this.kind, required this.order});
+
+  final String kind;
+  final ShopOrder order;
+
+  @override
+  List<Object?> get props => [kind, order.id, order.status];
+}

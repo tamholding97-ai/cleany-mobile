@@ -1,0 +1,100 @@
+import '../../../../core/utils/i18n.dart';
+
+/// One of the booking form's service types (`bookingKit.js`).
+class KitType {
+  const KitType({
+    required this.k,
+    required this.name,
+    this.partnerOnly = false,
+    this.estRate,
+  });
+
+  final String k;
+  final Bilingual name;
+  final bool partnerOnly;
+
+  /// Per worker-hour, when the type has a price estimate; otherwise quoted.
+  final int? estRate;
+}
+
+/// One of the booking form's categories.
+class KitCategory {
+  const KitCategory({
+    required this.k,
+    required this.family,
+    required this.name,
+    required this.desc,
+    required this.types,
+  });
+
+  final String k, family;
+  final Bilingual name, desc;
+  final List<KitType> types;
+}
+
+/// `BK.typeOf`: a type and the category it sits in.
+class KitTypeRef {
+  const KitTypeRef(this.type, this.cat);
+
+  final KitType type;
+  final KitCategory cat;
+}
+
+/// A time of day (`options.window`).
+class KitWindow {
+  const KitWindow({
+    required this.k,
+    required this.name,
+    required this.from,
+    required this.to,
+  });
+
+  final String k;
+  final Bilingual name;
+  final String from, to;
+}
+
+/// `hours`: service hours by weekday (`sun`...), lead time, how far ahead.
+class KitHours {
+  const KitHours({
+    required this.days,
+    required this.leadMinutes,
+    required this.daysAhead,
+  });
+
+  final Map<String, List<String>> days;
+  final int leadMinutes, daysAhead;
+}
+
+/// `CAT_LOOK`: a category's picture, icon and tint.
+class CatLook {
+  const CatLook({this.img, this.pos, required this.icon, required this.tint});
+
+  final String? img, pos;
+  final String icon;
+  final int tint;
+}
+
+/// `next_available`: one open time of day.
+class FreeWindow {
+  const FreeWindow({
+    required this.day,
+    required this.window,
+    required this.promo,
+    required this.category,
+    required this.type,
+  });
+
+  /// `YYYY-MM-DD`, Qatar.
+  final String day;
+  final String window;
+  final bool promo;
+  final String category, type;
+}
+
+/// `catalog.nextWindowAll()` entry: the earliest time of day for a service.
+class EarliestWindow {
+  const EarliestWindow({required this.day, required this.window});
+
+  final String day, window;
+}

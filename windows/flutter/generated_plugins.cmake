@@ -3,16 +3,12 @@
 #
 
 list(APPEND FLUTTER_PLUGIN_LIST
-  animated_rating_stars
-  app_links
-  cloud_firestore
   connectivity_plus
   file_selector_windows
   firebase_core
-  local_auth_windows
+  flutter_secure_storage_windows
+  geolocator_windows
   permission_handler_windows
-  rive_native
-  share_plus
   url_launcher_windows
 )
 

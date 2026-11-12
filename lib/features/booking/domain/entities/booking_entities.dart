@@ -1,0 +1,676 @@
+import '../../../../core/utils/i18n.dart';
+import '../kit/booking_kit.dart';
+
+/// All times here are epoch milliseconds, as the rules work on them.
+DateTime msToDate(int ms) =>
+    DateTime.fromMillisecondsSinceEpoch(ms, isUtc: true);
+
+/// `L(x)` for a server-side field that isn't typed `Bilingual` in the kit.
+class TeamMember {
+  const TeamMember({
+    required this.id,
+    required this.providerId,
+    required this.name,
+    required this.short,
+    required this.shift,
+    this.fri,
+    required this.tone,
+    this.skills,
+  });
+
+  final String id, providerId;
+  final Bilingual name, short;
+  final List<String> shift;
+  final List<String>? fri;
+  final int tone;
+
+  /// Technicians' skills; null means the company's hourly services.
+  final List<String>? skills;
+}
+
+class BookingLine {
+  const BookingLine({
+    required this.serviceId,
+    required this.hours,
+    this.kitType,
+  });
+
+  final String serviceId;
+  final String? kitType;
+  final double hours;
+}
+
+class PriceLine {
+  const PriceLine({
+    this.serviceId,
+    this.kitType,
+    this.hours,
+    this.rate,
+    this.billable,
+    required this.subtotal,
+  });
+
+  final String? serviceId, kitType;
+  final double? hours;
+  final num? rate;
+  final double? billable;
+  final double subtotal;
+}
+
+class PriceDiscount {
+  const PriceDiscount({
+    required this.kind,
+    required this.pct,
+    required this.amount,
+    this.providerId,
+  });
+
+  /// `first`, `morning` or `provider`.
+  final String kind;
+  final int pct;
+  final double amount;
+  final String? providerId;
+}
+
+class BookingPrice {
+  const BookingPrice({
+    required this.providerId,
+    required this.kind,
+    required this.lines,
+    this.rate,
+    required this.hours,
+    required this.cleaners,
+    this.billable,
+    required this.subtotal,
+    this.suppliesRate = 0,
+    this.supplies = 0,
+    this.discount,
+    this.tax = 0,
+    required this.total,
+  });
+
+  final String providerId;
+
+  /// `estimate`, `quote`, or `hourly` for a visit booked before the form.
+  final String kind;
+  final List<PriceLine> lines;
+  final num? rate;
+  final double hours;
+  final int cleaners;
+  final double? billable;
+  final double subtotal;
+  final num suppliesRate;
+  final double supplies;
+  final PriceDiscount? discount;
+  final double tax, total;
+
+  BookingPrice copyWith({PriceDiscount? discount, double? total}) =>
+      BookingPrice(
+        providerId: providerId,
+        kind: kind,
+        lines: lines,
+        rate: rate,
+        hours: hours,
+        cleaners: cleaners,
+        billable: billable,
+        subtotal: subtotal,
+        suppliesRate: suppliesRate,
+        supplies: supplies,
+        discount: discount,
+        tax: tax,
+        total: total ?? this.total,
+      );
+}
+
+class QuoteLine {
+  const QuoteLine({required this.k, required this.amount});
+
+  final String k;
+  final double amount;
+}
+
+class Quotation {
+  Quotation({
+    required this.id,
+    required this.lines,
+    required this.amount,
+    required this.status,
+    required this.sentAt,
+    required this.validUntil,
+    required this.note,
+  });
+
+  final String id;
+  final List<QuoteLine> lines;
+  final double amount;
+
+  /// `sent`, `accepted` or `declined`.
+  String status;
+  final int sentAt, validUntil;
+
+  /// `inspection` or `review`.
+  final String note;
+  int? decidedAt;
+  String? reason;
+}
+
+class CancelRequest {
+  CancelRequest({
+    required this.id,
+    required this.reason,
+    required this.note,
+    required this.at,
+    required this.fee,
+    required this.refund,
+    required this.free,
+  });
+
+  final String id, reason, note;
+  final int at;
+  final double fee, refund;
+  final bool free;
+
+  /// `pending`, `accepted` or `declined`.
+  String status = 'pending';
+  int? decidedAt;
+  String? answer;
+}
+
+class BookingCancel {
+  const BookingCancel({
+    required this.reason,
+    required this.at,
+    required this.fee,
+  });
+
+  final String reason;
+  final int at;
+  final double fee;
+}
+
+class BookingWhen {
+  const BookingWhen({
+    required this.date,
+    required this.window,
+    this.alt,
+    this.immediate = false,
+  });
+
+  final String date, window;
+  final String? alt;
+  final bool immediate;
+}
+
+/// Which date and time of day Cleany confirmed.
+class ConfirmedWhen {
+  const ConfirmedWhen({
+    required this.date,
+    required this.window,
+    this.alt = false,
+  });
+
+  final String date, window;
+  final bool alt;
+}
+
+class HistoryEntry {
+  const HistoryEntry(this.status, this.at, {this.note});
+
+  final String status;
+  final int at;
+  final String? note;
+}
+
+class ChecklistItem {
+  ChecklistItem({
+    required this.id,
+    required this.label,
+    this.state = 'todo',
+    this.reason,
+  });
+
+  final String id;
+  final Bilingual label;
+
+  /// `todo`, `done` or `skipped`.
+  String state;
+  String? reason;
+}
+
+class BookingNotes {
+  const BookingNotes({this.access = '', this.parking = '', this.special = ''});
+
+  final String access, parking, special;
+
+  bool get any =>
+      access.isNotEmpty || parking.isNotEmpty || special.isNotEmpty;
+}
+
+/// A photo or video added to a request.
+class BookingAttachment {
+  const BookingAttachment({
+    required this.kind,
+    required this.name,
+    this.path,
+    this.size = 0,
+  });
+
+  /// `image` or `video`.
+  final String kind;
+  final String name;
+
+  /// On this device, until they're uploaded.
+  final String? path;
+  final int size;
+}
+
+class BookingCustomer {
+  const BookingCustomer({
+    required this.name,
+    this.type = 'individual',
+    this.company = '',
+    this.email = '',
+    this.taxNumber = '',
+  });
+
+  final String name, type, company, email, taxNumber;
+}
+
+/// One of the customer's saved addresses (`addresses`).
+class SavedAddress {
+  const SavedAddress({
+    this.id,
+    this.userId,
+    this.kind = 'home',
+    this.label = '',
+    this.propertyType = 'apartment',
+    this.area = '',
+    this.zone = '',
+    this.street = '',
+    this.building = '',
+    this.buildingName = '',
+    this.unit = '',
+    this.floor = '',
+    this.pin,
+    this.map = '',
+    this.isDefault = false,
+  });
+
+  final String? id, userId;
+  final String kind, label, propertyType, area, zone, street, building;
+  final String buildingName, unit, floor;
+
+  /// Where on the illustrated map, 0..1 each way.
+  final ({double x, double y})? pin;
+
+  /// A Maps link or coordinates, on a booking's copy only.
+  final String map;
+  final bool isDefault;
+
+  SavedAddress copyWith({
+    String? id,
+    String? userId,
+    String? kind,
+    String? label,
+    String? propertyType,
+    String? area,
+    String? zone,
+    String? street,
+    String? building,
+    String? buildingName,
+    String? unit,
+    String? floor,
+    ({double x, double y})? pin,
+    bool clearPin = false,
+    String? map,
+    bool? isDefault,
+  }) => SavedAddress(
+    id: id ?? this.id,
+    userId: userId ?? this.userId,
+    kind: kind ?? this.kind,
+    label: label ?? this.label,
+    propertyType: propertyType ?? this.propertyType,
+    area: area ?? this.area,
+    zone: zone ?? this.zone,
+    street: street ?? this.street,
+    building: building ?? this.building,
+    buildingName: buildingName ?? this.buildingName,
+    unit: unit ?? this.unit,
+    floor: floor ?? this.floor,
+    pin: clearPin ? null : pin ?? this.pin,
+    map: map ?? this.map,
+    isDefault: isDefault ?? this.isDefault,
+  );
+}
+
+class Refund {
+  Refund({
+    required this.amount,
+    required this.at,
+    required this.ref,
+    this.status = 'pending',
+  });
+
+  final double amount;
+  final int at;
+  final String ref;
+
+  /// `pending` or `done`.
+  String status;
+  int? doneAt;
+}
+
+class PaymentCard {
+  const PaymentCard({required this.brand, this.last4});
+
+  final String brand;
+
+  /// Null for a card machine (`terminal`).
+  final String? last4;
+}
+
+class Payment {
+  Payment({
+    required this.id,
+    required this.bookingId,
+    required this.userId,
+    required this.method,
+    required this.amount,
+    required this.status,
+    this.card,
+    this.txn,
+    this.receiptNo,
+    this.paidAt,
+    required this.createdAt,
+  });
+
+  final String id, bookingId, userId;
+
+  /// `online`, `cash`, `card_on_site` or `pay_link`.
+  final String method;
+  double amount;
+  String status;
+  PaymentCard? card;
+  String? txn, receiptNo, paidVia, collectedBy;
+  int? paidAt, collectedAt;
+  double fee = 0;
+  final refunds = <Refund>[];
+  final int createdAt;
+}
+
+class BookingReview {
+  const BookingReview({
+    required this.id,
+    required this.bookingId,
+    required this.rating,
+    required this.comment,
+    required this.status,
+    required this.at,
+    this.tags = const [],
+  });
+
+  final String id, bookingId, comment, status;
+  final int rating, at;
+  final List<String> tags;
+}
+
+/// The first, indicative quotation of a request priced by quotation
+/// (`quotes.initial`): a range, before the free site visit.
+class InitialQuote {
+  const InitialQuote({
+    required this.amount,
+    this.min,
+    this.max,
+    required this.status,
+  });
+
+  final double amount;
+  final double? min, max;
+
+  /// As the API sends it (`sent`, `approved`, `declined`).
+  final String status;
+}
+
+/// The free site visit before the final quotation (`siteVisit`).
+class SiteVisit {
+  const SiteVisit({
+    this.start,
+    this.end,
+    required this.status,
+    this.technician = '',
+    this.issue = '',
+  });
+
+  final DateTime? start, end;
+  final String status, technician, issue;
+}
+
+/// One of the customer's bookings.
+class Booking {
+  Booking({
+    required this.id,
+    required this.ref,
+    required this.providerId,
+    required this.userId,
+    required this.serviceId,
+    required this.lines,
+    required this.hours,
+    required this.cleaners,
+    required this.start,
+    required this.end,
+    required this.address,
+    required this.notes,
+    required this.contactPhone,
+    required this.supplies,
+    required this.price,
+    required this.payMethod,
+    required this.status,
+    required this.history,
+    required this.staff,
+    required this.checklist,
+    required this.createdAt,
+    this.external = false,
+    this.source,
+    this.form,
+    this.family,
+    this.category,
+    this.types = const [],
+    this.timeSet,
+    this.when,
+    this.addressId,
+    this.customer,
+    this.equipment,
+    this.attachments = const [],
+    this.pricing,
+    this.quote,
+    this.paymentId,
+    this.idem,
+    this.companyName,
+  });
+
+  final String id, ref, providerId;
+
+  /// The company's name as the API sends it, for a company the catalogue
+  /// doesn't list (any more).
+  final String? companyName;
+  final String? userId;
+  final String serviceId;
+  final List<BookingLine> lines;
+  final double hours;
+  final int cleaners;
+  int start, end;
+  final SavedAddress address;
+  final BookingNotes notes;
+  final String contactPhone;
+  final bool supplies;
+  BookingPrice? price;
+  final String payMethod;
+  String status;
+  final List<HistoryEntry> history;
+  List<String> staff;
+  final List<ChecklistItem> checklist;
+  final int createdAt;
+  final bool external;
+
+  /// `form` for a booking-form request.
+  final String? source;
+  final BookingPayload? form;
+  final String? family, category;
+  final List<String> types;
+
+  /// False until the arrival time is confirmed; null on older visits.
+  bool? timeSet;
+  BookingWhen? when;
+  ConfirmedWhen? confirmedWhen;
+  final String? addressId;
+  final BookingCustomer? customer;
+  final String? equipment;
+  final List<BookingAttachment> attachments;
+
+  /// `estimate` or `quote`.
+  final String? pricing;
+  Quotation? quote;
+  String? paymentId;
+  final String? idem;
+
+  int? arrivedAt, startedAt, completedAt, onWayAt;
+  int rescheduled = 0;
+  CancelRequest? cancelRequest;
+  BookingCancel? cancel;
+  String? reviewId;
+
+  /// From the API: the initial quotation and the site visit, and which of
+  /// the customer's decisions are open now (`can`).
+  InitialQuote? initialQuote;
+  SiteVisit? siteVisit;
+  bool canApproveVisit = false;
+  bool canDeclineVisit = false;
+
+  bool get isForm => source == 'form';
+
+  /// `isTentative`.
+  bool get tentative => timeSet == false && when != null;
+
+  DateTime get startAt => msToDate(start);
+  DateTime get endAt => msToDate(end);
+}
+
+class CancelQuote {
+  const CancelQuote({
+    required this.allowed,
+    this.reason,
+    this.free = false,
+    this.fee = 0,
+    this.refund = 0,
+    this.deadline,
+  });
+
+  final bool allowed;
+  final String? reason;
+  final bool free;
+  final double fee, refund;
+  final int? deadline;
+}
+
+class RescheduleRule {
+  const RescheduleRule({
+    required this.allowed,
+    this.reason,
+    this.deadline,
+    this.tentative = false,
+  });
+
+  final bool allowed;
+  final String? reason;
+  final int? deadline;
+  final bool tentative;
+}
+
+/// One bookable start, for `slotsFor`.
+class VisitSlot {
+  const VisitSlot({
+    required this.start,
+    required this.end,
+    this.reason,
+    this.promo,
+  });
+
+  final int start, end;
+  final String? reason, promo;
+
+  bool get ok => reason == null;
+}
+
+/// Morning, afternoon or evening on a day.
+class WindowInfo {
+  const WindowInfo({
+    required this.k,
+    this.span,
+    required this.ok,
+    this.reason,
+    this.start,
+    this.promo = false,
+  });
+
+  final String k;
+  final List<int>? span;
+  final bool ok;
+  final String? reason;
+  final int? start;
+  final bool promo;
+}
+
+class DayInfo {
+  const DayInfo({required this.day, required this.any, required this.promo});
+
+  final String day;
+  final bool any, promo;
+}
+
+class EarliestWindowInfo {
+  const EarliestWindowInfo({
+    required this.day,
+    required this.window,
+    this.start,
+  });
+
+  final String day, window;
+  final int? start;
+}
+
+/// `form.price`.
+class FormPrice {
+  const FormPrice({required this.pricing, this.reason, this.price});
+
+  final String pricing;
+  final String? reason;
+  final BookingPrice? price;
+}
+
+class FormCheckout {
+  const FormCheckout({required this.id, required this.price});
+
+  final String id;
+  final BookingPrice price;
+}
+
+class CardDetails {
+  const CardDetails({required this.number});
+
+  final String number;
+}
+
+class SubmitOptions {
+  const SubmitOptions({
+    this.providerId = 'cleany',
+    this.addressId,
+    this.attachments = const [],
+    this.checkoutId,
+    this.payLater,
+    this.idem,
+  });
+
+  final String providerId;
+  final String? addressId, checkoutId, payLater, idem;
+  final List<BookingAttachment> attachments;
+}

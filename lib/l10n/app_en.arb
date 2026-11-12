@@ -1,0 +1,2897 @@
+{
+  "@@locale": "en",
+  "appTitle": "Cleany",
+  "notFoundGoHome": "Back to Home",
+  "cancel": "Cancel",
+  "errorForbidden": "You don't have access to this.",
+  "errorHint": "Please try again in a moment.",
+  "errorNotFound": "We couldn't find what you were looking for.",
+  "errorServer": "Our server is having trouble. Please try again shortly.",
+  "errorTooManyRequests": "Too many attempts. Please wait a moment and try again.",
+  "errorUnauthorized": "Your session has ended. Please log in again.",
+  "hidePassword": "Hide password",
+  "loadMoreFailed": "Couldn't load more",
+  "loading": "Loading…",
+  "noInternet": "No internet connection",
+  "noInternetHint": "Check your connection and try again.",
+  "notFoundBody": "The link may be old or mistyped.",
+  "notFoundTitle": "Page not found",
+  "ok": "OK",
+  "requestTimedOut": "The request timed out. Please try again.",
+  "retry": "Retry",
+  "showPassword": "Show password",
+  "somethingWentWrong": "Something went wrong",
+  "toastErrorTitle": "Error",
+  "toastInfoTitle": "Good to know",
+  "toastSuccessTitle": "Done",
+  "toastWarningTitle": "Heads up",
+  "back": "Back",
+  "close": "Close",
+  "now": "now",
+  "today": "Today",
+  "tomorrow": "Tomorrow",
+  "yesterday": "Yesterday",
+  "earlier": "Earlier",
+  "justNow": "Just now",
+  "minAgo": "{n} min ago",
+  "@minAgo": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "hAgo": "{n} h ago",
+  "@hAgo": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "todayShort": "Today",
+  "optional": "Optional",
+  "continueLabel": "Continue",
+  "details": "Details",
+  "seeAll": "See all",
+  "change": "Change",
+  "copy": "Copy",
+  "copied": "Copied",
+  "remove": "Remove",
+  "saved": "Saved",
+  "and": "and",
+  "andJoin": " and ",
+  "or": "or",
+  "comma": ",",
+  "listSep": ", ",
+  "andLast": " and ",
+  "yourTeam": "your team",
+  "you": "you",
+  "total": "Total",
+  "date": "Date",
+  "status": "Status",
+  "language": "Language",
+  "tagline": "Cleaner spaces. Better living.",
+  "terms": "Terms of Service",
+  "privacy": "Privacy Policy",
+  "notFound": "We couldn't find this.",
+  "hoursUnit": "hours",
+  "jobs": "jobs",
+  "starsLabel": "{n} out of 5 stars",
+  "@starsLabel": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "rateLabel": "Your rating",
+  "otpDigit": "Digit {n}",
+  "@otpDigit": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "decrease": "Decrease",
+  "increase": "Increase",
+  "stepOf": "Step {n} of {total}",
+  "@stepOf": {
+    "placeholders": {
+      "n": {},
+      "total": {}
+    }
+  },
+  "stepN": "{n}/{total}",
+  "@stepN": {
+    "placeholders": {
+      "n": {},
+      "total": {}
+    }
+  },
+  "mainNav": "Main",
+  "tabHome": "Home",
+  "tabBookings": "Bookings",
+  "tabUpdates": "Updates",
+  "tabProfile": "Profile",
+  "signIn": "Sign in",
+  "signOut": "Sign out",
+  "createAccount": "Create account",
+  "signedInToast": "Signed in",
+  "bookCleaning": "Book a cleaning",
+  "book": "Book",
+  "bookNow": "Book now",
+  "bookAgain": "Book again",
+  "rebook": "Rebook",
+  "helpCenter": "Help centre",
+  "markAllRead": "Mark all read",
+  "unread": "Unread",
+  "demoResetDone": "Demo data reset",
+  "resetDemo": "Reset demo",
+  "goodMorning": "Good morning",
+  "goodAfternoon": "Good afternoon",
+  "goodEvening": "Good evening",
+  "rateHr": "{v}/hr",
+  "@rateHr": {
+    "placeholders": {
+      "v": {}
+    }
+  },
+  "minHours": "Min. {n} hrs",
+  "@minHours": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "copyRef": "Copy booking reference",
+  "checklist": "Checklist",
+  "paidOnline": "Paid online",
+  "accessEntry": "Access and entry",
+  "specialRequests": "Special requests",
+  "reportProblem": "Report a problem",
+  "reportIssue": "Report an issue",
+  "friday": "Friday",
+  "plateLine": "Zone {z} · Street {s} · Bldg {b}",
+  "@plateLine": {
+    "placeholders": {
+      "z": {},
+      "s": {},
+      "b": {}
+    }
+  },
+  "unitShort": "Unit {u}",
+  "@unitShort": {
+    "placeholders": {
+      "u": {}
+    }
+  },
+  "floorShort": "Floor {f}",
+  "@floorShort": {
+    "placeholders": {
+      "f": {}
+    }
+  },
+  "addrHome": "Home",
+  "addrWork": "Work",
+  "addrOther": "Other",
+  "addAddress": "Add a new address",
+  "address": "Address",
+  "stPending": "Pending confirmation",
+  "stConfirmed": "Confirmed",
+  "stAssigned": "Assigned",
+  "stInProgress": "In progress",
+  "stCompleted": "Completed",
+  "stCancelled": "Cancelled",
+  "stUnable": "Unable to fulfil",
+  "stPendingDone": "Booking received",
+  "stConfirmedDone": "Confirmed by {company}",
+  "@stConfirmedDone": {
+    "placeholders": {
+      "company": {}
+    }
+  },
+  "stConfirmedNext": "Confirmation",
+  "stAssignedDone": "Team assigned",
+  "stAssignedNext": "Team assignment",
+  "stInProgressDone": "Cleaning started",
+  "stInProgressNext": "Cleaning",
+  "stCompletedDone": "Completed",
+  "stCompletedNext": "Completion",
+  "stDescPending": "Request sent to {company}",
+  "@stDescPending": {
+    "placeholders": {
+      "company": {}
+    }
+  },
+  "stDescConfirmed": "{company} checks the slot and confirms",
+  "@stDescConfirmed": {
+    "placeholders": {
+      "company": {}
+    }
+  },
+  "stDescAssigned": "A trained team is matched to your visit",
+  "stDescInProgress": "Your team checks in and starts",
+  "stDescCompleted": "Checklist submitted, receipt ready",
+  "stLongPending": "We've received your booking and will confirm it shortly.",
+  "stLongConfirmed": "Your booking is confirmed. We're assigning your team.",
+  "stLongInProgress": "Your cleaning is under way.",
+  "stLongCompleted": "All done. Thank you for choosing Cleany.",
+  "stLongCancelled": "This booking was cancelled.",
+  "stLongUnable": "We couldn't find a team for this time. Any payment is refunded in full.",
+  "payPaid": "Paid",
+  "payDue": "Due",
+  "payCollected": "Collected",
+  "payOutstanding": "Outstanding",
+  "payRefundPending": "Refund in progress",
+  "payRefunded": "Refunded",
+  "payPartiallyRefunded": "Partly refunded",
+  "payVoid": "No charge",
+  "errGeneric": "Something went wrong. Please try again.",
+  "errName": "Enter your full name.",
+  "errPhone": "Enter an 8-digit Qatar mobile number.",
+  "errPhoneTaken": "This number already has an account. Sign in instead.",
+  "errEmail": "Enter a valid email address.",
+  "errEmailTaken": "This email is already in use.",
+  "errPassword": "Use at least 8 characters.",
+  "errPasswordEmpty": "Enter your password.",
+  "errBadCredentials": "That number and password don't match. Check them and try again.",
+  "errBadCode": "That code doesn't match. Check the SMS and try again.",
+  "errTooMany": "Too many attempts. Try again in {s} seconds.",
+  "@errTooMany": {
+    "placeholders": {
+      "s": {}
+    }
+  },
+  "errNoAccount": "There's no account with this number yet. Create one in a minute.",
+  "errValidation": "Check the highlighted fields.",
+  "errSignedOut": "Your session ended. Sign in again.",
+  "errArea": "Choose your area.",
+  "errOutside": "Cleany doesn't serve this area yet.",
+  "errZone": "Zone is 1–98.",
+  "errStreet": "Enter the street number.",
+  "errBuilding": "Enter the building number.",
+  "errUnit": "Enter the unit or flat number.",
+  "errType": "Choose one.",
+  "errShort": "Add a few more words so we can help.",
+  "errFixFields": "Please fix the highlighted fields.",
+  "errPickAddress": "Choose an address for this visit.",
+  "errCannotCancel": "This booking can't be cancelled in the app any more. Contact support.",
+  "errBadPassword": "Your current password is not correct.",
+  "errStaffLogin": "Employee ID or password is not correct.",
+  "errNotVerified": "Verify your number to continue.",
+  "ob1E": "Choose",
+  "ob1T": "Your home deserves a reset.",
+  "ob1B": "Book professional cleaning in a minute, without endless calls and messages.",
+  "ob2E": "Schedule",
+  "ob2T": "Pick a day, a time and the hours.",
+  "ob2B": "Book one or several services in one visit, and see the full price before you confirm.",
+  "ob3E": "Relax",
+  "ob3T": "Pay your way. Track every visit.",
+  "ob3B": "Pay online now, pay later, or cash on delivery, with updates from booking to done.",
+  "continueGuest": "Continue as guest",
+  "signInAs": "Sign in as",
+  "asCustomer": "Customer",
+  "asTeam": "Team",
+  "teamSignInBtn": "Sign in to the team app",
+  "teamSignedIn": "Signed in to the team app",
+  "agreePre": "By continuing you agree to the",
+  "welcomeBack": "Welcome back",
+  "signInSub": "Sign in with your mobile number.",
+  "identifier": "Email or mobile number",
+  "signInSubIdentifier": "Sign in with your email or mobile number.",
+  "resetSubIdentifier": "Enter your email or mobile number and we'll send you a code.",
+  "resetSub2Email": "If {email} has an account, a code is on its way.",
+  "@resetSub2Email": {
+    "placeholders": {
+      "email": {}
+    }
+  },
+  "verifyEmailT": "Verify your email",
+  "errIdentifier": "Enter your email or an 8-digit Qatar mobile number.",
+  "errBadCredentialsIdentifier": "Those sign-in details don't match. Check them and try again.",
+  "errBadCodeEmail": "That code doesn't match. Check your email and try again.",
+  "errNoAccountEmail": "There's no account with this email yet. Create one in a minute.",
+  "newHere": "New to Cleany?",
+  "mobile": "Mobile number",
+  "mobileHint": "We'll text you a code to verify it.",
+  "password": "Password",
+  "passwordHint": "At least 8 characters.",
+  "forgotPassword": "Forgot password?",
+  "signInCode": "Sign in with a one-time code",
+  "demoAccount": "Demo account",
+  "fillIn": "Fill in",
+  "createAccountT": "Create your account",
+  "createAccountSub": "It takes a minute. You can book straight after.",
+  "haveAccount": "Already have an account?",
+  "fullName": "Full name",
+  "fullNamePh": "As you would like us to address you",
+  "email": "Email",
+  "welcomeToast": "Welcome to Cleany",
+  "verifyT": "Verify your number",
+  "verifySub": "Enter the 4-digit code we sent to {phone}.",
+  "@verifySub": {
+    "placeholders": {
+      "phone": {}
+    }
+  },
+  "verify": "Verify",
+  "resendIn": "Resend code in {s}",
+  "@resendIn": {
+    "placeholders": {
+      "s": {}
+    }
+  },
+  "resend": "Resend code",
+  "codeResent": "New code sent",
+  "demoCode": "Demo code:",
+  "passwordUpdated": "Password updated",
+  "resetT": "Reset your password",
+  "resetSub": "Enter your mobile number and we'll text you a code.",
+  "resetSub2": "If {phone} has an account, a code is on its way.",
+  "@resetSub2": {
+    "placeholders": {
+      "phone": {}
+    }
+  },
+  "sendCode": "Send code",
+  "code": "Code",
+  "newPassword": "New password",
+  "updatePassword": "Update password",
+  "gateE": "You are browsing as a guest",
+  "gateTBook": "Sign in to book",
+  "gateTRequest": "Sign in to send a request",
+  "gateTBookings": "Sign in to see your bookings",
+  "gateTNotifications": "Sign in for booking updates",
+  "gateTProfile": "Sign in to your account",
+  "gateTAddress": "Sign in to save addresses",
+  "gateTCancel": "Sign in to manage this booking",
+  "gateB": "Create an account or sign in. We bring you straight back to where you were, with your choices kept.",
+  "gate1": "Book in about a minute",
+  "gate2": "Follow every visit, from booking to done",
+  "gate3": "Pay in cash, by card or online",
+  "keepBrowsing": "Keep browsing as a guest",
+  "guestName": "Guest",
+  "guestProfileB": "Sign in to book, follow your visits and save addresses.",
+  "guestNotifsT": "Booking updates arrive here",
+  "guestNotifsB": "Sign in to get confirmations, your team and reminders for each visit.",
+  "leaveGuest": "Back to the welcome screen",
+  "legalPlaceholder": "Draft text for review. Cleany will publish the final legal wording before launch.",
+  "terms1T": "Bookings",
+  "terms1B": "A booking is a request until Cleany confirms it. You see the price, duration and policy before you confirm.",
+  "terms2T": "Prices and payment",
+  "terms2B": "Prices are hourly, in Qatari riyals. Pay now online by card, pay later by card to the team or a payment link, or pay cash on delivery.",
+  "terms3T": "Changes and cancellations",
+  "terms3B": "Reschedule until 24 hours before the start. Cleany's own services can't be cancelled. A partner company's booking is cancelled only when the company accepts your request; accepted within 24 hours of the start, a 50% fee applies.",
+  "terms4T": "Who does the work",
+  "terms4B": "Cleany employs, trains and supervises its own team. Partner companies are checked and contracted by Cleany and send their own trained staff.",
+  "privacy1T": "What we collect",
+  "privacy1B": "Your name, contact details, addresses, bookings and payment status. Card numbers stay with our payment provider.",
+  "privacy2T": "Who sees it",
+  "privacy2B": "Your assigned team sees only what they need for your visit: first name, address, access notes and contact number.",
+  "privacy3T": "How long we keep it",
+  "privacy3B": "We keep records for as long as the law requires, then delete them.",
+  "privacy4T": "Your choices",
+  "privacy4B": "Change notification settings any time, and request account deletion from your profile.",
+  "hero1": "Your home deserves",
+  "hero2": "a reset.",
+  "chk1": "Trained team",
+  "chk2": "Flexible timing",
+  "chk3": "Reliable quality",
+  "yourAddresses": "Your addresses",
+  "addressSelected": "Address updated",
+  "nextClean": "Your next visit",
+  "teamAssigned": "{names} assigned",
+  "@teamAssigned": {
+    "placeholders": {
+      "names": {}
+    }
+  },
+  "nextAvailable": "Next available",
+  "naTitle": "The next free times",
+  "noneAvailable": "Fully booked this week",
+  "noneAvailableShort": "Fully booked",
+  "guestPill": "Browsing as a guest",
+  "guestPillB": "Sign in to book",
+  "howWas": "How was your {svc}?",
+  "@howWas": {
+    "placeholders": {
+      "svc": {}
+    }
+  },
+  "fromPrice": "From {v}",
+  "@fromPrice": {
+    "placeholders": {
+      "v": {}
+    }
+  },
+  "recent": "Recent",
+  "history": "History",
+  "beyondCleaning": "Beyond cleaning",
+  "companyLine": "Cleany Facility Services W.L.L. · Part of TAM Holding Group",
+  "promoFirstE": "Welcome offer",
+  "promoFirstT": "{pct}% off your first booking",
+  "@promoFirstT": {
+    "placeholders": {
+      "pct": {}
+    }
+  },
+  "promoFirstB": "Applied automatically at checkout.",
+  "promoMorningE": "Morning saver",
+  "promoMorningT": "{pct}% off weekday mornings",
+  "@promoMorningT": {
+    "placeholders": {
+      "pct": {}
+    }
+  },
+  "promoMorningB": "Choose the morning, Sunday to Wednesday. The discount is applied for you.",
+  "bookMorning": "Book a morning",
+  "servicesT": "Services",
+  "servicesSub": "Cleaning by Cleany's own team, priced by the hour. You see the total before you confirm.",
+  "fAll": "All",
+  "fHome": "Home",
+  "fBusiness": "Business",
+  "maintenanceTeaser": "AC, plumbing, electrical, painting and more",
+  "perHourCleaner": "per hour, per cleaner",
+  "cleanersRange": "1–{n} cleaners",
+  "@cleanersRange": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "hoursDaily": "Available daily, 8 AM – 8 PM (Fridays from 1 PM)",
+  "aboutService": "About this service",
+  "whatsIncluded": "What's included",
+  "notIncluded": "Not included",
+  "goodToKnow": "Good to know",
+  "gtkSuppliesT": "Supplies are optional",
+  "gtkSuppliesB": "Use your own, or ask the team to bring products and equipment for {v} per cleaner-hour.",
+  "@gtkSuppliesB": {
+    "placeholders": {
+      "v": {}
+    }
+  },
+  "gtkTeamT": "Cleany's own team",
+  "gtkTeamB": "Done by trained Cleany staff, employed and supervised by Cleany. You see who is coming before your visit.",
+  "gtkCancelT": "Rescheduling",
+  "gtkCancelB": "Reschedule for free until {h} hours before the start. Cleany bookings can be rescheduled but not cancelled.",
+  "@gtkCancelB": {
+    "placeholders": {
+      "h": {}
+    }
+  },
+  "gtkMultiT": "Add other services to the same visit",
+  "gtkMultiB": "Book several Cleany services together: one team, one time and one total, up to {n} hours.",
+  "@gtkMultiB": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "fromLabel": "From",
+  "bookService": "Book this service",
+  "supportServices": "Support services",
+  "quoteSent": "Request sent. We will call you to arrange the inspection.",
+  "quoteSheetSubCo": "{company} · free inspection, then a quote",
+  "@quoteSheetSubCo": {
+    "placeholders": {
+      "company": {}
+    }
+  },
+  "quoteSheetTN": "Inspection for {n} services",
+  "@quoteSheetTN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "quoteOneVisit": "One visit inspects them all, then you get one clear quote.",
+  "whenSuits": "When suits you?",
+  "prefToday": "Today",
+  "prefTomorrow": "Tomorrow",
+  "prefWeek": "This week",
+  "prefFlexible": "I'm flexible",
+  "describeJob": "Describe the job",
+  "describeJobPh": "e.g. The bedroom AC is leaking water",
+  "requestInspection": "Request free inspection",
+  "businessService": "Business cleaning",
+  "homeService": "Home cleaning",
+  "bookTitle": "Book {svc}",
+  "@bookTitle": {
+    "placeholders": {
+      "svc": {}
+    }
+  },
+  "stepWhen": "When",
+  "stepWhere": "Where",
+  "stepReview": "Review & pay",
+  "pickServiceT": "What needs cleaning?",
+  "pickServiceSub": "Tick one or more. Several services are done in one visit.",
+  "pickOneService": "Choose at least one service",
+  "continueNServices": "Continue with {n} services",
+  "@continueNServices": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "oneVisitNote": "One team does every service you tick, in one visit of up to {n} hours, with one total.",
+  "@oneVisitNote": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "visitMaxNote": "A visit can be up to {n} hours. Book the rest as another visit.",
+  "@visitMaxNote": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "oneVisitShort": "one visit",
+  "addServices": "Add services",
+  "editServices": "Edit services",
+  "servicesUpdated": "{n, plural, =1{Now {n} service in this visit} other{Now {n} services in this visit}}",
+  "@servicesUpdated": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursEach": "Hours for each service",
+  "visitLength": "Visit length",
+  "visitMax": "Up to {n} hours in one visit",
+  "@visitMax": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "cleanersVisit": "Cleaners for the whole visit",
+  "noTimesBMulti": "Fewer hours or fewer cleaners can open up more times, or book a service as its own visit.",
+  "kvCalc": "{rate} × {h} h × {c}",
+  "@kvCalc": {
+    "placeholders": {
+      "rate": {},
+      "h": {},
+      "c": {}
+    }
+  },
+  "cleaningWord": "Cleaning",
+  "totalVisit": "Total for the visit",
+  "coErrTooLong": "A visit can be up to 10 hours. Reduce the hours or book another visit.",
+  "coErrNotOffered": "This company no longer offers one of these services.",
+  "rateHrCleaner": "{v} per hour, per cleaner",
+  "@rateHrCleaner": {
+    "placeholders": {
+      "v": {}
+    }
+  },
+  "sizeGuideT": "How many hours?",
+  "sizeGuideSub": "A guide for regular cleaning with one cleaner",
+  "twoCleanersRec": "Two cleaners recommended",
+  "sizeGuideNote": "Deep and move-in cleans usually take 1–2 hours longer.",
+  "full": "Full",
+  "legendPromo": "Days with {pct}% off morning starts",
+  "@legendPromo": {
+    "placeholders": {
+      "pct": {}
+    }
+  },
+  "duration": "How long?",
+  "notSure": "Not sure?",
+  "minFor": "Minimum {n} hours for this service",
+  "@minFor": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "cleaners": "Cleaners",
+  "billable": "{n} billable hours",
+  "@billable": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "recCleaners": "{n} recommended",
+  "@recCleaners": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "startTime": "Start time",
+  "fridayNote": "Fridays start at 1:00 PM, after midday prayer.",
+  "todMorning": "Morning",
+  "todAfternoon": "Afternoon",
+  "todEvening": "Evening",
+  "lastStart": "Latest start for {h}: {time}",
+  "@lastStart": {
+    "placeholders": {
+      "h": {},
+      "time": {}
+    }
+  },
+  "noTimes": "No times available · {day}",
+  "@noTimes": {
+    "placeholders": {
+      "day": {}
+    }
+  },
+  "noTimesB": "Fewer hours or fewer cleaners can open up more times. Or try another day.",
+  "endsAround": "Ends around {time}",
+  "@endsAround": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "estTotal": "Estimated total",
+  "estTotalDisc": "Estimated total · {pct}% off",
+  "@estTotalDisc": {
+    "placeholders": {
+      "pct": {}
+    }
+  },
+  "pickTime": "Pick a time",
+  "slotFull": "That time is fully booked",
+  "slotOwn": "You already have a booking at this time",
+  "slotPast": "Too soon to book",
+  "visitDetails": "Visit details",
+  "accessPh": "Gate code, concierge, which entrance…",
+  "parking": "Parking",
+  "specialPh": "Anything the team should know",
+  "contactVisit": "Contact number for this visit",
+  "contactVisitHint": "The team calls this number if they need you.",
+  "review": "Review",
+  "area": "Area",
+  "areaSub": "Areas Cleany serves today",
+  "areaOther": "My area is not listed",
+  "chooseArea": "Choose area",
+  "addressSaved": "Address saved",
+  "addressRemoved": "Address removed",
+  "saveAs": "Save as",
+  "labelPh": "Name this address",
+  "propertyType": "Property type",
+  "notifyArea": "We'll tell you when Cleany reaches your area",
+  "notifyMe": "Notify me",
+  "plateBuilding": "Building",
+  "plateStreet": "Street",
+  "plateZone": "Zone",
+  "plateHint": "Copy the numbers from the blue address plate on your building.",
+  "zone": "Zone",
+  "street": "Street",
+  "building": "Building",
+  "buildingName": "Building or tower name",
+  "buildingNamePh": "e.g. Porto Arabia, Tower 12",
+  "unit": "Unit / flat",
+  "floor": "Floor",
+  "removeAddress": "Remove this address",
+  "saveAddress": "Save address",
+  "editAddress": "Edit address",
+  "newAddress": "New address",
+  "mapLabel": "Map. Tap to place a pin.",
+  "mapTap": "Optional · tap to drop a pin",
+  "mapMovePin": "Tap again to move the pin",
+  "instructions": "Instructions",
+  "addSupplies": "The team brings supplies",
+  "addSuppliesB": "Products and equipment, +{v} per cleaner-hour",
+  "@addSuppliesB": {
+    "placeholders": {
+      "v": {}
+    }
+  },
+  "priceDetails": "Price details",
+  "kvSupplies": "Supplies · {rate} × {n} h",
+  "@kvSupplies": {
+    "placeholders": {
+      "rate": {},
+      "n": {}
+    }
+  },
+  "kvSuppliesShort": "Supplies and equipment",
+  "kvDiscountFirst": "First booking −{pct}%",
+  "@kvDiscountFirst": {
+    "placeholders": {
+      "pct": {}
+    }
+  },
+  "kvDiscountMorning": "Morning saver −{pct}%",
+  "@kvDiscountMorning": {
+    "placeholders": {
+      "pct": {}
+    }
+  },
+  "kvTax": "Tax",
+  "priceServerNote": "Cleany calculates and checks the price again when you confirm.",
+  "paymentMethod": "Payment method",
+  "payOnline": "Card online",
+  "payOnlineB": "Debit or credit card, secured by our payment partner",
+  "policyCleany": "Cleany bookings can be rescheduled until {h} hours before the start, but not cancelled.",
+  "@policyCleany": {
+    "placeholders": {
+      "h": {}
+    }
+  },
+  "policyPartnerFree": "To cancel, send {company} a request. Accepted before {when}: no fee. After that: {pct}%.",
+  "@policyPartnerFree": {
+    "placeholders": {
+      "company": {},
+      "when": {},
+      "pct": {}
+    }
+  },
+  "policyPartnerLate": "This starts within 24 hours: if {company} accepts a cancellation request, a {pct}% fee applies.",
+  "@policyPartnerLate": {
+    "placeholders": {
+      "company": {},
+      "pct": {}
+    }
+  },
+  "confirmTerms": "By confirming you agree to the Terms of Service and the changes and cancellation policy.",
+  "continuePay": "Continue to payment",
+  "confirmBooking": "Confirm booking",
+  "securePayment": "Secure payment",
+  "securePaymentSub": "Card details go straight to our payment provider.",
+  "cardNumber": "Card number",
+  "expiry": "Expiry",
+  "nameOnCard": "Name on card",
+  "payAmount": "Pay {v}",
+  "@payAmount": {
+    "placeholders": {
+      "v": {}
+    }
+  },
+  "demoCard": "Demo cards, no real payment:",
+  "demoCardOk": "Approved card",
+  "demoCardDecline": "Declined card",
+  "cardSafety": "Cleany never stores your full card number.",
+  "payStepAuth": "Authorizing your card",
+  "payStepVerify": "Cleany confirms the payment with the provider",
+  "payStepBook": "Creating your booking",
+  "payVerifyNote": "The booking is created only after Cleany's server has verified the payment.",
+  "slotGoneT": "That time was just taken",
+  "slotGoneB": "Someone booked it moments ago. Pick another time. Your other details are saved.",
+  "pickAnother": "Pick another time",
+  "coErrSlotTaken": "That time is no longer available. Pick another time.",
+  "coErrCardDeclined": "Your bank declined this card. Try another card, or choose Cash on delivery.",
+  "coErrCardInvalid": "Check the card number.",
+  "coErrPaymentRequired": "We couldn't confirm the payment, and you haven't been charged.",
+  "coErrExpired": "Your checkout timed out. Please confirm again.",
+  "coErrOutsideArea": "Cleany doesn't serve this address yet.",
+  "coErrNoAddress": "Choose an address for this visit.",
+  "coErrBadDuration": "Choose a duration this service allows.",
+  "coErrValidation": "Check the contact number for this visit.",
+  "bookingReceivedE": "Thank you",
+  "bookingReceivedT": "Booking received",
+  "bookingReceivedB": "We'll confirm your appointment shortly. Updates arrive here and as notifications.",
+  "ssReceived": "Request received",
+  "ssConfirming": "Confirming your time",
+  "ssConfirmed": "Time confirmed",
+  "ssAssigning": "Assigning your team",
+  "ssAssigned": "Team assigned: {names}",
+  "@ssAssigned": {
+    "placeholders": {
+      "names": {}
+    }
+  },
+  "paidWith": "Paid with {brand} •••• {last4}",
+  "@paidWith": {
+    "placeholders": {
+      "brand": {},
+      "last4": {}
+    }
+  },
+  "trackBooking": "Track booking",
+  "backHome": "Back to home",
+  "rateClean": "Rate this clean",
+  "upcoming": "Upcoming",
+  "past": "Past",
+  "arrivedAt": "arrived {time}",
+  "@arrivedAt": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "getHelp": "Get help",
+  "progressNote": "Started at {time} · {el} of {total} so far",
+  "@progressNote": {
+    "placeholders": {
+      "time": {},
+      "el": {},
+      "total": {}
+    }
+  },
+  "teamRole": "Team from {company}",
+  "@teamRole": {
+    "placeholders": {
+      "company": {}
+    }
+  },
+  "withSupplies": "Team brings supplies",
+  "checklistDone": "{n} of {total} done",
+  "@checklistDone": {
+    "placeholders": {
+      "n": {},
+      "total": {}
+    }
+  },
+  "checklistAllDone": "Every task on the checklist was completed.",
+  "paymentStatusSep": "Payment",
+  "feeApplied": "Cancellation fee: {v}",
+  "@feeApplied": {
+    "placeholders": {
+      "v": {}
+    }
+  },
+  "collectedBy": "Collected by {name} at {time}",
+  "@collectedBy": {
+    "placeholders": {
+      "name": {},
+      "time": {}
+    }
+  },
+  "viewReceipt": "View receipt",
+  "yourReview": "Your review",
+  "reviewModeration": "Your review is being checked before it is published.",
+  "requestRef": "Request {ref}",
+  "@requestRef": {
+    "placeholders": {
+      "ref": {}
+    }
+  },
+  "reschedule": "Reschedule",
+  "reschedLate": "Changes within {h} hours of the start go through customer care.",
+  "@reschedLate": {
+    "placeholders": {
+      "h": {}
+    }
+  },
+  "cleanyNoCancelNote": "Cleany bookings can be rescheduled, but they can't be cancelled.",
+  "servicesInVisit": "{n} services in one visit",
+  "@servicesInVisit": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "visitOf": "One visit of {h}",
+  "@visitOf": {
+    "placeholders": {
+      "h": {}
+    }
+  },
+  "requestCancel": "Request cancellation",
+  "crT": "Request a cancellation",
+  "crWho": "{company} reviews your request and accepts or declines it, usually within minutes.",
+  "@crWho": {
+    "placeholders": {
+      "company": {}
+    }
+  },
+  "crFreeRefund": "Sent more than 24 hours before the start: if {company} accepts, there is no fee and {v} goes back to your card.",
+  "@crFreeRefund": {
+    "placeholders": {
+      "company": {},
+      "v": {}
+    }
+  },
+  "crFree": "Sent more than 24 hours before the start: if {company} accepts, there is nothing to pay.",
+  "@crFree": {
+    "placeholders": {
+      "company": {}
+    }
+  },
+  "crFeeRefund": "This is within 24 hours of the start. If {company} accepts, a {pct}% fee of {fee} applies and {v} goes back to your card.",
+  "@crFeeRefund": {
+    "placeholders": {
+      "company": {},
+      "pct": {},
+      "fee": {},
+      "v": {}
+    }
+  },
+  "crFee": "This is within 24 hours of the start. If {company} accepts, a {pct}% fee of {fee} applies, payable in the app.",
+  "@crFee": {
+    "placeholders": {
+      "company": {},
+      "pct": {},
+      "fee": {}
+    }
+  },
+  "cancelWhy": "Tell us why",
+  "crNote": "Message to the company",
+  "crNotePh": "Anything they should know",
+  "crSend": "Send request",
+  "keepBooking": "Keep my booking",
+  "crSentToast": "Request sent to {company}",
+  "@crSentToast": {
+    "placeholders": {
+      "company": {}
+    }
+  },
+  "crSentBtn": "Request sent",
+  "crPendingPill": "Cancellation requested",
+  "crPendingT": "Cancellation requested",
+  "crPendingB": "Sent to {company} at {time}. Your booking stays as it is until they answer.",
+  "@crPendingB": {
+    "placeholders": {
+      "company": {},
+      "time": {}
+    }
+  },
+  "crFeeIf": "{fee} fee if accepted",
+  "@crFeeIf": {
+    "placeholders": {
+      "fee": {}
+    }
+  },
+  "crNoFee": "no fee if accepted",
+  "crDeclinedT": "Cancellation request declined",
+  "crDeclinedB": "{company} declined your request, so your booking goes ahead. You can still reschedule.",
+  "@crDeclinedB": {
+    "placeholders": {
+      "company": {}
+    }
+  },
+  "crAcceptedT": "Cancellation accepted",
+  "crAcceptedB": "{company} accepted your request at {time}.",
+  "@crAcceptedB": {
+    "placeholders": {
+      "company": {},
+      "time": {}
+    }
+  },
+  "errAlreadyRequested": "You have already sent a cancellation request for this booking.",
+  "errCancelPending": "This booking has a cancellation request waiting for an answer, so the time can't change now.",
+  "guestBookingsT": "Your bookings live here",
+  "guestBookingsB": "Sign in or create an account to book, follow each visit and see your receipts.",
+  "signInOrCreate": "Sign in or create an account",
+  "browseServices": "Browse services",
+  "reschedToast": "New time requested",
+  "rescheduleT": "Change time",
+  "reschedCurrent": "Current: {when}",
+  "@reschedCurrent": {
+    "placeholders": {
+      "when": {}
+    }
+  },
+  "newDate": "New date",
+  "newTime": "New start time",
+  "reschedSamePrice": "The price stays the same.",
+  "reschedCharge": "The new time costs {v} more, charged to the same card.",
+  "@reschedCharge": {
+    "placeholders": {
+      "v": {}
+    }
+  },
+  "reschedRefund": "The new time costs {v} less. We refund the difference to your card.",
+  "@reschedRefund": {
+    "placeholders": {
+      "v": {}
+    }
+  },
+  "reschedReconfirm": "{company} reconfirms the new time and assigns a team, usually within minutes.",
+  "@reschedReconfirm": {
+    "placeholders": {
+      "company": {}
+    }
+  },
+  "confirmChange": "Confirm new time",
+  "receipt": "Receipt",
+  "bookingRef": "Booking",
+  "transaction": "Transaction",
+  "collectedLabel": "Collected by",
+  "refunded": "Refunded",
+  "amountAfterRefund": "Amount after refund",
+  "amountPaid": "Amount paid",
+  "noUpcomingT": "Nothing booked yet",
+  "noUpcomingB": "Pick a service and a time. It takes about a minute.",
+  "noPastT": "No past bookings",
+  "noPastB": "Completed, cancelled and declined bookings appear here.",
+  "refundDoneLine": "Refund of {v} completed · {ref}",
+  "@refundDoneLine": {
+    "placeholders": {
+      "v": {},
+      "ref": {}
+    }
+  },
+  "refundPendingLine": "Refund of {v} in progress · {ref}",
+  "@refundPendingLine": {
+    "placeholders": {
+      "v": {},
+      "ref": {}
+    }
+  },
+  "rtlNote": "Arabic, right-to-left layout",
+  "editProfile": "Edit profile",
+  "deletionPending": "Account deletion requested. It will be completed by {date}.",
+  "@deletionPending": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "deletionCancelled": "Deletion request cancelled",
+  "cancelRequest": "Cancel request",
+  "gAccount": "Account",
+  "personalDetails": "Personal details",
+  "savedAddresses": "Saved addresses",
+  "security": "Sign-in and security",
+  "gActivity": "Activity",
+  "bookingHistory": "Booking history",
+  "paymentsReceipts": "Payments and receipts",
+  "gPrefs": "Preferences",
+  "notifications": "Notifications",
+  "gHelp": "Help",
+  "myRequests": "My requests",
+  "contactCleany": "Contact Cleany",
+  "gLegal": "Legal",
+  "deleteAccount": "Delete account",
+  "versionLine": "Cleany app · version 1.7",
+  "groupLine": "Part of TAM Holding Group",
+  "madeBy": "Made by",
+  "demoTools": "Demo tools",
+  "demoToolsB": "This prototype runs on sample data stored in your browser. Partner companies are samples until real partners join.",
+  "openCustomerApp": "Open customer app",
+  "openTeamApp": "Open team app",
+  "phoneChangeHint": "To change your number, contact support.",
+  "saveChanges": "Save changes",
+  "defaultLabel": "Default",
+  "noAddressesT": "No saved addresses",
+  "noAddressesB": "Add one to book faster.",
+  "noPaymentsT": "No payments yet",
+  "noPaymentsB": "Your receipts appear here after each booking.",
+  "cardsNote": "Card details are held by our payment provider, not by Cleany.",
+  "changePassword": "Change password",
+  "currentPassword": "Current password",
+  "signedInDevices": "Signed-in devices",
+  "thisDevice": "this device",
+  "activeNow": "Active now",
+  "othersSignedOut": "Signed out of other devices",
+  "signOutOthers": "Sign out of other devices",
+  "securityNote": "Cleany will never ask for your password or a verification code, by phone, message or email.",
+  "whatWeSend": "What we send",
+  "npBooking": "Booking updates",
+  "npBookingB": "Confirmation, team, start and completion. Always on.",
+  "npReminders": "Reminders",
+  "npRemindersB": "The day before your appointment",
+  "npOffers": "Offers and promotions",
+  "npOffersB": "Occasional discounts, never more than one a week.",
+  "howWeSend": "How we send them",
+  "npPush": "Push notifications",
+  "npSms": "SMS",
+  "npEmail": "Email",
+  "npNote": "Booking updates are needed to run your appointment, so they stay on.",
+  "deletionRequestedToast": "Deletion requested",
+  "deleteT": "Delete your account",
+  "deleteB": "We will delete your account within 30 days. Until then you can cancel the request from your profile.",
+  "del1": "Your profile and saved addresses",
+  "del2": "Upcoming bookings, closed under the usual policy",
+  "del3": "Notification and marketing preferences",
+  "delKeep": "Receipts and payment records are kept for as long as the law requires.",
+  "delConfirm": "I understand this cannot be undone after 30 days.",
+  "requestDeletion": "Request deletion",
+  "helpT": "How can we help?",
+  "searchHelp": "Search questions",
+  "noResultsT": "No matches",
+  "noResultsB": "Try other words, or contact us.",
+  "stillNeedHelp": "Still need help?",
+  "stillNeedHelpB": "Our team replies during working hours.",
+  "contact": "Contact",
+  "contactT": "We're here to help",
+  "contactHours": "Every day, 10:00 AM – 6:30 PM",
+  "tapCopy": "Tap to copy",
+  "ourOffice": "Our office",
+  "sendRequest": "Send a request",
+  "quoteFor": "Quote: {svc}",
+  "@quoteFor": {
+    "placeholders": {
+      "svc": {}
+    }
+  },
+  "supportRequest": "Support request",
+  "noRequestsT": "No requests",
+  "noRequestsB": "Requests and complaints you send appear here with their status.",
+  "openedOn": "Opened {date}",
+  "@openedOn": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "tkOpen": "Received",
+  "tkInReview": "In review",
+  "tkResolved": "Resolved",
+  "tkDescOpen": "We have your request",
+  "tkDescInReview": "Customer care looks into it",
+  "tkDescResolved": "We tell you the outcome",
+  "resResolvedReclean": "We sent the team back the next morning to finish the balcony glass, free of charge.",
+  "yourMessage": "Your message",
+  "requestSent": "Request sent",
+  "newRequest": "New request",
+  "aboutBooking": "Which booking is this about?",
+  "notBooking": "Not about a booking",
+  "whatHappened": "What happened?",
+  "tellUsMore": "Tell us more",
+  "tellUsMorePh": "What happened, and what would put it right?",
+  "addPhoto": "Photo",
+  "addPhotoB": "Add a photo",
+  "requestNote": "You get a reference number and can follow the status under My requests.",
+  "reviewThanks": "Thank you for your review",
+  "rvErrAlreadyReviewed": "You have already reviewed this booking.",
+  "rvErrNotCompleted": "You can review a booking once it is completed.",
+  "howDid": "How did {names} do?",
+  "@howDid": {
+    "placeholders": {
+      "names": {}
+    }
+  },
+  "rateWord1": "Poor",
+  "rateWord2": "Not great",
+  "rateWord3": "Okay",
+  "rateWord4": "Good",
+  "rateWord5": "Excellent",
+  "whatWentWell": "What went well?",
+  "whatToImprove": "What could be better?",
+  "writeReview": "Write a review",
+  "writeReviewPh": "Share details that would help other customers and our team",
+  "lowRatingNote": "We're sorry. If something went wrong, tell us and we'll put it right.",
+  "submitReview": "Submit review",
+  "nfAll": "All",
+  "nfBookings": "Bookings",
+  "nfSupport": "Support",
+  "nfOffers": "Offers",
+  "noUpdatesT": "You're all caught up",
+  "noUpdatesB": "Booking updates and reminders appear here.",
+  "manageNotifications": "Manage notifications",
+  "nWelcomeT": "Welcome to Cleany",
+  "nWelcomeB": "Your first booking is 15% off. Book in about a minute.",
+  "nBookingReceivedT": "Booking received",
+  "nBookingReceivedB": "{svc} · {when}. We will confirm it shortly.",
+  "@nBookingReceivedB": {
+    "placeholders": {
+      "svc": {},
+      "when": {}
+    }
+  },
+  "nBookingConfirmedT": "Booking confirmed",
+  "nBookingConfirmedB": "{company} confirmed your {svc} on {when}.",
+  "@nBookingConfirmedB": {
+    "placeholders": {
+      "company": {},
+      "svc": {},
+      "when": {}
+    }
+  },
+  "nBookingAssignedT": "Your team is set",
+  "nBookingAssignedB": "{names} will clean on {when}.",
+  "@nBookingAssignedB": {
+    "placeholders": {
+      "names": {},
+      "when": {}
+    }
+  },
+  "nBookingAssignedBTech": "{names} will come on {when}.",
+  "@nBookingAssignedBTech": {
+    "placeholders": {
+      "names": {},
+      "when": {}
+    }
+  },
+  "nReminderT": "Coming up: {svc}",
+  "@nReminderT": {
+    "placeholders": {
+      "svc": {}
+    }
+  },
+  "nReminderB": "{when} with {names}. Please make sure the team can get in.",
+  "@nReminderB": {
+    "placeholders": {
+      "when": {},
+      "names": {}
+    }
+  },
+  "nJobStartedT": "Cleaning has started",
+  "nJobStartedB": "{name} has started your {svc}.",
+  "@nJobStartedB": {
+    "placeholders": {
+      "name": {},
+      "svc": {}
+    }
+  },
+  "nJobCompletedT": "Your clean is complete",
+  "nJobCompletedB": "How did {name} do? Rate your {svc} and see the receipt.",
+  "@nJobCompletedB": {
+    "placeholders": {
+      "name": {},
+      "svc": {}
+    }
+  },
+  "nTeamOnWayT": "Your team is on the way",
+  "nTeamOnWayB": "{name} is on the way for your {svc}.",
+  "@nTeamOnWayB": {
+    "placeholders": {
+      "name": {},
+      "svc": {}
+    }
+  },
+  "nBookingCancelledT": "Booking cancelled",
+  "nBookingCancelledB": "{svc} on {when} is cancelled.",
+  "@nBookingCancelledB": {
+    "placeholders": {
+      "svc": {},
+      "when": {}
+    }
+  },
+  "nFeeNote": "Cancellation fee: {fee}.",
+  "@nFeeNote": {
+    "placeholders": {
+      "fee": {}
+    }
+  },
+  "nCancelRequestedT": "Cancellation request sent",
+  "nCancelRequestedB": "{company} will answer your request for {svc} on {when}.",
+  "@nCancelRequestedB": {
+    "placeholders": {
+      "company": {},
+      "svc": {},
+      "when": {}
+    }
+  },
+  "nFeeIfAccepted": "If accepted, a {fee} fee applies.",
+  "@nFeeIfAccepted": {
+    "placeholders": {
+      "fee": {}
+    }
+  },
+  "nCancelAcceptedT": "Cancellation accepted",
+  "nCancelAcceptedB": "{company} cancelled your {svc} on {when}.",
+  "@nCancelAcceptedB": {
+    "placeholders": {
+      "company": {},
+      "svc": {},
+      "when": {}
+    }
+  },
+  "nRefundNote": "{amount} is on its way back to your card.",
+  "@nRefundNote": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "nCancelDeclinedT": "Cancellation request declined",
+  "nCancelDeclinedB": "{company} declined your request, so {svc} on {when} goes ahead. You can still reschedule.",
+  "@nCancelDeclinedB": {
+    "placeholders": {
+      "company": {},
+      "svc": {},
+      "when": {}
+    }
+  },
+  "nBookingRescheduledT": "New time requested",
+  "nBookingRescheduledB": "We're confirming {when}.",
+  "@nBookingRescheduledB": {
+    "placeholders": {
+      "when": {}
+    }
+  },
+  "nDiffMore": "{amount} extra charged to your card.",
+  "@nDiffMore": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "nDiffLess": "{amount} refunded to your card.",
+  "@nDiffLess": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "nBookingUnableT": "We can't make this time",
+  "nBookingUnableB": "No team at {company} is free for {when}. Any payment is refunded in full.",
+  "@nBookingUnableB": {
+    "placeholders": {
+      "company": {},
+      "when": {}
+    }
+  },
+  "nRefundStartedT": "Refund started",
+  "nRefundStartedB": "{amount} is on its way back to your card.",
+  "@nRefundStartedB": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "nRefundDoneT": "Refund complete",
+  "nRefundDoneB": "{amount} has been refunded to your card.",
+  "@nRefundDoneB": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "nTicketCreatedT": "Request {ref} received",
+  "@nTicketCreatedT": {
+    "placeholders": {
+      "ref": {}
+    }
+  },
+  "nTicketCreatedB": "Customer care will review it shortly.",
+  "nTicketUpdateT": "Request {ref} in review",
+  "@nTicketUpdateT": {
+    "placeholders": {
+      "ref": {}
+    }
+  },
+  "nTicketUpdateB": "A member of our team is looking into it.",
+  "nTicketResolvedT": "Request {ref} resolved",
+  "@nTicketResolvedT": {
+    "placeholders": {
+      "ref": {}
+    }
+  },
+  "nTicketResolvedB": "Tap to see what we did.",
+  "nQuoteReceivedT": "Inspection request {ref}",
+  "@nQuoteReceivedT": {
+    "placeholders": {
+      "ref": {}
+    }
+  },
+  "nQuoteReceivedB": "{company} will call you to arrange a free inspection: {quotes}.",
+  "@nQuoteReceivedB": {
+    "placeholders": {
+      "company": {},
+      "quotes": {}
+    }
+  },
+  "nQuoteUpdateT": "We're on it",
+  "nQuoteUpdateB": "{company} will call you shortly about {ref}.",
+  "@nQuoteUpdateB": {
+    "placeholders": {
+      "company": {},
+      "ref": {}
+    }
+  },
+  "nPromoMorningT": "Morning saver: 10% off",
+  "nPromoMorningB": "Choose the morning, Sunday to Wednesday, and save automatically.",
+  "nDeletionRequestedT": "Account deletion requested",
+  "nDeletionRequestedB": "We will complete it within 30 days. You can cancel from your profile.",
+  "nJobAssignedT": "New job assigned",
+  "nJobAssignedB": "{svc} · {when} · {area}",
+  "@nJobAssignedB": {
+    "placeholders": {
+      "svc": {},
+      "when": {},
+      "area": {}
+    }
+  },
+  "nJobChangedT": "Job rescheduled",
+  "nJobChangedB": "{ref} has a new time. Check your schedule.",
+  "@nJobChangedB": {
+    "placeholders": {
+      "ref": {}
+    }
+  },
+  "nJobCancelledT": "Job cancelled",
+  "nJobCancelledB": "{ref} on {when} was cancelled.",
+  "@nJobCancelledB": {
+    "placeholders": {
+      "ref": {},
+      "when": {}
+    }
+  },
+  "nJobReminderT": "Next job in under an hour",
+  "nJobReminderB": "{svc} at {time} · {area}",
+  "@nJobReminderB": {
+    "placeholders": {
+      "svc": {},
+      "time": {},
+      "area": {}
+    }
+  },
+  "nIssueAckT": "Supervisor notified",
+  "nIssueAckB": "We received your report for {ref}: {type}.",
+  "@nIssueAckB": {
+    "placeholders": {
+      "ref": {},
+      "type": {}
+    }
+  },
+  "tabTop10": "Top 10",
+  "notificationsT": "Notifications",
+  "notificationsUnread": "Notifications, {n} unread",
+  "@notificationsUnread": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "hotline": "Hotline and help",
+  "categoriesE": "Categories",
+  "categoriesT": "Cleaning or maintenance?",
+  "featuredE": "Featured companies",
+  "featuredT": "Cleany's partner companies",
+  "fromRate": "From {v}/hr",
+  "@fromRate": {
+    "placeholders": {
+      "v": {}
+    }
+  },
+  "rateShort": "{v}/hr",
+  "@rateShort": {
+    "placeholders": {
+      "v": {}
+    }
+  },
+  "hourWord": "hr",
+  "currencyShort": "QAR",
+  "freeInspection": "Free inspection",
+  "companiesT": "Partner companies",
+  "companiesSub": "Book a partner from its own page. Every partner is checked and signed up by Cleany.",
+  "searchCompanies": "Companies",
+  "fCleaning": "Cleaning",
+  "noCompaniesT": "No companies match",
+  "noCompaniesB": "Try another search or category.",
+  "coServices": "Services",
+  "coReviews": "Reviews",
+  "coAbout": "About",
+  "coJobs": "Jobs done",
+  "coRating": "Rating",
+  "coConfirms": "Confirms in",
+  "coConfirmsV": "~{n} min",
+  "@coConfirmsV": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "coSince": "In Qatar since",
+  "coLanguages": "Languages",
+  "coHours": "Working hours",
+  "coHoursV": "Daily 8:00 AM – 8:00 PM · Friday from 1:00 PM",
+  "coAreas": "Areas",
+  "coAreasV": "All Cleany service areas",
+  "coCheckedT": "Checked by Cleany",
+  "coCheckedB": "Trade licence and team records checked before joining. Ratings come only from customers who booked.",
+  "coInhouseB": "Employed, trained and supervised by Cleany.",
+  "coGroup": "Part of TAM Holding Group",
+  "coOffer": "{pct}% off {svc}",
+  "@coOffer": {
+    "placeholders": {
+      "pct": {},
+      "svc": {}
+    }
+  },
+  "coRatingBased": "Based on {n} reviews",
+  "@coRatingBased": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "coYourReview": "Your review",
+  "coQuoteOnly": "Quotes after a free inspection",
+  "pickCoService": "Which service?",
+  "byCompany": "by {name}",
+  "@byCompany": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "company": "Company",
+  "top10E": "Top 10",
+  "top10T": "Top 10 companies",
+  "top10Sub": "The ten best partner companies on Cleany right now.",
+  "top10HomeT": "Top-rated partner companies",
+  "top10HowT": "How the ranking works:",
+  "top10HowB": "companies are ranked by customer rating, number of reviews and completed jobs. A rating from a few reviews counts for less. Companies can't pay for a place.",
+  "top10First": "Top rated",
+  "top10Foot": "Updated as customers rate their visits. These are sample companies until real partners join through the partner application.",
+  "top10Rank": "#{n} in the Top 10",
+  "@top10Rank": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "rankLabel": "Rank {n}",
+  "@rankLabel": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "seeTop10": "See the full Top 10",
+  "nReviewsShort": "{n} reviews",
+  "@nReviewsShort": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "nJobsShort": "{n} jobs",
+  "@nJobsShort": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "allCompanies": "All partner companies",
+  "ctaTop10": "See the Top 10",
+  "cleanyServices": "Cleany Services",
+  "cleanyServicesSub": "Cleaning and maintenance by Cleany's own trained team.",
+  "cleanyServicesStrip": "Cleaning and maintenance by Cleany's own team",
+  "cleanyCleaningE": "Cleany cleaning",
+  "cleanyMaintE": "Cleany maintenance",
+  "cleaningServices": "Cleaning services",
+  "maintenanceServices": "Maintenance services",
+  "nServicesBook": "{n} services · book by the hour",
+  "@nServicesBook": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "nServicesInspect": "{n} services · free inspection",
+  "@nServicesInspect": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "byCleany": "By Cleany",
+  "requestQuoteLong": "Request an inspection",
+  "maintTickNote": "Tick one or more services. One free inspection covers them all, then you get a clear quote.",
+  "maintPickShort": "Tick services",
+  "requestInspectionShort": "Request inspection",
+  "nServicesTicked": "{n, plural, =1{{n} service} other{{n} services}}",
+  "@nServicesTicked": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "multiCtaT": "Several services in one visit",
+  "multiCtaB": "One team, one time and one total, up to {n} hours.",
+  "@multiCtaB": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "sampleCompaniesNote": "Partner companies shown here are sample data until real companies join through the partner application.",
+  "fQuotes": "Free inspection",
+  "coTickHint": "Tick one or more services. Several are done in one visit, with one total.",
+  "coTickFirst": "Tick the services you want first.",
+  "coTickQuoteFirst": "Tick the services you need an inspection for.",
+  "chooseServices": "Choose services",
+  "bookNServices": "Book {n} services",
+  "@bookNServices": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "coChangesT": "Changes and cancellations",
+  "coChangesCleany": "Reschedule until 24 hours before the start. Cleany's own services can't be cancelled.",
+  "coChangesPartner": "Reschedule until {h} hours before. To cancel, send a request; if the company accepts within {h} hours of the start, a {pct}% fee applies.",
+  "@coChangesPartner": {
+    "placeholders": {
+      "h": {},
+      "pct": {}
+    }
+  },
+  "providedBy": "Provided by",
+  "bookedVia": "Booked through Cleany",
+  "kvDiscountProvider": "Company offer −{pct}%",
+  "@kvDiscountProvider": {
+    "placeholders": {
+      "pct": {}
+    }
+  },
+  "teamCompany": "{company} team",
+  "@teamCompany": {
+    "placeholders": {
+      "company": {}
+    }
+  },
+  "updatesSub": "Offers, news and tips from Cleany and its companies",
+  "fkAll": "All",
+  "fkOffer": "Offers",
+  "fkNews": "News",
+  "fkTip": "Tips",
+  "kOffer": "Offer",
+  "kNews": "New",
+  "kTip": "Tip",
+  "newBadge": "New",
+  "ctaCompany": "View company",
+  "ctaBook": "Book now",
+  "ctaCategory": "See services",
+  "manageOffers": "Offer notifications",
+  "takePhoto": "Take a photo",
+  "choosePhotos": "Choose photos",
+  "photosHint": "Up to {max} photos. They help the team understand the issue before they arrive.",
+  "@photosHint": {
+    "placeholders": {
+      "max": {}
+    }
+  },
+  "photosCount": "{n} of {max} photos",
+  "@photosCount": {
+    "placeholders": {
+      "n": {},
+      "max": {}
+    }
+  },
+  "photoN": "Photo {n}",
+  "@photoN": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "removePhoto": "Remove photo",
+  "issuePhotos": "Photos of the issue",
+  "yourPhotos": "Your photos",
+  "contactNumber": "Contact number",
+  "contactNumberQuoteCo": "{company} calls this number to arrange the inspection.",
+  "@contactNumberQuoteCo": {
+    "placeholders": {
+      "company": {}
+    }
+  },
+  "contactNumberSupport": "Customer care calls this number if they need more details.",
+  "companyCallsOn": "{company} will call you on {phone}.",
+  "@companyCallsOn": {
+    "placeholders": {
+      "company": {},
+      "phone": {}
+    }
+  },
+  "careCallsOn": "Customer care will call you on {phone} if needed.",
+  "@careCallsOn": {
+    "placeholders": {
+      "phone": {}
+    }
+  },
+  "contactSub": "Every day, 10:00 AM – 6:30 PM",
+  "callUs": "Call us",
+  "emailUs": "Email us",
+  "copyNumber": "Copy number",
+  "copyEmail": "Copy email",
+  "sendRequestB": "Report an issue or ask for something, with photos",
+  "myRequestsB": "Follow what you have sent",
+  "payLater": "Pay later",
+  "pmNow": "Pay now",
+  "pmNowB": "Card online, before the visit",
+  "pmLater": "Pay later",
+  "pmLaterB": "Card to the team, or a link after",
+  "pmCod": "Cash on delivery",
+  "pmCodB": "Cash to the team when done",
+  "payCod": "Cash on delivery",
+  "payCodV": "Pay {v} in cash to the team when the job is done",
+  "@payCodV": {
+    "placeholders": {
+      "v": {}
+    }
+  },
+  "payCodHow": "Cash on delivery · pay the team when the job is done",
+  "payLaterT": "Pay after the service",
+  "payLaterSub": "Nothing is charged now. Choose how you will pay when the team has finished.",
+  "plDueLabel": "Due after the service",
+  "plNothingNow": "Nothing charged today",
+  "plChooseT": "How will you pay?",
+  "plCard": "Card to the team",
+  "plCardB": "The team brings a card machine. Tap or insert your card when they finish.",
+  "plLink": "Payment link",
+  "plLinkB": "When the job is done we send a secure link to your phone and the app. Pay by card within 24 hours.",
+  "plCodHint": "Paying in cash? Choose Cash on delivery on the review page.",
+  "plHow": "How it works",
+  "plHow1": "Book now. Your booking is confirmed the same way as with Pay now.",
+  "plHow2": "The team does the job. You pay only after they have finished.",
+  "plHow3": "Plans change? Reschedule from Bookings until {h} hours before the start.",
+  "@plHow3": {
+    "placeholders": {
+      "h": {}
+    }
+  },
+  "plContinue": "Use this",
+  "payLaterHow": "Pay later · {how}",
+  "@payLaterHow": {
+    "placeholders": {
+      "how": {}
+    }
+  },
+  "payAfterV": "You pay {v} after the service",
+  "@payAfterV": {
+    "placeholders": {
+      "v": {}
+    }
+  },
+  "plChange": "Change",
+  "plPaidCashTeam": "Paid in cash to the team",
+  "plPaidCardTeam": "Paid by card to the team",
+  "payDueT": "Payment due",
+  "payDueB": "Pay {v} for this booking by card.",
+  "@payDueB": {
+    "placeholders": {
+      "v": {}
+    }
+  },
+  "payDueBtn": "Pay {v} now",
+  "@payDueBtn": {
+    "placeholders": {
+      "v": {}
+    }
+  },
+  "payDueDone": "Payment received. Thank you!",
+  "payStepRecord": "Recording your payment",
+  "payErrNothingDue": "There is nothing left to pay for this booking.",
+  "linkAfterJob": "Payment link after the job",
+  "reschedNewTotalLater": "New total: {v}, paid after the service.",
+  "@reschedNewTotalLater": {
+    "placeholders": {
+      "v": {}
+    }
+  },
+  "nDiffMoreLater": "The new total is {amount} higher, paid after the service.",
+  "@nDiffMoreLater": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "nDiffLessLater": "The new total is {amount} lower, paid after the service.",
+  "@nDiffLessLater": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "nPayLinkT": "Your payment link is ready",
+  "nPayLinkB": "Pay {amount} for your {svc}. Tap to pay securely by card.",
+  "@nPayLinkB": {
+    "placeholders": {
+      "amount": {},
+      "svc": {}
+    }
+  },
+  "cardToCollect": "Take card payment after the job",
+  "cardCollected": "Card payment taken",
+  "cardCollectedBtn": "Card payment taken",
+  "takeCardT": "Take card payment",
+  "takeCardB": "Use the card machine to take {v} from {name}.",
+  "@takeCardB": {
+    "placeholders": {
+      "v": {},
+      "name": {}
+    }
+  },
+  "linkNothing": "Customer pays by payment link after the job. Nothing to collect.",
+  "tagCollectCard": "Card {v}",
+  "@tagCollectCard": {
+    "placeholders": {
+      "v": {}
+    }
+  },
+  "tagPayLink": "Pays by link",
+  "toCollect": "to collect",
+  "jiService": "Service",
+  "jiServices": "Services · one visit",
+  "jiServicesInVisit": "{n} services in this visit",
+  "@jiServicesInVisit": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "jiOneChecklist": "One checklist covers every service in this visit.",
+  "jiLength": "Length",
+  "jiCustomer": "Customer",
+  "jiWhere": "Where",
+  "jiTeam": "Team",
+  "jiPayment": "Payment",
+  "jiHasNotes": "Customer notes",
+  "jiYou": "You",
+  "bfTitle": "Book a service",
+  "bfTitleCo": "Book with {company}",
+  "@bfTitleCo": {
+    "placeholders": {
+      "company": {}
+    }
+  },
+  "bfStep": "Step {n} of 6",
+  "@bfStep": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "bfSend": "Confirm booking request",
+  "bfSendPay": "Continue to payment",
+  "bfPrice": "Price",
+  "bfQuote": "Quotation",
+  "bfQuoteFree": "Free inspection, then a quotation",
+  "bfAcctNote": "From your account. Changes here apply to this booking only.",
+  "bfPickCat": "What do you need?",
+  "bfGrpCleaning": "Cleaning",
+  "bfGrpMaint": "Maintenance and repairs",
+  "bfGrpMore": "Facility and support",
+  "bfTypesMulti": "Choose one or more. One team does them all in one visit.",
+  "bfTypesMultiQ": "Choose one or more. One request, one quotation.",
+  "bfTypesMax": "Up to {n} in one request",
+  "@bfTypesMax": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "bfRate": "{v} per worker-hour",
+  "@bfRate": {
+    "placeholders": {
+      "v": {}
+    }
+  },
+  "bfRateFrom": "From {v} per worker-hour",
+  "@bfRateFrom": {
+    "placeholders": {
+      "v": {}
+    }
+  },
+  "bfByQuote": "Priced by quotation",
+  "bfCatChange": "Change",
+  "bfOnlyPartner": "{company} offers these services",
+  "@bfOnlyPartner": {
+    "placeholders": {
+      "company": {}
+    }
+  },
+  "bfPropertyT": "The place",
+  "bfLocationT": "Address",
+  "bfNewAddr": "Another address",
+  "bfSaveAddr": "Save it to my addresses",
+  "bfAreaPick": "Choose the area",
+  "bfAreaSub": "Areas Cleany covers",
+  "bfLocFail": "Your location isn't available here. Paste a Google Maps link instead.",
+  "bfLocOk": "Your location was added",
+  "bfLocFinding": "Finding you…",
+  "bfAccessChips": "Common instructions",
+  "bfWhenT": "Date and time of day",
+  "bfOpen": "Available",
+  "bfFull": "Full",
+  "bfClosed": "Closed",
+  "bfSoon": "Too soon",
+  "bfEarliest": "Earliest: {when}",
+  "@bfEarliest": {
+    "placeholders": {
+      "when": {}
+    }
+  },
+  "bfEarliestNone": "No team is free in the next two weeks. Pick a date instead.",
+  "bfAltAdd": "Add an alternative date",
+  "bfAltRemove": "Remove the alternative date",
+  "bfAltNone": "None",
+  "bfMorningOffer": "−{pct}% Sun–Wed mornings",
+  "@bfMorningOffer": {
+    "placeholders": {
+      "pct": {}
+    }
+  },
+  "bfHoursEach": "Hours for each service",
+  "bfHoursReset": "Use the estimate",
+  "bfHEstimated": "estimated",
+  "bfHYours": "your choice",
+  "bfWorkersRec": "Cleany suggests {n}",
+  "@bfWorkersRec": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "bfAttachVideo": "Add a video",
+  "bfAttachCount": "{n} of {max} files",
+  "@bfAttachCount": {
+    "placeholders": {
+      "n": {},
+      "max": {}
+    }
+  },
+  "bfAttachHint": "Up to {max} photos or videos (videos up to {mb} MB).",
+  "@bfAttachHint": {
+    "placeholders": {
+      "max": {},
+      "mb": {}
+    }
+  },
+  "bfVideoBig": "That video is over {mb} MB. Try a shorter clip.",
+  "@bfVideoBig": {
+    "placeholders": {
+      "mb": {}
+    }
+  },
+  "bfVideoLabel": "Video · {size}",
+  "@bfVideoLabel": {
+    "placeholders": {
+      "size": {}
+    }
+  },
+  "bfEdit": "Edit",
+  "bfQuoteReasonType": "This service is priced after a free inspection or a review of your details.",
+  "bfQuoteReasonChosen": "You asked for a quotation. We review your details, then send it to you to accept.",
+  "bfPayCardHow": "How you pay by card",
+  "bfPayOnlineNow": "Paid now by card. Refunded in full if Cleany can't come.",
+  "bfPayOnlineQuote": "Paid by card when you accept the quotation.",
+  "bfPayCashB": "{v} in cash to the team when the job is done.",
+  "@bfPayCashB": {
+    "placeholders": {
+      "v": {}
+    }
+  },
+  "bfPayCashQuote": "The quoted amount, in cash to the team when the job is done.",
+  "bfTermsRead": "Terms of Service",
+  "bfPrivacyRead": "Privacy Policy",
+  "bfErrFix": "Please check the highlighted answers.",
+  "bfERequired": "Please fill this in",
+  "bfEPhone": "Enter a Qatar mobile number (8 digits)",
+  "bfEEmail": "Enter a valid email address",
+  "bfEShort": "Tell us a little more (at least 10 characters)",
+  "bfENumber": "Enter a number",
+  "bfEPast": "Choose today or a later date",
+  "bfEFar": "Choose a date within 30 days",
+  "bfEClosed": "Choose another date or time of day",
+  "bfESame": "Choose a different day from your preferred date",
+  "bfEMap": "Paste a Google Maps link",
+  "bfETooMany": "Choose up to 4",
+  "bfEConsent": "Please agree to continue",
+  "bfESlotTaken": "That time of day just filled up. Please choose another.",
+  "bfENotOffered": "This company does not offer one of the services you chose.",
+  "bfEPriceChanged": "The price changed. Please check it and pay again.",
+  "bfENoTimes": "No team is free soon. Please choose a date.",
+  "bfEOutsideArea": "This address is outside the areas Cleany covers.",
+  "bfSentE": "Request received",
+  "bfSentTEst": "We're confirming your time",
+  "bfSentTQuote": "Your quotation is on its way",
+  "bfSentBEst": "Cleany picks the exact arrival time within {when}. You get a notification.",
+  "@bfSentBEst": {
+    "placeholders": {
+      "when": {}
+    }
+  },
+  "bfSentBQuote": "We review your details and photos, then send you a quotation to accept in the app.",
+  "bfSsTimeRun": "Confirming the arrival time",
+  "bfSsTimeDone": "Arriving {time}, {date}",
+  "@bfSsTimeDone": {
+    "placeholders": {
+      "time": {},
+      "date": {}
+    }
+  },
+  "bfSsReview": "Reviewing your request",
+  "bfSsQuoteRun": "Preparing your quotation",
+  "bfSsQuoteDone": "Quotation ready: {v}",
+  "@bfSsQuoteDone": {
+    "placeholders": {
+      "v": {}
+    }
+  },
+  "bfSsTeam": "Assigning a team",
+  "bfQuoteT": "Your quotation",
+  "bfQuoteValid": "Valid until {date}",
+  "@bfQuoteValid": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "bfQuoteExpired": "This quotation has expired. Send a new request or call us.",
+  "bfQuoteAccept": "Accept quotation",
+  "bfQuoteAcceptPay": "Accept and pay {v}",
+  "@bfQuoteAcceptPay": {
+    "placeholders": {
+      "v": {}
+    }
+  },
+  "bfQuoteDecline": "Decline",
+  "bfQuoteNoteInspection": "The technician confirms the work on site before starting.",
+  "bfQuoteNoteReview": "Based on your details and photos.",
+  "bfQuotePayHow": "You pay: {how}",
+  "@bfQuotePayHow": {
+    "placeholders": {
+      "how": {}
+    }
+  },
+  "bfQuoteMaterials": "Cleaning materials",
+  "bfQuoteDeclineT": "Decline this quotation?",
+  "bfQuoteDeclineB": "Your request closes. You can send a new one any time.",
+  "bfQuoteDeclineWhy": "Anything to add?",
+  "bfQdPrice": "Too expensive",
+  "bfQdTime": "The timing no longer works",
+  "bfQdOtherCo": "Going with someone else",
+  "bfQdNotNeeded": "No longer needed",
+  "bfNotNow": "Not now",
+  "bfQuoteTotal": "Quotation total",
+  "bfOpenMap": "Open in Google Maps",
+  "bfTimeOnSite": "About {h} on site",
+  "@bfTimeOnSite": {
+    "placeholders": {
+      "h": {}
+    }
+  },
+  "bfBilling": "Billing",
+  "coErrQuoteExpired": "This quotation has expired. Send a new request or call us.",
+  "coErrNoQuote": "This quotation is no longer open.",
+  "bfQuoteAcceptedToast": "Quotation accepted. We're confirming your time.",
+  "bfQuoteDeclinedToast": "Quotation declined",
+  "bfQuoteWaiting": "{company} is preparing your quotation.",
+  "@bfQuoteWaiting": {
+    "placeholders": {
+      "company": {}
+    }
+  },
+  "bfQuoteDeclinedNote": "You declined this quotation.",
+  "bfPreferred": "Preferred: {when}",
+  "@bfPreferred": {
+    "placeholders": {
+      "when": {}
+    }
+  },
+  "bfAltLine": "Alternative date: {date}",
+  "@bfAltLine": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "bfArrival": "Arrives {time} · about {h}",
+  "@bfArrival": {
+    "placeholders": {
+      "time": {},
+      "h": {}
+    }
+  },
+  "bfConfirming": "{company} is confirming the exact arrival time.",
+  "@bfConfirming": {
+    "placeholders": {
+      "company": {}
+    }
+  },
+  "bfConfirmedAlt": "Your preferred day was full, so {company} used your alternative date.",
+  "@bfConfirmedAlt": {
+    "placeholders": {
+      "company": {}
+    }
+  },
+  "bfAnswers": "Your answers",
+  "bfRepeats": "Repeats: {f}",
+  "@bfRepeats": {
+    "placeholders": {
+      "f": {}
+    }
+  },
+  "bfRecurringNote": "{company} confirms each visit of a recurring booking with you.",
+  "@bfRecurringNote": {
+    "placeholders": {
+      "company": {}
+    }
+  },
+  "bfAttachments": "Photos and videos",
+  "bfCompanyLine": "{company} · VAT {tax}",
+  "@bfCompanyLine": {
+    "placeholders": {
+      "company": {},
+      "tax": {}
+    }
+  },
+  "bfTeamCompany": "{company} sends its team for this visit.",
+  "@bfTeamCompany": {
+    "placeholders": {
+      "company": {}
+    }
+  },
+  "bfEstLabel": "Estimated",
+  "bfNewWindow": "New time of day",
+  "bfReschedNote": "{company} confirms the exact arrival time again. The price stays the same.",
+  "@bfReschedNote": {
+    "placeholders": {
+      "company": {}
+    }
+  },
+  "bfReschedCurrent": "Now: {when}",
+  "@bfReschedCurrent": {
+    "placeholders": {
+      "when": {}
+    }
+  },
+  "bfReschedToast": "New time requested. We'll confirm the arrival time.",
+  "bfNextWindow": "{day} · {window}",
+  "@bfNextWindow": {
+    "placeholders": {
+      "day": {},
+      "window": {}
+    }
+  },
+  "bfBookAgain": "Book again",
+  "bfUnitsLabel": "units",
+  "coOfferCat": "{pct}% off with this company",
+  "@coOfferCat": {
+    "placeholders": {
+      "pct": {}
+    }
+  },
+  "coCatHint": "Choose a service. You pick the exact types, the date and the time of day in the booking form.",
+  "catCleaningSub": "An estimated price from your property, then Cleany confirms the time",
+  "catCleaningNote": "Tick several types of one service: one team does them in one visit, with one total.",
+  "catMaintNote": "Describe the problem and add photos. Cleany sends you a quotation, and nothing is done before you accept it.",
+  "stReceived": "Request received",
+  "stReviewing": "Under review",
+  "stQuoteSent": "Quotation sent",
+  "stQuoteAccepted": "Quotation accepted",
+  "stQuoteDeclined": "Quotation declined",
+  "stLongReceived": "We have your request. {company} is confirming the exact arrival time.",
+  "@stLongReceived": {
+    "placeholders": {
+      "company": {}
+    }
+  },
+  "stLongReviewing": "{company} is checking your details and may call you.",
+  "@stLongReviewing": {
+    "placeholders": {
+      "company": {}
+    }
+  },
+  "stLongQuoteSent": "Your quotation is ready. Accept it to go ahead.",
+  "stLongQuoteAccepted": "Thank you. We're confirming the date and time.",
+  "stLongQuoteDeclined": "You declined the quotation. Send a new request any time.",
+  "tlReceived": "Request received",
+  "tlReview": "Reviewed by {company}",
+  "@tlReview": {
+    "placeholders": {
+      "company": {}
+    }
+  },
+  "tlQuote": "Quotation",
+  "tlQuoteAccepted": "Quotation accepted",
+  "tlConfirmed": "Arrival time confirmed",
+  "tlAssigned": "Team assigned",
+  "tlInProgress": "Work in progress",
+  "tlCompleted": "Completed",
+  "tlWait": "Next",
+  "tlRescheduled": "date changed",
+  "tlNowReviewing": "{company} is checking your details and may call you.",
+  "@tlNowReviewing": {
+    "placeholders": {
+      "company": {}
+    }
+  },
+  "tlNowQuote": "{company} is preparing your quotation.",
+  "@tlNowQuote": {
+    "placeholders": {
+      "company": {}
+    }
+  },
+  "tlNowAccept": "Accept the quotation to go ahead.",
+  "tlNowConfirm": "{company} is choosing the exact arrival time.",
+  "@tlNowConfirm": {
+    "placeholders": {
+      "company": {}
+    }
+  },
+  "tlNowAssign": "{company} is assigning your team.",
+  "@tlNowAssign": {
+    "placeholders": {
+      "company": {}
+    }
+  },
+  "tlNowOwnTeam": "{company} sends its own team on the day.",
+  "@tlNowOwnTeam": {
+    "placeholders": {
+      "company": {}
+    }
+  },
+  "tlNowWorking": "Under way now.",
+  "nRequestReceivedT": "Booking request {ref} received",
+  "@nRequestReceivedT": {
+    "placeholders": {
+      "ref": {}
+    }
+  },
+  "nRequestReceivedB": "{svc} · {when}. {company} confirms the exact arrival time shortly.",
+  "@nRequestReceivedB": {
+    "placeholders": {
+      "svc": {},
+      "when": {},
+      "company": {}
+    }
+  },
+  "nRequestReceivedBQuote": "{svc}. {company} reviews your details and sends you a quotation.",
+  "@nRequestReceivedBQuote": {
+    "placeholders": {
+      "svc": {},
+      "company": {}
+    }
+  },
+  "nTimeConfirmedT": "Arrival time confirmed",
+  "nTimeConfirmedB": "{company} arrives {when} for your {svc}.",
+  "@nTimeConfirmedB": {
+    "placeholders": {
+      "company": {},
+      "when": {},
+      "svc": {}
+    }
+  },
+  "nQuoteReadyT": "Your quotation is ready",
+  "nQuoteReadyB": "{svc}: {amount}. Open the booking to accept or decline.",
+  "@nQuoteReadyB": {
+    "placeholders": {
+      "svc": {},
+      "amount": {}
+    }
+  },
+  "nQuoteAcceptedT": "Quotation accepted",
+  "nQuoteAcceptedB": "{amount} for {svc}. We're confirming the arrival time.",
+  "@nQuoteAcceptedB": {
+    "placeholders": {
+      "amount": {},
+      "svc": {}
+    }
+  },
+  "nQuoteDeclinedT": "Quotation declined",
+  "nQuoteDeclinedB": "{ref} is closed. Send a new request any time.",
+  "@nQuoteDeclinedB": {
+    "placeholders": {
+      "ref": {}
+    }
+  },
+  "heroSearch": "Search for a service or company",
+  "showE": "Cleany services",
+  "showT": "Cleaning and maintenance",
+  "showCleaning": "Cleaning",
+  "showMaint": "Maintenance",
+  "showSlide": "Slide {n} of {total}",
+  "@showSlide": {
+    "placeholders": {
+      "n": {},
+      "total": {}
+    }
+  },
+  "showBook": "Book",
+  "showQuote": "Free inspection, then a quotation",
+  "catsE": "Categories",
+  "catsT": "What do you need?",
+  "catsNCo": "{n, plural, =0{Cleany} =1{Cleany + {n} company} other{Cleany + {n} companies}}",
+  "@catsNCo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "Cleany": {}
+    }
+  },
+  "kcFromCleany": "From Cleany",
+  "kcFromPartners": "From partner companies",
+  "kcPartnersNone": "Only Cleany offers this service for now.",
+  "kcBookCleany": "Book with Cleany",
+  "kcBookCo": "Book",
+  "kcPriceEst": "Estimated price as you book, from {v} per worker-hour",
+  "@kcPriceEst": {
+    "placeholders": {
+      "v": {}
+    }
+  },
+  "kcPriceQuote": "Free inspection, then a quotation to accept",
+  "kcPriceSurvey": "Site survey, then a proposal",
+  "kcTypes": "{n, plural, =1{{n} service} other{{n} services}}",
+  "@kcTypes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "allServicesT": "All Cleany services",
+  "gtkContinue": "Continue to booking",
+  "gtkEstT": "An estimated price as you go",
+  "gtkEstB": "From the size, rooms and bathrooms, from {v} per worker-hour. You can ask for a quotation instead.",
+  "@gtkEstB": {
+    "placeholders": {
+      "v": {}
+    }
+  },
+  "gtkMatT": "Cleaning materials are optional",
+  "gtkMatB": "Use your own, or the team brings them for {v} per worker-hour.",
+  "@gtkMatB": {
+    "placeholders": {
+      "v": {}
+    }
+  },
+  "gtkQuoteT": "A free inspection, then a quotation",
+  "gtkQuoteB": "Describe the job and add photos. Nothing is done before you accept the quotation.",
+  "gtkSurveyT": "A site survey, then a proposal",
+  "gtkSurveyB": "For one-time work or a monthly or yearly contract. The scope is agreed with you first.",
+  "gtkPhotosT": "Photos help",
+  "gtkPhotosB": "Add up to {n} photos or videos of the place or the problem.",
+  "@gtkPhotosB": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "gtkTimeT": "You choose the time of day",
+  "gtkTimeB": "Morning, afternoon or evening. {company} confirms the exact arrival time.",
+  "@gtkTimeB": {
+    "placeholders": {
+      "company": {}
+    }
+  },
+  "gtkPartnerT": "{company}'s own team",
+  "@gtkPartnerT": {
+    "placeholders": {
+      "company": {}
+    }
+  },
+  "gtkPartnerB": "A partner company checked by Cleany. You see who is coming before the visit.",
+  "gtkPartnerCancelT": "Changes and cancellation",
+  "gtkPartnerCancelB": "Reschedule until {h} hours before. Cancellation is by request: free until {h} hours before, {pct}% after that.",
+  "@gtkPartnerCancelB": {
+    "placeholders": {
+      "h": {},
+      "pct": {}
+    }
+  },
+  "gtkTipResidentialCleaning": "Tell us about pets and fragile items, so the team comes prepared.",
+  "gtkTipCommercialCleaning": "Visits can be in the evening, after your opening hours.",
+  "gtkTipDeepCleaning": "Deep cleaning takes longer: allow at least 3 hours, and empty the cupboards to be cleaned.",
+  "gtkTipOfficeCleaning": "Cleaning can be set before or after working hours.",
+  "gtkTipFacilityManagement": "Share the floor plans or a list of the facilities if you have them.",
+  "gtkTipAcMaintenance": "Count the AC units to be checked and note any error code on the display.",
+  "gtkTipElectricalMaintenance": "If there is a burning smell or sparks, switch off the main breaker and choose Urgent.",
+  "gtkTipPlumbing": "For a leak, close the water valve until the plumber arrives.",
+  "gtkTipGeneralRepairs": "Photos of the damage help the team bring the right tools and materials.",
+  "gtkTipPestControl": "Keep children, pets and food away from treated rooms for a few hours.",
+  "gtkTipOtherServices": "Tell us what you need in a few words; we come back to you with the details.",
+  "naPopE": "Next free times",
+  "naPopT": "Book {svc} soon?",
+  "@naPopT": {
+    "placeholders": {
+      "svc": {}
+    }
+  },
+  "naPopB": "Free times of day in the next {n} days. Pick one and Cleany confirms the exact arrival time.",
+  "@naPopB": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "naPopBook": "Book this time",
+  "naPopOffer": "−{pct}% mornings",
+  "@naPopOffer": {
+    "placeholders": {
+      "pct": {}
+    }
+  },
+  "tabSearch": "Search",
+  "searchT": "Search",
+  "searchPh": "Services, categories or companies",
+  "searchClear": "Clear search",
+  "searchRecent": "Recent searches",
+  "searchRecentClear": "Clear",
+  "searchPopular": "Popular searches",
+  "searchBrowse": "Browse categories",
+  "searchServices": "Services",
+  "searchCategories": "Categories",
+  "searchNoneT": "Nothing found for “{q}”",
+  "@searchNoneT": {
+    "placeholders": {
+      "q": {}
+    }
+  },
+  "searchNoneB": "Try another word, such as cleaning, AC or a company name, or browse the categories.",
+  "searchByPartners": "{n, plural, =1{By {n} partner company} other{By {n} partner companies}}",
+  "@searchByPartners": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "inboxNotifs": "Notifications",
+  "inboxUpdates": "Offers and news",
+  "bkTabUpcoming": "Upcoming",
+  "bkTabActive": "Active",
+  "bkTabPast": "Past",
+  "noActiveT": "Nothing under way right now",
+  "noActiveB": "On the day of a visit, once your team is assigned, on the way or at work, it shows here.",
+  "bkArrived": "Team arrived",
+  "bkToday": "Today",
+  "demoJumpNext": "Jump to my next visit",
+  "demoJumpNextB": "Moves the demo clock to 10 minutes before your next confirmed visit.",
+  "demoNoNext": "No confirmed visit to jump to yet.",
+  "tabShop": "Shop",
+  "tabShopNew": "New",
+  "heroSearchShop": "Search for a service or product",
+  "searchPhShop": "Services, products or companies",
+  "searchProducts": "Products",
+  "searchShopCats": "Shop categories",
+  "shopT": "Cleany Shop",
+  "shopSub": "Everything your home needs to stay fresh.",
+  "spBannerE": "New on Cleany",
+  "spBannerT1": "Meet",
+  "spShopNow": "Shop now",
+  "spSearchPh": "Search products",
+  "spSearchT": "Search the shop",
+  "spSearchNoneB": "Try another word, or browse the categories.",
+  "spCollection": "The Cleany Collection",
+  "spFreeOver": "Free delivery over {v}",
+  "@spFreeOver": {
+    "placeholders": {
+      "v": {}
+    }
+  },
+  "spByCat": "Shop by category",
+  "spBest": "Best sellers",
+  "spAll": "All products",
+  "spYourOrders": "Your orders",
+  "spCategories": "Categories",
+  "spProducts": "Products",
+  "spTrack": "Track",
+  "spBrowse": "Browse the shop",
+  "spClosedT": "The shop is closed for now",
+  "spClosedB": "Cleany Shop opens again soon. Your orders are in Profile › My orders.",
+  "spCart": "Your cart",
+  "spCartN": "Your cart, {n} items",
+  "@spCartN": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "spAddName": "Add {name} to the cart",
+  "@spAddName": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "spAdded": "{name} added to your cart",
+  "@spAdded": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "spRemoved": "{name} removed",
+  "@spRemoved": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "spIn": "In stock",
+  "spInWhen": "In stock · delivered {when}",
+  "@spInWhen": {
+    "placeholders": {
+      "when": {}
+    }
+  },
+  "spLeft": "Only {n} left",
+  "@spLeft": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "spOut": "Out of stock",
+  "spOutNote": "This product is out of stock. It comes back soon.",
+  "spHow": "How to use",
+  "spQty": "Quantity",
+  "spInCart": "{n} already in your cart",
+  "@spInCart": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "spRelated": "You may also like",
+  "spAddCart": "Add to cart · {v}",
+  "@spAddCart": {
+    "placeholders": {
+      "v": {}
+    }
+  },
+  "spMaxInCart": "All we have is in your cart",
+  "spCartEmptyT": "Your cart is empty",
+  "spCartEmptyB": "Add the products your home needs. We deliver them to your door.",
+  "spToFree": "Add {v} more for free delivery",
+  "@spToFree": {
+    "placeholders": {
+      "v": {}
+    }
+  },
+  "spFreeYes": "Free delivery on this order",
+  "spDelivery": "Delivery",
+  "spFree": "Free",
+  "spFeeNote": "Delivery is {fee}, free from {v} of products. Prices are checked again when you place the order.",
+  "@spFeeNote": {
+    "placeholders": {
+      "fee": {},
+      "v": {}
+    }
+  },
+  "spCheckout": "Checkout",
+  "spYourCart": "Your cart",
+  "spNoWindows": "No delivery times this week",
+  "spPickAddress": "Choose an address below",
+  "spDay": "Delivery day",
+  "spWindow": "Delivery time",
+  "spWinOpen": "Available",
+  "spWinShut": "Closed",
+  "spWinFri": "From 2 PM",
+  "spWinFriday": "On Fridays we deliver from 2 PM.",
+  "spWinClosed": "This time has closed. Orders close two hours before each delivery time.",
+  "spWithVisit": "With your next Cleany visit",
+  "spWithVisitB": "{when} · the team brings it at {time}",
+  "@spWithVisitB": {
+    "placeholders": {
+      "when": {},
+      "time": {}
+    }
+  },
+  "spWithVisitWhen": "With your visit · {when}",
+  "@spWithVisitWhen": {
+    "placeholders": {
+      "when": {}
+    }
+  },
+  "spAddress": "Deliver to",
+  "spVisitAddress": "The team brings it to your visit at {addr}.",
+  "@spVisitAddress": {
+    "placeholders": {
+      "addr": {}
+    }
+  },
+  "spPayment": "Payment",
+  "spPayOnline": "Online payment",
+  "spPayCard": "Card on delivery",
+  "spPayCash": "Cash on delivery",
+  "spPayOnlineB": "Pay by card now. Cleany confirms the payment with the bank before placing your order.",
+  "spPayCardB": "Pay by card to the driver when your order arrives.",
+  "spPayCardVisitB": "Pay by card to your team when they bring your order.",
+  "spPayCashB": "Pay in cash when your order arrives.",
+  "spTermsNote": "You can cancel until your order is packed. Online payments are refunded to your card.",
+  "spPlace": "Place order · {v}",
+  "@spPlace": {
+    "placeholders": {
+      "v": {}
+    }
+  },
+  "spPayT": "Pay for your order",
+  "spPaySub": "Cleany Shop · {n}",
+  "@spPaySub": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "spPayStep": "Placing your order",
+  "spELeft": "Only {n} left in stock.",
+  "@spELeft": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "spEOut": "This product is out of stock.",
+  "spEMaxQty": "You can order up to {n} of one product.",
+  "@spEMaxQty": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "spEShopClosed": "The shop is closed for now.",
+  "spEPriceChanged": "The total changed. Check it and place the order again.",
+  "spEWindowClosed": "That delivery time has closed. Choose another one.",
+  "spEVisitUnavailable": "Your visit changed. Choose a delivery time instead.",
+  "spECartEmpty": "Your cart is empty.",
+  "spETooLate": "Your order is already packed, so it can no longer be cancelled.",
+  "spENoAddress": "Choose where to deliver your order.",
+  "spEOutsideArea": "Cleany doesn't deliver to this address yet.",
+  "spECardDeclined": "Your bank declined this card. Try another card, or pay on delivery.",
+  "spECardInvalid": "Check the card number.",
+  "coErrOutOfStock": "A product in your cart is no longer in stock. Check your cart.",
+  "coErrPriceChanged": "The total changed. Check it and place the order again.",
+  "coErrWindowClosed": "That delivery time has closed. Choose another one.",
+  "coErrVisitUnavailable": "Your visit changed. Choose a delivery time instead.",
+  "coErrCartEmpty": "Your cart is empty.",
+  "coErrShopClosed": "The shop is closed for now.",
+  "spPlacedT": "Order placed",
+  "spPlacedB": "It arrives {when}. We let you know when it is on its way.",
+  "@spPlacedB": {
+    "placeholders": {
+      "when": {}
+    }
+  },
+  "spPlacedBVisit": "Your team brings it to your visit on {when} at {time}.",
+  "@spPlacedBVisit": {
+    "placeholders": {
+      "when": {},
+      "time": {}
+    }
+  },
+  "spPayCashDue": "Cash on delivery",
+  "spPayCardDue": "Card on delivery",
+  "spTrackOrder": "Track order",
+  "spKeepShopping": "Keep shopping",
+  "spMyOrders": "My orders",
+  "spMyOrdersB": "Your Cleany Shop orders.",
+  "spOrdersNoneT": "No orders yet",
+  "spOrdersNoneB": "Your Cleany Shop orders appear here.",
+  "spOrderNone": "This order is not in your account",
+  "spDeliveredOn": "Delivered {when}",
+  "@spDeliveredOn": {
+    "placeholders": {
+      "when": {}
+    }
+  },
+  "spCancelledOn": "Cancelled {when}",
+  "@spCancelledOn": {
+    "placeholders": {
+      "when": {}
+    }
+  },
+  "spStConfirmed": "Order confirmed",
+  "spStPacked": "Packed",
+  "spStOutForDelivery": "Out for delivery",
+  "spStDelivered": "Delivered",
+  "spStCancelled": "Cancelled",
+  "spStWithTeam": "With your Cleany team",
+  "spStDeliveredVisit": "Delivered at your visit",
+  "spOnWay": "On its way",
+  "spOrderRef": "Order {ref}",
+  "@spOrderRef": {
+    "placeholders": {
+      "ref": {}
+    }
+  },
+  "spEta": "Arriving {when}",
+  "@spEta": {
+    "placeholders": {
+      "when": {}
+    }
+  },
+  "spEtaB": "Delivered by the Cleany team to {where}",
+  "@spEtaB": {
+    "placeholders": {
+      "where": {}
+    }
+  },
+  "spEtaVisit": "With your visit {when} at {time}",
+  "@spEtaVisit": {
+    "placeholders": {
+      "when": {},
+      "time": {}
+    }
+  },
+  "spEtaVisitB": "Your Cleany team brings it to {where}",
+  "@spEtaVisitB": {
+    "placeholders": {
+      "where": {}
+    }
+  },
+  "spEtaDelivered": "Delivered {when}",
+  "@spEtaDelivered": {
+    "placeholders": {
+      "when": {}
+    }
+  },
+  "spEtaCancelled": "This order was cancelled",
+  "spTlPaid": "paid online",
+  "spTlDue": "pay on delivery",
+  "spTlPackedSoon": "At the Cleany warehouse",
+  "spTlOutWhen": "The driver sets off {when}",
+  "@spTlOutWhen": {
+    "placeholders": {
+      "when": {}
+    }
+  },
+  "spTlWithTeam": "Your team picks it up for the visit {when}",
+  "@spTlWithTeam": {
+    "placeholders": {
+      "when": {}
+    }
+  },
+  "spTlAtVisit": "{when}",
+  "@spTlAtVisit": {
+    "placeholders": {
+      "when": {}
+    }
+  },
+  "spMovedNote": "Your visit {ref} was cancelled, so your order now arrives {when}, still with free delivery.",
+  "@spMovedNote": {
+    "placeholders": {
+      "ref": {},
+      "when": {}
+    }
+  },
+  "spPaidOnline": "Paid online",
+  "spPaidCash": "Paid in cash on delivery",
+  "spPaidCard": "Paid by card on delivery",
+  "spPayVoid": "Nothing to pay",
+  "spRefunded": "{v} refunded to your card",
+  "@spRefunded": {
+    "placeholders": {
+      "v": {}
+    }
+  },
+  "spCancel": "Cancel order",
+  "spCancelUntil": "You can cancel until your order is packed.",
+  "spCancelT": "Cancel this order?",
+  "spCancelB": "Your order is not packed yet, so you can cancel it at no cost.",
+  "spCancelBRefund": "Your order is not packed yet. We refund {v} to your card.",
+  "@spCancelBRefund": {
+    "placeholders": {
+      "v": {}
+    }
+  },
+  "spCancelYes": "Cancel order",
+  "spCancelNo": "Keep my order",
+  "spCancelledToast": "Order cancelled",
+  "spBuyAgain": "Buy again",
+  "spAgainDone": "{n} added to your cart",
+  "@spAgainDone": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "spHelp": "Help with this order",
+  "spReceipt": "Receipt",
+  "spRPlaced": "Placed",
+  "spRPayment": "Payment",
+  "spRStatus": "Status",
+  "spRNo": "Receipt no.",
+  "spRTo": "Address",
+  "spRPayPaid": "Paid",
+  "spRPayDue": "Due on delivery",
+  "spRPayCollected": "Paid on delivery",
+  "spRPayRefunded": "Refunded",
+  "spRPayVoid": "Cancelled",
+  "spReceiptNote": "Prices include everything. No VAT is charged in Qatar.",
+  "spFreshT": "Keep it fresh between visits",
+  "spFreshB": "The products our team uses, delivered to your door.",
+  "spFreshGo": "Shop essentials",
+  "gateTShop": "Sign in to place your order",
+  "gateShop1": "Your cart is kept",
+  "gateShop2": "Delivery to your saved addresses, or with your next visit",
+  "gateShop3": "Pay online, by card or in cash on delivery",
+  "nfShop": "Shop",
+  "nShopPlacedT": "Order placed",
+  "nShopPlacedB": "{ref} arrives {when}.",
+  "@nShopPlacedB": {
+    "placeholders": {
+      "ref": {},
+      "when": {}
+    }
+  },
+  "nShopPlacedBVisit": "{ref} comes with your visit {when}.",
+  "@nShopPlacedBVisit": {
+    "placeholders": {
+      "ref": {},
+      "when": {}
+    }
+  },
+  "nShopPackedT": "Your order is packed",
+  "nShopPackedB": "{ref} is ready. It arrives {when}.",
+  "@nShopPackedB": {
+    "placeholders": {
+      "ref": {},
+      "when": {}
+    }
+  },
+  "nShopPackedBVisit": "{ref} is ready for your team to bring {when}.",
+  "@nShopPackedBVisit": {
+    "placeholders": {
+      "ref": {},
+      "when": {}
+    }
+  },
+  "nShopOutT": "Your order is on its way",
+  "nShopOutTVisit": "Your team has your order",
+  "nShopOutB": "Arriving {when}.",
+  "@nShopOutB": {
+    "placeholders": {
+      "when": {}
+    }
+  },
+  "nShopOutBVisit": "They bring {ref} to your visit.",
+  "@nShopOutBVisit": {
+    "placeholders": {
+      "ref": {}
+    }
+  },
+  "nShopDeliveredT": "Your order was delivered",
+  "nShopDeliveredB": "{ref} was delivered. Enjoy your fresh home.",
+  "@nShopDeliveredB": {
+    "placeholders": {
+      "ref": {}
+    }
+  },
+  "nShopCancelledT": "Order cancelled",
+  "nShopCancelledB": "{ref} is cancelled.",
+  "@nShopCancelledB": {
+    "placeholders": {
+      "ref": {}
+    }
+  },
+  "nShopRefundNote": "{amount} goes back to your card.",
+  "@nShopRefundNote": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "nShopMovedT": "Your delivery moved",
+  "nShopMovedB": "Your visit was cancelled, so {ref} now arrives {when}, still free.",
+  "@nShopMovedB": {
+    "placeholders": {
+      "ref": {},
+      "when": {}
+    }
+  },
+  "dcShop": "Cleany Shop",
+  "dcShopOn": "Shop tab",
+  "dcShopBanner": "Home banner",
+  "dcShopFee": "Delivery fee",
+  "dcShopFree": "Free from",
+  "dcShopOrder": "Latest order",
+  "dcShopNone": "No orders yet. Place one in the app.",
+  "dcShopTo": "Move to",
+  "dcShopPacked": "Packed",
+  "dcShopOut": "Out",
+  "dcShopDelivered": "Delivered",
+  "dcShopJump": "Jump to the delivery time",
+  "dcShopStock": "Stock",
+  "dcShopMarkOut": "Mark out of stock",
+  "dcShopRestock": "Back in stock",
+  "dcShopDone": "Order moved on",
+  "stLongAssigned": "{names} will arrive at {time}.",
+  "@stLongAssigned": {
+    "placeholders": {
+      "names": {},
+      "time": {}
+    }
+  },
+  "stLongAssignedTeam": "Your team arrives at {time}.",
+  "@stLongAssignedTeam": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "coFeatured": "Featured company",
+  "coNotListed": "This company is not taking bookings on Cleany right now.",
+  "pwRulesHint": "8 to 72 characters, with an upper and a lower case letter, a number and a symbol.",
+  "delNowB": "Your account is deleted straight away: you're signed out on every device and can't sign in with it again.",
+  "delNowConfirm": "I understand this can't be undone.",
+  "delNowPasswordHint": "Enter your password to confirm.",
+  "delReasonLabel": "Why are you leaving? (optional)",
+  "deleteNow": "Delete my account",
+  "accountDeleted": "Your account has been deleted",
+  "changeEmailT": "Change your email",
+  "changePhoneT": "Change your mobile number",
+  "newEmail": "New email",
+  "newMobile": "New mobile number",
+  "codeSentToDest": "Enter the 6-digit code we sent to {dest}.",
+  "@codeSentToDest": {
+    "placeholders": {
+      "dest": {
+        "type": "String"
+      }
+    }
+  },
+  "emailUpdated": "Email updated",
+  "phoneUpdated": "Mobile number updated",
+  "contactChangeHint": "We'll send a code to confirm the new one.",
+  "lastSeenOn": "Last seen {date}",
+  "@lastSeenOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "devicesNote": "Changing your password signs out your other devices.",
+  "npApiEmpty": "There's nothing to switch off right now. Messages about your bookings and account always reach you.",
+  "feedbackT": "Send feedback",
+  "feedbackSub": "Tell us what works and what doesn't. We read everything, but we don't reply.",
+  "fbIssue": "Report an issue",
+  "fbImprovement": "Suggest an improvement",
+  "fbGeneral": "General feedback",
+  "fbPh": "What would you like to tell us?",
+  "fbTooShort": "Write at least 10 characters.",
+  "fbSend": "Send",
+  "fbThanks": "Thanks, we've got your feedback",
+  "faqEmptyT": "No questions yet",
+  "faqEmptyB": "Our team is still writing the answers. Contact us and we'll help you directly.",
+  "contactTips": "For a faster reply",
+  "legalAcceptT": "Please review our updated terms",
+  "legalAcceptB": "Accept the documents below to keep using Cleany.",
+  "legalAccept": "I accept",
+  "legalRead": "Read",
+  "reqUnavailableT": "Requests aren't available yet",
+  "reqUnavailableB": "For now, write to us by email or send us feedback and we'll take it from there.",
+  "rateUnavailableT": "Ratings aren't available yet",
+  "rateUnavailableB": "Thanks for wanting to tell us. You can send us feedback in the meantime.",
+  "updateT": "A new version of Cleany",
+  "updateRequiredT": "Please update Cleany",
+  "updateRequiredB": "This version of the app is no longer supported. Update it to keep booking.",
+  "updateAvailableB": "A newer version is ready, with the latest improvements.",
+  "updateNow": "Update now"
+}

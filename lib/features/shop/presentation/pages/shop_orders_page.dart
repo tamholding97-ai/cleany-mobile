@@ -1,0 +1,66 @@
+import 'package:flutter/material.dart';
+
+import '../../../../app/router/app_page.dart';
+import '../../../../app/router/app_routes.dart';
+import '../../../../core/extensions/context_extensions.dart';
+import '../../../../core/theme/design_tokens.dart';
+import '../../../../core/widgets/buttons.dart';
+import '../../../../core/widgets/icons.dart';
+import '../../../../core/widgets/media.dart';
+import '../../../../core/widgets/screen.dart';
+import '../widgets/shop_parts.dart';
+
+/// `ShopOrders`: My orders.
+class ShopOrdersPage extends StatelessWidget {
+  const ShopOrdersPage({super.key});
+
+  @override
+  Widget build(BuildContext context) => ShopGate(
+    builder: (context, data) {
+      final l = context.l10n;
+      final list = data.orders;
+      return ScrolledBuilder(
+        threshold: 40,
+        builder: (context, scrolled) => Screen(
+          children: [
+            AppNavBar(title: l.spMyOrders, scrolled: scrolled),
+            AppScroll(
+              children: [
+                UnderBarTitle(l.spMyOrders, sub: l.spMyOrdersB),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(kGutter, 14, kGutter, 0),
+                  child: list.isEmpty
+                      ? Empty(
+                          icon: AppIcon.bag,
+                          title: l.spOrdersNoneT,
+                          body: l.spOrdersNoneB,
+                          action: AppButton(
+                            variant: ButtonVariant.soft,
+                            label: l.spBrowse,
+                            onPressed: () => context.goTab(AppRoutes.shopTab),
+                          ),
+                        )
+                      : Column(
+                          children: [
+                            for (var i = 0; i < list.length; i++) ...[
+                              if (i > 0) Gaps.y10,
+                              OrderRow(
+                                key: ValueKey(list[i].id),
+                                order: list[i],
+                                onOpen: () => context.pushTo(
+                                  AppRoutes.shopOrderOf(list[i].id),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                ),
+                const EndSpace(small: true),
+              ],
+            ),
+          ],
+        ),
+      );
+    },
+  );
+}

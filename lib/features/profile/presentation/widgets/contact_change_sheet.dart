@@ -1,0 +1,191 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../core/extensions/context_extensions.dart';
+import '../../../../core/network/network_exception.dart';
+import '../../../../core/theme/custom_colors.dart';
+import '../../../../core/utils/app_message.dart';
+import '../../../../core/widgets/buttons.dart';
+import '../../../../core/widgets/fields.dart';
+import '../../../../core/widgets/icons.dart';
+import '../../../../core/widgets/otp_input.dart';
+import '../../../../core/widgets/sheets.dart';
+import '../../../../core/widgets/toast.dart';
+import '../providers/account_providers.dart';
+
+/// Adds or changes the member's email ([email]) or mobile against the API:
+/// the new one first (`POST /profile/email|phone` sends it a 6-digit code),
+/// then the code (`…/verify`). Nothing changes until the code is right.
+/// [initial] skips straight to sending when the value is already known.
+/// Answers true once it's saved.
+Future<bool> showContactChangeSheet(
+  BuildContext context, {
+  required bool email,
+  String? initial,
+}) async =>
+    await showSheet<bool>(
+      context,
+      label: email ? context.l10n.changeEmailT : context.l10n.changePhoneT,
+      builder: (ctx, close) =>
+          _ContactChange(email: email, initial: initial, close: close),
+    ) ??
+    false;
+
+class _ContactChange extends ConsumerStatefulWidget {
+  const _ContactChange({
+    required this.email,
+    required this.initial,
+    required this.close,
+  });
+
+  final bool email;
+  final String? initial;
+  final void Function([bool? result]) close;
+
+  @override
+  ConsumerState<_ContactChange> createState() => _ContactChangeState();
+}
+
+class _ContactChangeState extends ConsumerState<_ContactChange> {
+  late final _value = TextEditingController(text: widget.initial ?? '');
+  final _code = TextEditingController();
+
+  /// Where the code went (masked), once sent.
+  String? _sentTo;
+  bool _busy = false;
+  String? _err;
+
+  @override
+  void initState() {
+    super.initState();
+    if ((widget.initial ?? '').isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _send());
+    }
+  }
+
+  @override
+  void dispose() {
+    _value.dispose();
+    _code.dispose();
+    super.dispose();
+  }
+
+  String _message(AppException e) {
+    final l = context.l10n;
+    return switch (e.errorCode) {
+      'bad_code' => widget.email ? l.errBadCodeEmail : l.errBadCode,
+      _ => localizedAppMessage(context, e.message),
+    };
+  }
+
+  Future<void> _send() async {
+    if (_value.text.trim().isEmpty) return;
+    setState(() {
+      _busy = true;
+      _err = null;
+    });
+    final r = await ref
+        .read(accountStoreProvider.notifier)
+        .requestContactChange(email: widget.email, value: _value.text);
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      r.when(
+        success: (sent) => _sentTo = sent.destination,
+        error: (e) => _err = _message(e),
+      );
+    });
+  }
+
+  Future<void> _confirm(String code) async {
+    final l = context.l10n;
+    setState(() {
+      _busy = true;
+      _err = null;
+    });
+    final r = await ref
+        .read(accountStoreProvider.notifier)
+        .confirmContactChange(
+          email: widget.email,
+          value: _value.text,
+          code: code,
+        );
+    if (!mounted) return;
+    r.when(
+      success: (_) {
+        AppToast.show(widget.email ? l.emailUpdated : l.phoneUpdated);
+        widget.close(true);
+      },
+      error: (e) => setState(() {
+        _busy = false;
+        _code.text = '';
+        _err = _message(e);
+      }),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final type = context.type;
+    final sent = _sentTo;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SheetHead(
+          title: widget.email ? l.changeEmailT : l.changePhoneT,
+          sub: sent == null ? l.contactChangeHint : null,
+          onClose: () => widget.close(false),
+        ),
+        SheetBody(
+          gap: 16,
+          children: [
+            if (sent == null) ...[
+              Field(
+                label: widget.email ? l.newEmail : l.newMobile,
+                child: AppTextInput(
+                  controller: _value,
+                  icon: widget.email ? AppIcon.mail : AppIcon.call,
+                  ltr: true,
+                  keyboardType: widget.email
+                      ? TextInputType.emailAddress
+                      : TextInputType.phone,
+                  error: _err != null,
+                ),
+              ),
+              if (_err != null) FormError(message: _err),
+              AppButton(
+                block: true,
+                variant: ButtonVariant.ink,
+                loading: _busy,
+                label: l.sendCode,
+                onPressed: _send,
+              ),
+            ] else ...[
+              Text(
+                l.codeSentToDest(sent),
+                style: type.body.copyWith(color: CustomColors.ink2),
+              ),
+              OtpInput(
+                controller: _code,
+                length: 6,
+                error: _err != null,
+                onCompleted: _busy ? null : _confirm,
+              ),
+              if (_err != null) FormError(message: _err),
+              AppButton(
+                block: true,
+                variant: ButtonVariant.ink,
+                loading: _busy,
+                label: l.verify,
+                onPressed: () => _confirm(_code.text),
+              ),
+              LinkButton(label: l.resend, onPressed: _busy ? null : _send),
+            ],
+          ],
+        ),
+      ],
+    );
+  }
+}

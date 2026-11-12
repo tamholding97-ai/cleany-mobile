@@ -1,0 +1,6 @@
+# Real-network tests are tagged `integration` and skipped by default (they
+# need internet and hit the live demo API) — run them explicitly with:
+#   flutter test --tags integration
+tags:
+  integration:
+    skip: "Needs internet — run explicitly with `flutter test --tags integration`"

@@ -1,0 +1,222 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../app/providers/api_mode_provider.dart';
+import '../../../../app/router/app_page.dart';
+import '../../../../core/extensions/context_extensions.dart';
+import '../../../../core/network/network_exception.dart';
+import '../../../../core/theme/css_paint.dart';
+import '../../../../core/theme/custom_colors.dart';
+import '../../../../core/theme/design_tokens.dart';
+import '../../../../core/utils/app_message.dart';
+import '../../../../core/widgets/bars.dart';
+import '../../../../core/widgets/buttons.dart';
+import '../../../../core/widgets/fields.dart';
+import '../../../../core/widgets/icons.dart';
+import '../../../../core/widgets/screen.dart';
+import '../../../../core/widgets/toast.dart';
+import '../../../auth/presentation/providers/auth_providers.dart';
+import '../../../auth/presentation/viewmodels/current_user_viewmodel.dart';
+import '../widgets/contact_change_sheet.dart';
+import '../widgets/profile_parts.dart';
+
+/// The prototype's `Personal`.
+class PersonalPage extends ConsumerStatefulWidget {
+  const PersonalPage({super.key});
+
+  @override
+  ConsumerState<PersonalPage> createState() => _PersonalPageState();
+}
+
+class _PersonalPageState extends ConsumerState<PersonalPage> {
+  final _name = TextEditingController();
+  final _email = TextEditingController();
+  bool _filled = false;
+  Map<String, String> _fe = const {};
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _email.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final user = ref.read(currentUserProvider).value;
+    if (user == null) return;
+    final saved = context.l10n.saved;
+    // Against the API only the name saves here; a new email is confirmed
+    // with a code first (the sheet below).
+    final api = ref.read(useApiProvider);
+    final newEmail = _email.text.trim();
+    final emailChanged = api && newEmail != user.email;
+    setState(() {
+      _busy = true;
+      _fe = const {};
+    });
+    final r = await ref
+        .read(updateAccountUseCaseProvider)
+        .call(
+          name: _name.text,
+          email: api ? user.email : _email.text,
+          phone: user.phone ?? '',
+        );
+    if (!mounted) return;
+    await r.when<Future<void>>(
+      success: (_) async {
+        await ref.read(currentUserProvider.notifier).refreshQuietly();
+        if (!mounted) return;
+        setState(() => _busy = false);
+        if (emailChanged && newEmail.isNotEmpty) {
+          final ok = await showContactChangeSheet(
+            context,
+            email: true,
+            initial: newEmail,
+          );
+          if (!mounted || !ok) return;
+        }
+        AppToast.show(saved);
+        context.back();
+      },
+      error: (e) async {
+        setState(() {
+          _busy = false;
+          if (e is ValidationException) {
+            _fe = {
+              for (final x in e.fieldErrors.entries)
+                x.key: localizedAppMessage(context, x.value.first),
+            };
+          }
+        });
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final user = ref.watch(currentUserProvider).value;
+    if (!_filled && user != null) {
+      _filled = true;
+      _name.text = user.name;
+      _email.text = user.email;
+    }
+    final phone = user?.phone ?? '';
+    final api = ref.watch(useApiProvider);
+    return Screen(
+      children: [
+        AppNavBar(title: l.personalDetails, titleAlways: true),
+        AppScroll(
+          children: [
+            GapColumn(
+              gap: 16,
+              padding: const EdgeInsets.fromLTRB(kGutter, 8, kGutter, 0),
+              children: [
+                Field(
+                  label: l.fullName,
+                  error: _fe['name'],
+                  child: AppTextInput(
+                    controller: _name,
+                    icon: AppIcon.user,
+                    error: _fe['name'] != null,
+                    autofillHints: const [AutofillHints.name],
+                  ),
+                ),
+                Field(
+                  label: l.mobile,
+                  hint: api ? l.contactChangeHint : l.phoneChangeHint,
+                  child: _VerifiedPhone(phone: phone),
+                ),
+                if (api)
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: LinkButton(
+                      label: l.change,
+                      onPressed: () =>
+                          showContactChangeSheet(context, email: false),
+                    ),
+                  ),
+                Field(
+                  label: l.email,
+                  error: _fe['email'],
+                  child: AppTextInput(
+                    controller: _email,
+                    icon: AppIcon.mail,
+                    ltr: true,
+                    keyboardType: TextInputType.emailAddress,
+                    error: _fe['email'] != null,
+                    autofillHints: const [AutofillHints.email],
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+        BottomBar(
+          children: [
+            Expanded(
+              child: AppButton(
+                block: true,
+                variant: ButtonVariant.ink,
+                loading: _busy,
+                label: l.saveChanges,
+                onPressed: _save,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// The read-only mobile: `.input` with the verified seal as its `.prefix`.
+/// The kit's input takes only text there.
+class _VerifiedPhone extends StatelessWidget {
+  const _VerifiedPhone({required this.phone});
+
+  final String phone;
+
+  @override
+  Widget build(BuildContext context) {
+    final type = context.type;
+    return CssBox(
+      height: 54,
+      color: CustomColors.card,
+      radius: const BorderRadius.all(Radius.circular(15)),
+      shadows: const [CssShadow.line(CustomColors.line2)],
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Row(
+        children: [
+          Container(
+            height: 24,
+            padding: const EdgeInsetsDirectional.only(end: 10),
+            alignment: Alignment.center,
+            decoration: const BoxDecoration(
+              border: BorderDirectional(
+                end: BorderSide(color: CustomColors.line2),
+              ),
+            ),
+            child: const Ic(
+              AppIcon.sealFill,
+              size: 20,
+              color: CustomColors.gold,
+            ),
+          ),
+          Gaps.x10,
+          Expanded(
+            child: Text(
+              phone,
+              textDirection: TextDirection.ltr,
+              textAlign: context.isRtl ? TextAlign.right : TextAlign.left,
+              style: type
+                  .bodyFont(size: 16, height: type.baseHeight)
+                  .copyWith(color: CustomColors.ink),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

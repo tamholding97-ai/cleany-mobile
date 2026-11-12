@@ -1,0 +1,2883 @@
+{
+  "@@locale": "ar",
+  "appTitle": "Cleany",
+  "notFoundGoHome": "العودة إلى الرئيسية",
+  "cancel": "إلغاء",
+  "errorForbidden": "ليس لديك صلاحية للوصول إلى هذا.",
+  "errorHint": "يرجى المحاولة مرة أخرى بعد قليل.",
+  "errorNotFound": "لم نتمكن من العثور على ما تبحث عنه.",
+  "errorServer": "يواجه الخادم مشكلة. يرجى المحاولة بعد قليل.",
+  "errorTooManyRequests": "محاولات كثيرة. يرجى الانتظار قليلًا ثم المحاولة مرة أخرى.",
+  "errorUnauthorized": "انتهت جلستك. يرجى تسجيل الدخول مرة أخرى.",
+  "hidePassword": "إخفاء كلمة المرور",
+  "loadMoreFailed": "تعذّر تحميل المزيد",
+  "loading": "جارٍ التحميل…",
+  "noInternet": "لا يوجد اتصال بالإنترنت",
+  "noInternetHint": "تحقّق من اتصالك وحاول مرة أخرى.",
+  "notFoundBody": "قد يكون الرابط قديمًا أو غير صحيح.",
+  "notFoundTitle": "الصفحة غير موجودة",
+  "ok": "موافق",
+  "requestTimedOut": "انتهت مهلة الطلب. حاول مرة أخرى.",
+  "retry": "إعادة المحاولة",
+  "showPassword": "إظهار كلمة المرور",
+  "somethingWentWrong": "حدث خطأ ما",
+  "toastErrorTitle": "خطأ",
+  "toastInfoTitle": "معلومة",
+  "toastSuccessTitle": "تم بنجاح",
+  "toastWarningTitle": "تنبيه",
+  "back": "رجوع",
+  "close": "إغلاق",
+  "now": "الآن",
+  "today": "اليوم",
+  "tomorrow": "غدًا",
+  "yesterday": "أمس",
+  "earlier": "سابقًا",
+  "justNow": "الآن",
+  "minAgo": "قبل {n} د",
+  "@minAgo": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "hAgo": "قبل {n} س",
+  "@hAgo": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "todayShort": "اليوم",
+  "optional": "اختياري",
+  "continueLabel": "متابعة",
+  "details": "التفاصيل",
+  "seeAll": "عرض الكل",
+  "change": "تغيير",
+  "copy": "نسخ",
+  "copied": "تم النسخ",
+  "remove": "إزالة",
+  "saved": "تم الحفظ",
+  "and": "و",
+  "andJoin": " و",
+  "or": "أو",
+  "comma": "،",
+  "listSep": "، ",
+  "andLast": " و",
+  "yourTeam": "فريقك",
+  "you": "أنت",
+  "total": "الإجمالي",
+  "date": "التاريخ",
+  "status": "الحالة",
+  "language": "اللغة",
+  "tagline": "بيئة أنظف.. لحياة أفضل",
+  "terms": "شروط الخدمة",
+  "privacy": "سياسة الخصوصية",
+  "notFound": "لم نعثر على هذه الصفحة.",
+  "hoursUnit": "ساعات",
+  "jobs": "مهام",
+  "starsLabel": "{n} من 5 نجوم",
+  "@starsLabel": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "rateLabel": "تقييمك",
+  "otpDigit": "الرقم {n}",
+  "@otpDigit": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "decrease": "إنقاص",
+  "increase": "زيادة",
+  "stepOf": "الخطوة {n} من {total}",
+  "@stepOf": {
+    "placeholders": {
+      "n": {},
+      "total": {}
+    }
+  },
+  "stepN": "{n}/{total}",
+  "@stepN": {
+    "placeholders": {
+      "n": {},
+      "total": {}
+    }
+  },
+  "mainNav": "التنقل الرئيسي",
+  "tabHome": "الرئيسية",
+  "tabBookings": "حجوزاتي",
+  "tabUpdates": "التحديثات",
+  "tabProfile": "حسابي",
+  "signIn": "تسجيل الدخول",
+  "signOut": "تسجيل الخروج",
+  "createAccount": "إنشاء حساب",
+  "signedInToast": "تم تسجيل الدخول",
+  "bookCleaning": "احجز تنظيفًا",
+  "book": "احجز",
+  "bookNow": "احجز الآن",
+  "bookAgain": "احجز مجددًا",
+  "rebook": "أعد الحجز",
+  "helpCenter": "مركز المساعدة",
+  "markAllRead": "تحديد الكل كمقروء",
+  "unread": "غير مقروء",
+  "demoResetDone": "تمت إعادة ضبط البيانات التجريبية",
+  "resetDemo": "إعادة ضبط العرض",
+  "goodMorning": "صباح الخير",
+  "goodAfternoon": "مساء الخير",
+  "goodEvening": "مساء الخير",
+  "rateHr": "{v}/ساعة",
+  "@rateHr": {
+    "placeholders": {
+      "v": {}
+    }
+  },
+  "minHours": "{n, plural, =0{الحد الأدنى {n} ساعات} =1{الحد الأدنى ساعة واحدة} =2{الحد الأدنى ساعتان} few{الحد الأدنى {n} ساعات} other{الحد الأدنى {n} ساعة}}",
+  "@minHours": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "copyRef": "نسخ رقم الحجز",
+  "checklist": "قائمة المهام",
+  "paidOnline": "مدفوع إلكترونيًا",
+  "accessEntry": "الدخول والوصول",
+  "specialRequests": "طلبات خاصة",
+  "reportProblem": "الإبلاغ عن مشكلة",
+  "reportIssue": "الإبلاغ عن مشكلة",
+  "friday": "الجمعة",
+  "plateLine": "منطقة {z} · شارع {s} · مبنى {b}",
+  "@plateLine": {
+    "placeholders": {
+      "z": {},
+      "s": {},
+      "b": {}
+    }
+  },
+  "unitShort": "وحدة {u}",
+  "@unitShort": {
+    "placeholders": {
+      "u": {}
+    }
+  },
+  "floorShort": "طابق {f}",
+  "@floorShort": {
+    "placeholders": {
+      "f": {}
+    }
+  },
+  "addrHome": "المنزل",
+  "addrWork": "العمل",
+  "addrOther": "أخرى",
+  "addAddress": "إضافة عنوان جديد",
+  "address": "العنوان",
+  "stPending": "بانتظار التأكيد",
+  "stConfirmed": "مؤكد",
+  "stAssigned": "تم التعيين",
+  "stInProgress": "قيد التنفيذ",
+  "stCompleted": "مكتمل",
+  "stCancelled": "ملغي",
+  "stUnable": "تعذّر التنفيذ",
+  "stPendingDone": "تم استلام الحجز",
+  "stConfirmedDone": "أكدت {company} الحجز",
+  "@stConfirmedDone": {
+    "placeholders": {
+      "company": {}
+    }
+  },
+  "stConfirmedNext": "التأكيد",
+  "stAssignedDone": "تم تعيين الفريق",
+  "stAssignedNext": "تعيين الفريق",
+  "stInProgressDone": "بدأ التنظيف",
+  "stInProgressNext": "التنظيف",
+  "stCompletedDone": "اكتمل التنظيف",
+  "stCompletedNext": "الإنجاز",
+  "stDescPending": "أُرسل الطلب إلى {company}",
+  "@stDescPending": {
+    "placeholders": {
+      "company": {}
+    }
+  },
+  "stDescConfirmed": "تتحقق {company} من الموعد وتؤكده",
+  "@stDescConfirmed": {
+    "placeholders": {
+      "company": {}
+    }
+  },
+  "stDescAssigned": "نختار فريقًا مدرّبًا لزيارتك",
+  "stDescInProgress": "يسجّل الفريق وصوله ويبدأ العمل",
+  "stDescCompleted": "تسليم قائمة المهام وإصدار الإيصال",
+  "stLongPending": "استلمنا حجزك وسنؤكده قريبًا.",
+  "stLongConfirmed": "تم تأكيد حجزك، ونعمل الآن على تعيين فريقك.",
+  "stLongInProgress": "التنظيف جارٍ الآن.",
+  "stLongCompleted": "اكتمل العمل. شكرًا لاختيارك كليني.",
+  "stLongCancelled": "تم إلغاء هذا الحجز.",
+  "stLongUnable": "تعذّر توفير فريق في هذا الموعد، ويُعاد أي مبلغ مدفوع كاملًا.",
+  "payPaid": "مدفوع",
+  "payDue": "مستحق",
+  "payCollected": "تم التحصيل",
+  "payOutstanding": "غير مسدَّد",
+  "payRefundPending": "الاسترداد جارٍ",
+  "payRefunded": "مُسترد",
+  "payPartiallyRefunded": "مُسترد جزئيًا",
+  "payVoid": "بدون رسوم",
+  "errGeneric": "حدث خطأ ما. يُرجى المحاولة مرة أخرى.",
+  "errName": "أدخل اسمك الكامل.",
+  "errPhone": "أدخل رقم جوال قطري من 8 أرقام.",
+  "errPhoneTaken": "هذا الرقم مرتبط بحساب، سجّل الدخول بدلًا من ذلك.",
+  "errEmail": "أدخل بريدًا إلكترونيًا صحيحًا.",
+  "errEmailTaken": "هذا البريد مستخدم بالفعل.",
+  "errPassword": "استخدم 8 أحرف على الأقل.",
+  "errPasswordEmpty": "أدخل كلمة المرور.",
+  "errBadCredentials": "رقم الجوال وكلمة المرور غير متطابقين. تحقق منهما وحاول مجددًا.",
+  "errBadCode": "الرمز غير صحيح. تحقق من الرسالة وحاول مجددًا.",
+  "errTooMany": "محاولات كثيرة. حاول مجددًا بعد {s} ثانية.",
+  "@errTooMany": {
+    "placeholders": {
+      "s": {}
+    }
+  },
+  "errNoAccount": "لا يوجد حساب بهذا الرقم بعد. أنشئ حسابًا خلال دقيقة.",
+  "errValidation": "تحقق من الحقول المحددة.",
+  "errSignedOut": "انتهت الجلسة. سجّل الدخول مجددًا.",
+  "errArea": "اختر منطقتك.",
+  "errOutside": "لا تغطي كليني هذه المنطقة بعد.",
+  "errZone": "رقم المنطقة من 1 إلى 98.",
+  "errStreet": "أدخل رقم الشارع.",
+  "errBuilding": "أدخل رقم المبنى.",
+  "errUnit": "أدخل رقم الوحدة أو الشقة.",
+  "errType": "اختر واحدًا.",
+  "errShort": "أضف بعض التفاصيل لنتمكن من المساعدة.",
+  "errFixFields": "يُرجى تصحيح الحقول المحددة.",
+  "errPickAddress": "اختر عنوانًا لهذه الزيارة.",
+  "errCannotCancel": "لم يعد بالإمكان إلغاء هذا الحجز من التطبيق. تواصل مع الدعم.",
+  "errBadPassword": "كلمة المرور الحالية غير صحيحة.",
+  "errStaffLogin": "الرقم الوظيفي أو كلمة المرور غير صحيحة.",
+  "errNotVerified": "تحقق من رقمك للمتابعة.",
+  "ob1E": "اختر",
+  "ob1T": "بيتك يستحق بداية منعشة.",
+  "ob1B": "احجز تنظيفًا احترافيًا خلال دقيقة، دون مكالمات ورسائل لا تنتهي.",
+  "ob2E": "حدّد الموعد",
+  "ob2T": "اختر اليوم والوقت وعدد الساعات.",
+  "ob2B": "احجز خدمة واحدة أو عدة خدمات في زيارة واحدة، واعرف السعر الكامل قبل التأكيد.",
+  "ob3E": "استرخِ",
+  "ob3T": "ادفع بطريقتك وتابع كل زيارة.",
+  "ob3B": "ادفع الآن إلكترونيًا أو لاحقًا أو نقدًا عند الاستلام، مع تحديثات من الحجز حتى الإنجاز.",
+  "continueGuest": "المتابعة كضيف",
+  "signInAs": "تسجيل الدخول بصفة",
+  "asCustomer": "عميل",
+  "asTeam": "فريق العمل",
+  "teamSignInBtn": "الدخول إلى تطبيق الفريق",
+  "teamSignedIn": "تم الدخول إلى تطبيق الفريق",
+  "agreePre": "بالمتابعة فإنك توافق على",
+  "welcomeBack": "أهلًا بعودتك",
+  "signInSub": "سجّل الدخول برقم جوالك.",
+  "identifier": "البريد الإلكتروني أو رقم الجوال",
+  "signInSubIdentifier": "سجّل الدخول ببريدك الإلكتروني أو رقم جوالك.",
+  "resetSubIdentifier": "أدخل بريدك الإلكتروني أو رقم جوالك وسنرسل لك رمزًا.",
+  "resetSub2Email": "إذا كان {email} مرتبطًا بحساب، فالرمز في الطريق إليك.",
+  "@resetSub2Email": {
+    "placeholders": {
+      "email": {}
+    }
+  },
+  "verifyEmailT": "تحقق من بريدك الإلكتروني",
+  "errIdentifier": "أدخل بريدك الإلكتروني أو رقم جوال قطري من 8 أرقام.",
+  "errBadCredentialsIdentifier": "بيانات الدخول غير صحيحة. تحقق منها وحاول مجددًا.",
+  "errBadCodeEmail": "الرمز غير صحيح. تحقق من بريدك الإلكتروني وحاول مجددًا.",
+  "errNoAccountEmail": "لا يوجد حساب بهذا البريد بعد. أنشئ حسابًا خلال دقيقة.",
+  "newHere": "جديد في كليني؟",
+  "mobile": "رقم الجوال",
+  "mobileHint": "سنرسل لك رمزًا برسالة نصية للتحقق منه.",
+  "password": "كلمة المرور",
+  "passwordHint": "8 أحرف على الأقل.",
+  "forgotPassword": "نسيت كلمة المرور؟",
+  "signInCode": "الدخول برمز لمرة واحدة",
+  "demoAccount": "حساب تجريبي",
+  "fillIn": "تعبئة",
+  "createAccountT": "أنشئ حسابك",
+  "createAccountSub": "يستغرق دقيقة واحدة، ويمكنك الحجز مباشرة بعدها.",
+  "haveAccount": "لديك حساب بالفعل؟",
+  "fullName": "الاسم الكامل",
+  "fullNamePh": "كما تحب أن نخاطبك",
+  "email": "البريد الإلكتروني",
+  "welcomeToast": "أهلًا بك في كليني",
+  "verifyT": "تحقق من رقمك",
+  "verifySub": "أدخل الرمز المكوّن من 4 أرقام الذي أرسلناه إلى {phone}.",
+  "@verifySub": {
+    "placeholders": {
+      "phone": {}
+    }
+  },
+  "verify": "تحقق",
+  "resendIn": "إعادة إرسال الرمز بعد {s}",
+  "@resendIn": {
+    "placeholders": {
+      "s": {}
+    }
+  },
+  "resend": "إعادة إرسال الرمز",
+  "codeResent": "تم إرسال رمز جديد",
+  "demoCode": "الرمز التجريبي:",
+  "passwordUpdated": "تم تحديث كلمة المرور",
+  "resetT": "إعادة تعيين كلمة المرور",
+  "resetSub": "أدخل رقم جوالك وسنرسل لك رمزًا برسالة نصية.",
+  "resetSub2": "إذا كان الرقم {phone} مرتبطًا بحساب، فالرمز في الطريق إليك.",
+  "@resetSub2": {
+    "placeholders": {
+      "phone": {}
+    }
+  },
+  "sendCode": "إرسال الرمز",
+  "code": "الرمز",
+  "newPassword": "كلمة المرور الجديدة",
+  "updatePassword": "تحديث كلمة المرور",
+  "gateE": "أنت تتصفح كضيف",
+  "gateTBook": "سجّل الدخول للحجز",
+  "gateTRequest": "سجّل الدخول لإرسال طلب",
+  "gateTBookings": "سجّل الدخول لعرض حجوزاتك",
+  "gateTNotifications": "سجّل الدخول لتصلك تحديثات الحجز",
+  "gateTProfile": "سجّل الدخول إلى حسابك",
+  "gateTAddress": "سجّل الدخول لحفظ العناوين",
+  "gateTCancel": "سجّل الدخول لإدارة هذا الحجز",
+  "gateB": "أنشئ حسابًا أو سجّل الدخول، وسنعيدك مباشرة إلى حيث كنت مع الاحتفاظ باختياراتك.",
+  "gate1": "احجز خلال دقيقة تقريبًا",
+  "gate2": "تابع كل زيارة من الحجز حتى الإنجاز",
+  "gate3": "ادفع نقدًا أو بالبطاقة أو إلكترونيًا",
+  "keepBrowsing": "متابعة التصفح كضيف",
+  "guestName": "ضيف",
+  "guestProfileB": "سجّل الدخول للحجز ومتابعة زياراتك وحفظ عناوينك.",
+  "guestNotifsT": "تصل تحديثات الحجز هنا",
+  "guestNotifsB": "سجّل الدخول لتصلك التأكيدات وبيانات الفريق والتذكيرات لكل زيارة.",
+  "leaveGuest": "العودة إلى شاشة الترحيب",
+  "legalPlaceholder": "نص مبدئي للمراجعة. ستنشر كليني الصيغة القانونية النهائية قبل الإطلاق.",
+  "terms1T": "الحجوزات",
+  "terms1B": "الحجز طلب إلى أن تؤكده كليني، ويظهر لك السعر والمدة والسياسة قبل التأكيد.",
+  "terms2T": "الأسعار والدفع",
+  "terms2B": "الأسعار بالساعة وبالريال القطري، ويمكن الدفع الآن إلكترونيًا بالبطاقة، أو لاحقًا بالبطاقة للفريق أو برابط دفع، أو نقدًا عند الاستلام.",
+  "terms3T": "التعديل والإلغاء",
+  "terms3B": "يمكن تغيير الموعد حتى 24 ساعة قبل البدء. ولا يمكن إلغاء خدمات كليني. ويُلغى حجز الشركة الشريكة فقط عندما تقبل الشركة طلبك، وإذا قُبل خلال 24 ساعة من البدء تُطبق رسوم بنسبة 50%.",
+  "terms4T": "من ينفّذ العمل",
+  "terms4B": "توظّف كليني فريقها وتدرّبه وتشرف عليه، أما الشركات الشريكة فتتحقق منها كليني وتتعاقد معها، وترسل كل شركة فريقها المدرَّب.",
+  "privacy1T": "ما نجمعه",
+  "privacy1B": "اسمك وبيانات التواصل والعناوين والحجوزات وحالة الدفع. وتبقى أرقام البطاقات لدى مزود الدفع.",
+  "privacy2T": "من يطّلع عليها",
+  "privacy2B": "لا يرى الفريق المكلّف إلا ما يلزم لزيارتك: الاسم الأول والعنوان وتعليمات الدخول ورقم التواصل.",
+  "privacy3T": "مدة الاحتفاظ",
+  "privacy3B": "نحتفظ بالسجلات للمدة التي يشترطها القانون ثم نحذفها.",
+  "privacy4T": "خياراتك",
+  "privacy4B": "غيّر إعدادات الإشعارات متى شئت، واطلب حذف حسابك من صفحة حسابك.",
+  "hero1": "بيتك يستحق",
+  "hero2": "بداية منعشة.",
+  "chk1": "فريق مدرّب",
+  "chk2": "مواعيد مرنة",
+  "chk3": "جودة موثوقة",
+  "yourAddresses": "عناوينك",
+  "addressSelected": "تم تحديث العنوان",
+  "nextClean": "زيارتك القادمة",
+  "teamAssigned": "الفريق: {names}",
+  "@teamAssigned": {
+    "placeholders": {
+      "names": {}
+    }
+  },
+  "nextAvailable": "أقرب موعد متاح",
+  "naTitle": "أقرب المواعيد المتاحة",
+  "noneAvailable": "محجوز بالكامل هذا الأسبوع",
+  "noneAvailableShort": "محجوز بالكامل",
+  "guestPill": "تتصفح كضيف",
+  "guestPillB": "سجّل الدخول للحجز",
+  "howWas": "كيف كانت خدمة {svc}؟",
+  "@howWas": {
+    "placeholders": {
+      "svc": {}
+    }
+  },
+  "fromPrice": "ابتداءً من {v}",
+  "@fromPrice": {
+    "placeholders": {
+      "v": {}
+    }
+  },
+  "recent": "الأخيرة",
+  "history": "السجل",
+  "beyondCleaning": "أكثر من التنظيف",
+  "companyLine": "كليني لإدارة المرافق ذ.م.م · إحدى شركات مجموعة تم القابضة",
+  "promoFirstE": "عرض الترحيب",
+  "promoFirstT": "خصم {pct}% على حجزك الأول",
+  "@promoFirstT": {
+    "placeholders": {
+      "pct": {}
+    }
+  },
+  "promoFirstB": "يُطبَّق تلقائيًا عند الدفع.",
+  "promoMorningE": "عرض الصباح",
+  "promoMorningT": "خصم {pct}% على مواعيد الصباح",
+  "@promoMorningT": {
+    "placeholders": {
+      "pct": {}
+    }
+  },
+  "promoMorningB": "اختر فترة الصباح من الأحد إلى الأربعاء، ويُطبَّق الخصم تلقائيًا.",
+  "bookMorning": "احجز موعدًا صباحيًا",
+  "servicesT": "الخدمات",
+  "servicesSub": "تنظيف بفريق كليني بأسعار بالساعة، ويظهر لك الإجمالي قبل التأكيد.",
+  "fAll": "الكل",
+  "fHome": "المنازل",
+  "fBusiness": "الأعمال",
+  "maintenanceTeaser": "المكيفات والسباكة والكهرباء والدهان والمزيد",
+  "perHourCleaner": "للساعة لكل عاملة",
+  "cleanersRange": "من 1 إلى {n} عاملات",
+  "@cleanersRange": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "hoursDaily": "متاح يوميًا من 8 ص إلى 8 م (الجمعة من 1 م)",
+  "aboutService": "عن الخدمة",
+  "whatsIncluded": "ما تشمله الخدمة",
+  "notIncluded": "ما لا تشمله",
+  "goodToKnow": "معلومات مفيدة",
+  "gtkSuppliesT": "المستلزمات اختيارية",
+  "gtkSuppliesB": "استخدم مستلزماتك، أو اطلب من الفريق إحضار المنتجات والمعدات مقابل {v} لكل ساعة عمل.",
+  "@gtkSuppliesB": {
+    "placeholders": {
+      "v": {}
+    }
+  },
+  "gtkTeamT": "فريق كليني",
+  "gtkTeamB": "ينفّذها فريق كليني المدرَّب، موظفون لدى كليني وتحت إشرافها، ويظهر لك من سيحضر قبل الزيارة.",
+  "gtkCancelT": "تغيير الموعد",
+  "gtkCancelB": "غيّر الموعد مجانًا حتى {h} ساعة قبل البدء. ويمكن تغيير موعد حجوزات كليني لكن لا يمكن إلغاؤها.",
+  "@gtkCancelB": {
+    "placeholders": {
+      "h": {}
+    }
+  },
+  "gtkMultiT": "أضف خدمات أخرى إلى الزيارة نفسها",
+  "gtkMultiB": "احجز عدة خدمات من كليني معًا: فريق واحد وموعد واحد وإجمالي واحد، حتى {n} ساعات.",
+  "@gtkMultiB": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "fromLabel": "ابتداءً من",
+  "bookService": "احجز هذه الخدمة",
+  "supportServices": "الخدمات المساندة",
+  "quoteSent": "تم إرسال الطلب، وسنتصل بك لترتيب المعاينة.",
+  "quoteSheetSubCo": "{company} · معاينة مجانية ثم عرض سعر",
+  "@quoteSheetSubCo": {
+    "placeholders": {
+      "company": {}
+    }
+  },
+  "quoteSheetTN": "{n, plural, =2{معاينة لخدمتين} other{معاينة لـ{n} خدمات}}",
+  "@quoteSheetTN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "quoteOneVisit": "زيارة معاينة واحدة تشملها كلها، ثم يصلك عرض سعر واضح.",
+  "whenSuits": "متى يناسبك؟",
+  "prefToday": "اليوم",
+  "prefTomorrow": "غدًا",
+  "prefWeek": "هذا الأسبوع",
+  "prefFlexible": "أي وقت",
+  "describeJob": "صف المطلوب",
+  "describeJobPh": "مثال: مكيف غرفة النوم يسرّب الماء",
+  "requestInspection": "اطلب معاينة مجانية",
+  "businessService": "تنظيف الأعمال",
+  "homeService": "تنظيف المنازل",
+  "bookTitle": "حجز {svc}",
+  "@bookTitle": {
+    "placeholders": {
+      "svc": {}
+    }
+  },
+  "stepWhen": "الموعد",
+  "stepWhere": "العنوان",
+  "stepReview": "المراجعة والدفع",
+  "pickServiceT": "ماذا تريد أن تنظّف؟",
+  "pickServiceSub": "اختر خدمة أو أكثر، فتُنفَّذ الخدمات المتعددة في زيارة واحدة.",
+  "pickOneService": "اختر خدمة واحدة على الأقل",
+  "continueNServices": "{n, plural, =2{المتابعة بخدمتين} other{المتابعة بـ{n} خدمات}}",
+  "@continueNServices": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "oneVisitNote": "ينفّذ فريق واحد كل الخدمات التي تختارها في زيارة واحدة حتى {n} ساعات، بإجمالي واحد.",
+  "@oneVisitNote": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "visitMaxNote": "الزيارة الواحدة حتى {n} ساعات، فاحجز الباقي في زيارة أخرى.",
+  "@visitMaxNote": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "oneVisitShort": "زيارة واحدة",
+  "addServices": "أضف خدمات",
+  "editServices": "تعديل الخدمات",
+  "servicesUpdated": "{n, plural, =1{خدمة واحدة الآن في هذه الزيارة} =2{خدمتان الآن في هذه الزيارة} other{{n} خدمات الآن في هذه الزيارة}}",
+  "@servicesUpdated": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursEach": "ساعات كل خدمة",
+  "visitLength": "مدة الزيارة",
+  "visitMax": "حتى {n} ساعات في الزيارة الواحدة",
+  "@visitMax": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "cleanersVisit": "عدد العاملات للزيارة كلها",
+  "noTimesBMulti": "تقليل الساعات أو عدد العاملات قد يتيح مواعيد أكثر، أو احجز إحدى الخدمات في زيارة مستقلة.",
+  "kvCalc": "{rate} × {h} س × {c}",
+  "@kvCalc": {
+    "placeholders": {
+      "rate": {},
+      "h": {},
+      "c": {}
+    }
+  },
+  "cleaningWord": "التنظيف",
+  "totalVisit": "إجمالي الزيارة",
+  "coErrTooLong": "الزيارة الواحدة حتى 10 ساعات. قلّل الساعات أو احجز زيارة أخرى.",
+  "coErrNotOffered": "لم تعد هذه الشركة تقدّم إحدى هذه الخدمات.",
+  "rateHrCleaner": "{v} للساعة لكل عاملة",
+  "@rateHrCleaner": {
+    "placeholders": {
+      "v": {}
+    }
+  },
+  "sizeGuideT": "كم ساعة تحتاج؟",
+  "sizeGuideSub": "دليل تقريبي للتنظيف المنتظم بعاملة واحدة",
+  "twoCleanersRec": "ننصح بعاملتين",
+  "sizeGuideNote": "يستغرق التنظيف العميق وتنظيف الانتقال عادةً ساعة إلى ساعتين إضافيتين.",
+  "full": "ممتلئ",
+  "legendPromo": "أيام فيها خصم {pct}% على المواعيد الصباحية",
+  "@legendPromo": {
+    "placeholders": {
+      "pct": {}
+    }
+  },
+  "duration": "المدة",
+  "notSure": "غير متأكد؟",
+  "minFor": "{n, plural, =0{الحد الأدنى لهذه الخدمة {n} ساعات} =1{الحد الأدنى لهذه الخدمة ساعة واحدة} =2{الحد الأدنى لهذه الخدمة ساعتان} few{الحد الأدنى لهذه الخدمة {n} ساعات} other{الحد الأدنى لهذه الخدمة {n} ساعة}}",
+  "@minFor": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "cleaners": "عدد العاملات",
+  "billable": "ساعات العمل المحتسبة: {n}",
+  "@billable": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "recCleaners": "{n, plural, =2{ننصح بعاملتين} other{ننصح بـ{n} عاملات}}",
+  "@recCleaners": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "startTime": "وقت البدء",
+  "fridayNote": "تبدأ المواعيد يوم الجمعة الساعة 1:00 م بعد صلاة الجمعة.",
+  "todMorning": "صباحًا",
+  "todAfternoon": "بعد الظهر",
+  "todEvening": "مساءً",
+  "lastStart": "آخر موعد بدء لمدة {h}: {time}",
+  "@lastStart": {
+    "placeholders": {
+      "h": {},
+      "time": {}
+    }
+  },
+  "noTimes": "لا مواعيد متاحة · {day}",
+  "@noTimes": {
+    "placeholders": {
+      "day": {}
+    }
+  },
+  "noTimesB": "تقليل الساعات أو عدد العاملات قد يتيح مواعيد أكثر، أو جرّب يومًا آخر.",
+  "endsAround": "ينتهي نحو {time}",
+  "@endsAround": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "estTotal": "الإجمالي التقديري",
+  "estTotalDisc": "الإجمالي التقديري · خصم {pct}%",
+  "@estTotalDisc": {
+    "placeholders": {
+      "pct": {}
+    }
+  },
+  "pickTime": "اختر وقتًا",
+  "slotFull": "هذا الموعد محجوز بالكامل",
+  "slotOwn": "لديك حجز آخر في هذا الوقت",
+  "slotPast": "الموعد قريب جدًا للحجز",
+  "visitDetails": "تفاصيل الزيارة",
+  "accessPh": "رمز البوابة، الاستقبال، أي مدخل…",
+  "parking": "المواقف",
+  "specialPh": "أي شيء يجب أن يعرفه الفريق",
+  "contactVisit": "رقم التواصل لهذه الزيارة",
+  "contactVisitHint": "سيتصل الفريق بهذا الرقم عند الحاجة.",
+  "review": "المراجعة",
+  "area": "المنطقة",
+  "areaSub": "المناطق التي تخدمها كليني حاليًا",
+  "areaOther": "منطقتي غير موجودة",
+  "chooseArea": "اختر المنطقة",
+  "addressSaved": "تم حفظ العنوان",
+  "addressRemoved": "تم حذف العنوان",
+  "saveAs": "احفظ باسم",
+  "labelPh": "سمِّ هذا العنوان",
+  "propertyType": "نوع العقار",
+  "notifyArea": "سنبلغك عندما تصل كليني إلى منطقتك",
+  "notifyMe": "أبلغني",
+  "plateBuilding": "مبنى",
+  "plateStreet": "شارع",
+  "plateZone": "منطقة",
+  "plateHint": "انسخ الأرقام من لوحة العنوان الزرقاء على مبناك.",
+  "zone": "المنطقة",
+  "street": "الشارع",
+  "building": "المبنى",
+  "buildingName": "اسم المبنى أو البرج",
+  "buildingNamePh": "مثال: بورتو أرابيا، برج 12",
+  "unit": "الوحدة / الشقة",
+  "floor": "الطابق",
+  "removeAddress": "حذف هذا العنوان",
+  "saveAddress": "حفظ العنوان",
+  "editAddress": "تعديل العنوان",
+  "newAddress": "عنوان جديد",
+  "mapLabel": "خريطة. اضغط لوضع دبوس.",
+  "mapTap": "اختياري · اضغط لوضع دبوس",
+  "mapMovePin": "اضغط مجددًا لنقل الدبوس",
+  "instructions": "التعليمات",
+  "addSupplies": "الفريق يحضر المستلزمات",
+  "addSuppliesB": "المنتجات والمعدات، +{v} لكل ساعة عمل",
+  "@addSuppliesB": {
+    "placeholders": {
+      "v": {}
+    }
+  },
+  "priceDetails": "تفاصيل السعر",
+  "kvSupplies": "المستلزمات · {rate} × {n} س",
+  "@kvSupplies": {
+    "placeholders": {
+      "rate": {},
+      "n": {}
+    }
+  },
+  "kvSuppliesShort": "المستلزمات والمعدات",
+  "kvDiscountFirst": "الحجز الأول −{pct}%",
+  "@kvDiscountFirst": {
+    "placeholders": {
+      "pct": {}
+    }
+  },
+  "kvDiscountMorning": "عرض الصباح −{pct}%",
+  "@kvDiscountMorning": {
+    "placeholders": {
+      "pct": {}
+    }
+  },
+  "kvTax": "الضريبة",
+  "priceServerNote": "تحسب كليني السعر وتتحقق منه مجددًا عند التأكيد.",
+  "paymentMethod": "طريقة الدفع",
+  "payOnline": "بطاقة إلكترونيًا",
+  "payOnlineB": "بطاقة خصم أو ائتمان، بحماية شريك الدفع",
+  "policyCleany": "يمكن تغيير موعد حجوزات كليني حتى {h} ساعة قبل البدء، لكن لا يمكن إلغاؤها.",
+  "@policyCleany": {
+    "placeholders": {
+      "h": {}
+    }
+  },
+  "policyPartnerFree": "للإلغاء أرسل طلبًا إلى {company}. إذا قُبل قبل {when} فلا رسوم، وبعده {pct}%.",
+  "@policyPartnerFree": {
+    "placeholders": {
+      "company": {},
+      "when": {},
+      "pct": {}
+    }
+  },
+  "policyPartnerLate": "يبدأ هذا الحجز خلال 24 ساعة: إذا قبلت {company} طلب الإلغاء تُطبق رسوم بنسبة {pct}%.",
+  "@policyPartnerLate": {
+    "placeholders": {
+      "company": {},
+      "pct": {}
+    }
+  },
+  "confirmTerms": "بالتأكيد فإنك توافق على شروط الخدمة وسياسة التعديل والإلغاء.",
+  "continuePay": "المتابعة للدفع",
+  "confirmBooking": "تأكيد الحجز",
+  "securePayment": "دفع آمن",
+  "securePaymentSub": "تذهب بيانات البطاقة مباشرة إلى مزود الدفع.",
+  "cardNumber": "رقم البطاقة",
+  "expiry": "تاريخ الانتهاء",
+  "nameOnCard": "الاسم على البطاقة",
+  "payAmount": "ادفع {v}",
+  "@payAmount": {
+    "placeholders": {
+      "v": {}
+    }
+  },
+  "demoCard": "بطاقات تجريبية دون دفع حقيقي:",
+  "demoCardOk": "بطاقة مقبولة",
+  "demoCardDecline": "بطاقة مرفوضة",
+  "cardSafety": "لا تحتفظ كليني برقم بطاقتك كاملًا.",
+  "payStepAuth": "التحقق من البطاقة",
+  "payStepVerify": "تؤكد كليني الدفع مع مزود الخدمة",
+  "payStepBook": "إنشاء حجزك",
+  "payVerifyNote": "لا يُنشأ الحجز إلا بعد أن يتحقق خادم كليني من الدفع.",
+  "slotGoneT": "حُجز هذا الموعد للتو",
+  "slotGoneB": "حجزه شخص آخر قبل لحظات. اختر موعدًا آخر، وبقية بياناتك محفوظة.",
+  "pickAnother": "اختر موعدًا آخر",
+  "coErrSlotTaken": "لم يعد هذا الموعد متاحًا. اختر موعدًا آخر.",
+  "coErrCardDeclined": "رفض البنك هذه البطاقة. جرّب بطاقة أخرى أو اختر الدفع عند الاستلام.",
+  "coErrCardInvalid": "تحقق من رقم البطاقة.",
+  "coErrPaymentRequired": "تعذّر تأكيد الدفع، ولم يُخصم أي مبلغ.",
+  "coErrExpired": "انتهت مهلة الدفع. يُرجى التأكيد مرة أخرى.",
+  "coErrOutsideArea": "لا تخدم كليني هذا العنوان بعد.",
+  "coErrNoAddress": "اختر عنوانًا لهذه الزيارة.",
+  "coErrBadDuration": "اختر مدة تسمح بها هذه الخدمة.",
+  "coErrValidation": "تحقق من رقم التواصل لهذه الزيارة.",
+  "bookingReceivedE": "شكرًا لك",
+  "bookingReceivedT": "تم استلام حجزك",
+  "bookingReceivedB": "سنؤكد موعدك قريبًا، وستصلك التحديثات هنا وعبر الإشعارات.",
+  "ssReceived": "تم استلام الطلب",
+  "ssConfirming": "جارٍ تأكيد موعدك",
+  "ssConfirmed": "تم تأكيد الموعد",
+  "ssAssigning": "تعيين فريقك",
+  "ssAssigned": "الفريق: {names}",
+  "@ssAssigned": {
+    "placeholders": {
+      "names": {}
+    }
+  },
+  "paidWith": "مدفوع ببطاقة {brand} •••• {last4}",
+  "@paidWith": {
+    "placeholders": {
+      "brand": {},
+      "last4": {}
+    }
+  },
+  "trackBooking": "تتبّع الحجز",
+  "backHome": "العودة إلى الرئيسية",
+  "rateClean": "قيّم التنظيف",
+  "upcoming": "القادمة",
+  "past": "السابقة",
+  "arrivedAt": "الوصول {time}",
+  "@arrivedAt": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "getHelp": "المساعدة",
+  "progressNote": "بدأ الساعة {time} · مضى {el} من {total}",
+  "@progressNote": {
+    "placeholders": {
+      "time": {},
+      "el": {},
+      "total": {}
+    }
+  },
+  "teamRole": "فريق {company}",
+  "@teamRole": {
+    "placeholders": {
+      "company": {}
+    }
+  },
+  "withSupplies": "الفريق يحضر المستلزمات",
+  "checklistDone": "أُنجز {n} من {total}",
+  "@checklistDone": {
+    "placeholders": {
+      "n": {},
+      "total": {}
+    }
+  },
+  "checklistAllDone": "أُنجزت جميع مهام القائمة.",
+  "paymentStatusSep": "الدفع",
+  "feeApplied": "رسوم الإلغاء: {v}",
+  "@feeApplied": {
+    "placeholders": {
+      "v": {}
+    }
+  },
+  "collectedBy": "تم التحصيل بواسطة {name} الساعة {time}",
+  "@collectedBy": {
+    "placeholders": {
+      "name": {},
+      "time": {}
+    }
+  },
+  "viewReceipt": "عرض الإيصال",
+  "yourReview": "تقييمك",
+  "reviewModeration": "تتم مراجعة تقييمك قبل نشره.",
+  "requestRef": "الطلب {ref}",
+  "@requestRef": {
+    "placeholders": {
+      "ref": {}
+    }
+  },
+  "reschedule": "تغيير الموعد",
+  "reschedLate": "يتم تغيير الموعد خلال {h} ساعة من البدء عبر خدمة العملاء.",
+  "@reschedLate": {
+    "placeholders": {
+      "h": {}
+    }
+  },
+  "cleanyNoCancelNote": "يمكن تغيير موعد حجوزات كليني، لكن لا يمكن إلغاؤها.",
+  "servicesInVisit": "{n, plural, =2{خدمتان في زيارة واحدة} other{{n} خدمات في زيارة واحدة}}",
+  "@servicesInVisit": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "visitOf": "زيارة واحدة مدتها {h}",
+  "@visitOf": {
+    "placeholders": {
+      "h": {}
+    }
+  },
+  "requestCancel": "طلب الإلغاء",
+  "crT": "طلب إلغاء الحجز",
+  "crWho": "تراجع {company} طلبك وتقبله أو ترفضه، عادةً خلال دقائق.",
+  "@crWho": {
+    "placeholders": {
+      "company": {}
+    }
+  },
+  "crFreeRefund": "أُرسل قبل أكثر من 24 ساعة من البدء: إذا قبلت {company} فلا رسوم، ويُعاد {v} إلى بطاقتك.",
+  "@crFreeRefund": {
+    "placeholders": {
+      "company": {},
+      "v": {}
+    }
+  },
+  "crFree": "أُرسل قبل أكثر من 24 ساعة من البدء: إذا قبلت {company} فلا يوجد ما تدفعه.",
+  "@crFree": {
+    "placeholders": {
+      "company": {}
+    }
+  },
+  "crFeeRefund": "الموعد خلال 24 ساعة. إذا قبلت {company} تُطبق رسوم بنسبة {pct}% قيمتها {fee}، ويُعاد {v} إلى بطاقتك.",
+  "@crFeeRefund": {
+    "placeholders": {
+      "company": {},
+      "pct": {},
+      "fee": {},
+      "v": {}
+    }
+  },
+  "crFee": "الموعد خلال 24 ساعة. إذا قبلت {company} تُطبق رسوم بنسبة {pct}% قيمتها {fee} تُدفع عبر التطبيق.",
+  "@crFee": {
+    "placeholders": {
+      "company": {},
+      "pct": {},
+      "fee": {}
+    }
+  },
+  "cancelWhy": "أخبرنا بالسبب",
+  "crNote": "رسالة إلى الشركة",
+  "crNotePh": "أي شيء يجب أن تعرفه الشركة",
+  "crSend": "إرسال الطلب",
+  "keepBooking": "الإبقاء على الحجز",
+  "crSentToast": "أُرسل الطلب إلى {company}",
+  "@crSentToast": {
+    "placeholders": {
+      "company": {}
+    }
+  },
+  "crSentBtn": "تم إرسال الطلب",
+  "crPendingPill": "طلب إلغاء",
+  "crPendingT": "تم طلب الإلغاء",
+  "crPendingB": "أُرسل إلى {company} الساعة {time}، ويبقى حجزك كما هو حتى يصل الرد.",
+  "@crPendingB": {
+    "placeholders": {
+      "company": {},
+      "time": {}
+    }
+  },
+  "crFeeIf": "رسوم {fee} عند القبول",
+  "@crFeeIf": {
+    "placeholders": {
+      "fee": {}
+    }
+  },
+  "crNoFee": "دون رسوم عند القبول",
+  "crDeclinedT": "رُفض طلب الإلغاء",
+  "crDeclinedB": "رفضت {company} طلبك، لذا يبقى حجزك قائمًا، ويمكنك تغيير موعده.",
+  "@crDeclinedB": {
+    "placeholders": {
+      "company": {}
+    }
+  },
+  "crAcceptedT": "قُبل طلب الإلغاء",
+  "crAcceptedB": "قبلت {company} طلبك الساعة {time}.",
+  "@crAcceptedB": {
+    "placeholders": {
+      "company": {},
+      "time": {}
+    }
+  },
+  "errAlreadyRequested": "أرسلت طلب إلغاء لهذا الحجز من قبل.",
+  "errCancelPending": "لهذا الحجز طلب إلغاء بانتظار الرد، لذا لا يمكن تغيير الموعد الآن.",
+  "guestBookingsT": "حجوزاتك تظهر هنا",
+  "guestBookingsB": "سجّل الدخول أو أنشئ حسابًا للحجز ومتابعة كل زيارة والاطلاع على إيصالاتك.",
+  "signInOrCreate": "سجّل الدخول أو أنشئ حسابًا",
+  "browseServices": "تصفّح الخدمات",
+  "reschedToast": "تم طلب الموعد الجديد",
+  "rescheduleT": "تغيير الموعد",
+  "reschedCurrent": "الموعد الحالي: {when}",
+  "@reschedCurrent": {
+    "placeholders": {
+      "when": {}
+    }
+  },
+  "newDate": "التاريخ الجديد",
+  "newTime": "وقت البدء الجديد",
+  "reschedSamePrice": "يبقى السعر كما هو.",
+  "reschedCharge": "يكلّف الموعد الجديد {v} إضافية تُخصم من البطاقة نفسها.",
+  "@reschedCharge": {
+    "placeholders": {
+      "v": {}
+    }
+  },
+  "reschedRefund": "يقل سعر الموعد الجديد بمقدار {v}، وسنعيد الفرق إلى بطاقتك.",
+  "@reschedRefund": {
+    "placeholders": {
+      "v": {}
+    }
+  },
+  "reschedReconfirm": "تعيد {company} تأكيد الموعد الجديد وتعيين الفريق، عادةً خلال دقائق.",
+  "@reschedReconfirm": {
+    "placeholders": {
+      "company": {}
+    }
+  },
+  "confirmChange": "تأكيد الموعد الجديد",
+  "receipt": "الإيصال",
+  "bookingRef": "الحجز",
+  "transaction": "رقم العملية",
+  "collectedLabel": "تم التحصيل بواسطة",
+  "refunded": "المبلغ المسترد",
+  "amountAfterRefund": "المبلغ بعد الاسترداد",
+  "amountPaid": "المبلغ المدفوع",
+  "noUpcomingT": "لا حجوزات قادمة",
+  "noUpcomingB": "اختر خدمة وموعدًا، ويستغرق ذلك دقيقة تقريبًا.",
+  "noPastT": "لا حجوزات سابقة",
+  "noPastB": "تظهر هنا الحجوزات المكتملة والملغاة والمرفوضة.",
+  "refundDoneLine": "اكتمل استرداد {v} · {ref}",
+  "@refundDoneLine": {
+    "placeholders": {
+      "v": {},
+      "ref": {}
+    }
+  },
+  "refundPendingLine": "جارٍ استرداد {v} · {ref}",
+  "@refundPendingLine": {
+    "placeholders": {
+      "v": {},
+      "ref": {}
+    }
+  },
+  "rtlNote": "العربية، بتنسيق من اليمين إلى اليسار",
+  "editProfile": "تعديل الحساب",
+  "deletionPending": "تم طلب حذف الحساب، وسيكتمل بحلول {date}.",
+  "@deletionPending": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "deletionCancelled": "تم إلغاء طلب الحذف",
+  "cancelRequest": "إلغاء الطلب",
+  "gAccount": "الحساب",
+  "personalDetails": "البيانات الشخصية",
+  "savedAddresses": "العناوين المحفوظة",
+  "security": "الدخول والأمان",
+  "gActivity": "النشاط",
+  "bookingHistory": "سجل الحجوزات",
+  "paymentsReceipts": "المدفوعات والإيصالات",
+  "gPrefs": "التفضيلات",
+  "notifications": "الإشعارات",
+  "gHelp": "المساعدة",
+  "myRequests": "طلباتي",
+  "contactCleany": "تواصل مع كليني",
+  "gLegal": "الشؤون القانونية",
+  "deleteAccount": "حذف الحساب",
+  "versionLine": "تطبيق كليني · الإصدار 1.7",
+  "groupLine": "إحدى شركات مجموعة تم القابضة",
+  "madeBy": "تصميم وتطوير",
+  "demoTools": "أدوات العرض التجريبي",
+  "demoToolsB": "يعمل هذا النموذج ببيانات تجريبية محفوظة في متصفحك، والشركات الشريكة تجريبية إلى أن تنضم الشركات الفعلية.",
+  "openCustomerApp": "فتح تطبيق العملاء",
+  "openTeamApp": "فتح تطبيق الفريق",
+  "phoneChangeHint": "لتغيير رقمك تواصل مع الدعم.",
+  "saveChanges": "حفظ التغييرات",
+  "defaultLabel": "الافتراضي",
+  "noAddressesT": "لا عناوين محفوظة",
+  "noAddressesB": "أضف عنوانًا للحجز بشكل أسرع.",
+  "noPaymentsT": "لا مدفوعات بعد",
+  "noPaymentsB": "تظهر إيصالاتك هنا بعد كل حجز.",
+  "cardsNote": "يحتفظ مزود الدفع ببيانات البطاقات، وليس كليني.",
+  "changePassword": "تغيير كلمة المرور",
+  "currentPassword": "كلمة المرور الحالية",
+  "signedInDevices": "الأجهزة المسجّل دخولها",
+  "thisDevice": "هذا الجهاز",
+  "activeNow": "نشط الآن",
+  "othersSignedOut": "تم تسجيل الخروج من الأجهزة الأخرى",
+  "signOutOthers": "تسجيل الخروج من الأجهزة الأخرى",
+  "securityNote": "لن تطلب كليني كلمة المرور أو رمز التحقق أبدًا، لا عبر الهاتف ولا الرسائل ولا البريد.",
+  "whatWeSend": "ما نرسله",
+  "npBooking": "تحديثات الحجز",
+  "npBookingB": "التأكيد والفريق والبدء والإنجاز. مفعّلة دائمًا.",
+  "npReminders": "التذكيرات",
+  "npRemindersB": "قبل موعدك بيوم",
+  "npOffers": "العروض والخصومات",
+  "npOffersB": "خصومات من حين لآخر، لا تزيد عن مرة أسبوعيًا.",
+  "howWeSend": "طريقة الإرسال",
+  "npPush": "الإشعارات الفورية",
+  "npSms": "الرسائل النصية",
+  "npEmail": "البريد الإلكتروني",
+  "npNote": "تحديثات الحجز ضرورية لتنفيذ موعدك، لذا تبقى مفعّلة.",
+  "deletionRequestedToast": "تم طلب الحذف",
+  "deleteT": "حذف حسابك",
+  "deleteB": "سنحذف حسابك خلال 30 يومًا، ويمكنك حتى ذلك الحين إلغاء الطلب من صفحة حسابك.",
+  "del1": "ملفك الشخصي وعناوينك المحفوظة",
+  "del2": "الحجوزات القادمة، وتُغلق وفق السياسة المعتادة",
+  "del3": "تفضيلات الإشعارات والتسويق",
+  "delKeep": "نحتفظ بالإيصالات وسجلات الدفع للمدة التي يشترطها القانون.",
+  "delConfirm": "أدرك أنه لا يمكن التراجع عن ذلك بعد 30 يومًا.",
+  "requestDeletion": "طلب الحذف",
+  "helpT": "كيف نساعدك؟",
+  "searchHelp": "ابحث في الأسئلة",
+  "noResultsT": "لا نتائج",
+  "noResultsB": "جرّب كلمات أخرى أو تواصل معنا.",
+  "stillNeedHelp": "ما زلت بحاجة إلى مساعدة؟",
+  "stillNeedHelpB": "يرد فريقنا خلال ساعات العمل.",
+  "contact": "تواصل",
+  "contactT": "نحن هنا لمساعدتك",
+  "contactHours": "يوميًا من 10:00 ص إلى 6:30 م",
+  "tapCopy": "اضغط للنسخ",
+  "ourOffice": "مكتبنا",
+  "sendRequest": "إرسال طلب",
+  "quoteFor": "عرض سعر: {svc}",
+  "@quoteFor": {
+    "placeholders": {
+      "svc": {}
+    }
+  },
+  "supportRequest": "طلب دعم",
+  "noRequestsT": "لا طلبات",
+  "noRequestsB": "تظهر هنا الطلبات والشكاوى التي ترسلها مع حالتها.",
+  "openedOn": "فُتح في {date}",
+  "@openedOn": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "tkOpen": "مستلم",
+  "tkInReview": "قيد المراجعة",
+  "tkResolved": "تم الحل",
+  "tkDescOpen": "استلمنا طلبك",
+  "tkDescInReview": "يتابع فريق خدمة العملاء طلبك",
+  "tkDescResolved": "نبلغك بالنتيجة",
+  "resResolvedReclean": "أرسلنا الفريق في صباح اليوم التالي لإكمال زجاج الشرفة دون أي رسوم.",
+  "yourMessage": "رسالتك",
+  "requestSent": "تم إرسال الطلب",
+  "newRequest": "طلب جديد",
+  "aboutBooking": "ما الحجز المعني؟",
+  "notBooking": "لا يتعلق بحجز",
+  "whatHappened": "ماذا حدث؟",
+  "tellUsMore": "أخبرنا بالتفاصيل",
+  "tellUsMorePh": "ماذا حدث، وما الذي يحل المشكلة برأيك؟",
+  "addPhoto": "صورة",
+  "addPhotoB": "أضف صورة",
+  "requestNote": "ستحصل على رقم مرجعي ويمكنك متابعة الحالة من طلباتي.",
+  "reviewThanks": "شكرًا لتقييمك",
+  "rvErrAlreadyReviewed": "سبق أن قيّمت هذا الحجز.",
+  "rvErrNotCompleted": "يمكنك التقييم بعد اكتمال الحجز.",
+  "howDid": "كيف كان أداء {names}؟",
+  "@howDid": {
+    "placeholders": {
+      "names": {}
+    }
+  },
+  "rateWord1": "سيئ",
+  "rateWord2": "دون المتوقع",
+  "rateWord3": "مقبول",
+  "rateWord4": "جيد",
+  "rateWord5": "ممتاز",
+  "whatWentWell": "ما الذي أعجبك؟",
+  "whatToImprove": "ما الذي يمكن تحسينه؟",
+  "writeReview": "اكتب تقييمًا",
+  "writeReviewPh": "شارك تفاصيل تفيد العملاء الآخرين وفريقنا",
+  "lowRatingNote": "نأسف لذلك. إن حدث خطأ ما فأخبرنا وسنعالجه.",
+  "submitReview": "إرسال التقييم",
+  "nfAll": "الكل",
+  "nfBookings": "الحجوزات",
+  "nfSupport": "الدعم",
+  "nfOffers": "العروض",
+  "noUpdatesT": "لا جديد",
+  "noUpdatesB": "تظهر هنا تحديثات الحجوزات والتذكيرات.",
+  "manageNotifications": "إدارة الإشعارات",
+  "nWelcomeT": "أهلًا بك في كليني",
+  "nWelcomeB": "حجزك الأول بخصم 15%. احجز خلال دقيقة تقريبًا.",
+  "nBookingReceivedT": "تم استلام الحجز",
+  "nBookingReceivedB": "{svc} · {when}. سنؤكده قريبًا.",
+  "@nBookingReceivedB": {
+    "placeholders": {
+      "svc": {},
+      "when": {}
+    }
+  },
+  "nBookingConfirmedT": "تم تأكيد الحجز",
+  "nBookingConfirmedB": "أكدت {company} حجز {svc} في {when}.",
+  "@nBookingConfirmedB": {
+    "placeholders": {
+      "company": {},
+      "svc": {},
+      "when": {}
+    }
+  },
+  "nBookingAssignedT": "فريقك جاهز",
+  "nBookingAssignedB": "الفريق: {names} · {when}.",
+  "@nBookingAssignedB": {
+    "placeholders": {
+      "names": {},
+      "when": {}
+    }
+  },
+  "nBookingAssignedBTech": "يصل {names} في {when}.",
+  "@nBookingAssignedBTech": {
+    "placeholders": {
+      "names": {},
+      "when": {}
+    }
+  },
+  "nReminderT": "موعد قريب: {svc}",
+  "@nReminderT": {
+    "placeholders": {
+      "svc": {}
+    }
+  },
+  "nReminderB": "{when} مع {names}. تأكد من إمكانية دخول الفريق.",
+  "@nReminderB": {
+    "placeholders": {
+      "when": {},
+      "names": {}
+    }
+  },
+  "nJobStartedT": "بدأ التنظيف",
+  "nJobStartedB": "بدأ العمل على {svc} مع {name}.",
+  "@nJobStartedB": {
+    "placeholders": {
+      "name": {},
+      "svc": {}
+    }
+  },
+  "nJobCompletedT": "اكتمل التنظيف",
+  "nJobCompletedB": "كيف كان أداء {name}؟ قيّم الخدمة واطّلع على الإيصال.",
+  "@nJobCompletedB": {
+    "placeholders": {
+      "name": {},
+      "svc": {}
+    }
+  },
+  "nTeamOnWayT": "فريقك في الطريق",
+  "nTeamOnWayB": "{name} في الطريق إليك من أجل {svc}.",
+  "@nTeamOnWayB": {
+    "placeholders": {
+      "name": {},
+      "svc": {}
+    }
+  },
+  "nBookingCancelledT": "تم إلغاء الحجز",
+  "nBookingCancelledB": "تم إلغاء {svc} في {when}.",
+  "@nBookingCancelledB": {
+    "placeholders": {
+      "svc": {},
+      "when": {}
+    }
+  },
+  "nFeeNote": "رسوم الإلغاء: {fee}.",
+  "@nFeeNote": {
+    "placeholders": {
+      "fee": {}
+    }
+  },
+  "nCancelRequestedT": "أُرسل طلب الإلغاء",
+  "nCancelRequestedB": "سترد {company} على طلبك لإلغاء {svc} في {when}.",
+  "@nCancelRequestedB": {
+    "placeholders": {
+      "company": {},
+      "svc": {},
+      "when": {}
+    }
+  },
+  "nFeeIfAccepted": "عند القبول تُطبق رسوم قدرها {fee}.",
+  "@nFeeIfAccepted": {
+    "placeholders": {
+      "fee": {}
+    }
+  },
+  "nCancelAcceptedT": "قُبل طلب الإلغاء",
+  "nCancelAcceptedB": "ألغت {company} حجز {svc} في {when}.",
+  "@nCancelAcceptedB": {
+    "placeholders": {
+      "company": {},
+      "svc": {},
+      "when": {}
+    }
+  },
+  "nRefundNote": "جارٍ إعادة {amount} إلى بطاقتك.",
+  "@nRefundNote": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "nCancelDeclinedT": "رُفض طلب الإلغاء",
+  "nCancelDeclinedB": "رفضت {company} طلبك، لذا يبقى حجز {svc} في {when} قائمًا، ويمكنك تغيير موعده.",
+  "@nCancelDeclinedB": {
+    "placeholders": {
+      "company": {},
+      "svc": {},
+      "when": {}
+    }
+  },
+  "nBookingRescheduledT": "تم طلب موعد جديد",
+  "nBookingRescheduledB": "نعمل على تأكيد موعد {when}.",
+  "@nBookingRescheduledB": {
+    "placeholders": {
+      "when": {}
+    }
+  },
+  "nDiffMore": "خُصم {amount} إضافية من بطاقتك.",
+  "@nDiffMore": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "nDiffLess": "أُعيد {amount} إلى بطاقتك.",
+  "@nDiffLess": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "nBookingUnableT": "تعذّر تنفيذ هذا الموعد",
+  "nBookingUnableB": "لا يتوفر فريق لدى {company} في {when}، ويُعاد أي مبلغ مدفوع كاملًا.",
+  "@nBookingUnableB": {
+    "placeholders": {
+      "company": {},
+      "when": {}
+    }
+  },
+  "nRefundStartedT": "بدأ الاسترداد",
+  "nRefundStartedB": "جارٍ إعادة {amount} إلى بطاقتك.",
+  "@nRefundStartedB": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "nRefundDoneT": "اكتمل الاسترداد",
+  "nRefundDoneB": "أُعيد {amount} إلى بطاقتك.",
+  "@nRefundDoneB": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "nTicketCreatedT": "استلمنا الطلب {ref}",
+  "@nTicketCreatedT": {
+    "placeholders": {
+      "ref": {}
+    }
+  },
+  "nTicketCreatedB": "سيراجعه فريق خدمة العملاء قريبًا.",
+  "nTicketUpdateT": "الطلب {ref} قيد المراجعة",
+  "@nTicketUpdateT": {
+    "placeholders": {
+      "ref": {}
+    }
+  },
+  "nTicketUpdateB": "يعمل أحد أعضاء فريقنا على متابعته.",
+  "nTicketResolvedT": "تم حل الطلب {ref}",
+  "@nTicketResolvedT": {
+    "placeholders": {
+      "ref": {}
+    }
+  },
+  "nTicketResolvedB": "اضغط لمعرفة ما قمنا به.",
+  "nQuoteReceivedT": "طلب المعاينة {ref}",
+  "@nQuoteReceivedT": {
+    "placeholders": {
+      "ref": {}
+    }
+  },
+  "nQuoteReceivedB": "ستتصل بك {company} لترتيب معاينة مجانية: {quotes}.",
+  "@nQuoteReceivedB": {
+    "placeholders": {
+      "company": {},
+      "quotes": {}
+    }
+  },
+  "nQuoteUpdateT": "نعمل على طلبك",
+  "nQuoteUpdateB": "ستتصل بك {company} قريبًا بخصوص {ref}.",
+  "@nQuoteUpdateB": {
+    "placeholders": {
+      "company": {},
+      "ref": {}
+    }
+  },
+  "nPromoMorningT": "عرض الصباح: خصم 10%",
+  "nPromoMorningB": "اختر فترة الصباح من الأحد إلى الأربعاء ووفّر تلقائيًا.",
+  "nDeletionRequestedT": "تم طلب حذف الحساب",
+  "nDeletionRequestedB": "سنكمله خلال 30 يومًا، ويمكنك الإلغاء من صفحة حسابك.",
+  "nJobAssignedT": "مهمة جديدة",
+  "nJobAssignedB": "{svc} · {when} · {area}",
+  "@nJobAssignedB": {
+    "placeholders": {
+      "svc": {},
+      "when": {},
+      "area": {}
+    }
+  },
+  "nJobChangedT": "تغيّر موعد مهمة",
+  "nJobChangedB": "للمهمة {ref} موعد جديد. راجع جدولك.",
+  "@nJobChangedB": {
+    "placeholders": {
+      "ref": {}
+    }
+  },
+  "nJobCancelledT": "أُلغيت مهمة",
+  "nJobCancelledB": "أُلغيت المهمة {ref} في {when}.",
+  "@nJobCancelledB": {
+    "placeholders": {
+      "ref": {},
+      "when": {}
+    }
+  },
+  "nJobReminderT": "مهمتك التالية خلال ساعة",
+  "nJobReminderB": "{svc} الساعة {time} · {area}",
+  "@nJobReminderB": {
+    "placeholders": {
+      "svc": {},
+      "time": {},
+      "area": {}
+    }
+  },
+  "nIssueAckT": "تم إبلاغ المشرف",
+  "nIssueAckB": "استلمنا بلاغك للمهمة {ref}: {type}.",
+  "@nIssueAckB": {
+    "placeholders": {
+      "ref": {},
+      "type": {}
+    }
+  },
+  "tabTop10": "أفضل 10",
+  "notificationsT": "الإشعارات",
+  "notificationsUnread": "الإشعارات، {n} غير مقروءة",
+  "@notificationsUnread": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "hotline": "الخط الساخن والمساعدة",
+  "categoriesE": "التصنيفات",
+  "categoriesT": "تنظيف أم صيانة؟",
+  "featuredE": "شركات مميزة",
+  "featuredT": "شركاء كليني",
+  "fromRate": "من {v}/ساعة",
+  "@fromRate": {
+    "placeholders": {
+      "v": {}
+    }
+  },
+  "rateShort": "{v}/ساعة",
+  "@rateShort": {
+    "placeholders": {
+      "v": {}
+    }
+  },
+  "hourWord": "ساعة",
+  "currencyShort": "ر.ق",
+  "freeInspection": "معاينة مجانية",
+  "companiesT": "الشركات الشريكة",
+  "companiesSub": "احجز من الشركة الشريكة عبر صفحتها، وكل الشركاء موثّقون ومتعاقدون مع كليني.",
+  "searchCompanies": "الشركات",
+  "fCleaning": "التنظيف",
+  "noCompaniesT": "لا توجد شركات مطابقة",
+  "noCompaniesB": "جرّب بحثًا أو تصنيفًا آخر.",
+  "coServices": "الخدمات",
+  "coReviews": "التقييمات",
+  "coAbout": "نبذة",
+  "coJobs": "مهام منجزة",
+  "coRating": "التقييم",
+  "coConfirms": "يؤكد خلال",
+  "coConfirmsV": "~{n} د",
+  "@coConfirmsV": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "coSince": "في قطر منذ",
+  "coLanguages": "اللغات",
+  "coHours": "ساعات العمل",
+  "coHoursV": "يوميًا 8:00 ص – 8:00 م · الجمعة من 1:00 م",
+  "coAreas": "المناطق",
+  "coAreasV": "جميع مناطق خدمة كليني",
+  "coCheckedT": "موثّقة من كليني",
+  "coCheckedB": "تم التحقق من الرخصة التجارية وسجلات الفريق قبل الانضمام، ولا تأتي التقييمات إلا من عملاء حجزوا فعلًا.",
+  "coInhouseB": "موظفون لدى كليني ومدرّبون تحت إشرافها.",
+  "coGroup": "إحدى شركات مجموعة تم القابضة",
+  "coOffer": "خصم {pct}% على {svc}",
+  "@coOffer": {
+    "placeholders": {
+      "pct": {},
+      "svc": {}
+    }
+  },
+  "coRatingBased": "بناءً على {n} تقييمًا",
+  "@coRatingBased": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "coYourReview": "تقييمك",
+  "coQuoteOnly": "عروض أسعار بعد معاينة مجانية",
+  "pickCoService": "أي خدمة؟",
+  "byCompany": "من {name}",
+  "@byCompany": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "company": "الشركة",
+  "top10E": "أفضل 10",
+  "top10T": "أفضل 10 شركات",
+  "top10Sub": "أفضل عشر شركات شريكة على كليني حاليًا.",
+  "top10HomeT": "الشركات الشريكة الأعلى تقييمًا",
+  "top10HowT": "كيف يُحتسب الترتيب:",
+  "top10HowB": "تُرتَّب الشركات حسب تقييم العملاء وعدد التقييمات والمهام المنجزة، ويُحتسب التقييم المبني على مراجعات قليلة بوزن أقل. ولا يمكن لأي شركة أن تدفع مقابل مكانها.",
+  "top10First": "الأعلى تقييمًا",
+  "top10Foot": "يتحدث الترتيب مع تقييمات العملاء لزياراتهم. هذه شركات تجريبية إلى أن تنضم الشركات الفعلية عبر طلب الشراكة.",
+  "top10Rank": "المرتبة {n} في أفضل 10",
+  "@top10Rank": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "rankLabel": "المرتبة {n}",
+  "@rankLabel": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "seeTop10": "عرض قائمة أفضل 10 كاملة",
+  "nReviewsShort": "{n} تقييم",
+  "@nReviewsShort": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "nJobsShort": "{n} مهمة",
+  "@nJobsShort": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "allCompanies": "كل الشركات الشريكة",
+  "ctaTop10": "عرض أفضل 10",
+  "cleanyServices": "خدمات كليني",
+  "cleanyServicesSub": "التنظيف والصيانة بفريق كليني المدرَّب.",
+  "cleanyServicesStrip": "التنظيف والصيانة بفريق كليني",
+  "cleanyCleaningE": "تنظيف كليني",
+  "cleanyMaintE": "صيانة كليني",
+  "cleaningServices": "خدمات التنظيف",
+  "maintenanceServices": "خدمات الصيانة",
+  "nServicesBook": "{n} خدمات · احجز بالساعة",
+  "@nServicesBook": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "nServicesInspect": "{n} خدمات · معاينة مجانية",
+  "@nServicesInspect": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "byCleany": "من كليني",
+  "requestQuoteLong": "اطلب معاينة",
+  "maintTickNote": "اختر خدمة أو أكثر، فمعاينة مجانية واحدة تشملها كلها، ثم يصلك عرض سعر واضح.",
+  "maintPickShort": "اختر الخدمات",
+  "requestInspectionShort": "اطلب معاينة",
+  "nServicesTicked": "{n, plural, =1{خدمة واحدة} =2{خدمتان} other{{n} خدمات}}",
+  "@nServicesTicked": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "multiCtaT": "عدة خدمات في زيارة واحدة",
+  "multiCtaB": "فريق واحد وموعد واحد وإجمالي واحد، حتى {n} ساعات.",
+  "@multiCtaB": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "sampleCompaniesNote": "الشركات الشريكة المعروضة هنا بيانات تجريبية إلى أن تنضم الشركات الفعلية عبر طلب الشراكة.",
+  "fQuotes": "معاينة مجانية",
+  "coTickHint": "اختر خدمة أو أكثر، فتُنفَّذ الخدمات المتعددة في زيارة واحدة بإجمالي واحد.",
+  "coTickFirst": "اختر الخدمات التي تريدها أولًا.",
+  "coTickQuoteFirst": "اختر الخدمات التي تحتاج معاينتها.",
+  "chooseServices": "اختر الخدمات",
+  "bookNServices": "{n, plural, =2{احجز الخدمتين} other{احجز {n} خدمات}}",
+  "@bookNServices": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "coChangesT": "التعديل والإلغاء",
+  "coChangesCleany": "غيّر الموعد حتى 24 ساعة قبل البدء، ولا يمكن إلغاء خدمات كليني.",
+  "coChangesPartner": "غيّر الموعد حتى {h} ساعة قبل البدء. وللإلغاء أرسل طلبًا، وإذا قبلته الشركة خلال {h} ساعة من البدء تُطبق رسوم بنسبة {pct}%.",
+  "@coChangesPartner": {
+    "placeholders": {
+      "h": {},
+      "pct": {}
+    }
+  },
+  "providedBy": "مقدّمة من",
+  "bookedVia": "محجوزة عبر كليني",
+  "kvDiscountProvider": "عرض الشركة −{pct}%",
+  "@kvDiscountProvider": {
+    "placeholders": {
+      "pct": {}
+    }
+  },
+  "teamCompany": "فريق {company}",
+  "@teamCompany": {
+    "placeholders": {
+      "company": {}
+    }
+  },
+  "updatesSub": "عروض وأخبار ونصائح من كليني والشركات",
+  "fkAll": "الكل",
+  "fkOffer": "العروض",
+  "fkNews": "الأخبار",
+  "fkTip": "نصائح",
+  "kOffer": "عرض",
+  "kNews": "جديد",
+  "kTip": "نصيحة",
+  "newBadge": "جديد",
+  "ctaCompany": "عرض الشركة",
+  "ctaBook": "احجز الآن",
+  "ctaCategory": "عرض الخدمات",
+  "manageOffers": "إشعارات العروض",
+  "takePhoto": "التقط صورة",
+  "choosePhotos": "اختر صورًا",
+  "photosHint": "حتى {max} صور، تساعد الفريق على فهم المشكلة قبل وصوله.",
+  "@photosHint": {
+    "placeholders": {
+      "max": {}
+    }
+  },
+  "photosCount": "{n} من {max} صور",
+  "@photosCount": {
+    "placeholders": {
+      "n": {},
+      "max": {}
+    }
+  },
+  "photoN": "الصورة {n}",
+  "@photoN": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "removePhoto": "إزالة الصورة",
+  "issuePhotos": "صور المشكلة",
+  "yourPhotos": "صورك",
+  "contactNumber": "رقم التواصل",
+  "contactNumberQuoteCo": "ستتصل بك {company} على هذا الرقم لترتيب المعاينة.",
+  "@contactNumberQuoteCo": {
+    "placeholders": {
+      "company": {}
+    }
+  },
+  "contactNumberSupport": "سيتصل بك فريق خدمة العملاء على هذا الرقم إذا احتاج إلى تفاصيل.",
+  "companyCallsOn": "ستتصل بك {company} على الرقم {phone}.",
+  "@companyCallsOn": {
+    "placeholders": {
+      "company": {},
+      "phone": {}
+    }
+  },
+  "careCallsOn": "سيتصل بك فريق خدمة العملاء على الرقم {phone} عند الحاجة.",
+  "@careCallsOn": {
+    "placeholders": {
+      "phone": {}
+    }
+  },
+  "contactSub": "يوميًا من 10:00 ص إلى 6:30 م",
+  "callUs": "اتصل بنا",
+  "emailUs": "راسلنا بالبريد",
+  "copyNumber": "نسخ الرقم",
+  "copyEmail": "نسخ البريد",
+  "sendRequestB": "أبلغ عن مشكلة أو اطلب خدمة، مع الصور",
+  "myRequestsB": "تابع طلباتك المرسلة",
+  "payLater": "ادفع لاحقًا",
+  "pmNow": "ادفع الآن",
+  "pmNowB": "بالبطاقة إلكترونيًا قبل الموعد",
+  "pmLater": "ادفع لاحقًا",
+  "pmLaterB": "بالبطاقة للفريق أو برابط بعد الخدمة",
+  "pmCod": "الدفع عند الاستلام",
+  "pmCodB": "نقدًا للفريق عند الانتهاء",
+  "payCod": "الدفع نقدًا عند الاستلام",
+  "payCodV": "ادفع {v} نقدًا للفريق عند انتهاء العمل",
+  "@payCodV": {
+    "placeholders": {
+      "v": {}
+    }
+  },
+  "payCodHow": "الدفع عند الاستلام · نقدًا للفريق عند انتهاء العمل",
+  "payLaterT": "ادفع بعد الخدمة",
+  "payLaterSub": "لن يُخصم أي مبلغ الآن. اختر كيف ستدفع بعد أن ينتهي الفريق.",
+  "plDueLabel": "يُستحق بعد الخدمة",
+  "plNothingNow": "لا خصم اليوم",
+  "plChooseT": "كيف ستدفع؟",
+  "plCard": "بالبطاقة للفريق",
+  "plCardB": "يحضر الفريق جهاز دفع، فتمرّر بطاقتك أو تدخلها عند الانتهاء.",
+  "plLink": "رابط دفع",
+  "plLinkB": "عند انتهاء الخدمة نرسل رابط دفع آمنًا إلى هاتفك والتطبيق، وتدفع بالبطاقة خلال 24 ساعة.",
+  "plCodHint": "تريد الدفع نقدًا؟ اختر الدفع عند الاستلام في صفحة المراجعة.",
+  "plHow": "كيف يعمل",
+  "plHow1": "احجز الآن، ويُؤكَّد حجزك بالطريقة نفسها كالدفع الآن.",
+  "plHow2": "ينجز الفريق العمل، ولا تدفع إلا بعد انتهائه.",
+  "plHow3": "تغيّرت خططك؟ غيّر الموعد من الحجوزات حتى {h} ساعة قبل البدء.",
+  "@plHow3": {
+    "placeholders": {
+      "h": {}
+    }
+  },
+  "plContinue": "استخدم هذا",
+  "payLaterHow": "الدفع لاحقًا · {how}",
+  "@payLaterHow": {
+    "placeholders": {
+      "how": {}
+    }
+  },
+  "payAfterV": "تدفع {v} بعد الخدمة",
+  "@payAfterV": {
+    "placeholders": {
+      "v": {}
+    }
+  },
+  "plChange": "تغيير",
+  "plPaidCashTeam": "دُفع نقدًا للفريق",
+  "plPaidCardTeam": "دُفع بالبطاقة للفريق",
+  "payDueT": "دفعة مستحقة",
+  "payDueB": "ادفع {v} لهذا الحجز بالبطاقة.",
+  "@payDueB": {
+    "placeholders": {
+      "v": {}
+    }
+  },
+  "payDueBtn": "ادفع {v} الآن",
+  "@payDueBtn": {
+    "placeholders": {
+      "v": {}
+    }
+  },
+  "payDueDone": "تم استلام الدفعة، شكرًا لك!",
+  "payStepRecord": "تسجيل الدفعة",
+  "payErrNothingDue": "لا يوجد مبلغ مستحق لهذا الحجز.",
+  "linkAfterJob": "رابط الدفع بعد انتهاء العمل",
+  "reschedNewTotalLater": "الإجمالي الجديد: {v}، يُدفع بعد الخدمة.",
+  "@reschedNewTotalLater": {
+    "placeholders": {
+      "v": {}
+    }
+  },
+  "nDiffMoreLater": "يزيد الإجمالي الجديد بمقدار {amount}، ويُدفع بعد الخدمة.",
+  "@nDiffMoreLater": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "nDiffLessLater": "يقل الإجمالي الجديد بمقدار {amount}، ويُدفع بعد الخدمة.",
+  "@nDiffLessLater": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "nPayLinkT": "رابط الدفع جاهز",
+  "nPayLinkB": "ادفع {amount} مقابل {svc}. اضغط للدفع بأمان بالبطاقة.",
+  "@nPayLinkB": {
+    "placeholders": {
+      "amount": {},
+      "svc": {}
+    }
+  },
+  "cardToCollect": "استلام الدفع بالبطاقة بعد المهمة",
+  "cardCollected": "تم الدفع بالبطاقة",
+  "cardCollectedBtn": "تم الدفع بالبطاقة",
+  "takeCardT": "استلام الدفع بالبطاقة",
+  "takeCardB": "استخدم جهاز الدفع لاستلام {v} من {name}.",
+  "@takeCardB": {
+    "placeholders": {
+      "v": {},
+      "name": {}
+    }
+  },
+  "linkNothing": "يدفع العميل عبر رابط بعد انتهاء المهمة، لا يوجد تحصيل.",
+  "tagCollectCard": "بطاقة {v}",
+  "@tagCollectCard": {
+    "placeholders": {
+      "v": {}
+    }
+  },
+  "tagPayLink": "الدفع برابط",
+  "toCollect": "للتحصيل",
+  "jiService": "الخدمة",
+  "jiServices": "الخدمات · زيارة واحدة",
+  "jiServicesInVisit": "{n, plural, =2{خدمتان في هذه الزيارة} other{{n} خدمات في هذه الزيارة}}",
+  "@jiServicesInVisit": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "jiOneChecklist": "قائمة مهام واحدة تشمل كل خدمات هذه الزيارة.",
+  "jiLength": "المدة",
+  "jiCustomer": "العميل",
+  "jiWhere": "الموقع",
+  "jiTeam": "الفريق",
+  "jiPayment": "الدفع",
+  "jiHasNotes": "ملاحظات العميل",
+  "jiYou": "أنت",
+  "bfTitle": "احجز خدمة",
+  "bfTitleCo": "احجز مع {company}",
+  "@bfTitleCo": {
+    "placeholders": {
+      "company": {}
+    }
+  },
+  "bfStep": "الخطوة {n} من 6",
+  "@bfStep": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "bfSend": "تأكيد طلب الحجز",
+  "bfSendPay": "المتابعة إلى الدفع",
+  "bfPrice": "السعر",
+  "bfQuote": "عرض سعر",
+  "bfQuoteFree": "معاينة مجانية ثم عرض سعر",
+  "bfAcctNote": "من بيانات حسابك، والتعديلات هنا تخص هذا الحجز فقط.",
+  "bfPickCat": "ما الذي تحتاجه؟",
+  "bfGrpCleaning": "التنظيف",
+  "bfGrpMaint": "الصيانة والإصلاحات",
+  "bfGrpMore": "المرافق والخدمات المساندة",
+  "bfTypesMulti": "اختر نوعًا أو أكثر، وينفذها فريق واحد في زيارة واحدة.",
+  "bfTypesMultiQ": "اختر نوعًا أو أكثر: طلب واحد وعرض سعر واحد.",
+  "bfTypesMax": "حتى {n} في طلب واحد",
+  "@bfTypesMax": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "bfRate": "{v} لكل ساعة عمل",
+  "@bfRate": {
+    "placeholders": {
+      "v": {}
+    }
+  },
+  "bfRateFrom": "ابتداءً من {v} لكل ساعة عمل",
+  "@bfRateFrom": {
+    "placeholders": {
+      "v": {}
+    }
+  },
+  "bfByQuote": "بعرض سعر",
+  "bfCatChange": "تغيير",
+  "bfOnlyPartner": "هذه خدمات {company}",
+  "@bfOnlyPartner": {
+    "placeholders": {
+      "company": {}
+    }
+  },
+  "bfPropertyT": "المكان",
+  "bfLocationT": "العنوان",
+  "bfNewAddr": "عنوان آخر",
+  "bfSaveAddr": "احفظه في عناويني",
+  "bfAreaPick": "اختر المنطقة",
+  "bfAreaSub": "المناطق التي تخدمها كليني",
+  "bfLocFail": "موقعك غير متاح هنا، الصق رابطًا من خرائط Google بدلًا من ذلك.",
+  "bfLocOk": "تمت إضافة موقعك",
+  "bfLocFinding": "جارٍ تحديد موقعك…",
+  "bfAccessChips": "تعليمات شائعة",
+  "bfWhenT": "التاريخ والفترة",
+  "bfOpen": "متاح",
+  "bfFull": "مكتمل",
+  "bfClosed": "مغلق",
+  "bfSoon": "قريب جدًا",
+  "bfEarliest": "أقرب موعد: {when}",
+  "@bfEarliest": {
+    "placeholders": {
+      "when": {}
+    }
+  },
+  "bfEarliestNone": "لا يتوفر فريق خلال الأسبوعين القادمين، فاختر تاريخًا بدلًا من ذلك.",
+  "bfAltAdd": "أضف تاريخًا بديلًا",
+  "bfAltRemove": "إزالة التاريخ البديل",
+  "bfAltNone": "لا يوجد",
+  "bfMorningOffer": "−{pct}% صباح الأحد إلى الأربعاء",
+  "@bfMorningOffer": {
+    "placeholders": {
+      "pct": {}
+    }
+  },
+  "bfHoursEach": "ساعات كل خدمة",
+  "bfHoursReset": "استخدم التقدير",
+  "bfHEstimated": "تقديري",
+  "bfHYours": "من اختيارك",
+  "bfWorkersRec": "تقترح كليني {n}",
+  "@bfWorkersRec": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "bfAttachVideo": "أضف فيديو",
+  "bfAttachCount": "{n} من {max} ملفات",
+  "@bfAttachCount": {
+    "placeholders": {
+      "n": {},
+      "max": {}
+    }
+  },
+  "bfAttachHint": "حتى {max} صور أو مقاطع فيديو (الفيديو حتى {mb} ميغابايت).",
+  "@bfAttachHint": {
+    "placeholders": {
+      "max": {},
+      "mb": {}
+    }
+  },
+  "bfVideoBig": "حجم الفيديو أكثر من {mb} ميغابايت، جرّب مقطعًا أقصر.",
+  "@bfVideoBig": {
+    "placeholders": {
+      "mb": {}
+    }
+  },
+  "bfVideoLabel": "فيديو · {size}",
+  "@bfVideoLabel": {
+    "placeholders": {
+      "size": {}
+    }
+  },
+  "bfEdit": "تعديل",
+  "bfQuoteReasonType": "تُسعَّر هذه الخدمة بعد معاينة مجانية أو مراجعة التفاصيل.",
+  "bfQuoteReasonChosen": "طلبت عرض سعر، فنراجع التفاصيل ثم نرسله إليك للموافقة عليه.",
+  "bfPayCardHow": "طريقة الدفع بالبطاقة",
+  "bfPayOnlineNow": "يُدفع الآن بالبطاقة، ويُعاد كاملًا إذا تعذّر حضور كليني.",
+  "bfPayOnlineQuote": "يُدفع بالبطاقة عند الموافقة على عرض السعر.",
+  "bfPayCashB": "{v} نقدًا للفريق عند إنجاز العمل.",
+  "@bfPayCashB": {
+    "placeholders": {
+      "v": {}
+    }
+  },
+  "bfPayCashQuote": "المبلغ الوارد في عرض السعر نقدًا للفريق عند إنجاز العمل.",
+  "bfTermsRead": "شروط الخدمة",
+  "bfPrivacyRead": "سياسة الخصوصية",
+  "bfErrFix": "يرجى مراجعة الإجابات المحددة.",
+  "bfERequired": "هذا الحقل مطلوب",
+  "bfEPhone": "أدخل رقم جوال قطري من 8 أرقام",
+  "bfEEmail": "أدخل بريدًا إلكترونيًا صحيحًا",
+  "bfEShort": "أخبرنا بتفاصيل أكثر (10 أحرف على الأقل)",
+  "bfENumber": "أدخل رقمًا",
+  "bfEPast": "اختر اليوم أو تاريخًا لاحقًا",
+  "bfEFar": "اختر تاريخًا خلال 30 يومًا",
+  "bfEClosed": "اختر تاريخًا أو فترة أخرى",
+  "bfESame": "اختر يومًا غير التاريخ المفضل",
+  "bfEMap": "الصق رابطًا من خرائط Google",
+  "bfETooMany": "اختر 4 كحد أقصى",
+  "bfEConsent": "يرجى الموافقة للمتابعة",
+  "bfESlotTaken": "اكتملت هذه الفترة للتو، فاختر فترة أخرى.",
+  "bfENotOffered": "لا تقدم هذه الشركة إحدى الخدمات التي اخترتها.",
+  "bfEPriceChanged": "تغيّر السعر، يرجى مراجعته والدفع مرة أخرى.",
+  "bfENoTimes": "لا يتوفر فريق قريبًا، يرجى اختيار تاريخ.",
+  "bfEOutsideArea": "هذا العنوان خارج المناطق التي تخدمها كليني.",
+  "bfSentE": "تم استلام الطلب",
+  "bfSentTEst": "نؤكد موعدك الآن",
+  "bfSentTQuote": "عرض السعر في الطريق",
+  "bfSentBEst": "تحدد كليني موعد الوصول بالضبط ضمن {when}، ويصلك إشعار بذلك.",
+  "@bfSentBEst": {
+    "placeholders": {
+      "when": {}
+    }
+  },
+  "bfSentBQuote": "نراجع التفاصيل والصور، ثم نرسل لك عرض سعر توافق عليه في التطبيق.",
+  "bfSsTimeRun": "تأكيد موعد الوصول",
+  "bfSsTimeDone": "الوصول {time}، {date}",
+  "@bfSsTimeDone": {
+    "placeholders": {
+      "time": {},
+      "date": {}
+    }
+  },
+  "bfSsReview": "مراجعة طلبك",
+  "bfSsQuoteRun": "إعداد عرض السعر",
+  "bfSsQuoteDone": "عرض السعر جاهز: {v}",
+  "@bfSsQuoteDone": {
+    "placeholders": {
+      "v": {}
+    }
+  },
+  "bfSsTeam": "تعيين الفريق",
+  "bfQuoteT": "عرض السعر",
+  "bfQuoteValid": "صالح حتى {date}",
+  "@bfQuoteValid": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "bfQuoteExpired": "انتهت صلاحية عرض السعر، فأرسل طلبًا جديدًا أو اتصل بنا.",
+  "bfQuoteAccept": "الموافقة على عرض السعر",
+  "bfQuoteAcceptPay": "موافقة ودفع {v}",
+  "@bfQuoteAcceptPay": {
+    "placeholders": {
+      "v": {}
+    }
+  },
+  "bfQuoteDecline": "رفض",
+  "bfQuoteNoteInspection": "يؤكد الفني الأعمال في الموقع قبل البدء.",
+  "bfQuoteNoteReview": "بناءً على التفاصيل والصور التي أرسلتها.",
+  "bfQuotePayHow": "طريقة الدفع: {how}",
+  "@bfQuotePayHow": {
+    "placeholders": {
+      "how": {}
+    }
+  },
+  "bfQuoteMaterials": "مواد التنظيف",
+  "bfQuoteDeclineT": "رفض عرض السعر؟",
+  "bfQuoteDeclineB": "سيُغلق طلبك، ويمكنك إرسال طلب جديد في أي وقت.",
+  "bfQuoteDeclineWhy": "هل تود إضافة شيء؟",
+  "bfQdPrice": "السعر مرتفع",
+  "bfQdTime": "الموعد لم يعد مناسبًا",
+  "bfQdOtherCo": "اخترت جهة أخرى",
+  "bfQdNotNeeded": "لم أعد بحاجة إليها",
+  "bfNotNow": "ليس الآن",
+  "bfQuoteTotal": "إجمالي عرض السعر",
+  "bfOpenMap": "فتح في خرائط Google",
+  "bfTimeOnSite": "نحو {h} في الموقع",
+  "@bfTimeOnSite": {
+    "placeholders": {
+      "h": {}
+    }
+  },
+  "bfBilling": "الفوترة",
+  "coErrQuoteExpired": "انتهت صلاحية عرض السعر، فأرسل طلبًا جديدًا أو اتصل بنا.",
+  "coErrNoQuote": "لم يعد عرض السعر هذا متاحًا.",
+  "bfQuoteAcceptedToast": "تمت الموافقة على عرض السعر، ونؤكد موعدك الآن.",
+  "bfQuoteDeclinedToast": "تم رفض عرض السعر",
+  "bfQuoteWaiting": "تُعدّ {company} عرض السعر.",
+  "@bfQuoteWaiting": {
+    "placeholders": {
+      "company": {}
+    }
+  },
+  "bfQuoteDeclinedNote": "رفضت عرض السعر هذا.",
+  "bfPreferred": "المفضل: {when}",
+  "@bfPreferred": {
+    "placeholders": {
+      "when": {}
+    }
+  },
+  "bfAltLine": "التاريخ البديل: {date}",
+  "@bfAltLine": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "bfArrival": "الوصول {time} · نحو {h}",
+  "@bfArrival": {
+    "placeholders": {
+      "time": {},
+      "h": {}
+    }
+  },
+  "bfConfirming": "تؤكد {company} موعد الوصول بالضبط.",
+  "@bfConfirming": {
+    "placeholders": {
+      "company": {}
+    }
+  },
+  "bfConfirmedAlt": "كان يومك المفضل مكتملًا، فاستخدمت {company} التاريخ البديل.",
+  "@bfConfirmedAlt": {
+    "placeholders": {
+      "company": {}
+    }
+  },
+  "bfAnswers": "إجاباتك",
+  "bfRepeats": "التكرار: {f}",
+  "@bfRepeats": {
+    "placeholders": {
+      "f": {}
+    }
+  },
+  "bfRecurringNote": "تؤكد {company} معك كل زيارة في الحجز المتكرر.",
+  "@bfRecurringNote": {
+    "placeholders": {
+      "company": {}
+    }
+  },
+  "bfAttachments": "الصور ومقاطع الفيديو",
+  "bfCompanyLine": "{company} · الرقم الضريبي {tax}",
+  "@bfCompanyLine": {
+    "placeholders": {
+      "company": {},
+      "tax": {}
+    }
+  },
+  "bfTeamCompany": "ترسل {company} فريقها لهذه الزيارة.",
+  "@bfTeamCompany": {
+    "placeholders": {
+      "company": {}
+    }
+  },
+  "bfEstLabel": "تقديري",
+  "bfNewWindow": "الفترة الجديدة",
+  "bfReschedNote": "تؤكد {company} موعد الوصول بالضبط من جديد، ويبقى السعر كما هو.",
+  "@bfReschedNote": {
+    "placeholders": {
+      "company": {}
+    }
+  },
+  "bfReschedCurrent": "الموعد الحالي: {when}",
+  "@bfReschedCurrent": {
+    "placeholders": {
+      "when": {}
+    }
+  },
+  "bfReschedToast": "تم طلب الموعد الجديد، وسنؤكد موعد الوصول.",
+  "bfNextWindow": "{day} · {window}",
+  "@bfNextWindow": {
+    "placeholders": {
+      "day": {},
+      "window": {}
+    }
+  },
+  "bfBookAgain": "احجز مجددًا",
+  "bfUnitsLabel": "وحدات",
+  "coOfferCat": "خصم {pct}% مع هذه الشركة",
+  "@coOfferCat": {
+    "placeholders": {
+      "pct": {}
+    }
+  },
+  "coCatHint": "اختر خدمة، ثم حدّد أنواعها والتاريخ والفترة في نموذج الحجز.",
+  "catCleaningSub": "سعر تقديري حسب العقار، ثم تؤكد كليني الموعد",
+  "catCleaningNote": "اختر عدة أنواع من خدمة واحدة: فريق واحد ينفذها في زيارة واحدة بإجمالي واحد.",
+  "catMaintNote": "صف المشكلة وأضف صورًا، فترسل لك كليني عرض سعر، ولا يُنفَّذ أي عمل قبل موافقتك.",
+  "stReceived": "تم استلام الطلب",
+  "stReviewing": "قيد المراجعة",
+  "stQuoteSent": "تم إرسال عرض السعر",
+  "stQuoteAccepted": "تمت الموافقة على العرض",
+  "stQuoteDeclined": "تم رفض العرض",
+  "stLongReceived": "استلمنا طلبك، وتؤكد {company} موعد الوصول بالضبط.",
+  "@stLongReceived": {
+    "placeholders": {
+      "company": {}
+    }
+  },
+  "stLongReviewing": "تراجع {company} التفاصيل وقد تتصل بك.",
+  "@stLongReviewing": {
+    "placeholders": {
+      "company": {}
+    }
+  },
+  "stLongQuoteSent": "عرض السعر جاهز، وافق عليه للمتابعة.",
+  "stLongQuoteAccepted": "شكرًا لك، نؤكد الآن التاريخ والوقت.",
+  "stLongQuoteDeclined": "رفضت عرض السعر، ويمكنك إرسال طلب جديد في أي وقت.",
+  "tlReceived": "استلام الطلب",
+  "tlReview": "مراجعة {company}",
+  "@tlReview": {
+    "placeholders": {
+      "company": {}
+    }
+  },
+  "tlQuote": "عرض السعر",
+  "tlQuoteAccepted": "الموافقة على العرض",
+  "tlConfirmed": "تأكيد موعد الوصول",
+  "tlAssigned": "تعيين الفريق",
+  "tlInProgress": "العمل جارٍ",
+  "tlCompleted": "الإنجاز",
+  "tlWait": "التالي",
+  "tlRescheduled": "تم تغيير الموعد",
+  "tlNowReviewing": "تراجع {company} التفاصيل وقد تتصل بك.",
+  "@tlNowReviewing": {
+    "placeholders": {
+      "company": {}
+    }
+  },
+  "tlNowQuote": "تُعدّ {company} عرض السعر.",
+  "@tlNowQuote": {
+    "placeholders": {
+      "company": {}
+    }
+  },
+  "tlNowAccept": "وافق على عرض السعر للمتابعة.",
+  "tlNowConfirm": "تحدد {company} موعد الوصول بالضبط.",
+  "@tlNowConfirm": {
+    "placeholders": {
+      "company": {}
+    }
+  },
+  "tlNowAssign": "تعيّن {company} فريقك.",
+  "@tlNowAssign": {
+    "placeholders": {
+      "company": {}
+    }
+  },
+  "tlNowOwnTeam": "ترسل {company} فريقها في يوم الخدمة.",
+  "@tlNowOwnTeam": {
+    "placeholders": {
+      "company": {}
+    }
+  },
+  "tlNowWorking": "جارٍ الآن.",
+  "nRequestReceivedT": "استلمنا طلب الحجز {ref}",
+  "@nRequestReceivedT": {
+    "placeholders": {
+      "ref": {}
+    }
+  },
+  "nRequestReceivedB": "{svc} · {when}. تؤكد {company} موعد الوصول بالضبط قريبًا.",
+  "@nRequestReceivedB": {
+    "placeholders": {
+      "svc": {},
+      "when": {},
+      "company": {}
+    }
+  },
+  "nRequestReceivedBQuote": "{svc}. تراجع {company} التفاصيل وترسل لك عرض سعر.",
+  "@nRequestReceivedBQuote": {
+    "placeholders": {
+      "svc": {},
+      "company": {}
+    }
+  },
+  "nTimeConfirmedT": "تم تأكيد موعد الوصول",
+  "nTimeConfirmedB": "تصل {company} {when} لخدمة {svc}.",
+  "@nTimeConfirmedB": {
+    "placeholders": {
+      "company": {},
+      "when": {},
+      "svc": {}
+    }
+  },
+  "nQuoteReadyT": "عرض السعر جاهز",
+  "nQuoteReadyB": "{svc}: {amount}. افتح الحجز للموافقة أو الرفض.",
+  "@nQuoteReadyB": {
+    "placeholders": {
+      "svc": {},
+      "amount": {}
+    }
+  },
+  "nQuoteAcceptedT": "تمت الموافقة على عرض السعر",
+  "nQuoteAcceptedB": "{amount} لخدمة {svc}. نؤكد الآن موعد الوصول.",
+  "@nQuoteAcceptedB": {
+    "placeholders": {
+      "amount": {},
+      "svc": {}
+    }
+  },
+  "nQuoteDeclinedT": "تم رفض عرض السعر",
+  "nQuoteDeclinedB": "أُغلق الطلب {ref}، ويمكنك إرسال طلب جديد في أي وقت.",
+  "@nQuoteDeclinedB": {
+    "placeholders": {
+      "ref": {}
+    }
+  },
+  "heroSearch": "ابحث عن خدمة أو شركة",
+  "showE": "خدمات كليني",
+  "showT": "التنظيف والصيانة",
+  "showCleaning": "تنظيف",
+  "showMaint": "صيانة",
+  "showSlide": "الشريحة {n} من {total}",
+  "@showSlide": {
+    "placeholders": {
+      "n": {},
+      "total": {}
+    }
+  },
+  "showBook": "احجز",
+  "showQuote": "معاينة مجانية ثم عرض سعر",
+  "catsE": "الفئات",
+  "catsT": "ما الذي تحتاجه؟",
+  "catsNCo": "{n, plural, =0{كليني} =1{كليني وشركة واحدة} =2{كليني وشركتان} other{كليني و{n} شركات}}",
+  "@catsNCo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "Cleany": {}
+    }
+  },
+  "kcFromCleany": "من كليني",
+  "kcFromPartners": "من الشركات الشريكة",
+  "kcPartnersNone": "تقدم كليني وحدها هذه الخدمة حاليًا.",
+  "kcBookCleany": "احجز مع كليني",
+  "kcBookCo": "احجز",
+  "kcPriceEst": "سعر تقديري أثناء الحجز، ابتداءً من {v} لكل ساعة عمل",
+  "@kcPriceEst": {
+    "placeholders": {
+      "v": {}
+    }
+  },
+  "kcPriceQuote": "معاينة مجانية ثم عرض سعر للموافقة عليه",
+  "kcPriceSurvey": "زيارة للموقع ثم عرض",
+  "kcTypes": "{n, plural, =0{{n} خدمات} =1{خدمة واحدة} =2{خدمتان} few{{n} خدمات} other{{n} خدمة}}",
+  "@kcTypes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "allServicesT": "جميع خدمات كليني",
+  "gtkContinue": "متابعة الحجز",
+  "gtkEstT": "سعر تقديري أثناء التعبئة",
+  "gtkEstB": "حسب المساحة وعدد الغرف ودورات المياه، ابتداءً من {v} لكل ساعة عمل، ويمكنك طلب عرض سعر بدلًا من ذلك.",
+  "@gtkEstB": {
+    "placeholders": {
+      "v": {}
+    }
+  },
+  "gtkMatT": "مواد التنظيف اختيارية",
+  "gtkMatB": "استخدم موادك، أو يحضرها الفريق مقابل {v} لكل ساعة عمل.",
+  "@gtkMatB": {
+    "placeholders": {
+      "v": {}
+    }
+  },
+  "gtkQuoteT": "معاينة مجانية ثم عرض سعر",
+  "gtkQuoteB": "صف العمل وأضف صورًا، ولا يُنفَّذ أي عمل قبل موافقتك على عرض السعر.",
+  "gtkSurveyT": "زيارة للموقع ثم عرض",
+  "gtkSurveyB": "لعمل لمرة واحدة أو لعقد شهري أو سنوي، ويُتفق معك على نطاق العمل أولًا.",
+  "gtkPhotosT": "الصور تساعد",
+  "gtkPhotosB": "أضف حتى {n} صور أو مقاطع فيديو للمكان أو المشكلة.",
+  "@gtkPhotosB": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "gtkTimeT": "تختار الفترة المناسبة",
+  "gtkTimeB": "صباحًا أو ظهرًا أو مساءً، وتؤكد {company} موعد الوصول بالضبط.",
+  "@gtkTimeB": {
+    "placeholders": {
+      "company": {}
+    }
+  },
+  "gtkPartnerT": "فريق {company}",
+  "@gtkPartnerT": {
+    "placeholders": {
+      "company": {}
+    }
+  },
+  "gtkPartnerB": "شركة شريكة تحققت منها كليني، ويظهر لك من سيحضر قبل الزيارة.",
+  "gtkPartnerCancelT": "التغيير والإلغاء",
+  "gtkPartnerCancelB": "يمكن تغيير الموعد حتى {h} ساعة قبل البدء، والإلغاء بطلب: مجاني حتى {h} ساعة قبل الموعد، و{pct}% بعد ذلك.",
+  "@gtkPartnerCancelB": {
+    "placeholders": {
+      "h": {},
+      "pct": {}
+    }
+  },
+  "gtkTipResidentialCleaning": "أخبرنا عن الحيوانات الأليفة والأغراض القابلة للكسر ليستعد الفريق.",
+  "gtkTipCommercialCleaning": "يمكن أن تكون الزيارة مساءً بعد ساعات العمل.",
+  "gtkTipDeepCleaning": "يستغرق التنظيف العميق وقتًا أطول: خصص 3 ساعات على الأقل وأفرغ الخزائن المراد تنظيفها.",
+  "gtkTipOfficeCleaning": "يمكن ترتيب التنظيف قبل ساعات العمل أو بعدها.",
+  "gtkTipFacilityManagement": "شارك المخططات أو قائمة المرافق إن وُجدت.",
+  "gtkTipAcMaintenance": "احسب وحدات التكييف المراد فحصها ودوّن أي رمز عطل يظهر على الشاشة.",
+  "gtkTipElectricalMaintenance": "إذا كانت هناك رائحة احتراق أو شرر، فافصل القاطع الرئيسي واختر «عاجل».",
+  "gtkTipPlumbing": "في حال التسريب، أغلق محبس المياه حتى وصول السبّاك.",
+  "gtkTipGeneralRepairs": "تساعد صور الضرر الفريق على إحضار الأدوات والمواد المناسبة.",
+  "gtkTipPestControl": "أبعد الأطفال والحيوانات الأليفة والطعام عن الغرف المعالجة لبضع ساعات.",
+  "gtkTipOtherServices": "أخبرنا بما تحتاجه في كلمات قليلة، وسنعود إليك بالتفاصيل.",
+  "naPopE": "أقرب المواعيد المتاحة",
+  "naPopT": "هل تحجز {svc} قريبًا؟",
+  "@naPopT": {
+    "placeholders": {
+      "svc": {}
+    }
+  },
+  "naPopB": "فترات متاحة خلال الأيام {n} القادمة. اختر واحدة وتؤكد كليني موعد الوصول بالضبط.",
+  "@naPopB": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "naPopBook": "احجز هذا الموعد",
+  "naPopOffer": "خصم {pct}% صباحًا",
+  "@naPopOffer": {
+    "placeholders": {
+      "pct": {}
+    }
+  },
+  "tabSearch": "البحث",
+  "searchT": "البحث",
+  "searchPh": "خدمات أو فئات أو شركات",
+  "searchClear": "مسح البحث",
+  "searchRecent": "عمليات البحث الأخيرة",
+  "searchRecentClear": "مسح",
+  "searchPopular": "عمليات بحث شائعة",
+  "searchBrowse": "تصفح الفئات",
+  "searchServices": "الخدمات",
+  "searchCategories": "الفئات",
+  "searchNoneT": "لا توجد نتائج لـ«{q}»",
+  "@searchNoneT": {
+    "placeholders": {
+      "q": {}
+    }
+  },
+  "searchNoneB": "جرّب كلمة أخرى، مثل تنظيف أو مكيف أو اسم شركة، أو تصفح الفئات.",
+  "searchByPartners": "{n, plural, =1{من شركة شريكة واحدة} =2{من شركتين شريكتين} other{من {n} شركات شريكة}}",
+  "@searchByPartners": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "inboxNotifs": "الإشعارات",
+  "inboxUpdates": "العروض والأخبار",
+  "bkTabUpcoming": "القادمة",
+  "bkTabActive": "الجارية",
+  "bkTabPast": "السابقة",
+  "noActiveT": "لا توجد زيارات جارية الآن",
+  "noActiveB": "في يوم الزيارة، بعد تعيين فريقك أو في طريقه أو أثناء العمل، تظهر الزيارة هنا.",
+  "bkArrived": "وصل الفريق",
+  "bkToday": "اليوم",
+  "demoJumpNext": "الانتقال إلى زيارتي القادمة",
+  "demoJumpNextB": "ينقل الوقت التجريبي إلى ما قبل زيارتك المؤكدة القادمة بعشر دقائق.",
+  "demoNoNext": "لا توجد زيارة مؤكدة للانتقال إليها بعد.",
+  "tabShop": "المتجر",
+  "tabShopNew": "جديد",
+  "heroSearchShop": "ابحث عن خدمة أو منتج",
+  "searchPhShop": "خدمات أو منتجات أو شركات",
+  "searchProducts": "المنتجات",
+  "searchShopCats": "أقسام المتجر",
+  "shopT": "متجر كليني",
+  "shopSub": "كل ما يحتاجه منزلك ليبقى منعشًا.",
+  "spBannerE": "جديد على كليني",
+  "spBannerT1": "تعرّف على",
+  "spShopNow": "تسوّق الآن",
+  "spSearchPh": "ابحث عن المنتجات",
+  "spSearchT": "البحث في المتجر",
+  "spSearchNoneB": "جرّب كلمة أخرى، أو تصفّح الأقسام.",
+  "spCollection": "مجموعة كليني",
+  "spFreeOver": "توصيل مجاني للطلبات فوق {v}",
+  "@spFreeOver": {
+    "placeholders": {
+      "v": {}
+    }
+  },
+  "spByCat": "تسوّق حسب القسم",
+  "spBest": "الأكثر مبيعًا",
+  "spAll": "كل المنتجات",
+  "spYourOrders": "طلباتك",
+  "spCategories": "الأقسام",
+  "spProducts": "المنتجات",
+  "spTrack": "تتبّع",
+  "spBrowse": "تصفّح المتجر",
+  "spClosedT": "المتجر مغلق حاليًا",
+  "spClosedB": "سيفتح متجر كليني قريبًا، وطلباتك في حسابي › طلباتي.",
+  "spCart": "سلتك",
+  "spCartN": "سلتك، {n} عناصر",
+  "@spCartN": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "spAddName": "إضافة {name} إلى السلة",
+  "@spAddName": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "spAdded": "أُضيف {name} إلى سلتك",
+  "@spAdded": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "spRemoved": "أُزيل {name}",
+  "@spRemoved": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "spIn": "متوفر",
+  "spInWhen": "متوفر · يصل {when}",
+  "@spInWhen": {
+    "placeholders": {
+      "when": {}
+    }
+  },
+  "spLeft": "بقي {n} فقط",
+  "@spLeft": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "spOut": "نفدت الكمية",
+  "spOutNote": "نفدت كمية هذا المنتج، وسيتوفر قريبًا.",
+  "spHow": "طريقة الاستخدام",
+  "spQty": "الكمية",
+  "spInCart": "{n} في سلتك بالفعل",
+  "@spInCart": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "spRelated": "قد يعجبك أيضًا",
+  "spAddCart": "أضف إلى السلة · {v}",
+  "@spAddCart": {
+    "placeholders": {
+      "v": {}
+    }
+  },
+  "spMaxInCart": "كل الكمية المتوفرة في سلتك",
+  "spCartEmptyT": "سلتك فارغة",
+  "spCartEmptyB": "أضف المنتجات التي يحتاجها منزلك، ونوصلها إلى بابك.",
+  "spToFree": "أضف {v} للحصول على توصيل مجاني",
+  "@spToFree": {
+    "placeholders": {
+      "v": {}
+    }
+  },
+  "spFreeYes": "التوصيل مجاني لهذا الطلب",
+  "spDelivery": "التوصيل",
+  "spFree": "مجاني",
+  "spFeeNote": "رسوم التوصيل {fee}، ومجانًا عند شراء منتجات بقيمة {v} أو أكثر. نتحقق من الأسعار مرة أخرى عند تأكيد الطلب.",
+  "@spFeeNote": {
+    "placeholders": {
+      "fee": {},
+      "v": {}
+    }
+  },
+  "spCheckout": "إتمام الطلب",
+  "spYourCart": "سلتك",
+  "spNoWindows": "لا توجد مواعيد توصيل هذا الأسبوع",
+  "spPickAddress": "اختر عنوانًا بالأسفل",
+  "spDay": "يوم التوصيل",
+  "spWindow": "وقت التوصيل",
+  "spWinOpen": "متاح",
+  "spWinShut": "مغلق",
+  "spWinFri": "من 2 م",
+  "spWinFriday": "نوصل أيام الجمعة من الساعة 2 مساءً.",
+  "spWinClosed": "انتهى هذا الموعد، فالطلبات تُغلق قبل كل موعد توصيل بساعتين.",
+  "spWithVisit": "مع زيارة كليني القادمة",
+  "spWithVisitB": "{when} · يحضره الفريق في {time}",
+  "@spWithVisitB": {
+    "placeholders": {
+      "when": {},
+      "time": {}
+    }
+  },
+  "spWithVisitWhen": "مع زيارتك · {when}",
+  "@spWithVisitWhen": {
+    "placeholders": {
+      "when": {}
+    }
+  },
+  "spAddress": "التوصيل إلى",
+  "spVisitAddress": "يحضره الفريق إلى زيارتك في {addr}.",
+  "@spVisitAddress": {
+    "placeholders": {
+      "addr": {}
+    }
+  },
+  "spPayment": "الدفع",
+  "spPayOnline": "دفع إلكتروني",
+  "spPayCard": "بطاقة عند الاستلام",
+  "spPayCash": "نقدًا عند الاستلام",
+  "spPayOnlineB": "ادفع بالبطاقة الآن، وتؤكد كليني الدفع مع البنك قبل تأكيد طلبك.",
+  "spPayCardB": "ادفع بالبطاقة للسائق عند وصول طلبك.",
+  "spPayCardVisitB": "ادفع بالبطاقة لفريقك عند إحضار طلبك.",
+  "spPayCashB": "ادفع نقدًا عند وصول طلبك.",
+  "spTermsNote": "يمكنك الإلغاء حتى يتم تجهيز طلبك، وتُعاد المبالغ المدفوعة إلكترونيًا إلى بطاقتك.",
+  "spPlace": "تأكيد الطلب · {v}",
+  "@spPlace": {
+    "placeholders": {
+      "v": {}
+    }
+  },
+  "spPayT": "ادفع قيمة طلبك",
+  "spPaySub": "متجر كليني · {n}",
+  "@spPaySub": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "spPayStep": "تأكيد طلبك",
+  "spELeft": "بقي {n} فقط في المخزون.",
+  "@spELeft": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "spEOut": "نفدت كمية هذا المنتج.",
+  "spEMaxQty": "يمكنك طلب {n} قطع كحد أقصى من المنتج الواحد.",
+  "@spEMaxQty": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "spEShopClosed": "المتجر مغلق حاليًا.",
+  "spEPriceChanged": "تغيّر الإجمالي، فراجعه وأكّد الطلب مرة أخرى.",
+  "spEWindowClosed": "انتهى موعد التوصيل هذا، فاختر موعدًا آخر.",
+  "spEVisitUnavailable": "تغيّرت زيارتك، فاختر موعد توصيل بدلًا منها.",
+  "spECartEmpty": "سلتك فارغة.",
+  "spETooLate": "تم تجهيز طلبك، فلم يعد بالإمكان إلغاؤه.",
+  "spENoAddress": "اختر عنوان توصيل طلبك.",
+  "spEOutsideArea": "لا توصّل كليني إلى هذا العنوان بعد.",
+  "spECardDeclined": "رفض البنك هذه البطاقة. جرّب بطاقة أخرى أو ادفع عند الاستلام.",
+  "spECardInvalid": "تحقق من رقم البطاقة.",
+  "coErrOutOfStock": "لم يعد أحد منتجات سلتك متوفرًا، فراجع سلتك.",
+  "coErrPriceChanged": "تغيّر الإجمالي، فراجعه وأكّد الطلب مرة أخرى.",
+  "coErrWindowClosed": "انتهى موعد التوصيل هذا، فاختر موعدًا آخر.",
+  "coErrVisitUnavailable": "تغيّرت زيارتك، فاختر موعد توصيل بدلًا منها.",
+  "coErrCartEmpty": "سلتك فارغة.",
+  "coErrShopClosed": "المتجر مغلق حاليًا.",
+  "spPlacedT": "تم تأكيد الطلب",
+  "spPlacedB": "يصل {when}، وسنُعلمك عندما يكون في الطريق.",
+  "@spPlacedB": {
+    "placeholders": {
+      "when": {}
+    }
+  },
+  "spPlacedBVisit": "يحضره فريقك إلى زيارتك يوم {when} في {time}.",
+  "@spPlacedBVisit": {
+    "placeholders": {
+      "when": {},
+      "time": {}
+    }
+  },
+  "spPayCashDue": "نقدًا عند الاستلام",
+  "spPayCardDue": "بطاقة عند الاستلام",
+  "spTrackOrder": "تتبّع الطلب",
+  "spKeepShopping": "متابعة التسوق",
+  "spMyOrders": "طلباتي",
+  "spMyOrdersB": "طلباتك من متجر كليني.",
+  "spOrdersNoneT": "لا توجد طلبات بعد",
+  "spOrdersNoneB": "تظهر طلباتك من متجر كليني هنا.",
+  "spOrderNone": "هذا الطلب غير موجود في حسابك",
+  "spDeliveredOn": "وصل {when}",
+  "@spDeliveredOn": {
+    "placeholders": {
+      "when": {}
+    }
+  },
+  "spCancelledOn": "أُلغي {when}",
+  "@spCancelledOn": {
+    "placeholders": {
+      "when": {}
+    }
+  },
+  "spStConfirmed": "تم تأكيد الطلب",
+  "spStPacked": "تم التجهيز",
+  "spStOutForDelivery": "في الطريق إليك",
+  "spStDelivered": "تم التوصيل",
+  "spStCancelled": "ملغى",
+  "spStWithTeam": "مع فريق كليني",
+  "spStDeliveredVisit": "وصل مع زيارتك",
+  "spOnWay": "في الطريق",
+  "spOrderRef": "الطلب {ref}",
+  "@spOrderRef": {
+    "placeholders": {
+      "ref": {}
+    }
+  },
+  "spEta": "يصل {when}",
+  "@spEta": {
+    "placeholders": {
+      "when": {}
+    }
+  },
+  "spEtaB": "يوصله فريق كليني إلى {where}",
+  "@spEtaB": {
+    "placeholders": {
+      "where": {}
+    }
+  },
+  "spEtaVisit": "مع زيارتك {when} في {time}",
+  "@spEtaVisit": {
+    "placeholders": {
+      "when": {},
+      "time": {}
+    }
+  },
+  "spEtaVisitB": "يحضره فريق كليني إلى {where}",
+  "@spEtaVisitB": {
+    "placeholders": {
+      "where": {}
+    }
+  },
+  "spEtaDelivered": "وصل {when}",
+  "@spEtaDelivered": {
+    "placeholders": {
+      "when": {}
+    }
+  },
+  "spEtaCancelled": "أُلغي هذا الطلب",
+  "spTlPaid": "مدفوع إلكترونيًا",
+  "spTlDue": "الدفع عند الاستلام",
+  "spTlPackedSoon": "في مستودع كليني",
+  "spTlOutWhen": "ينطلق السائق {when}",
+  "@spTlOutWhen": {
+    "placeholders": {
+      "when": {}
+    }
+  },
+  "spTlWithTeam": "يستلمه فريقك للزيارة {when}",
+  "@spTlWithTeam": {
+    "placeholders": {
+      "when": {}
+    }
+  },
+  "spTlAtVisit": "{when}",
+  "@spTlAtVisit": {
+    "placeholders": {
+      "when": {}
+    }
+  },
+  "spMovedNote": "أُلغيت زيارتك {ref}، فأصبح طلبك يصل {when} مع توصيل مجاني.",
+  "@spMovedNote": {
+    "placeholders": {
+      "ref": {},
+      "when": {}
+    }
+  },
+  "spPaidOnline": "مدفوع إلكترونيًا",
+  "spPaidCash": "دُفع نقدًا عند الاستلام",
+  "spPaidCard": "دُفع بالبطاقة عند الاستلام",
+  "spPayVoid": "لا يوجد مبلغ مستحق",
+  "spRefunded": "استُرد {v} إلى بطاقتك",
+  "@spRefunded": {
+    "placeholders": {
+      "v": {}
+    }
+  },
+  "spCancel": "إلغاء الطلب",
+  "spCancelUntil": "يمكنك الإلغاء حتى يتم تجهيز طلبك.",
+  "spCancelT": "إلغاء هذا الطلب؟",
+  "spCancelB": "لم يُجهَّز طلبك بعد، فيمكنك إلغاؤه دون أي رسوم.",
+  "spCancelBRefund": "لم يُجهَّز طلبك بعد، وسنعيد {v} إلى بطاقتك.",
+  "@spCancelBRefund": {
+    "placeholders": {
+      "v": {}
+    }
+  },
+  "spCancelYes": "إلغاء الطلب",
+  "spCancelNo": "الاحتفاظ بطلبي",
+  "spCancelledToast": "تم إلغاء الطلب",
+  "spBuyAgain": "اشترِ مرة أخرى",
+  "spAgainDone": "أُضيف {n} إلى سلتك",
+  "@spAgainDone": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "spHelp": "مساعدة بشأن هذا الطلب",
+  "spReceipt": "الإيصال",
+  "spRPlaced": "تاريخ الطلب",
+  "spRPayment": "الدفع",
+  "spRStatus": "الحالة",
+  "spRNo": "رقم الإيصال",
+  "spRTo": "العنوان",
+  "spRPayPaid": "مدفوع",
+  "spRPayDue": "مستحق عند الاستلام",
+  "spRPayCollected": "دُفع عند الاستلام",
+  "spRPayRefunded": "مسترد",
+  "spRPayVoid": "ملغى",
+  "spReceiptNote": "الأسعار شاملة، ولا تُطبَّق ضريبة القيمة المضافة في قطر.",
+  "spFreshT": "حافظ على النظافة بين الزيارات",
+  "spFreshB": "المنتجات التي يستخدمها فريقنا، تصلك إلى بابك.",
+  "spFreshGo": "تسوّق الأساسيات",
+  "gateTShop": "سجّل الدخول لتأكيد طلبك",
+  "gateShop1": "نحتفظ بسلتك",
+  "gateShop2": "التوصيل إلى عناوينك المحفوظة أو مع زيارتك القادمة",
+  "gateShop3": "ادفع إلكترونيًا أو بالبطاقة أو نقدًا عند الاستلام",
+  "nfShop": "المتجر",
+  "nShopPlacedT": "تم تأكيد طلبك",
+  "nShopPlacedB": "يصل الطلب {ref} {when}.",
+  "@nShopPlacedB": {
+    "placeholders": {
+      "ref": {},
+      "when": {}
+    }
+  },
+  "nShopPlacedBVisit": "يأتي الطلب {ref} مع زيارتك {when}.",
+  "@nShopPlacedBVisit": {
+    "placeholders": {
+      "ref": {},
+      "when": {}
+    }
+  },
+  "nShopPackedT": "تم تجهيز طلبك",
+  "nShopPackedB": "الطلب {ref} جاهز، ويصل {when}.",
+  "@nShopPackedB": {
+    "placeholders": {
+      "ref": {},
+      "when": {}
+    }
+  },
+  "nShopPackedBVisit": "الطلب {ref} جاهز ليحضره فريقك {when}.",
+  "@nShopPackedBVisit": {
+    "placeholders": {
+      "ref": {},
+      "when": {}
+    }
+  },
+  "nShopOutT": "طلبك في الطريق",
+  "nShopOutTVisit": "طلبك مع فريقك",
+  "nShopOutB": "يصل {when}.",
+  "@nShopOutB": {
+    "placeholders": {
+      "when": {}
+    }
+  },
+  "nShopOutBVisit": "يحضرون الطلب {ref} إلى زيارتك.",
+  "@nShopOutBVisit": {
+    "placeholders": {
+      "ref": {}
+    }
+  },
+  "nShopDeliveredT": "وصل طلبك",
+  "nShopDeliveredB": "وصل الطلب {ref}، استمتع بمنزل منعش.",
+  "@nShopDeliveredB": {
+    "placeholders": {
+      "ref": {}
+    }
+  },
+  "nShopCancelledT": "تم إلغاء الطلب",
+  "nShopCancelledB": "أُلغي الطلب {ref}.",
+  "@nShopCancelledB": {
+    "placeholders": {
+      "ref": {}
+    }
+  },
+  "nShopRefundNote": "سيُعاد {amount} إلى بطاقتك.",
+  "@nShopRefundNote": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "nShopMovedT": "تغيّر موعد التوصيل",
+  "nShopMovedB": "أُلغيت زيارتك، فأصبح الطلب {ref} يصل {when} مع توصيل مجاني.",
+  "@nShopMovedB": {
+    "placeholders": {
+      "ref": {},
+      "when": {}
+    }
+  },
+  "dcShop": "متجر كليني",
+  "dcShopOn": "تبويب المتجر",
+  "dcShopBanner": "لافتة الرئيسية",
+  "dcShopFee": "رسوم التوصيل",
+  "dcShopFree": "مجاني من",
+  "dcShopOrder": "آخر طلب",
+  "dcShopNone": "لا توجد طلبات بعد، اطلب من التطبيق.",
+  "dcShopTo": "انقل إلى",
+  "dcShopPacked": "تم التجهيز",
+  "dcShopOut": "في الطريق",
+  "dcShopDelivered": "تم التوصيل",
+  "dcShopJump": "الانتقال إلى موعد التوصيل",
+  "dcShopStock": "المخزون",
+  "dcShopMarkOut": "نفاد الكمية",
+  "dcShopRestock": "إعادة التوفير",
+  "dcShopDone": "تم تحديث حالة الطلب",
+  "stLongAssigned": "فريقك: {names}. موعد الوصول {time}.",
+  "@stLongAssigned": {
+    "placeholders": {
+      "names": {},
+      "time": {}
+    }
+  },
+  "stLongAssignedTeam": "موعد وصول الفريق {time}.",
+  "@stLongAssignedTeam": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "coFeatured": "شركة مميزة",
+  "coNotListed": "لا تستقبل هذه الشركة حجوزات على كليني حاليًا.",
+  "pwRulesHint": "من 8 إلى 72 حرفًا، تتضمن حرفًا كبيرًا وحرفًا صغيرًا ورقمًا ورمزًا.",
+  "delNowB": "يُحذف حسابك فورًا: يتم تسجيل خروجك من جميع الأجهزة ولن تتمكن من تسجيل الدخول به مجددًا.",
+  "delNowConfirm": "أفهم أنه لا يمكن التراجع عن ذلك.",
+  "delNowPasswordHint": "أدخل كلمة المرور للتأكيد.",
+  "delReasonLabel": "لماذا تغادر؟ (اختياري)",
+  "deleteNow": "حذف حسابي",
+  "accountDeleted": "تم حذف حسابك",
+  "changeEmailT": "تغيير بريدك الإلكتروني",
+  "changePhoneT": "تغيير رقم جوالك",
+  "newEmail": "البريد الإلكتروني الجديد",
+  "newMobile": "رقم الجوال الجديد",
+  "codeSentToDest": "أدخل الرمز المكوّن من 6 أرقام الذي أرسلناه إلى {dest}.",
+  "emailUpdated": "تم تحديث البريد الإلكتروني",
+  "phoneUpdated": "تم تحديث رقم الجوال",
+  "contactChangeHint": "سنرسل رمزًا لتأكيد الجديد.",
+  "lastSeenOn": "آخر ظهور {date}",
+  "devicesNote": "تغيير كلمة المرور يسجّل خروجك من أجهزتك الأخرى.",
+  "npApiEmpty": "لا يوجد ما يمكن إيقافه حاليًا. تصلك دائمًا الرسائل الخاصة بحجوزاتك وحسابك.",
+  "feedbackT": "إرسال ملاحظات",
+  "feedbackSub": "أخبرنا بما ينجح وما لا ينجح. نقرأ كل شيء، لكننا لا نرد على الملاحظات.",
+  "fbIssue": "الإبلاغ عن مشكلة",
+  "fbImprovement": "اقتراح تحسين",
+  "fbGeneral": "ملاحظات عامة",
+  "fbPh": "ماذا تود أن تخبرنا؟",
+  "fbTooShort": "اكتب 10 أحرف على الأقل.",
+  "fbSend": "إرسال",
+  "fbThanks": "شكرًا، وصلتنا ملاحظاتك",
+  "faqEmptyT": "لا توجد أسئلة بعد",
+  "faqEmptyB": "لا يزال فريقنا يكتب الإجابات. تواصل معنا وسنساعدك مباشرة.",
+  "contactTips": "لرد أسرع",
+  "legalAcceptT": "يرجى مراجعة شروطنا المحدّثة",
+  "legalAcceptB": "وافق على المستندات أدناه لمواصلة استخدام كليني.",
+  "legalAccept": "أوافق",
+  "legalRead": "قراءة",
+  "reqUnavailableT": "الطلبات غير متاحة بعد",
+  "reqUnavailableB": "حاليًا، راسلنا عبر البريد الإلكتروني أو أرسل لنا ملاحظاتك وسنتابع الأمر.",
+  "rateUnavailableT": "التقييمات غير متاحة بعد",
+  "rateUnavailableB": "شكرًا لرغبتك في إخبارنا. يمكنك إرسال ملاحظاتك في الوقت الحالي.",
+  "updateT": "إصدار جديد من كليني",
+  "updateRequiredT": "يرجى تحديث كليني",
+  "updateRequiredB": "لم يعد هذا الإصدار من التطبيق مدعومًا. حدّثه لمتابعة الحجز.",
+  "updateAvailableB": "إصدار أحدث جاهز، مع آخر التحسينات.",
+  "updateNow": "حدّث الآن"
+}

@@ -1,0 +1,172 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../core/extensions/context_extensions.dart';
+import '../../../../core/theme/design_tokens.dart';
+import '../../../../core/widgets/controls.dart';
+import '../../../../core/widgets/fields.dart';
+import '../../../../core/widgets/icons.dart';
+import '../../../../core/widgets/screen.dart';
+import '../../../../core/widgets/surfaces.dart';
+import '../../domain/entities/account_entities.dart';
+import '../providers/account_providers.dart';
+import '../widgets/profile_parts.dart';
+
+/// The prototype's `NotifPrefs`.
+class NotifPrefsPage extends ConsumerWidget {
+  const NotifPrefsPage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final data = ref.watch(accountStoreProvider).value;
+    if (data == null) return const Screen(children: []);
+    final l = context.l10n;
+    if (data.switches case final switches?) {
+      return _ApiNotifPrefs(switches: switches);
+    }
+    final p = data.prefs;
+    void set(AccountPrefs next) =>
+        ref.read(accountStoreProvider.notifier).setPrefs(next);
+
+    AppRow row(
+      AppIcon icon,
+      String title,
+      bool on,
+      ValueChanged<bool> onChanged, {
+      String? sub,
+    }) => AppRow(
+      icon: icon,
+      title: title,
+      sub: sub,
+      trail: AppToggle(on: on, label: title, onChanged: onChanged),
+    );
+
+    return Screen(
+      children: [
+        AppNavBar(title: l.notifications, titleAlways: true),
+        AppScroll(
+          children: [
+            GapColumn(
+              gap: 20,
+              padding: const EdgeInsets.fromLTRB(kGutter, 8, kGutter, 0),
+              children: [
+                LabelledSection(
+                  label: l.whatWeSend,
+                  child: AppGroup(
+                    children: [
+                      AppRow(
+                        icon: AppIcon.calCheck,
+                        title: l.npBooking,
+                        sub: l.npBookingB,
+                        trail: AppToggle(
+                          on: true,
+                          disabled: true,
+                          label: l.npBooking,
+                          onChanged: (_) {},
+                        ),
+                      ),
+                      row(
+                        AppIcon.bell,
+                        l.npReminders,
+                        p.reminders,
+                        (v) => set(p.copyWith(reminders: v)),
+                        sub: l.npRemindersB,
+                      ),
+                      row(
+                        AppIcon.gift,
+                        l.npOffers,
+                        p.offers,
+                        (v) => set(p.copyWith(offers: v)),
+                        sub: l.npOffersB,
+                      ),
+                    ],
+                  ),
+                ),
+                LabelledSection(
+                  label: l.howWeSend,
+                  child: AppGroup(
+                    children: [
+                      row(
+                        AppIcon.device,
+                        l.npPush,
+                        p.push,
+                        (v) => set(p.copyWith(push: v)),
+                      ),
+                      row(
+                        AppIcon.chat,
+                        l.npSms,
+                        p.sms,
+                        (v) => set(p.copyWith(sms: v)),
+                      ),
+                      row(
+                        AppIcon.mail,
+                        l.npEmail,
+                        p.email,
+                        (v) => set(p.copyWith(email: v)),
+                      ),
+                    ],
+                  ),
+                ),
+                Note(icon: AppIcon.info, text: l.npNote),
+              ],
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// The API's switches (`GET /notifications/settings`): the types the member
+/// may turn off, worded by the server. Booking and account messages can't
+/// be turned off, so they aren't listed.
+class _ApiNotifPrefs extends ConsumerWidget {
+  const _ApiNotifPrefs({required this.switches});
+
+  final List<NotificationSwitch> switches;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    return Screen(
+      children: [
+        AppNavBar(title: l.notifications, titleAlways: true),
+        AppScroll(
+          children: [
+            GapColumn(
+              gap: 20,
+              padding: const EdgeInsets.fromLTRB(kGutter, 8, kGutter, 0),
+              children: [
+                if (switches.isEmpty)
+                  Note(icon: AppIcon.info, text: l.npApiEmpty)
+                else ...[
+                  LabelledSection(
+                    label: l.whatWeSend,
+                    child: AppGroup(
+                      children: [
+                        for (final x in switches)
+                          AppRow(
+                            icon: AppIcon.bell,
+                            title: x.title,
+                            sub: x.description.isEmpty ? null : x.description,
+                            trail: AppToggle(
+                              on: x.enabled,
+                              label: x.title,
+                              onChanged: (v) => ref
+                                  .read(accountStoreProvider.notifier)
+                                  .setSwitch(x.key, v),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  Note(icon: AppIcon.info, text: l.npNote),
+                ],
+              ],
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}

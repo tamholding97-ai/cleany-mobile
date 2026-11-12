@@ -1,0 +1,50 @@
+/// `appConfig`: what the dashboard controls (`api/app.php?a=config`).
+class DashboardConfig {
+  const DashboardConfig({
+    required this.categories,
+    required this.nextAvailable,
+    required this.shop,
+  });
+
+  final List<CategorySetting> categories;
+  final NextAvailableConfig nextAvailable;
+  final ShopConfig shop;
+
+  /// `appConfig.visibleCategories()`.
+  List<String> get visibleCategories => [
+    for (final c in categories)
+      if (c.visible) c.k,
+  ];
+}
+
+class CategorySetting {
+  const CategorySetting({required this.k, required this.visible});
+
+  final String k;
+  final bool visible;
+}
+
+class NextAvailableConfig {
+  const NextAvailableConfig({
+    this.enabled = true,
+    this.when = 'open',
+    this.who = 'no_upcoming',
+    this.everyDays = 1,
+    this.aheadDays = 3,
+  });
+
+  final bool enabled;
+
+  /// `open` (when the app opens) or `browse` (on coming back from a service).
+  final String when;
+
+  /// `all` or `no_upcoming`.
+  final String who;
+  final int everyDays, aheadDays;
+}
+
+class ShopConfig {
+  const ShopConfig({this.enabled = true, this.homeBanner = true});
+
+  final bool enabled, homeBanner;
+}

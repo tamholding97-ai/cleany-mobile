@@ -3,10 +3,8 @@
 #
 
 list(APPEND FLUTTER_PLUGIN_LIST
-  animated_rating_stars
   file_selector_linux
-  gtk
-  rive_native
+  flutter_secure_storage_linux
   url_launcher_linux
 )
 

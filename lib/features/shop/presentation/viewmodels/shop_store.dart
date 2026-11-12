@@ -1,0 +1,134 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../core/network/api_result.dart';
+import '../../domain/entities/shop_entities.dart';
+import '../../domain/repositories/shop_repository.dart';
+import '../providers/shop_providers.dart';
+
+/// Everything the shop's screens read, kept together as the prototype's
+/// synchronous `shop.*` calls are.
+class ShopData {
+  const ShopData({
+    required this.catalog,
+    required this.cart,
+    required this.windowQuote,
+    required this.visitQuote,
+    required this.delivery,
+    required this.orders,
+    required this.signedIn,
+  });
+
+  final ShopCatalog catalog;
+
+  /// The cart with the home-delivery fee.
+  final ShopCart cart;
+  final ShopCart windowQuote, visitQuote;
+  final DeliveryOptions delivery;
+  final List<ShopOrder> orders;
+  final bool signedIn;
+
+  List<ShopOrder> get live => orders.where((o) => o.isLive).toList();
+
+  ShopOrder? orderOf(String id) {
+    for (final o in orders) {
+      if (o.id == id) return o;
+    }
+    return null;
+  }
+}
+
+/// Holds [ShopData], refreshes after every change, and follows the order
+/// as the warehouse and the driver move it on.
+class ShopStore extends AsyncNotifier<ShopData> {
+  Timer? _poll;
+  int _ticks = 0;
+
+  ShopRepository get _repo => ref.read(shopRepositoryProvider);
+
+  @override
+  Future<ShopData> build() async {
+    final customer = await ref.watch(shopCustomerIdProvider.future);
+    await ref.watch(shopNextVisitProvider.future);
+    await ref.watch(shopRepositoryProvider).sessionChanged(customer);
+    _poll?.cancel();
+    _poll = Timer.periodic(const Duration(seconds: 5), (_) => _tick());
+    ref.onDispose(() => _poll?.cancel());
+    return _load(signedIn: customer != null);
+  }
+
+  Future<ShopData> _load({required bool signedIn}) async {
+    final repo = _repo;
+    final (catalog, cart, window, visit, delivery, orders) = await (
+      repo.catalog(),
+      repo.cart(),
+      repo.quote(visit: false),
+      repo.quote(visit: true),
+      repo.delivery(),
+      repo.orders(),
+    ).wait;
+    return ShopData(
+      catalog: _value(catalog),
+      cart: _value(cart),
+      windowQuote: _value(window),
+      visitQuote: _value(visit),
+      delivery: _value(delivery),
+      orders: _value(orders),
+      signedIn: signedIn,
+    );
+  }
+
+  static T _value<T>(ApiResult<T> r) =>
+      r.when(success: (v) => v, error: (e) => throw e);
+
+  // Every 5 s while an order is on its way; otherwise every 30 s, for
+  // delivery windows closing as time passes.
+  void _tick() {
+    final data = state.value;
+    if (data == null) return;
+    _ticks++;
+    if (data.live.isNotEmpty || _ticks % 6 == 0) {
+      unawaited(refresh());
+    }
+  }
+
+  Future<void> refresh() async {
+    final previous = state.value;
+    if (previous == null) {
+      ref.invalidateSelf();
+      return;
+    }
+    try {
+      final next = await _load(signedIn: previous.signedIn);
+      if (ref.mounted) state = AsyncData(next);
+    } catch (_) {
+      // Keep what the screen shows; the next refresh tries again.
+    }
+  }
+
+  Future<ApiResult<ShopCart>> add(String productId, int n) =>
+      _then(ref.read(addToCartUseCaseProvider)(productId, n));
+
+  Future<ApiResult<ShopCart>> setQty(String productId, int qty) =>
+      _then(ref.read(setCartQtyUseCaseProvider)(productId, qty));
+
+  Future<ApiResult<String>> place(PlaceOrderRequest request) =>
+      _then(ref.read(placeOrderUseCaseProvider)(request));
+
+  Future<ApiResult<ShopOrder>> cancel(String id) =>
+      _then(ref.read(cancelOrderUseCaseProvider)(id));
+
+  Future<ApiResult<BuyAgainResult>> buyAgain(String id) =>
+      _then(ref.read(buyAgainUseCaseProvider)(id));
+
+  Future<ApiResult<T>> _then<T>(Future<ApiResult<T>> call) async {
+    final result = await call;
+    if (ref.mounted) await refresh();
+    return result;
+  }
+}
+
+final shopStoreProvider = AsyncNotifierProvider<ShopStore, ShopData>(
+  ShopStore.new,
+);

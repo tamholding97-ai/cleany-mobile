@@ -1,0 +1,300 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../app/router/app_page.dart';
+import '../../../../app/router/app_routes.dart';
+import '../../../../app/router/pending_link.dart';
+import '../../../../core/extensions/context_extensions.dart';
+import '../../../../core/theme/css_paint.dart';
+import '../../../../core/theme/custom_colors.dart';
+import '../../../../core/theme/design_tokens.dart';
+import '../../../../core/utils/i18n.dart';
+import '../../../../core/widgets/bars.dart';
+import '../../../../core/widgets/buttons.dart';
+import '../../../../core/widgets/fields.dart';
+import '../../../../core/widgets/icons.dart';
+import '../../../../core/widgets/media.dart';
+import '../../../../core/widgets/pills.dart';
+import '../../../../core/widgets/screen.dart';
+import '../../../../core/widgets/toast.dart';
+import '../../domain/entities/shop_entities.dart';
+import '../viewmodels/shop_store.dart';
+import '../widgets/product_art.dart';
+import '../widgets/shop_parts.dart';
+import '../widgets/shop_text.dart';
+
+/// `Cart`.
+class CartPage extends ConsumerWidget {
+  const CartPage({super.key});
+
+  Future<void> _set(
+    BuildContext context,
+    WidgetRef ref,
+    CartLine line,
+    int n,
+  ) async {
+    final removed = context.l10n.spRemoved(context.fmt.l(line.product.name));
+    final r = await ref.read(shopStoreProvider.notifier).setQty(line.id, n);
+    r.when(
+      success: (_) {
+        if (n == 0) AppToast.show(removed, icon: AppIcon.trash);
+      },
+      error: (e) {
+        if (context.mounted) {
+          AppToast.show(context.shopError(e), icon: AppIcon.info);
+        }
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => ShopGate(
+    builder: (context, data) {
+      final l = context.l10n;
+      final type = context.type;
+      final fmt = context.fmt;
+      final cart = data.cart;
+      final short = cart.lines.where((x) => x.qty > x.left).isNotEmpty;
+      void go() {
+        if (!data.signedIn) {
+          ref.read(pendingLinkProvider.notifier).keep(AppRoutes.checkout);
+          context.pushTo('${AppRoutes.authGate}?reason=shop');
+          return;
+        }
+        context.pushTo(AppRoutes.checkout);
+      }
+
+      return ScrolledBuilder(
+        threshold: 40,
+        builder: (context, scrolled) => Screen(
+          children: [
+            AppNavBar(title: l.spCart, scrolled: scrolled),
+            AppScroll(
+              children: [
+                UnderBarTitle(
+                  l.spCart,
+                  sub: cart.count > 0
+                      ? context.productsLabel(cart.count)
+                      : null,
+                ),
+                if (cart.lines.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(kGutter, 20, kGutter, 0),
+                    child: Empty(
+                      icon: AppIcon.bag,
+                      title: l.spCartEmptyT,
+                      body: l.spCartEmptyB,
+                      action: AppButton(
+                        variant: ButtonVariant.soft,
+                        label: l.spBrowse,
+                        onPressed: () => context.goTab(AppRoutes.shopTab),
+                      ),
+                    ),
+                  )
+                else ...[
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(kGutter, 16, kGutter, 0),
+                    child: Column(
+                      children: [
+                        for (var i = 0; i < cart.lines.length; i++) ...[
+                          if (i > 0) Gaps.y10,
+                          _Line(
+                            key: ValueKey(cart.lines[i].id),
+                            line: cart.lines[i],
+                            onChanged: (n) =>
+                                _set(context, ref, cart.lines[i], n),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(kGutter, 16, kGutter, 0),
+                    child: cart.toFree > 0
+                        ? _FreeBar(cart: cart)
+                        : Note(
+                            icon: AppIcon.truck,
+                            tone: NoteTone.ok,
+                            text: l.spFreeYes,
+                          ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(kGutter, 16, kGutter, 0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        ShopSummary(
+                          subtotal: cart.subtotal,
+                          fee: cart.fee,
+                          total: cart.total,
+                        ),
+                        Gaps.y10,
+                        Text(
+                          l.spFeeNote(
+                            fmt.money(cart.baseFee),
+                            fmt.money(cart.freeOver),
+                          ),
+                          style: type.tiny.copyWith(color: CustomColors.ink3),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Gaps.y24,
+                ],
+              ],
+            ),
+            if (cart.lines.isNotEmpty)
+              BottomBar(
+                children: [
+                  BottomBarSummary(
+                    label: l.total,
+                    child: Money(cart.total, exact: true),
+                  ),
+                  AppButton(
+                    iconEnd: AppIcon.arrow,
+                    label: l.spCheckout,
+                    onPressed: short ? null : go,
+                  ),
+                ],
+              ),
+          ],
+        ),
+      );
+    },
+  );
+}
+
+class _Line extends StatelessWidget {
+  const _Line({super.key, required this.line, required this.onChanged});
+
+  final CartLine line;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final type = context.type;
+    final l = context.l10n;
+    final fmt = context.fmt;
+    final p = line.product;
+    final tiny = type.tiny.copyWith(color: CustomColors.ink3);
+    return CssBox(
+      color: CustomColors.card,
+      radius: const BorderRadius.all(Radius.circular(20)),
+      shadows: cardShadows,
+      padding: const EdgeInsets.all(12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          GestureDetector(
+            onTap: () => context.pushTo(AppRoutes.productOf(line.id)),
+            child: ArtTile(
+              category: p.category,
+              width: 76,
+              height: 76,
+              radius: const BorderRadius.all(Radius.circular(14)),
+              child: ProductArt(art: p.art),
+            ),
+          ),
+          Gaps.x12,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  fmt.l(p.name),
+                  style: type.bodyFont(
+                    size: 14.5,
+                    weight: 600,
+                    height: 1.25,
+                    color: CustomColors.ink,
+                  ),
+                ),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text('${fmt.l(p.size)} · ', style: tiny),
+                    Money(line.price, exact: true, style: tiny),
+                  ],
+                ),
+                if (line.qty > line.left)
+                  Text(
+                    line.left > 0 ? l.spELeft(line.left) : l.spEOut,
+                    style: type.tiny.copyWith(color: CustomColors.err),
+                  ),
+                Gaps.y8,
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    QtyStep(
+                      small: true,
+                      value: line.qty,
+                      min: 0,
+                      max: _maxOf(line),
+                      onChanged: onChanged,
+                    ),
+                    Gaps.x10,
+                    Money(
+                      line.total,
+                      exact: true,
+                      style: type.displayFont(
+                        size: 15,
+                        weight: 650,
+                        height: type.baseHeight,
+                        color: CustomColors.ink,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  int _maxOf(CartLine x) {
+    final cap = x.left > x.qty ? x.left : x.qty;
+    return cap < ShopRules.maxQty ? cap : ShopRules.maxQty;
+  }
+}
+
+/// `.sp-free` with `.sp-bar`.
+class _FreeBar extends StatelessWidget {
+  const _FreeBar({required this.cart});
+
+  final ShopCart cart;
+
+  @override
+  Widget build(BuildContext context) => CssBox(
+    color: CustomColors.goldSoft,
+    radius: const BorderRadius.all(Radius.circular(16)),
+    padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 14),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            const Ic(AppIcon.truck, size: 18, color: CustomColors.goldInk),
+            Gaps.x8,
+            Expanded(
+              child: Text(
+                context.l10n.spToFree(
+                  context.fmt.money(cart.toFree, exact: true),
+                ),
+                style: context.type.bodyFont(
+                  size: 13.5,
+                  weight: 600,
+                  height: context.type.baseHeight,
+                  color: CustomColors.goldInk,
+                ),
+              ),
+            ),
+          ],
+        ),
+        Gaps.y10,
+        ShopProgressBar(value: (cart.subtotal / cart.freeOver).clamp(0.0, 1.0)),
+      ],
+    ),
+  );
+}

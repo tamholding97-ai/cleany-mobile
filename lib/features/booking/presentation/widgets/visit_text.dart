@@ -1,0 +1,584 @@
+// `ui/visit.jsx`, `ui/pay.js` and the shared wording of a booking: names,
+// dates, price lines, and every answer of the form as readable rows.
+import 'package:flutter/material.dart';
+
+import '../../../../core/extensions/context_extensions.dart';
+import '../../../../core/theme/custom_colors.dart';
+import '../../../../core/theme/custom_text_styles.dart';
+import '../../../../core/utils/i18n.dart';
+import '../../../../core/widgets/icons.dart';
+import '../../../../core/widgets/media.dart';
+import '../../../../core/widgets/pills.dart';
+import '../../../../core/widgets/surfaces.dart';
+import '../../../catalog/domain/entities/catalog.dart';
+import '../../domain/entities/booking_entities.dart';
+import '../../domain/kit/booking_areas.dart';
+import '../../domain/kit/booking_kit.dart';
+import '../providers/booking_providers.dart';
+import 'form_parts.dart';
+
+String hoursText(BuildContext context, num h) {
+  if (h == h.roundToDouble()) return context.fmt.hoursLabel(h.toInt());
+  return context.lang == 'ar' ? '${numText(h)} ساعة' : '${numText(h)} hours';
+}
+
+String hoursShortText(BuildContext context, num h) {
+  if (h == h.roundToDouble()) return context.fmt.hoursShort(h.toInt());
+  return context.lang == 'ar' ? '${numText(h)} س' : '${numText(h)} hrs';
+}
+
+String lineName(BuildContext context, Catalog c, BookingLine l) => l.kitType != null
+    ? BK.L(BK.typeOf(l.kitType)?.type, context.lang)
+    : context.fmt.l(c.serviceById(l.serviceId)?.name);
+
+String lineIcon(Catalog c, BookingLine l) => l.kitType != null
+    ? c.typeIcon(l.kitType!)
+    : c.serviceById(l.serviceId)?.icon ?? 'broom';
+
+/// The category's name while the services aren't known yet (a booking
+/// from the API before its detail is read).
+String visitName(BuildContext context, Catalog c, Booking b) => b.lines.isEmpty
+    ? BK.L(BK.cat(b.category), context.lang)
+    : b.lines.map((l) => lineName(context, c, l)).join(' + ');
+
+/// Keeps "+1" in one piece inside Arabic text.
+String _iso(String s) => '\u2066$s\u2069';
+
+String visitShort(BuildContext context, Catalog c, Booking b) {
+  final first = b.lines.isEmpty
+      ? BK.L(BK.cat(b.category), context.lang)
+      : lineName(context, c, b.lines.first);
+  return b.lines.length > 1 ? '$first ${_iso('+${b.lines.length - 1}')}' : first;
+}
+
+String whenDay(BuildContext context, Booking b) => b.tentative
+    ? context.relDay(BK.dayNoon(b.when!.date))
+    : context.relDay(b.startAt);
+
+String whenTime(BuildContext context, Booking b) => b.tentative
+    ? BK.windowText(b.when!.date, b.when!.window, context.lang)
+    : context.fmt.timeRange(b.startAt, b.endAt);
+
+String whenFull(BuildContext context, Booking b) => b.tentative
+    ? '${context.fmt.date(BK.dayNoon(b.when!.date))} · '
+          '${BK.windowText(b.when!.date, b.when!.window, context.lang)}'
+    : '${context.fmt.date(b.startAt)}, ${context.fmt.time(b.startAt)}';
+
+String statusText(
+  BuildContext context,
+  Booking b, {
+  required String names,
+  required String time,
+  required String company,
+}) {
+  final k = b.status == 'received' && b.pricing == 'quote'
+      ? 'reviewing'
+      : b.status;
+  return context.t('st_long_$k', {
+    'names': names,
+    'time': time,
+    'company': company,
+  });
+}
+
+String addrLabel(BuildContext context, SavedAddress a) {
+  if (a.label.isNotEmpty) return a.label;
+  final l = context.l10n;
+  return a.kind == 'work'
+      ? l.addrWork
+      : a.kind == 'other'
+      ? l.addrOther
+      : l.addrHome;
+}
+
+String addrLine(BuildContext context, SavedAddress a) => [
+  if (a.buildingName.isNotEmpty) iso(a.buildingName),
+  context.fmt.l(serviceAreaById(a.area)?.name),
+].where((x) => x.isNotEmpty).join(context.l10n.listSep);
+
+String teamNames(BuildContext context, BookingData data, Booking b) {
+  final names = data.repo.teamOf(b).map((e) => context.fmt.l(e.short)).toList();
+  if (names.length <= 1) return names.isEmpty ? '' : names.first;
+  final l = context.l10n;
+  return names.sublist(0, names.length - 1).join(l.listSep) +
+      l.andLast +
+      names.last;
+}
+
+// ---- how it's paid ----
+const payLaterMethods = ['card_on_site', 'pay_link'];
+
+bool isAfterVisit(String m) => m == 'cash' || payLaterMethods.contains(m);
+
+AppIcon payIcon(String m) => switch (m) {
+  'online' => AppIcon.card,
+  'card_on_site' => AppIcon.card,
+  'pay_link' => AppIcon.link,
+  _ => AppIcon.cash,
+};
+
+AppIcon payIconOf(Payment p) =>
+    p.status == 'paid' && p.paidVia != null ? AppIcon.card : payIcon(p.method);
+
+String laterLabel(BuildContext context, String m) {
+  final l = context.l10n;
+  return switch (m) {
+    'cash' => l.payCod,
+    'pay_link' => l.plLink,
+    _ => l.plCard,
+  };
+}
+
+String payLine(BuildContext context, Payment p) {
+  final l = context.l10n;
+  final m = p.method;
+  String card() => p.card != null && p.card!.last4 != null
+      ? ' · ${p.card!.brand} •••• ${p.card!.last4}'
+      : '';
+  if (m == 'online') return l.paidOnline + card();
+  if (p.status == 'paid') return l.paidOnline + card();
+  if (p.status == 'collected') {
+    return m == 'card_on_site' ? l.plPaidCardTeam : l.plPaidCashTeam;
+  }
+  if (m == 'cash') return l.payCod;
+  return l.payLaterHow(laterLabel(context, m));
+}
+
+/// `SvcVisual` for a booking (`visitSvc`).
+class VisitVisual extends StatelessWidget {
+  const VisitVisual({
+    super.key,
+    required this.booking,
+    required this.catalog,
+    required this.width,
+    required this.height,
+    required this.radius,
+  });
+
+  final Booking booking;
+  final Catalog catalog;
+  final double width, height;
+  final BorderRadius radius;
+
+  @override
+  Widget build(BuildContext context) {
+    final b = booking;
+    final co = catalog.companyById(b.providerId);
+    final first = b.lines.isEmpty ? null : b.lines.first;
+    final base =
+        catalog.serviceById(first?.serviceId ?? b.serviceId) ??
+        catalog.serviceById('regular');
+    String? img = base?.img, pos = base?.pos, icon = base?.icon;
+    int? tint;
+    if (b.category != null) {
+      final look = catLook[b.category];
+      img = look?.img;
+      pos = look?.pos ?? pos;
+      icon = first != null ? lineIcon(catalog, first) : look?.icon;
+      tint = look?.tint;
+    }
+    return SvcVisual(
+      img: img,
+      pos: pos,
+      icon: AppIcon.fromName(icon),
+      tint: tint == null ? null : Color(tint),
+      isCleany: Catalog.isCleany(co.id),
+      companyColor: Color(co.color),
+      companyColor2: Color(co.color2),
+      width: width,
+      height: height,
+      radius: radius,
+    );
+  }
+}
+
+/// `.kv.kv-line`: a service over how it was worked out, then its amount.
+class KvLine extends StatelessWidget {
+  const KvLine({
+    super.key,
+    required this.name,
+    required this.calc,
+    required this.value,
+  });
+
+  final String name, calc;
+  final num value;
+
+  @override
+  Widget build(BuildContext context) {
+    final type = context.type;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 7),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  name,
+                  style: type.bodyFont(
+                    size: 14.5,
+                    weight: 500,
+                    height: type.baseHeight,
+                    color: CustomColors.ink2,
+                  ),
+                ),
+                const SizedBox(height: 1),
+                Text(
+                  calc,
+                  style: type.bodyFont(
+                    size: 12.5,
+                    height: type.baseHeight,
+                    color: CustomColors.ink3,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 16),
+          Money(
+            value,
+            exact: true,
+            style: type.bodyFont(
+              size: 14.5,
+              weight: 500,
+              height: type.baseHeight,
+              color: CustomColors.ink,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// `PriceLines`.
+class PriceLines extends StatelessWidget {
+  const PriceLines({super.key, required this.price, required this.catalog});
+
+  final BookingPrice price;
+  final Catalog catalog;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final fmt = context.fmt;
+    final lines = price.lines.isNotEmpty
+        ? price.lines
+        : [
+            PriceLine(
+              rate: price.rate,
+              hours: price.hours,
+              subtotal: price.subtotal,
+            ),
+          ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final x in lines)
+          KvLine(
+            name: x.kitType == 'materials'
+                ? l.bfQuoteMaterials
+                : x.kitType != null
+                ? BK.L(BK.typeOf(x.kitType)?.type, context.lang)
+                : x.serviceId != null
+                ? fmt.l(catalog.serviceById(x.serviceId!)?.name)
+                : l.cleaningWord,
+            calc: price.kind == 'quote' || x.rate == null
+                ? l.bfQuote
+                : x.kitType != null
+                ? BK.text(
+                    price.cleaners > 1 ? 'est_line' : 'est_line_1',
+                    context.lang,
+                    {'h': x.hours, 'n': price.cleaners, 'rate': x.rate},
+                  )
+                : l.kvCalc(
+                    fmt.money(x.rate!),
+                    numText(x.hours ?? 0),
+                    price.cleaners,
+                  ),
+            value: x.subtotal,
+          ),
+      ],
+    );
+  }
+}
+
+/// `EstimateLines`: the estimate, the offer and the total.
+class EstimateLines extends StatelessWidget {
+  const EstimateLines({super.key, required this.price, this.recurring = false});
+
+  final BookingPrice price;
+  final bool recurring;
+
+  @override
+  Widget build(BuildContext context) {
+    final lang = context.lang;
+    final fmt = context.fmt;
+    final d = price.discount;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final x in price.lines)
+          KvLine(
+            name: BK.L(BK.typeOf(x.kitType)?.type, lang),
+            calc: BK.text(price.cleaners > 1 ? 'est_line' : 'est_line_1', lang, {
+              'h': x.hours,
+              'n': price.cleaners,
+              'rate': x.rate,
+            }),
+            value: x.subtotal,
+          ),
+        if (price.supplies != 0)
+          KV(
+            k: BK.text('est_materials', lang),
+            child: Money(price.supplies, exact: true),
+          ),
+        if (d != null)
+          KV(
+            k: context.t('kv_discount_${d.kind}', {'pct': d.pct}),
+            kind: KvKind.discount,
+            v: '−${fmt.money(d.amount, exact: true)}',
+          ),
+        KV(
+          k: BK.text('est_vat', lang, {
+            'rate': BK.estimateRules['vat_rate'],
+          }),
+          child: Money(price.tax, exact: true),
+        ),
+        if (recurring)
+          _RecurringTotal(total: price.total)
+        else
+          KV(
+            k: BK.text('est_total', lang),
+            kind: KvKind.total,
+            child: AnimatedMoney(price.total, exact: true),
+          ),
+      ],
+    );
+  }
+}
+
+/// `KV.total` whose label carries a muted "per visit".
+class _RecurringTotal extends StatelessWidget {
+  const _RecurringTotal({required this.total});
+
+  final num total;
+
+  @override
+  Widget build(BuildContext context) {
+    final type = context.type;
+    final lang = context.lang;
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: CustomPaint(
+        foregroundPainter: const _DashedTop(),
+        child: Padding(
+          padding: const EdgeInsets.only(top: 15, bottom: 7),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Flexible(
+                child: Text.rich(
+                  TextSpan(
+                    text: BK.text('est_total', lang),
+                    children: [
+                      TextSpan(
+                        text: ' · ${BK.text('est_per_visit', lang)}',
+                        style: type.tiny.copyWith(color: CustomColors.ink3),
+                      ),
+                    ],
+                  ),
+                  style: type.bodyFont(
+                    size: 14.5,
+                    weight: 600,
+                    height: type.baseHeight,
+                    color: CustomColors.ink,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 16),
+              AnimatedMoney(
+                total,
+                exact: true,
+                style: type
+                    .displayFont(size: 24, em: -0.02, height: type.baseHeight)
+                    .copyWith(color: CustomColors.ink),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DashedTop extends CustomPainter {
+  const _DashedTop();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()
+      ..color = CustomColors.line2
+      ..strokeWidth = 1;
+    for (double x = 0; x < size.width; x += 6) {
+      canvas.drawLine(Offset(x, 0.5), Offset(x + 3, 0.5), p);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _DashedTop oldDelegate) => false;
+}
+
+/// One line of the answers.
+class AnswerRow {
+  const AnswerRow(this.k, this.v, {this.ltr = false, this.mapLink = false});
+
+  final String k;
+  final String? v;
+  final bool ltr, mapLink;
+
+  bool get shown => v != null && v!.isNotEmpty;
+}
+
+/// `answerRows`: every answer, for the review step and the booking page.
+Map<String, List<AnswerRow>> answerRows(
+  BuildContext context,
+  BookingPayload p, [
+  List<BookingAttachment> attachments = const [],
+]) {
+  final lg = context.lang;
+  final l = context.l10n;
+  final fam = BK.family(BK.get(p, 'category'));
+  final pt = BK.get(p, 'property_type');
+  String fl(String k) => BK.fieldLabel(k, lg, fam, pt);
+  String unit(String k) => BK.fieldLabel(k, lg, fam, pt, 'unit');
+  String? opt(String list, Object? v) {
+    if (v == null || v == '') return null;
+    if (v is List) {
+      return v.map((x) => BK.optLabel(list, x, lg)).join(lg == 'ar' ? '، ' : ', ');
+    }
+    return BK.optLabel(list, v, lg);
+  }
+
+  String? str(Object? v) => v == null || v == '' ? null : '$v';
+  String? listOpt(String list, Object? v) =>
+      v is List && v.isNotEmpty ? opt(list, v) : null;
+
+  final c = BK.get(p, 'customer_type');
+  final workers = BK.get(p, 'workers');
+  final cat = BK.cat(BK.get(p, 'category'));
+  final alt = BK.get(p, 'alt_date') as String?;
+  return {
+    'customer': [
+      AnswerRow(fl('name'), str(BK.get(p, 'name'))),
+      AnswerRow(
+        fl('mobile'),
+        str(BK.get(p, 'mobile')) == null ? null : BK.fmtPhone(BK.get(p, 'mobile')),
+        ltr: true,
+      ),
+      AnswerRow(fl('email'), str(BK.get(p, 'email')), ltr: true),
+      AnswerRow(fl('customer_type'), opt('customer_type', c)),
+      AnswerRow(fl('company'), c == 'business' ? str(BK.get(p, 'company')) : null),
+    ],
+    'service': [
+      AnswerRow(fl('category'), cat != null ? BK.L(cat, lg) : null),
+      AnswerRow(fl('types'), BK.typesText(p, lg)),
+      AnswerRow(fl('description'), str(BK.get(p, 'description'))),
+      AnswerRow(fl('started'), opt('started', BK.get(p, 'started'))),
+      AnswerRow(fl('urgency'), opt('urgency', BK.get(p, 'urgency'))),
+      AnswerRow(
+        fl('problem_location'),
+        listOpt('problem_location', BK.get(p, 'problem_location')),
+      ),
+      AnswerRow(
+        fl('required_services'),
+        listOpt('required_services', BK.get(p, 'required_services')),
+      ),
+      AnswerRow(fl('contract'), opt('contract', BK.get(p, 'contract'))),
+    ],
+    'property': [
+      AnswerRow(fl('property_type'), opt('property_type', pt)),
+      AnswerRow(fl('facility_type'), opt('facility_type', BK.get(p, 'facility_type'))),
+      AnswerRow(
+        fl('size'),
+        str(BK.get(p, 'size')) == null ? null : '${BK.get(p, 'size')} ${unit('size')}',
+      ),
+      AnswerRow(
+        fl('total_area'),
+        str(BK.get(p, 'total_area')) == null
+            ? null
+            : '${BK.get(p, 'total_area')} ${unit('total_area')}',
+      ),
+      AnswerRow(fl('rooms'), fam == 'cleaning' ? str(BK.get(p, 'rooms')) : null),
+      AnswerRow(
+        fl('bathrooms'),
+        fam == 'cleaning' ? str(BK.get(p, 'bathrooms')) : null,
+      ),
+      AnswerRow(fl('floors'), str(BK.get(p, 'floors'))),
+      AnswerRow(fl('facility_units'), str(BK.get(p, 'facility_units'))),
+      AnswerRow(fl('units'), str(BK.get(p, 'units'))),
+      AnswerRow(fl('frequency'), opt('frequency', BK.get(p, 'frequency'))),
+      AnswerRow(l.bfLocationT, BK.addressText(p, lg)),
+      AnswerRow(fl('map'), str(BK.get(p, 'map')), ltr: true, mapLink: true),
+      AnswerRow(fl('access'), str(BK.get(p, 'access'))),
+    ],
+    'schedule': [
+      AnswerRow(
+        fam == 'facility' ? fl('date') : fl('booking_type'),
+        BK.whenText(p, lg),
+      ),
+      AnswerRow(fl('alt_date'), alt != null ? BK.dateText(alt, lg) : null),
+    ],
+    'extras': [
+      AnswerRow(fl('instructions'), str(BK.get(p, 'instructions'))),
+      AnswerRow(fl('equipment'), opt('provider', BK.get(p, 'equipment'))),
+      AnswerRow(
+        fl('materials'),
+        fam == 'cleaning' ? opt('materials', BK.get(p, 'materials')) : null,
+      ),
+      AnswerRow(
+        fl('workers'),
+        workers != null && workers != 'auto'
+            ? opt('workers', workers)
+            : fam == 'cleaning' || workers != null
+            ? opt('workers', workers ?? 'auto')
+            : null,
+      ),
+      AnswerRow(
+        fl('attachments'),
+        attachments.isEmpty
+            ? null
+            : l.bfAttachCount(attachments.length, BK.limits['files'] as int),
+      ),
+    ],
+    'review': [
+      AnswerRow(
+        fl('tax_number'),
+        c == 'business' ? str(BK.get(p, 'tax_number')) : null,
+      ),
+    ],
+  };
+}
+
+/// `dd`/`.bd-ans-row`'s value: a `<bdi dir=ltr>` keeps its reading order but
+/// still sits at the end of the line.
+class AnswerValue extends StatelessWidget {
+  const AnswerValue({super.key, required this.row, required this.style});
+
+  final AnswerRow row;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    row.v!,
+    textDirection: row.ltr ? TextDirection.ltr : null,
+    textAlign: row.ltr
+        ? (context.isRtl ? TextAlign.left : TextAlign.right)
+        : TextAlign.end,
+    style: row.mapLink ? style.size(12.5) : style,
+  );
+}

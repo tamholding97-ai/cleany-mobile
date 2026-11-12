@@ -1,0 +1,133 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../app/router/app_page.dart';
+import '../../../../app/router/app_routes.dart';
+import '../../../../core/extensions/context_extensions.dart';
+import '../../../../core/theme/custom_colors.dart';
+import '../../../../core/theme/custom_text_styles.dart';
+import '../../../../core/theme/design_tokens.dart';
+import '../../../../core/utils/i18n.dart';
+import '../../../../core/widgets/icons.dart';
+import '../../../../core/widgets/media.dart';
+import '../../../../core/widgets/pills.dart';
+import '../../../../core/widgets/screen.dart';
+import '../../../../core/widgets/surfaces.dart';
+import '../../../catalog/presentation/providers/catalog_providers.dart';
+import '../../domain/entities/account_entities.dart';
+import '../providers/account_providers.dart';
+import '../widgets/booking_text.dart';
+import '../widgets/profile_parts.dart';
+
+/// `payIconOf`: how it was actually paid, once it is.
+AppIcon payIconOf(AccountPayment p) {
+  if (p.status == 'paid' && p.paidVia != null) return AppIcon.card;
+  return switch (p.method) {
+    'online' || 'card_on_site' => AppIcon.card,
+    'pay_link' => AppIcon.link,
+    _ => AppIcon.cash,
+  };
+}
+
+/// The prototype's `Payments`.
+class PaymentsPage extends ConsumerWidget {
+  const PaymentsPage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final type = context.type;
+    final fmt = context.fmt;
+    final payments = ref.watch(accountPaymentsProvider).value;
+    final bookings = ref.watch(accountBookingsProvider).value;
+    final catalog = ref.watch(catalogProvider).value;
+    final byId = {
+      for (final b in bookings ?? const <AccountBooking>[]) b.id: b,
+    };
+    final ready = payments != null && bookings != null && catalog != null;
+    return Screen(
+      children: [
+        AppNavBar(title: l.paymentsReceipts, titleAlways: true),
+        AppScroll(
+          children: [
+            if (ready)
+              GapColumn(
+                gap: 8,
+                padding: const EdgeInsets.fromLTRB(kGutter, 8, kGutter, 0),
+                children: [
+                  if (payments.isEmpty)
+                    Empty(
+                      icon: AppIcon.receipt,
+                      title: l.noPaymentsT,
+                      body: l.noPaymentsB,
+                    )
+                  else
+                    AppGroup(
+                      children: [
+                        for (final p in payments)
+                          if (byId[p.bookingId] case final b?)
+                            AppRow(
+                              icon: payIconOf(p),
+                              title: b.visitShort(fmt),
+                              subWidget: Padding(
+                                padding: const EdgeInsets.only(top: 2),
+                                child: Text.rich(
+                                  TextSpan(
+                                    style: type.rowSub,
+                                    children: [
+                                      TextSpan(
+                                        text:
+                                            '${fmt.dateYear(p.paidAt ?? p.collectedAt ?? p.createdAt)}'
+                                            ' · '
+                                            '${fmt.l(catalog.companyById(b.providerId).name)}'
+                                            ' · ',
+                                      ),
+                                      TextSpan(
+                                        text: b.ref.replaceAll('-', '‑'),
+                                        style: CustomTextStyles.tabular(
+                                          type.rowSub,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              trail: Column(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  Money(
+                                    p.amount,
+                                    exact: true,
+                                    style: CustomTextStyles.tabular(
+                                      type
+                                          .bodyFont(size: 14, weight: 700)
+                                          .copyWith(color: CustomColors.ink),
+                                    ),
+                                  ),
+                                  Gaps.y4,
+                                  PayPill(status: p.status),
+                                ],
+                              ),
+                              onTap: () => context.pushTo(
+                                p.receiptNo != null
+                                    ? AppRoutes.receiptOf(p.id)
+                                    : AppRoutes.bookingOf(p.bookingId),
+                              ),
+                            ),
+                      ],
+                    ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
+                    child: Text(
+                      l.cardsNote,
+                      style: type.tiny.copyWith(color: CustomColors.ink3),
+                    ),
+                  ),
+                ],
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
