@@ -9,6 +9,7 @@ import '../../../../core/theme/custom_colors.dart';
 import '../../../../core/theme/custom_text_styles.dart';
 import '../../../../core/theme/design_tokens.dart';
 import '../../../../core/utils/i18n.dart';
+import '../../../../core/widgets/app_paginated_list_view.dart';
 import '../../../../core/widgets/buttons.dart';
 import '../../../../core/widgets/icons.dart';
 import '../../../../core/widgets/media.dart';
@@ -29,7 +30,8 @@ class TicketsPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final async = ref.watch(supportStoreProvider);
-    final list = async.value;
+    final page = async.value;
+    final list = page?.items;
     final bookings = ref.watch(accountBookingsProvider).value ?? const [];
     return Screen(
       children: [
@@ -66,9 +68,15 @@ class TicketsPage extends ConsumerWidget {
                       title: l.noRequestsT,
                       body: l.noRequestsB,
                     )
-                  else
+                  else ...[
                     for (final t in list)
                       _TicketCard(ticket: t, bookings: bookings),
+                    LoadMoreFooter.of(
+                      page!,
+                      onLoadMore: () =>
+                          ref.read(supportStoreProvider.notifier).loadMore(),
+                    ),
+                  ],
                 ],
               ),
           ],

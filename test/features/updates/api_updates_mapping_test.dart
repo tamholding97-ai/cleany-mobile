@@ -42,9 +42,10 @@ void main() {
       expect(guest.feed, hasLength(3));
       expect(guest.fresh, 0);
 
-      when(
-        () => remote.page(),
-      ).thenAnswer((_) async => (items: <AppNotification>[], unreadCount: 0));
+      when(() => remote.page()).thenAnswer(
+        (_) async =>
+            (items: <AppNotification>[], unreadCount: 0, hasMore: false),
+      );
       when(() => remote.updates())
           .thenAnswer((_) async => {..._updates(), 'unseen': 2});
       final member = (await repo.load(signedIn: true)).dataOrNull!;
@@ -61,8 +62,9 @@ void main() {
   test('the feed failing leaves the notifications', () async {
     final remote = _Remote();
     when(() => remote.updates()).thenThrow(Exception('offline'));
-    when(() => remote.page())
-        .thenAnswer((_) async => (items: <AppNotification>[], unreadCount: 3));
+    when(() => remote.page()).thenAnswer(
+      (_) async => (items: <AppNotification>[], unreadCount: 3, hasMore: false),
+    );
     final s = (await ApiInboxRepository(remote).load(signedIn: true))
         .dataOrNull!;
     expect(s.hasFeed, isFalse);

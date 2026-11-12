@@ -6,9 +6,13 @@ import '../../../../app/router/app_page.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../app/router/pending_link.dart';
 import '../../../../core/extensions/context_extensions.dart';
+import '../../../../core/network/network_exception.dart';
+import '../../../../core/riverpod/paginated_state.dart';
 import '../../../../core/theme/css_paint.dart';
 import '../../../../core/theme/custom_colors.dart';
 import '../../../../core/theme/design_tokens.dart';
+import '../../../../core/widgets/app_error.dart';
+import '../../../../core/widgets/app_paginated_list_view.dart';
 import '../../../../core/widgets/buttons.dart';
 import '../../../../core/widgets/icons.dart';
 import '../../../../core/widgets/media.dart';
@@ -19,6 +23,7 @@ import '../../../booking/domain/entities/booking_entities.dart';
 import '../../../booking/presentation/providers/booking_providers.dart';
 import '../../../booking/presentation/widgets/form_parts.dart';
 import '../../../catalog/presentation/booking_start.dart';
+import '../providers/bookings_list_providers.dart';
 import '../widgets/booking_parts.dart';
 import '../widgets/bookings_skeletons.dart';
 import '../../../auth/presentation/viewmodels/current_user_viewmodel.dart';
@@ -39,6 +44,10 @@ class _BookingsPageState extends ConsumerState<BookingsPage> {
     final signedIn = ref.watch(authSessionProvider).value ?? false;
     final data = ref.watch(bookingDataProvider);
     final known = ref.watch(visitorKnownProvider);
+    final tabs = {
+      if (signedIn)
+        for (final k in _tabs) k: ref.watch(bookingsTabProvider(k)),
+    };
     final l = context.l10n;
     return ScrolledBuilder(
       threshold: 40,
@@ -59,7 +68,7 @@ class _BookingsPageState extends ConsumerState<BookingsPage> {
               children: [
                 NowTicker(
                   every: const Duration(minutes: 1),
-                  builder: (context) => _body(context, data),
+                  builder: (context) => _body(context, data, tabs),
                 ),
               ],
             ),
@@ -146,16 +155,19 @@ class _BookingsPageState extends ConsumerState<BookingsPage> {
     );
   }
 
-  Widget _body(BuildContext context, BookingData data) {
+  static const _tabs = ['upcoming', 'active', 'past'];
+
+  /// Each tab is its own paged list (`GET /bookings?tab=`): page 1 of all
+  /// three for the counts, the next page as the open one scrolls down.
+  Widget _body(
+    BuildContext context,
+    BookingData data,
+    Map<String, AsyncValue<PaginatedState<Booking>>> tabs,
+  ) {
     final l = context.l10n;
-    final by = <String, List<Booking>>{
-      'upcoming': [],
-      'active': [],
-      'past': [],
-    };
-    final all = data.repo.list();
     // Not read yet: a skeleton, not "no bookings".
-    if (!data.repo.loaded) {
+    if (tabs.length < _tabs.length ||
+        tabs.values.any((t) => !t.hasValue && !t.hasError)) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -164,15 +176,26 @@ class _BookingsPageState extends ConsumerState<BookingsPage> {
         ],
       );
     }
-    for (final b in all) {
-      by[data.repo.tabOf(b)]!.add(b);
+    int? count(String k) {
+      final s = tabs[k]!.value;
+      if (s == null) return null;
+      final n = s.total > s.items.length ? s.total : s.items.length;
+      return n == 0 ? null : n;
     }
-    by['upcoming']!.sort((a, b) => a.start.compareTo(b.start));
-    by['active']!.sort((a, b) => a.start.compareTo(b.start));
-    by['past']!.sort((a, b) => b.start.compareTo(a.start));
-    final cur = _tab ?? (by['active']!.isNotEmpty ? 'active' : 'upcoming');
-    final list = by[cur]!;
-    int? count(String k) => by[k]!.isEmpty ? null : by[k]!.length;
+
+    final cur =
+        _tab ??
+        ((tabs['active']!.value?.items.isNotEmpty ?? false)
+            ? 'active'
+            : 'upcoming');
+    final async = tabs[cur]!;
+    final page = async.value;
+    // The freshest copy of each row (its detail may have come in since).
+    final list = [
+      for (final b in page?.items ?? const <Booking>[])
+        data.repo.peek(b.id) ?? b,
+    ];
+    final error = async.error;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -206,7 +229,16 @@ class _BookingsPageState extends ConsumerState<BookingsPage> {
           child: Column(
             key: ValueKey(cur),
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: list.isEmpty
+            children: page == null
+                ? [
+                    AppError(
+                      message: error is AppException
+                          ? error.message
+                          : l.somethingWentWrong,
+                      onRetry: () => ref.invalidate(bookingsTabProvider(cur)),
+                    ),
+                  ]
+                : list.isEmpty
                 ? [
                     Empty(
                       icon: cur == 'active' ? AppIcon.walk : AppIcon.sparkle,
@@ -229,10 +261,17 @@ class _BookingsPageState extends ConsumerState<BookingsPage> {
                       FadeUp(
                         key: ValueKey(b.id),
                         duration: const Duration(milliseconds: 450),
-                        delay: Duration(milliseconds: i * 40),
+                        // The first page staggers in; later ones at once.
+                        delay: Duration(milliseconds: i < 20 ? i * 40 : 0),
                         child: BookingCard(b: b, data: data),
                       ),
                     ],
+                    LoadMoreFooter.of(
+                      page,
+                      onLoadMore: () => ref
+                          .read(bookingsTabProvider(cur).notifier)
+                          .loadMore(),
+                    ),
                   ],
           ),
         ),

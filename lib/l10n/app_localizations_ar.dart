@@ -5079,4 +5079,51 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get phoneUseOther => 'استخدم رقمًا آخر';
+
+  @override
+  String get mapSearchT => 'ابحث عن عنوانك';
+
+  @override
+  String get mapSearchPh => 'ابحث عن مبنى أو شارع أو منطقة';
+
+  @override
+  String get mapDragHint => 'ابحث، أو حرّك الخريطة حتى يصبح الدبوس على مدخلك.';
+
+  @override
+  String get mapFinding => 'جارٍ تحديد العنوان…';
+
+  @override
+  String get mapNoResults => 'لم نعثر على أماكن في قطر';
+
+  @override
+  String get mapMyLocation => 'موقعي';
+
+  @override
+  String get mapLocationOff => 'فعّل الوصول إلى الموقع لاستخدام موقعك الحالي.';
+
+  @override
+  String get mapOutside =>
+      'لا نخدم هذا الموقع بعد. حرّك الدبوس إلى عنوان في منطقة نغطيها.';
+
+  @override
+  String get mapPinNeeded => 'ضع الدبوس على عنوانك في الخريطة.';
+
+  @override
+  String get locOffT => 'خدمة الموقع متوقفة';
+
+  @override
+  String get locOffMsg => 'فعّل خدمات الموقع لتفتح الخريطة على موقعك الحالي.';
+
+  @override
+  String get locBlockedT => 'اسمح بالوصول إلى الموقع';
+
+  @override
+  String get locBlockedMsg =>
+      'الوصول إلى الموقع متوقف لتطبيق Cleany. اسمح به من الإعدادات لتفتح الخريطة على موقعك وتحدد عنوانك بدقة.';
+
+  @override
+  String get openSettings => 'فتح الإعدادات';
+
+  @override
+  String get notNow => 'ليس الآن';
 }

@@ -1,4 +1,5 @@
 import '../../../../core/network/api_result.dart';
+import '../../../../core/network/paged.dart';
 import '../entities/catalog.dart';
 import '../entities/catalog_entities.dart';
 import '../entities/dashboard_config.dart';
@@ -26,8 +27,11 @@ class GetCompanyReviewsUseCase {
 
   final CatalogRepository _repository;
 
-  Future<ApiResult<List<CompanyReview>>> call(String companyId) =>
-      _repository.getReviews(companyId);
+  Future<ApiResult<Paged<CompanyReview>>> call(
+    String companyId, {
+    int page = 1,
+    int pageSize = 20,
+  }) => _repository.getReviews(companyId, page: page, pageSize: pageSize);
 }
 
 class GetNextWindowsUseCase {

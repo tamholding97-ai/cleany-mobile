@@ -34,12 +34,17 @@ mixin PaginationMixin<T> on AsyncNotifier<PaginatedState<T>> {
   /// Items per page to ask for.
   int get pageSize => AppConstants.defaultPageSize;
 
+  /// Bumped by every first page: a next page asked for before it (a
+  /// refresh, a rebuild) is dropped rather than appended to the new list.
+  int _generation = 0;
+
   @override
   Future<PaginatedState<T>> build() => firstPage();
 
   /// Page 1 as the state — `build()` by default; call it from an
   /// overridden `build()` after any setup.
   Future<PaginatedState<T>> firstPage() async {
+    _generation++;
     final result = await fetchPage(1);
     return result.when(success: _first, error: (exception) => throw exception);
   }
@@ -58,14 +63,17 @@ mixin PaginationMixin<T> on AsyncNotifier<PaginatedState<T>> {
       current.copyWith(isLoadingMore: true, loadMoreFailed: false),
     );
     final nextPage = current.page + 1;
+    final generation = _generation;
     final result = await fetchPage(nextPage);
-    if (!ref.mounted) return;
+    if (!ref.mounted || generation != _generation) return;
+    // Changed meanwhile (an item added, one marked read): append to that.
+    final latest = state.value ?? current;
 
     result.when(
       success: (paged) {
         state = AsyncData(
-          current.copyWith(
-            items: [...current.items, ...paged.items],
+          latest.copyWith(
+            items: [...latest.items, ...paged.items],
             page: nextPage,
             hasMore: paged.hasMore,
             total: paged.total,
@@ -77,7 +85,7 @@ mixin PaginationMixin<T> on AsyncNotifier<PaginatedState<T>> {
       },
       error: (exception) {
         state = AsyncData(
-          current.copyWith(isLoadingMore: false, loadMoreFailed: true),
+          latest.copyWith(isLoadingMore: false, loadMoreFailed: true),
         );
         ref.read(toastServiceProvider).showError(exception.message);
       },
@@ -96,12 +104,18 @@ mixin PaginationMixin<T> on AsyncNotifier<PaginatedState<T>> {
   /// (or not at all when page 1 is unchanged), and later pages start
   /// over. A failure keeps the list shown and toasts the error.
   Future<void> refreshList() async {
+    final generation = ++_generation;
     final result = await fetchPage(1);
-    if (!ref.mounted) return;
+    if (!ref.mounted || generation != _generation) return;
     result.when(
       success: (paged) => state = AsyncData(_first(paged)),
       error: (exception) {
-        if (state.hasValue) {
+        if (state.value case final shown?) {
+          // A next page this refresh cut short won't land: stop its
+          // spinner (the footer asks again when it's in view).
+          if (shown.isLoadingMore) {
+            state = AsyncData(shown.copyWith(isLoadingMore: false));
+          }
           ref.read(toastServiceProvider).showError(exception.message);
         } else {
           state = AsyncError(exception, StackTrace.current);

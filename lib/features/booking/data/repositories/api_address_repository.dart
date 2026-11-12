@@ -31,7 +31,12 @@ SavedAddress savedAddressFromJson(Map<String, dynamic> j, {String? userId}) {
     userId: userId,
     kind: kind,
     label: kind == 'other' ? label : '',
-    propertyType: _str(j['propertyType']) ?? 'apartment',
+    // A townhouse is offered as a villa now.
+    propertyType: switch (_str(j['propertyType'])) {
+      null => 'apartment',
+      'townhouse' => 'villa',
+      final t => t,
+    },
     area: areaToApp(key) ?? key,
     zone: '${j['zone'] ?? ''}',
     street: '${j['street'] ?? ''}',
@@ -40,6 +45,8 @@ SavedAddress savedAddressFromJson(Map<String, dynamic> j, {String? userId}) {
     unit: '${j['unit'] ?? ''}',
     floor: '${j['floor'] ?? ''}',
     map: '${j['mapUrl'] ?? ''}',
+    lat: (j['lat'] as num?)?.toDouble(),
+    lng: (j['lng'] as num?)?.toDouble(),
     isDefault: j['isDefault'] == true,
   );
 }
@@ -60,6 +67,7 @@ Map<String, dynamic> savedAddressBody(SavedAddress a) => {
   'propertyType': a.propertyType,
   if (a.floor.trim().isNotEmpty) 'floor': a.floor.trim(),
   if (a.map.trim().isNotEmpty) 'mapUrl': a.map.trim(),
+  if (a.lat != null && a.lng != null) ...{'lat': a.lat, 'lng': a.lng},
 };
 
 String _code(String c) => switch (c) {
@@ -73,9 +81,8 @@ String _code(String c) => switch (c) {
 /// what was read last (the form and Home read it synchronously) and reads
 /// again in the background; [changes] fires when it lands.
 ///
-/// The API keeps no property type, floor or map pin: the type and floor
-/// are sent (the server may ignore them) and the pin stays on this device
-/// until it's read again.
+/// The map pin is `lat`/`lng` (and a Maps link in `mapUrl`). The property
+/// type and floor are sent too; the server may ignore them.
 class ApiAddressRepository implements AddressRepository {
   ApiAddressRepository(this._remote, {required this._customerId});
 

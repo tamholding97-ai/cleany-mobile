@@ -1,4 +1,5 @@
 import '../../../../core/network/api_result.dart';
+import '../../../../core/network/paged.dart';
 import '../entities/support_entities.dart';
 
 /// The prototype's `support`.
@@ -6,8 +7,8 @@ abstract interface class SupportRepository {
   /// Writing back to Cleany on a request (the API's conversation).
   bool get supportsReplies;
 
-  /// Newest first.
-  Future<ApiResult<List<Ticket>>> list();
+  /// One page of the member's requests, latest activity first.
+  Future<ApiResult<Paged<Ticket>>> page({int page = 1, int pageSize = 20});
 
   /// One request with its photos and conversation.
   Future<ApiResult<Ticket>> detail(String id);

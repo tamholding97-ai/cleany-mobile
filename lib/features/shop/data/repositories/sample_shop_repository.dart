@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import '../../../../core/network/api_result.dart';
+import '../../../../core/network/paged.dart';
 import '../../../../core/sample/sample_support.dart';
 import '../../../../core/utils/i18n.dart' show Fmt;
 import '../../domain/entities/shop_entities.dart';
@@ -529,6 +530,19 @@ class SampleShopRepository implements ShopRepository {
               for (final o in _orders)
                 if (o.userId == me) o.value,
             ],
+    );
+  }
+
+  /// [orders] is every order: no further pages.
+  @override
+  Future<ApiResult<Paged<ShopOrder>>> ordersPage(int page) async {
+    if (page == 1) {
+      return (await orders()).map(
+        (all) => Paged(items: all, total: all.length, page: 1, hasMore: false),
+      );
+    }
+    return ApiResult.success(
+      Paged(items: const [], total: 0, page: page, hasMore: false),
     );
   }
 

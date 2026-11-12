@@ -2,6 +2,7 @@ import 'dart:async';
 
 import '../../../../core/network/api_result.dart';
 import '../../../../core/network/network_exception.dart';
+import '../../../../core/network/paged.dart';
 import '../../../../core/sample/sample_support.dart';
 import '../../../auth/data/repositories/sample_auth_repository.dart';
 import '../../../profile/data/sample/sample_account_seed.dart';
@@ -85,15 +86,21 @@ class SampleSupportRepository implements SupportRepository {
   }
 
   @override
-  Future<ApiResult<List<Ticket>>> list() async {
+  Future<ApiResult<Paged<Ticket>>> page({
+    int page = 1,
+    int pageSize = 20,
+  }) async {
     await _delay();
     final own = await _isSampleCustomer();
+    // Everything as one page; the seeded request is Noor's.
+    final all = page == 1
+        ? ([
+            for (final t in _tickets)
+              if (t.id != 't_seed0' || own) t,
+          ]..sort((a, b) => b.createdAt.compareTo(a.createdAt)))
+        : const <Ticket>[];
     return ApiResult.success(
-      // The seeded request is Noor's.
-      [
-        for (final t in _tickets)
-          if (t.id != 't_seed0' || own) t,
-      ]..sort((a, b) => b.createdAt.compareTo(a.createdAt)),
+      Paged(items: all, total: all.length, page: page, hasMore: false),
     );
   }
 

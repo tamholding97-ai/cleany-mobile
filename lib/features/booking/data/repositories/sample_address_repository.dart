@@ -76,16 +76,13 @@ class SampleAddressRepository implements AddressRepository {
 
   static Map<String, String> validate(SavedAddress a) {
     final errors = <String, String>{};
-    final digits = RegExp(r'^\d{1,4}$');
+    final digits = RegExp(r'^\d{1,6}$');
     if (a.area.isEmpty) {
       errors['area'] = 'area';
     } else if (serviceAreaById(a.area) == null) {
       errors['area'] = 'outside';
     }
-    final zone = int.tryParse(a.zone) ?? 0;
-    if (!RegExp(r'^\d{1,2}$').hasMatch(a.zone) || zone < 1 || zone > 98) {
-      errors['zone'] = 'zone';
-    }
+    if (!digits.hasMatch(a.zone)) errors['zone'] = 'zone';
     if (!digits.hasMatch(a.street)) errors['street'] = 'street';
     if (!digits.hasMatch(a.building)) errors['building'] = 'building';
     if (a.propertyType.isEmpty) errors['propertyType'] = 'type';

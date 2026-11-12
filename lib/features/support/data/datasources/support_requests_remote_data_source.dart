@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import '../../../../core/network/api_endpoints.dart';
 import '../../../../core/network/api_envelope.dart';
 import '../../../../core/network/dio_client.dart';
+import '../../../../core/network/paged.dart';
 
 Map<String, dynamic> _map(Object? v) =>
     v is Map ? v.cast<String, dynamic>() : const <String, dynamic>{};
@@ -15,17 +16,15 @@ class SupportRequestsRemoteDataSource {
 
   final DioClient _dioClient;
 
-  /// Latest activity first.
-  Future<List<Map<String, dynamic>>> list({int pageSize = 50}) async {
-    final page = await _dioClient.unwrapPaged(
-      () => _dioClient.get(
-        ApiEndpoints.supportRequests,
-        queryParameters: {'pageSize': pageSize},
-      ),
-      item: (j) => j,
-    );
-    return page.items;
-  }
+  /// One page, latest activity first.
+  Future<Paged<Map<String, dynamic>>> list({int page = 1, int pageSize = 20}) =>
+      _dioClient.unwrapPaged(
+        () => _dioClient.get(
+          ApiEndpoints.supportRequests,
+          queryParameters: {'page': page, 'pageSize': pageSize},
+        ),
+        item: (j) => j,
+      );
 
   Future<Map<String, dynamic>> detail(String id) => _dioClient.unwrap(
     () => _dioClient.get(ApiEndpoints.supportRequest(id)),

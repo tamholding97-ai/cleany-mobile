@@ -1,4 +1,5 @@
 import '../../../../core/network/api_result.dart';
+import '../../../../core/network/paged.dart';
 import '../entities/booking_entities.dart';
 import '../kit/booking_kit.dart';
 
@@ -39,6 +40,30 @@ abstract class BookingRepository {
   bool bookingAvailabilityPending(String id);
 
   List<Booking> list();
+
+  /// Bumped when the bookings change in a way a paged list can't follow
+  /// row by row: one made, an action taken, a status moved on, another
+  /// customer. The Bookings tabs read page 1 again on it.
+  int get revision;
+
+  /// One page of a Bookings tab (`upcoming`, `active`, `past`): upcoming
+  /// and active soonest first, past newest first. Empty for a guest.
+  Future<ApiResult<Paged<Booking>>> tabPage(
+    String tab, {
+    int page = 1,
+    int pageSize = 20,
+  });
+
+  /// Booking [id] as last read, without reading it again (a list's row
+  /// shows the freshest copy this way).
+  Booking? peek(String id);
+
+  /// One page of the customer's payments, newest first.
+  Future<ApiResult<Paged<Payment>>> paymentsPage({
+    int page = 1,
+    int pageSize = 20,
+  });
+
   Booking? get(String id);
   Payment? payment(Booking b);
   Payment? paymentById(String id);

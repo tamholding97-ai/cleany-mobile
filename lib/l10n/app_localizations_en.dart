@@ -5077,4 +5077,53 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get phoneUseOther => 'Use a different number';
+
+  @override
+  String get mapSearchT => 'Find your address';
+
+  @override
+  String get mapSearchPh => 'Search a building, street or area';
+
+  @override
+  String get mapDragHint =>
+      'Search, or move the map until the pin is on your door.';
+
+  @override
+  String get mapFinding => 'Finding the address…';
+
+  @override
+  String get mapNoResults => 'No places found in Qatar';
+
+  @override
+  String get mapMyLocation => 'My location';
+
+  @override
+  String get mapLocationOff => 'Turn on location access to use where you are.';
+
+  @override
+  String get mapOutside =>
+      'We don\'t serve this spot yet. Move the pin to an address in an area we cover.';
+
+  @override
+  String get mapPinNeeded => 'Place the pin on your address on the map.';
+
+  @override
+  String get locOffT => 'Location is off';
+
+  @override
+  String get locOffMsg =>
+      'Turn on location services so the map can open where you are.';
+
+  @override
+  String get locBlockedT => 'Allow location access';
+
+  @override
+  String get locBlockedMsg =>
+      'Location access for Cleany is turned off. Allow it in Settings so the map can open where you are and place your address correctly.';
+
+  @override
+  String get openSettings => 'Open Settings';
+
+  @override
+  String get notNow => 'Not now';
 }

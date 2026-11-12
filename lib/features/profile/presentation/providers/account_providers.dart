@@ -6,6 +6,9 @@ import '../../../../app/providers/api_mode_provider.dart';
 import '../../../../app/providers/app_providers.dart';
 import '../../../../app/providers/auth_session_provider.dart';
 import '../../../../core/network/api_result.dart';
+import '../../../../core/network/paged.dart';
+import '../../../../core/riverpod/paginated_state.dart';
+import '../../../../core/riverpod/pagination_mixin.dart';
 import '../../../../core/sample/sample_support.dart';
 import '../../../auth/domain/entities/user_entity.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
@@ -81,6 +84,50 @@ final accountPaymentsProvider = FutureProvider<List<AccountPayment>>((
   if (!signedIn) return const [];
   return ref.watch(accountBookingsSourceProvider).payments();
 });
+
+/// The Payments & receipts list, page by page (`GET /payments`); empty
+/// for a guest. One row per booking: a booking already shown on an
+/// earlier page isn't repeated.
+class PaymentsList extends AsyncNotifier<PaginatedState<AccountPayment>>
+    with PaginationMixin<AccountPayment> {
+  @override
+  Future<PaginatedState<AccountPayment>> build() async {
+    final signedIn = await ref.watch(authSessionProvider.future);
+    ref.watch(currentUserProvider);
+    if (!signedIn) {
+      return const PaginatedState(items: [], page: 1, hasMore: false);
+    }
+    return firstPage();
+  }
+
+  @override
+  Future<ApiResult<Paged<AccountPayment>>> fetchPage(int page) async {
+    final r = await ref
+        .read(accountBookingsSourceProvider)
+        .paymentsPage(page: page, pageSize: pageSize);
+    if (page == 1) return r;
+    final shown = {
+      for (final p in state.value?.items ?? const <AccountPayment>[])
+        p.bookingId,
+    };
+    return r.map(
+      (p) => Paged(
+        items: [
+          for (final x in p.items)
+            if (!shown.contains(x.bookingId)) x,
+        ],
+        total: p.total,
+        page: p.page,
+        hasMore: p.hasMore,
+      ),
+    );
+  }
+}
+
+final paymentsListProvider =
+    AsyncNotifierProvider<PaymentsList, PaginatedState<AccountPayment>>(
+      PaymentsList.new,
+    );
 
 /// The prototype's `account`: preferences, devices and the deletion
 /// request; null for a guest.

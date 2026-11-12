@@ -1,4 +1,5 @@
 import '../../../../core/network/api_result.dart';
+import '../../../../core/network/paged.dart';
 import '../../../../core/sample/sample_support.dart';
 import '../../../../core/utils/i18n.dart';
 import '../../domain/entities/catalog.dart';
@@ -152,7 +153,11 @@ class SampleCatalogRepository implements CatalogRepository {
   }
 
   @override
-  Future<ApiResult<List<CompanyReview>>> getReviews(String companyId) async {
+  Future<ApiResult<Paged<CompanyReview>>> getReviews(
+    String companyId, {
+    int page = 1,
+    int pageSize = 20,
+  }) async {
     await sampleDelay();
     final p = _catalog.companyById(companyId);
     final own = await _isSampleCustomer();
@@ -168,7 +173,11 @@ class SampleCatalogRepository implements CatalogRepository {
           text: r.text,
         ),
     ]..sort((a, b) => b.at.compareTo(a.at));
-    return ApiResult.success(reviews);
+    // Everything as one page.
+    final items = page == 1 ? reviews : const <CompanyReview>[];
+    return ApiResult.success(
+      Paged(items: items, total: reviews.length, page: page, hasMore: false),
+    );
   }
 
   CompanyReview _owned(CompanyReview r, bool own) => CompanyReview(

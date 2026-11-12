@@ -31,9 +31,9 @@
 	<key>NSCameraUsageDescription</key>
 	<string>We need camera access to let you take photos for your profile and services.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-    <string>We use your location to show cleaning companies near you and help you find the closest available service in your area.</string>
+    <string>Cleany uses your location to open the map where you are when you add an address, so the team arrives at the right door, and to show services available in your area.</string>
     <key>NSLocationWhenInUseUsageDescription</key>
-    <string>We use your location to show cleaning companies near you and help you find the closest available service in your area.</string>
+    <string>Cleany uses your location to open the map where you are when you add an address, so the team arrives at the right door, and to show services available in your area.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>We need access to your photos to let you upload profile and service images.</string>
 	<key>UIApplicationSceneManifest</key>

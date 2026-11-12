@@ -731,7 +731,7 @@ class _BookPropertyPageState extends ConsumerState<BookPropertyPage>
                         keyboardType: TextInputType.number,
                         formatters: [
                           FilteringTextInputFormatter.digitsOnly,
-                          LengthLimitingTextInputFormatter(2),
+                          LengthLimitingTextInputFormatter(6),
                         ],
                         value: s('zone'),
                         onChanged: (x) => d.setP('zone', x),
@@ -750,7 +750,7 @@ class _BookPropertyPageState extends ConsumerState<BookPropertyPage>
                         keyboardType: TextInputType.number,
                         formatters: [
                           FilteringTextInputFormatter.digitsOnly,
-                          LengthLimitingTextInputFormatter(4),
+                          LengthLimitingTextInputFormatter(6),
                         ],
                         value: s('building_number'),
                         onChanged: (x) => d.setP('building_number', x),

@@ -9,7 +9,7 @@ import '../../test_utils/sample_config.dart';
 void main() {
   Future<bool> anyOwn(bool isNoor) async {
     final repo = SampleCatalogRepository(isSampleCustomer: () async => isNoor);
-    final reviews = (await repo.getReviews('cleany')).dataOrNull!;
+    final reviews = (await repo.getReviews('cleany')).dataOrNull!.items;
     return reviews.any((r) => r.own);
   }
 

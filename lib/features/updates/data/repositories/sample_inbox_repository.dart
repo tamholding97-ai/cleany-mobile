@@ -1,4 +1,5 @@
 import '../../../../core/network/api_result.dart';
+import '../../../../core/network/paged.dart';
 import '../../../../core/sample/sample_support.dart';
 import '../../../profile/data/sample/sample_account_seed.dart';
 import '../../domain/entities/inbox_entities.dart';
@@ -112,6 +113,20 @@ class SampleInboxRepository implements InboxRepository {
       ),
     );
   }
+
+  /// [load] answers everything: no further pages.
+  @override
+  Future<ApiResult<Paged<AppNotification>>> notifications(int page) async =>
+      ApiResult.success(
+        Paged(items: const [], total: 0, page: page, hasMore: false),
+      );
+
+  @override
+  Future<ApiResult<Paged<({FeedItem item, DateTime at})>>> feed(
+    int page,
+  ) async => ApiResult.success(
+    Paged(items: const [], total: 0, page: page, hasMore: false),
+  );
 
   @override
   AppNotification add(AppNotification draft) {

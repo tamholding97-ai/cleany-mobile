@@ -56,15 +56,26 @@ class BookingRemoteDataSource {
     fromJson: _obj,
   );
 
-  /// One page of the signed-in customer's bookings.
-  Future<Paged<Json>> page({int page = 1, int pageSize = 50}) =>
-      _dioClient.unwrapPaged(
-        () => _dioClient.get(
-          ApiEndpoints.bookings,
-          queryParameters: {'page': page, 'pageSize': pageSize},
-        ),
-        item: (json) => json,
-      );
+  /// One page of the signed-in customer's bookings; [tab] (`upcoming`,
+  /// `active`, `past`) and [sort] (`newest`, `oldest`, `date`) as the API
+  /// takes them.
+  Future<Paged<Json>> page({
+    int page = 1,
+    int pageSize = 50,
+    String? tab,
+    String? sort,
+  }) => _dioClient.unwrapPaged(
+    () => _dioClient.get(
+      ApiEndpoints.bookings,
+      queryParameters: {
+        'page': page,
+        'pageSize': pageSize,
+        'tab': ?tab,
+        'sort': ?sort,
+      },
+    ),
+    item: (json) => json,
+  );
 
   /// `booking`, `quotes`, `siteVisit`, `can`...
   Future<Json> detail(String id) => _dioClient.unwrap(

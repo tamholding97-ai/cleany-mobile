@@ -7,11 +7,13 @@ import '../../../../app/providers/auth_session_provider.dart';
 import '../../../../app/router/app_page.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../core/extensions/context_extensions.dart';
+import '../../../../core/riverpod/paginated_state.dart';
 import '../../../../core/theme/css_paint.dart';
 import '../../../../core/theme/custom_colors.dart';
 import '../../../../core/theme/design_tokens.dart';
 import '../../../../core/utils/i18n.dart';
 import '../../../../core/utils/safe_launch.dart';
+import '../../../../core/widgets/app_paginated_list_view.dart';
 import '../../../../core/widgets/buttons.dart';
 import '../../../../core/widgets/icons.dart';
 import '../../../../core/widgets/media.dart';
@@ -328,6 +330,13 @@ class _Inbox extends ConsumerWidget {
                 ],
               ),
             ),
+        // Older notifications, page by page as the end comes into view.
+        if (all.isNotEmpty)
+          _More(
+            cursor: state.itemsPage,
+            onLoadMore: () =>
+                ref.read(inboxStoreProvider.notifier).loadMoreNotifs(),
+          ),
         Padding(
           padding: const EdgeInsets.fromLTRB(kGutter, 24, kGutter, 0),
           child: Align(
@@ -568,7 +577,7 @@ class _UpdatesFeedState extends ConsumerState<_UpdatesFeed> {
               for (var i = 0; i < items.length; i++)
                 FadeUp(
                   duration: const Duration(milliseconds: 450),
-                  delay: Duration(milliseconds: i * 50),
+                  delay: Duration(milliseconds: i < 20 ? i * 50 : 0),
                   child: FeedCard(
                     item: items[i].item,
                     at: items[i].at,
@@ -583,7 +592,33 @@ class _UpdatesFeedState extends ConsumerState<_UpdatesFeed> {
             ],
           ),
         ),
+        if (widget.state.feed.isNotEmpty)
+          _More(
+            cursor: widget.state.feedPage,
+            onLoadMore: () =>
+                ref.read(inboxStoreProvider.notifier).loadMoreFeed(),
+          ),
       ],
     );
   }
+}
+
+/// The end of a list in the inbox: the next page when it's in view, a
+/// spinner while it loads, Retry after a failure.
+class _More extends StatelessWidget {
+  const _More({required this.cursor, required this.onLoadMore});
+
+  final PageCursor cursor;
+  final VoidCallback onLoadMore;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: kGutter),
+    child: LoadMoreFooter(
+      hasMore: cursor.hasMore,
+      isLoadingMore: cursor.isLoadingMore,
+      failed: cursor.loadMoreFailed,
+      onLoadMore: onLoadMore,
+    ),
+  );
 }

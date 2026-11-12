@@ -13,6 +13,7 @@ class AppConfig {
     required this.apiTimeout,
     required this.environment,
     this.useSampleData = false,
+    this.mapsKey = '',
   });
 
   factory AppConfig.fromDotEnv() {
@@ -43,6 +44,7 @@ class AppConfig {
       environment: AppEnvironment.fromName(dotenv.env[EnvKeys.environment]),
       useSampleData:
           dotenv.env[EnvKeys.sampleData]?.trim().toLowerCase() == 'true',
+      mapsKey: dotenv.env[EnvKeys.googleMapsKey]?.trim() ?? '',
     );
   }
 
@@ -53,4 +55,8 @@ class AppConfig {
   /// Features use their in-memory sample repositories instead of the API
   /// (`ARCHITECTURE.md`, Sample data).
   final bool useSampleData;
+
+  /// Google Maps web services (Places search, geocoding) for the address
+  /// map. Empty: the address form falls back to the drawn map.
+  final String mapsKey;
 }

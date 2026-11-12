@@ -1,3 +1,4 @@
+import '../../../../core/network/paged.dart';
 import '../../../../core/network/api_result.dart';
 import '../../../auth/domain/entities/user_entity.dart';
 import '../entities/account_entities.dart';
@@ -62,6 +63,12 @@ abstract interface class AccountBookingsSource {
 
   /// Without `void` payments, newest first.
   Future<List<AccountPayment>> payments();
+
+  /// [payments] one page at a time (`GET /payments?page=`).
+  Future<ApiResult<Paged<AccountPayment>>> paymentsPage({
+    int page = 1,
+    int pageSize = 20,
+  });
 
   /// `bookings.submitReview`: fails with `not_completed` or
   /// `already_reviewed`.

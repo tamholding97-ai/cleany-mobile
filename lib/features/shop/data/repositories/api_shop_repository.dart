@@ -2,6 +2,7 @@ import 'dart:async';
 
 import '../../../../core/network/api_result.dart';
 import '../../../../core/network/network_exception.dart';
+import '../../../../core/network/paged.dart';
 import '../../../../core/utils/i18n.dart' show Bilingual;
 import '../../../booking/domain/kit/booking_areas.dart' show areaToApp;
 import '../../domain/entities/shop_entities.dart';
@@ -608,26 +609,51 @@ class ApiShopRepository implements ShopRepository {
   @override
   Future<ApiResult<List<ShopOrder>>> orders() async {
     if (_customer == null) return const ApiResult.success([]);
+    return _guard(
+      // `orders()`' 50 is [ShopRepository.ordersPageSize].
+      () async => _ordersOf(await _remote.orders()),
+    );
+  }
+
+  @override
+  Future<ApiResult<Paged<ShopOrder>>> ordersPage(int page) async {
+    if (_customer == null) {
+      return ApiResult.success(
+        Paged(items: const [], total: 0, page: page, hasMore: false),
+      );
+    }
     return _guard(() async {
-      final rows = await _remote.orders();
-      final out = <ShopOrder>[];
-      for (final row in rows) {
-        final id = '${row['id']}';
-        final before = _orders[id];
-        final status = '${row['status']}';
-        var o = before;
-        if (o == null || o.status != status || o.isLive) {
-          o = shopOrderFromJson(await _remote.order(id));
-        }
-        _orders[id] = o;
-        if (before != null && before.status != o.status) {
-          final kind = _eventOf[o.status];
-          if (kind != null) _emit(kind, o);
-        }
-        out.add(o);
-      }
-      return out;
+      final p = await _remote.ordersPage(
+        page: page,
+        pageSize: ShopRepository.ordersPageSize,
+      );
+      return Paged(
+        items: await _ordersOf(p.items),
+        total: p.total,
+        page: p.page,
+        hasMore: p.hasMore,
+      );
     });
+  }
+
+  Future<List<ShopOrder>> _ordersOf(List<Map<String, dynamic>> rows) async {
+    final out = <ShopOrder>[];
+    for (final row in rows) {
+      final id = '${row['id']}';
+      final before = _orders[id];
+      final status = '${row['status']}';
+      var o = before;
+      if (o == null || o.status != status || o.isLive) {
+        o = shopOrderFromJson(await _remote.order(id));
+      }
+      _orders[id] = o;
+      if (before != null && before.status != o.status) {
+        final kind = _eventOf[o.status];
+        if (kind != null) _emit(kind, o);
+      }
+      out.add(o);
+    }
+    return out;
   }
 
   @override

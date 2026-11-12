@@ -53,3 +53,38 @@ class PaginatedState<T> extends Equatable {
     loadMoreFailed,
   ];
 }
+
+/// Where a paged list kept inside a bigger state stands (the inbox's
+/// notifications, its offers and news): the [PaginatedState] fields
+/// without the items.
+class PageCursor extends Equatable {
+  const PageCursor({
+    this.page = 1,
+    this.hasMore = false,
+    this.isLoadingMore = false,
+    this.loadMoreFailed = false,
+  });
+
+  /// Everything is in (the sample, a guest).
+  static const done = PageCursor();
+
+  final int page;
+  final bool hasMore;
+  final bool isLoadingMore;
+  final bool loadMoreFailed;
+
+  PageCursor copyWith({
+    int? page,
+    bool? hasMore,
+    bool? isLoadingMore,
+    bool? loadMoreFailed,
+  }) => PageCursor(
+    page: page ?? this.page,
+    hasMore: hasMore ?? this.hasMore,
+    isLoadingMore: isLoadingMore ?? this.isLoadingMore,
+    loadMoreFailed: loadMoreFailed ?? this.loadMoreFailed,
+  );
+
+  @override
+  List<Object?> get props => [page, hasMore, isLoadingMore, loadMoreFailed];
+}

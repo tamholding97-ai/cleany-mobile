@@ -8,6 +8,7 @@ import '../../../../core/theme/custom_colors.dart';
 import '../../../../core/theme/custom_text_styles.dart';
 import '../../../../core/theme/design_tokens.dart';
 import '../../../../core/utils/i18n.dart';
+import '../../../../core/widgets/app_paginated_list_view.dart';
 import '../../../../core/widgets/icons.dart';
 import '../../../../core/widgets/media.dart';
 import '../../../../core/widgets/pills.dart';
@@ -39,10 +40,11 @@ class PaymentsPage extends ConsumerWidget {
     final l = context.l10n;
     final type = context.type;
     final fmt = context.fmt;
-    final paymentsAsync = ref.watch(accountPaymentsProvider);
+    final paymentsAsync = ref.watch(paymentsListProvider);
     final bookingsAsync = ref.watch(accountBookingsProvider);
     final catalogAsync = ref.watch(catalogProvider);
-    final payments = paymentsAsync.value;
+    final paged = paymentsAsync.value;
+    final payments = paged?.items;
     final bookings = bookingsAsync.value;
     final catalog = catalogAsync.value;
     final byId = {
@@ -129,6 +131,12 @@ class PaymentsPage extends ConsumerWidget {
                               ),
                             ),
                       ],
+                    ),
+                  if (paged != null && payments.isNotEmpty)
+                    LoadMoreFooter.of(
+                      paged,
+                      onLoadMore: () =>
+                          ref.read(paymentsListProvider.notifier).loadMore(),
                     ),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),

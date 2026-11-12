@@ -8731,6 +8731,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Use a different number'**
   String get phoneUseOther;
+
+  /// No description provided for @mapSearchT.
+  ///
+  /// In en, this message translates to:
+  /// **'Find your address'**
+  String get mapSearchT;
+
+  /// No description provided for @mapSearchPh.
+  ///
+  /// In en, this message translates to:
+  /// **'Search a building, street or area'**
+  String get mapSearchPh;
+
+  /// No description provided for @mapDragHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search, or move the map until the pin is on your door.'**
+  String get mapDragHint;
+
+  /// No description provided for @mapFinding.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding the address…'**
+  String get mapFinding;
+
+  /// No description provided for @mapNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No places found in Qatar'**
+  String get mapNoResults;
+
+  /// No description provided for @mapMyLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'My location'**
+  String get mapMyLocation;
+
+  /// No description provided for @mapLocationOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on location access to use where you are.'**
+  String get mapLocationOff;
+
+  /// No description provided for @mapOutside.
+  ///
+  /// In en, this message translates to:
+  /// **'We don\'t serve this spot yet. Move the pin to an address in an area we cover.'**
+  String get mapOutside;
+
+  /// No description provided for @mapPinNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Place the pin on your address on the map.'**
+  String get mapPinNeeded;
+
+  /// No description provided for @locOffT.
+  ///
+  /// In en, this message translates to:
+  /// **'Location is off'**
+  String get locOffT;
+
+  /// No description provided for @locOffMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on location services so the map can open where you are.'**
+  String get locOffMsg;
+
+  /// No description provided for @locBlockedT.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow location access'**
+  String get locBlockedT;
+
+  /// No description provided for @locBlockedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Location access for Cleany is turned off. Allow it in Settings so the map can open where you are and place your address correctly.'**
+  String get locBlockedMsg;
+
+  /// No description provided for @openSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Settings'**
+  String get openSettings;
+
+  /// No description provided for @notNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get notNow;
 }
 
 class _AppLocalizationsDelegate

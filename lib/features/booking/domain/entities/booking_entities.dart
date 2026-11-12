@@ -292,6 +292,8 @@ class SavedAddress {
     this.floor = '',
     this.pin,
     this.map = '',
+    this.lat,
+    this.lng,
     this.isDefault = false,
   });
 
@@ -304,6 +306,9 @@ class SavedAddress {
 
   /// A Maps link or coordinates, on a booking's copy only.
   final String map;
+
+  /// The door on the real map (Google Maps), when the customer placed it.
+  final double? lat, lng;
   final bool isDefault;
 
   SavedAddress copyWith({
@@ -322,6 +327,8 @@ class SavedAddress {
     ({double x, double y})? pin,
     bool clearPin = false,
     String? map,
+    double? lat,
+    double? lng,
     bool? isDefault,
   }) => SavedAddress(
     id: id ?? this.id,
@@ -338,6 +345,8 @@ class SavedAddress {
     floor: floor ?? this.floor,
     pin: clearPin ? null : pin ?? this.pin,
     map: map ?? this.map,
+    lat: lat ?? this.lat,
+    lng: lng ?? this.lng,
     isDefault: isDefault ?? this.isDefault,
   );
 }

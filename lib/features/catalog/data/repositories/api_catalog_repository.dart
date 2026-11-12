@@ -1,4 +1,5 @@
 import '../../../../core/network/api_result.dart';
+import '../../../../core/network/paged.dart';
 import '../../../../core/network/network_exception.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../../../core/utils/i18n.dart';
@@ -166,11 +167,32 @@ class ApiCatalogRepository implements CatalogRepository {
   /// `GET /companies/{id}/reviews`: the published ones, newest first.
   /// Cleany's own team has no reviews endpoint: none.
   @override
-  Future<ApiResult<List<CompanyReview>>> getReviews(String companyId) async {
-    if (Catalog.isCleany(companyId)) return const ApiResult.success([]);
+  Future<ApiResult<Paged<CompanyReview>>> getReviews(
+    String companyId, {
+    int page = 1,
+    int pageSize = 20,
+  }) async {
+    if (Catalog.isCleany(companyId)) {
+      return ApiResult.success(
+        Paged(items: const [], total: 0, page: page, hasMore: false),
+      );
+    }
     return _guard(() async {
-      final json = await _remote.companyReviews(companyId, pageSize: 50);
-      return companyReviewsFromJson(json);
+      final json = await _remote.companyReviews(
+        companyId,
+        page: page,
+        pageSize: pageSize,
+      );
+      final items = companyReviewsFromJson(json);
+      final at = _int(json['page']) ?? page;
+      final pages = _int(json['pages']);
+      final total = _int(json['total']) ?? items.length;
+      return Paged(
+        items: items,
+        total: total,
+        page: at,
+        hasMore: pages != null ? at < pages : at * pageSize < total,
+      );
     });
   }
 

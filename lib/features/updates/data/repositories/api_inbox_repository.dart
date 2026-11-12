@@ -1,10 +1,12 @@
 import '../../../../core/network/api_result.dart';
 import '../../../../core/network/network_exception.dart';
+import '../../../../core/network/paged.dart';
+import '../../../../core/riverpod/paginated_state.dart';
 import '../../domain/entities/inbox_entities.dart';
 import '../../domain/repositories/inbox_repository.dart';
 import '../datasources/inbox_remote_data_source.dart';
 
-/// The member's inbox from the API (`GET /notifications`, the first 50,
+/// The member's inbox from the API (`GET /notifications`, 20 a page,
 /// newest first), and offers, news and tips (`GET /updates`, for guests
 /// too).
 class ApiInboxRepository implements InboxRepository {
@@ -17,7 +19,9 @@ class ApiInboxRepository implements InboxRepository {
   bool _signedIn = false;
 
   /// The feed failing leaves the bell with the notifications alone.
-  Future<({List<({FeedItem item, DateTime at})> items, int? unseen})?>
+  Future<
+    ({List<({FeedItem item, DateTime at})> items, int? unseen, bool hasMore})?
+  >
   _feed() async {
     try {
       final j = await _remote.updates();
@@ -25,9 +29,46 @@ class ApiInboxRepository implements InboxRepository {
       return (
         items: feedFromJson(j),
         unseen: unseen is num ? unseen.toInt() : null,
+        hasMore: pageHasMore(j),
       );
     } catch (_) {
       return null;
+    }
+  }
+
+  static PageCursor _cursor(bool? hasMore) =>
+      PageCursor(hasMore: hasMore ?? false);
+
+  @override
+  Future<ApiResult<Paged<AppNotification>>> notifications(int page) async {
+    try {
+      final p = await _remote.page(page: page);
+      return ApiResult.success(
+        Paged(items: p.items, total: 0, page: page, hasMore: p.hasMore),
+      );
+    } on AppException catch (e) {
+      return ApiResult.error(e);
+    }
+  }
+
+  @override
+  Future<ApiResult<Paged<({FeedItem item, DateTime at})>>> feed(
+    int page,
+  ) async {
+    try {
+      final j = await _remote.updates(page: page);
+      return ApiResult.success(
+        Paged(
+          items: feedFromJson(j),
+          total: 0,
+          page: page,
+          hasMore: pageHasMore(j),
+        ),
+      );
+    } on AppException catch (e) {
+      return ApiResult.error(e);
+    } catch (e) {
+      return ApiResult.error(UnknownException(e.toString()));
     }
   }
 
@@ -44,6 +85,7 @@ class ApiInboxRepository implements InboxRepository {
           hasFeed: feed != null && feed.items.isNotEmpty,
           // A guest has no "seen": nothing counts on the bell.
           unseenFeed: 0,
+          feedPage: _cursor(feed?.hasMore),
         ),
       );
     }
@@ -59,6 +101,8 @@ class ApiInboxRepository implements InboxRepository {
           hasFeed: feed != null && feed.items.isNotEmpty,
           unreadTotal: page.unreadCount,
           unseenFeed: feed?.unseen ?? 0,
+          itemsPage: _cursor(page.hasMore),
+          feedPage: _cursor(feed?.hasMore),
         ),
       );
     } on AppException catch (e) {

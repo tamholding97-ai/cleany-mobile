@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import '../../../../core/utils/i18n.dart';
 
 class ServiceArea {
@@ -29,6 +31,54 @@ ServiceArea? serviceAreaById(String? id) {
     if (a.id == id) return a;
   }
   return null;
+}
+
+/// Each area's middle on the real map, and how far it reaches (km).
+const _areaCentres = <String, (double, double, double)>{
+  'lusail': (25.4200, 51.4900, 6),
+  'pearl': (25.3700, 51.5500, 3),
+  'westbay': (25.3220, 51.5300, 3),
+  'waab': (25.2650, 51.4650, 3),
+  'sadd': (25.2840, 51.5020, 2.5),
+  'msheireb': (25.2860, 51.5270, 1.5),
+  'wakrah': (25.1700, 51.6000, 7),
+  'rayyan': (25.2900, 51.4300, 5),
+  'gharrafa': (25.3400, 51.4500, 3),
+  'educity': (25.3150, 51.4400, 2.5),
+  'oldairport': (25.2550, 51.5600, 3),
+  'khor': (25.6800, 51.5000, 10),
+};
+
+String _plain(String s) => s
+    .toLowerCase()
+    .replaceAll(RegExp(r'^(al|the)[\s-]+'), '')
+    .replaceAll(RegExp(r'[^a-z]'), '');
+
+/// The service area at a point on the real map: by Google's district names
+/// ([names], English) first, else the nearest area's middle within its
+/// reach. Null outside every area.
+String? areaAt(double lat, double lng, {List<String> names = const []}) {
+  for (final n in names) {
+    final p = _plain(n);
+    if (p.isEmpty) continue;
+    for (final a in serviceAreas) {
+      if (_plain(a.name.en) == p) return a.id;
+    }
+  }
+  String? best;
+  var bestKm = double.infinity;
+  for (final e in _areaCentres.entries) {
+    final (alat, alng, reach) = e.value;
+    // Short distances: a flat-earth approximation is plenty.
+    final dy = (lat - alat) * 111.0;
+    final dx = (lng - alng) * 111.0 * 0.904; // cos(25.3°)
+    final km = math.sqrt(dx * dx + dy * dy);
+    if (km <= reach && km < bestKm) {
+      best = e.key;
+      bestKm = km;
+    }
+  }
+  return best;
 }
 
 /// Booking-form area keys (kit) to the app's area ids.
@@ -63,15 +113,10 @@ class PropertyTypeOption {
   final Bilingual name;
 }
 
-/// `PROPERTY_TYPES`.
+/// `PROPERTY_TYPES`. No townhouse: it's booked as a villa.
 const propertyTypes = <PropertyTypeOption>[
   PropertyTypeOption('apartment', Bilingual('Apartment', 'شقة'), 'apartment'),
   PropertyTypeOption('villa', Bilingual('Villa', 'فيلا'), 'villa'),
-  PropertyTypeOption(
-    'townhouse',
-    Bilingual('Townhouse', 'تاون هاوس'),
-    'townhouse',
-  ),
   PropertyTypeOption('office', Bilingual('Office', 'مكتب'), 'office'),
 ];
 

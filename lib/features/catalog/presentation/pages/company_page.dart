@@ -8,6 +8,7 @@ import '../../../../core/theme/custom_colors.dart';
 import '../../../../core/theme/custom_text_styles.dart';
 import '../../../../core/theme/design_tokens.dart';
 import '../../../../core/utils/i18n.dart';
+import '../../../../core/widgets/app_paginated_list_view.dart';
 import '../../../../core/widgets/bars.dart';
 import '../../../../core/widgets/buttons.dart';
 import '../../../../core/widgets/controls.dart';
@@ -725,7 +726,8 @@ class _ReviewsTab extends ConsumerWidget {
     final l = context.l10n;
     final type = context.type;
     final async = ref.watch(companyReviewsProvider(company.id));
-    final reviews = async.value ?? const [];
+    final page = async.value;
+    final reviews = page?.items ?? const <CompanyReview>[];
     final loading = async.isLoading && !async.hasValue;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -780,8 +782,16 @@ class _ReviewsTab extends ConsumerWidget {
               ),
             ),
           ]
-        else
+        else ...[
           for (final r in reviews) ...[Gaps.y12, _ReviewItem(review: r)],
+          if (page != null && reviews.isNotEmpty)
+            LoadMoreFooter.of(
+              page,
+              onLoadMore: () => ref
+                  .read(companyReviewsProvider(company.id).notifier)
+                  .loadMore(),
+            ),
+        ],
       ],
     );
   }

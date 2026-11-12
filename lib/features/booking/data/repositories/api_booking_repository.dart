@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import '../../../../core/network/api_result.dart';
 import '../../../../core/network/network_exception.dart';
+import '../../../../core/network/paged.dart';
 import '../../../../core/utils/i18n.dart';
 import '../../../catalog/domain/entities/catalog.dart';
 import '../../domain/entities/booking_entities.dart';
@@ -142,6 +143,9 @@ class ApiBookingRepository implements BookingRepository {
 
   int get _now => _nowFn();
 
+  @override
+  int revision = 0;
+
   void _changed() {
     if (!_changes.isClosed) _changes.add(null);
   }
@@ -153,6 +157,7 @@ class ApiBookingRepository implements BookingRepository {
     final me = _customerId();
     if (me == _owner) return;
     _owner = me;
+    revision++;
     _bookings = null;
     _loadedAt = 0;
     _loading = null;
@@ -206,20 +211,7 @@ class ApiBookingRepository implements BookingRepository {
         if (!p.hasMore) break;
       }
       if (owner != _owner) return;
-      final list = <Booking>[];
-      for (final j in items) {
-        final id = '${j['id']}';
-        final known = _byId[id];
-        // A detail already read knows more than the list's row.
-        final b = known != null && _detailAt.containsKey(id)
-            ? known
-            : _fromJson(j);
-        if (known != null && _detailAt.containsKey(id)) {
-          b.status = appStatus(_str(j['status']));
-        }
-        _byId[id] = b;
-        list.add(b);
-      }
+      final list = [for (final j in items) _row(j)];
       _bookings = list;
       _loadedAt = _now;
       _changed();
@@ -235,6 +227,99 @@ class ApiBookingRepository implements BookingRepository {
       _bookings ??= const [];
       _changed();
     }
+  }
+
+  /// A row of `GET /bookings`, kept in [_byId]. A detail already read
+  /// knows more than the row: only its status is taken.
+  Booking _row(Map<String, dynamic> j) {
+    final id = '${j['id']}';
+    final known = _byId[id];
+    final b = known != null && _detailAt.containsKey(id) ? known : _fromJson(j);
+    if (known != null && _detailAt.containsKey(id)) {
+      b.status = appStatus(_str(j['status']));
+    }
+    _byId[id] = b;
+    return b;
+  }
+
+  /// `GET /bookings?tab=`: one page, in the server's order (upcoming and
+  /// active by the visit's day, soonest first; past newest first). Rows
+  /// whose detail hasn't been read are read once in the background, as
+  /// [list] does.
+  @override
+  Future<ApiResult<Paged<Booking>>> tabPage(
+    String tab, {
+    int page = 1,
+    int pageSize = 20,
+  }) async {
+    _checkOwner();
+    if (_customerId() == null) {
+      return const ApiResult.success(
+        Paged(items: [], total: 0, page: 1, hasMore: false),
+      );
+    }
+    final owner = _owner;
+    return _guard(() async {
+      final p = await _remote.page(
+        page: page,
+        pageSize: pageSize,
+        tab: tab,
+        sort: tab == 'past' ? 'newest' : 'date',
+      );
+      if (owner != _owner) {
+        return Paged<Booking>(
+          items: const [],
+          total: 0,
+          page: page,
+          hasMore: false,
+        );
+      }
+      final rows = [for (final j in p.items) _row(j)];
+      for (final b in rows) {
+        if (!_detailAt.containsKey(b.id)) unawaited(_loadDetail(b.id));
+      }
+      _changed();
+      return Paged(
+        items: rows,
+        total: p.total,
+        page: p.page,
+        hasMore: p.hasMore,
+      );
+    });
+  }
+
+  @override
+  Booking? peek(String id) {
+    _checkOwner();
+    return _byId[id];
+  }
+
+  /// `GET /payments?page=`: one page, newest first, as [payment] reads
+  /// them (a refund folded into its charge when both are on the page).
+  @override
+  Future<ApiResult<Paged<Payment>>> paymentsPage({
+    int page = 1,
+    int pageSize = 20,
+  }) async {
+    _checkOwner();
+    if (_customerId() == null) {
+      return const ApiResult.success(
+        Paged(items: [], total: 0, page: 1, hasMore: false),
+      );
+    }
+    final owner = _owner;
+    return _guard(() async {
+      final p = await _remote.payments(page: page, pageSize: pageSize);
+      final items = owner == _owner
+          ? paymentsFromJson(p.items, userId: owner ?? '')
+          : const <Payment>[];
+      return Paged(
+        items: items,
+        total: p.total,
+        page: p.page,
+        hasMore: owner == _owner && p.hasMore,
+      );
+    });
   }
 
   /// `GET /payments`, every page (a few at most).
@@ -280,7 +365,16 @@ class ApiBookingRepository implements BookingRepository {
     try {
       final d = await _remote.detail(id);
       if (owner != _owner) return;
-      final b = _fromDetail(d, _byId[id]);
+      final before = _byId[id];
+      final beforeStatus = before?.status;
+      final beforeTab = before == null ? null : tabOf(before);
+      final b = _fromDetail(d, before);
+      // Moved to another tab (the visit started, finished, was cancelled).
+      if (beforeStatus != null &&
+          beforeStatus != b.status &&
+          beforeTab != tabOf(b)) {
+        revision++;
+      }
       _byId[id] = b;
       final list = _bookings;
       if (list != null) {
@@ -840,6 +934,7 @@ class ApiBookingRepository implements BookingRepository {
         final b = _fromPayload(r, p, o);
         _byId[b.id] = b;
         _bookings = [b, ...?_bookings?.where((x) => x.id != b.id)];
+        revision++;
         _changed();
         unawaited(_loadDetail(b.id));
         return b.id;
@@ -856,6 +951,7 @@ class ApiBookingRepository implements BookingRepository {
     if (b != null && st != null) b.status = appStatus(st);
     _policies.remove(id);
     _detailAt.remove(id);
+    revision++;
     _changed();
     await _loadDetail(id);
   }, action: action);

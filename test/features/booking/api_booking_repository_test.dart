@@ -340,4 +340,64 @@ void main() {
     expect(appStatus('quote_declined'), 'quote_declined');
     expect(appStatus('something_new'), 'received');
   });
+
+  test('a Bookings tab reads its own pages, by the API\'s tab', () async {
+    Map<String, dynamic> row(String id) => {
+      'id': id,
+      'ref': 'CLN-$id',
+      'status': 'confirmed',
+      'pricing': 'fixed',
+      'categoryKey': 'residential_cleaning',
+      'preferredDate': '2026-11-16',
+      'timeWindow': 'morning',
+      'total': 120,
+      'company': 'Cleany',
+    };
+    when(
+      () => remote.page(page: 1, pageSize: 20, tab: 'upcoming', sort: 'date'),
+    ).thenAnswer(
+      (_) async => Paged(
+        items: [row('b1'), row('b2')],
+        total: 3,
+        page: 1,
+        hasMore: true,
+      ),
+    );
+    when(
+      () => remote.page(page: 2, pageSize: 20, tab: 'upcoming', sort: 'date'),
+    ).thenAnswer(
+      (_) async => Paged(items: [row('b3')], total: 3, page: 2, hasMore: false),
+    );
+    when(() => remote.detail(any())).thenThrow(const NoInternetException());
+
+    final first = (await repo.tabPage('upcoming')).dataOrNull!;
+    expect([for (final b in first.items) b.id], ['b1', 'b2']);
+    expect(first.hasMore, isTrue);
+    expect(first.total, 3);
+    final second = (await repo.tabPage('upcoming', page: 2)).dataOrNull!;
+    expect([for (final b in second.items) b.id], ['b3']);
+    expect(second.hasMore, isFalse);
+    // Rows are kept: a card reads its freshest copy without a request.
+    expect(repo.peek('b3')?.ref, 'CLN-b3');
+    // Past is newest first.
+    when(() => remote.page(page: 1, pageSize: 20, tab: 'past', sort: 'newest'))
+        .thenAnswer(
+          (_) async =>
+              const Paged(items: [], total: 0, page: 1, hasMore: false),
+        );
+    expect((await repo.tabPage('past')).dataOrNull!.items, isEmpty);
+  });
+
+  test('a failed tab page is an error, not an empty tab', () async {
+    when(
+      () => remote.page(
+        page: any(named: 'page'),
+        pageSize: any(named: 'pageSize'),
+        tab: any(named: 'tab'),
+        sort: any(named: 'sort'),
+      ),
+    ).thenThrow(const NoInternetException());
+    final r = await repo.tabPage('active', page: 2);
+    expect(r.isError, isTrue);
+  });
 }

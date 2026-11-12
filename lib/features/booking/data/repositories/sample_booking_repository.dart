@@ -3,6 +3,7 @@ import 'dart:math';
 
 import '../../../../core/network/api_result.dart';
 import '../../../../core/network/network_exception.dart';
+import '../../../../core/network/paged.dart';
 import '../../../../core/sample/sample_support.dart';
 import '../../../../core/utils/i18n.dart';
 import '../../../catalog/domain/entities/catalog.dart';
@@ -90,7 +91,12 @@ class SampleBookingRepository implements BookingRepository {
 
   String _nextReceipt() => 'RC-${_receiptSeq++}';
 
+  /// Every change: the sample's tabs are one page each, cheap to read.
+  @override
+  int revision = 0;
+
   void _changed() {
+    revision++;
     if (!_changes.isClosed) _changes.add(null);
     _arm();
   }
@@ -164,6 +170,45 @@ class SampleBookingRepository implements BookingRepository {
     final me = _customerId();
     if (me == null) return const [];
     return _db.bookings.where((b) => b.userId == me && !b.external).toList();
+  }
+
+  /// The whole tab as one page: the sample keeps a handful.
+  @override
+  Future<ApiResult<Paged<Booking>>> tabPage(
+    String tab, {
+    int page = 1,
+    int pageSize = 20,
+  }) async {
+    await _delay(150, 300);
+    final rows = page == 1
+        ? (list().where((b) => tabOf(b) == tab).toList()..sort(
+            (a, b) => tab == 'past'
+                ? b.start.compareTo(a.start)
+                : a.start.compareTo(b.start),
+          ))
+        : const <Booking>[];
+    return ApiResult.success(
+      Paged(items: rows, total: rows.length, page: page, hasMore: false),
+    );
+  }
+
+  @override
+  Booking? peek(String id) => get(id);
+
+  /// Every payment of the customer's bookings, as one page.
+  @override
+  Future<ApiResult<Paged<Payment>>> paymentsPage({
+    int page = 1,
+    int pageSize = 20,
+  }) async {
+    await _delay(150, 300);
+    final rows = page == 1
+        ? (<Payment>[for (final b in list()) ?payment(b)]
+            ..sort((a, b) => b.createdAt.compareTo(a.createdAt)))
+        : const <Payment>[];
+    return ApiResult.success(
+      Paged(items: rows, total: rows.length, page: page, hasMore: false),
+    );
   }
 
   @override

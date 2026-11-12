@@ -368,3 +368,114 @@ class LoadMoreRetry extends StatelessWidget {
     );
   }
 }
+
+/// The end of a paged list that isn't an [AppPaginatedSliver] — rows in a
+/// `Column`, grouped by day, inside another page's scroll. Put it right
+/// after the last row: when it comes within [threshold] of the bottom of
+/// the scroll view it asks for the next page ([onLoadMore]) while
+/// [hasMore]; shows [loading] (a spinner by default) while that page
+/// loads and, after a failed page, [LoadMoreRetry] — the rows already
+/// loaded stay. Asks again only once the last page is in (or on Retry),
+/// so it never doubles a request.
+class LoadMoreFooter extends StatefulWidget {
+  const LoadMoreFooter({
+    super.key,
+    required this.hasMore,
+    required this.isLoadingMore,
+    required this.failed,
+    required this.onLoadMore,
+    this.loading,
+    this.threshold = 400,
+  });
+
+  /// From a `PaginationMixin` ViewModel's state.
+  LoadMoreFooter.of(
+    PaginatedState<Object?> state, {
+    Key? key,
+    required VoidCallback onLoadMore,
+    Widget? loading,
+  }) : this(
+         key: key,
+         hasMore: state.hasMore,
+         isLoadingMore: state.isLoadingMore,
+         failed: state.loadMoreFailed,
+         onLoadMore: onLoadMore,
+         loading: loading,
+       );
+
+  final bool hasMore;
+  final bool isLoadingMore;
+
+  /// The last next page failed: only Retry asks again.
+  final bool failed;
+  final VoidCallback onLoadMore;
+  final Widget? loading;
+
+  /// How far below the visible part it may be and still load.
+  final double threshold;
+
+  @override
+  State<LoadMoreFooter> createState() => _LoadMoreFooterState();
+}
+
+class _LoadMoreFooterState extends State<LoadMoreFooter> {
+  ScrollPosition? _position;
+
+  bool get _wants => widget.hasMore && !widget.isLoadingMore && !widget.failed;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final next = Scrollable.maybeOf(context, axis: Axis.vertical)?.position;
+    if (!identical(next, _position)) {
+      _position?.removeListener(_schedule);
+      next?.addListener(_schedule);
+      _position = next;
+    }
+  }
+
+  @override
+  void dispose() {
+    _position?.removeListener(_schedule);
+    super.dispose();
+  }
+
+  var _scheduled = false;
+
+  /// Measured after the frame: a scroll can be reported mid-layout, and
+  /// loading more changes provider state.
+  void _schedule() {
+    if (_scheduled || !_wants) return;
+    _scheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _scheduled = false;
+      _check();
+    });
+  }
+
+  /// In (or near) view: ask for the next page.
+  void _check() {
+    if (!mounted || !_wants) return;
+    final box = context.findRenderObject();
+    if (box is! RenderBox || !box.attached || !box.hasSize) return;
+    final scrollable = Scrollable.maybeOf(context, axis: Axis.vertical);
+    final viewport = scrollable?.context.findRenderObject();
+    if (viewport is RenderBox && viewport.hasSize) {
+      final top = box.localToGlobal(Offset.zero, ancestor: viewport).dy;
+      if (top > viewport.size.height + widget.threshold) return;
+    }
+    widget.onLoadMore();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // After this frame: the footer has its place by then.
+    _schedule();
+    if (widget.isLoadingMore) return widget.loading ?? const _Spinner();
+    if (widget.hasMore && widget.failed) {
+      return LoadMoreRetry(onRetry: widget.onLoadMore);
+    }
+    // Something to measure while there's more; nothing once it's all in.
+    return const SizedBox(height: 1);
+  }
+}

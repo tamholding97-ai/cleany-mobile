@@ -3,6 +3,7 @@ import 'package:dio/dio.dart' show Options;
 import '../../../../core/network/api_endpoints.dart';
 import '../../../../core/network/api_envelope.dart';
 import '../../../../core/network/dio_client.dart';
+import '../../../../core/network/paged.dart';
 
 Map<String, dynamic> _map(Object? v) =>
     v is Map ? v.cast<String, dynamic>() : const <String, dynamic>{};
@@ -57,19 +58,31 @@ class ShopRemoteDataSource {
   }
 
   /// `GET /shop?category=` (or `bestSeller=true`): one category's
-  /// products, read from the server each time a category opens.
+  /// products, read from the server each time a category opens — every
+  /// page (100 a page, the API's most), as [catalog] does.
   Future<Map<String, dynamic>> categoryProducts({
     String? category,
     bool bestSeller = false,
-  }) => _get(
-    ApiEndpoints.shop,
-    query: {
-      'pageSize': 100,
-      'category': ?category,
-      if (bestSeller) 'bestSeller': true,
-    },
-    options: _public,
-  );
+  }) async {
+    Future<Map<String, dynamic>> page(int n) => _get(
+      ApiEndpoints.shop,
+      query: {
+        'pageSize': 100,
+        if (n > 1) 'page': n,
+        'category': ?category,
+        if (bestSeller) 'bestSeller': true,
+      },
+      options: _public,
+    );
+    final first = await page(1);
+    final pages = first['pages'] is num ? (first['pages'] as num).toInt() : 1;
+    if (pages <= 1) return first;
+    final products = [...(first['products'] as List? ?? const [])];
+    for (var n = 2; n <= pages && n <= 10; n++) {
+      products.addAll((await page(n))['products'] as List? ?? const []);
+    }
+    return {...first, 'products': products};
+  }
 
   Future<Map<String, dynamic>> product(String id) =>
       _get(ApiEndpoints.shopProduct(id), options: _public);
@@ -98,16 +111,20 @@ class ShopRemoteDataSource {
   );
 
   /// The first [pageSize] orders, newest first.
-  Future<List<Map<String, dynamic>>> orders({int pageSize = 50}) async {
-    final page = await _dioClient.unwrapPaged(
-      () => _dioClient.get(
-        ApiEndpoints.shopOrders,
-        queryParameters: {'pageSize': pageSize},
-      ),
-      item: (j) => j,
-    );
-    return page.items;
-  }
+  Future<List<Map<String, dynamic>>> orders({int pageSize = 50}) async =>
+      (await ordersPage(pageSize: pageSize)).items;
+
+  /// Page [page] of the orders, newest first.
+  Future<Paged<Map<String, dynamic>>> ordersPage({
+    int page = 1,
+    int pageSize = 50,
+  }) => _dioClient.unwrapPaged(
+    () => _dioClient.get(
+      ApiEndpoints.shopOrders,
+      queryParameters: {'page': page, 'pageSize': pageSize},
+    ),
+    item: (j) => j,
+  );
 
   Future<Map<String, dynamic>> order(String id) =>
       _get(ApiEndpoints.shopOrder(id));

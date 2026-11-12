@@ -4,7 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/providers/app_providers.dart';
 import '../../../auth/presentation/viewmodels/current_user_viewmodel.dart';
 import '../../../../app/providers/api_mode_provider.dart';
+import '../../../../core/network/api_result.dart';
 import '../../../../core/network/network_exception.dart';
+import '../../../../core/network/paged.dart';
+import '../../../../core/riverpod/paginated_state.dart';
+import '../../../../core/riverpod/pagination_mixin.dart';
 import '../../data/datasources/catalog_remote_data_source.dart';
 import '../../data/datasources/search_remote_data_source.dart';
 import '../../data/repositories/api_catalog_repository.dart';
@@ -86,11 +90,32 @@ final catalogSearchProvider = FutureProvider<CatalogSearch>(
   (ref) async => CatalogSearch(await ref.watch(catalogProvider.future)),
 );
 
+/// A company's published reviews, newest first, page by page
+/// (`GET /companies/{id}/reviews?page=`).
+class CompanyReviewsList extends AsyncNotifier<PaginatedState<CompanyReview>>
+    with PaginationMixin<CompanyReview> {
+  CompanyReviewsList(this.companyId);
+
+  final String companyId;
+
+  @override
+  Future<PaginatedState<CompanyReview>> build() {
+    ref.watch(getCompanyReviewsUseCaseProvider);
+    return firstPage();
+  }
+
+  @override
+  Future<ApiResult<Paged<CompanyReview>>> fetchPage(int page) => ref
+      .read(getCompanyReviewsUseCaseProvider)
+      .call(companyId, page: page, pageSize: pageSize);
+}
+
 final companyReviewsProvider =
-    FutureProvider.family<List<CompanyReview>, String>((ref, id) async {
-      final result = await ref.watch(getCompanyReviewsUseCaseProvider).call(id);
-      return _orThrow<List<CompanyReview>>(result);
-    });
+    AsyncNotifierProvider.family<
+      CompanyReviewsList,
+      PaginatedState<CompanyReview>,
+      String
+    >(CompanyReviewsList.new);
 
 final earliestWindowProvider = FutureProvider.family<EarliestWindow?, String>((
   ref,

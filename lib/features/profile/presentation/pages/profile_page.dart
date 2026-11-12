@@ -209,7 +209,7 @@ class _Member extends ConsumerWidget {
     final api = ref.watch(useApiProvider);
     final shopOn = ref.watch(shopEnabledProvider);
     final deletion = ref.watch(accountStoreProvider).value?.deletionDueAt;
-    final open = (ref.watch(supportStoreProvider).value ?? const [])
+    final open = (ref.watch(supportStoreProvider).value?.items ?? const [])
         .where((t) => t.isOpen)
         .length;
     final addrCount =

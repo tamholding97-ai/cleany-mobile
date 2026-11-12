@@ -19,16 +19,17 @@ import '../../../../core/widgets/icons.dart';
 import '../../../../core/widgets/pills.dart';
 import '../../../../core/widgets/press_scale.dart';
 import '../../../../core/widgets/screen.dart';
-import '../../../../core/widgets/sheets.dart';
 import '../../../../core/widgets/surfaces.dart';
 import '../../../../core/widgets/toast.dart';
 import '../../../shop/presentation/providers/shop_providers.dart';
 import '../../domain/entities/booking_entities.dart';
 import '../../domain/kit/booking_areas.dart';
 import '../providers/booking_providers.dart';
+import '../../../../core/services/places_service.dart';
+import '../widgets/address_map.dart';
 import '../widgets/doha_map.dart';
 import '../widgets/form_parts.dart';
-import 'book_property_page.dart' show AreaGroup, CellGrid, PTypeCell;
+import 'book_property_page.dart' show CellGrid, PTypeCell;
 
 /// The address book's form (`/address-form?id=`).
 class AddressFormPage extends ConsumerStatefulWidget {
@@ -68,62 +69,25 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
     });
   }
 
-  void _chooseArea(String areaId) => setState(() {
-    var pin = _f.pin;
-    if (pin != null && nearestArea(pin.x, pin.y) != areaId) {
-      pin = pinOfArea(areaId);
-    }
-    _f = _f.copyWith(area: areaId, zone: _zoneFor(_f, areaId), pin: pin);
-    _clearErr('area');
-  });
-
-  void _pickArea() {
-    final l = context.l10n;
-    final fmt = context.fmt;
-    final sorted = [...serviceAreas]
-      ..sort((a, b) => fmt.l(a.name).compareTo(fmt.l(b.name)));
-    showSheet<void>(
-      context,
-      tall: true,
-      label: l.area,
-      builder: (context, close) => Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SheetHead(title: l.area, sub: l.areaSub, onClose: close),
-          SheetBody(
-            children: [
-              AreaGroup(
-                rows: [
-                  for (final a in sorted)
-                    (
-                      title: fmt.l(a.name),
-                      on: _f.area == a.id,
-                      muted: false,
-                      onTap: () {
-                        _chooseArea(a.id);
-                        close();
-                      },
-                    ),
-                  (
-                    title: l.areaOther,
-                    on: false,
-                    muted: true,
-                    onTap: () {
-                      setState(() {
-                        _f = _f.copyWith(area: 'other');
-                        _fe = {..._fe, 'area': l.errOutside};
-                      });
-                      close();
-                    },
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
+  /// The real map settled on a point: the pin, a Maps link, and the
+  /// service area there (when it's one we serve).
+  void _onPlaced(PlaceSpot spot) {
+    Haptics.select();
+    final area = areaAt(spot.lat, spot.lng, names: spot.names);
+    setState(() {
+      _f = _f.copyWith(
+        lat: spot.lat,
+        lng: spot.lng,
+        map: 'https://maps.google.com/?q=${spot.lat},${spot.lng}',
+        area: area,
+        zone: area != null ? _zoneFor(_f, area) : null,
+      );
+      if (area != null) {
+        _clearErr('area');
+      } else {
+        _fe = {..._fe, 'area': context.l10n.mapOutside};
+      }
+    });
   }
 
   Future<void> _save() async {
@@ -146,7 +110,9 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
           setState(() {
             _fe = {
               for (final x in e.fieldErrors.entries)
-                x.key: localizedAppMessage(context, x.value.first),
+                x.key: x.key == 'area'
+                    ? (_f.area.isEmpty ? l.mapPinNeeded : l.mapOutside)
+                    : localizedAppMessage(context, x.value.first),
             };
           });
         } else {
@@ -170,10 +136,10 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
     final l = context.l10n;
     final type = context.type;
     final fmt = context.fmt;
-    final areaObj = serviceAreaById(_f.area);
-    final digits4 = [
+    // Zone, street and building: the plate's numbers, up to 6 digits.
+    final digits6 = [
       FilteringTextInputFormatter.digitsOnly,
-      LengthLimitingTextInputFormatter(4),
+      LengthLimitingTextInputFormatter(6),
     ];
     Widget gapped(List<Widget> c) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -181,7 +147,7 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
         for (var i = 0; i < c.length; i++) ...[if (i > 0) Gaps.y20, c[i]],
       ],
     );
-    final noUnit = _f.propertyType == 'villa' || _f.propertyType == 'townhouse';
+    final noUnit = _f.propertyType == 'villa';
     return ScrolledBuilder(
       threshold: 8,
       builder: (context, scrolled) => Screen(
@@ -197,7 +163,27 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
                 child: Padding(
                   padding: const EdgeInsets.only(top: 8),
                   child: gapped([
-                    DohaMap(pin: _f.pin, onPin: _onPin, highlight: _f.area),
+                    // The map sets the area; there's no area picker.
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: 8,
+                      children: [
+                        if (ref.watch(placesServiceProvider).enabled)
+                          AddressMap(
+                            lat: _f.lat,
+                            lng: _f.lng,
+                            onPlaced: _onPlaced,
+                          )
+                        else
+                          DohaMap(
+                            pin: _f.pin,
+                            onPin: _onPin,
+                            highlight: _f.area,
+                          ),
+                        if (_fe['area'] != null)
+                          FormError(message: _fe['area']),
+                      ],
+                    ),
                     Field(
                       label: l.saveAs,
                       child: Column(
@@ -234,7 +220,7 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
                       label: l.propertyType,
                       error: _fe['propertyType'],
                       child: CellGrid(
-                        columns: 4,
+                        columns: 3,
                         gap: 8,
                         children: [
                           for (final p in propertyTypes)
@@ -248,38 +234,6 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
                                 () => _f = _f.copyWith(propertyType: p.id),
                               ),
                             ),
-                        ],
-                      ),
-                    ),
-                    Field(
-                      label: l.area,
-                      error: _fe['area'],
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          PickerInput(
-                            text: areaObj != null
-                                ? fmt.l(areaObj.name)
-                                : _f.area == 'other'
-                                ? l.areaOther
-                                : l.chooseArea,
-                            muted: _f.area.isEmpty,
-                            error: _fe['area'] != null,
-                            onTap: _pickArea,
-                          ),
-                          if (_f.area == 'other') ...[
-                            const SizedBox(height: 7),
-                            Align(
-                              alignment: AlignmentDirectional.centerStart,
-                              child: AppButton(
-                                size: ButtonSize.sm,
-                                variant: ButtonVariant.soft,
-                                icon: AppIcon.bell,
-                                label: l.notifyMe,
-                                onPressed: () => AppToast.show(l.notifyArea),
-                              ),
-                            ),
-                          ],
                         ],
                       ),
                     ),
@@ -301,10 +255,7 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
                             child: BoundInput(
                               ltr: true,
                               keyboardType: TextInputType.number,
-                              formatters: [
-                                FilteringTextInputFormatter.digitsOnly,
-                                LengthLimitingTextInputFormatter(2),
-                              ],
+                              formatters: digits6,
                               value: _f.zone,
                               error: _fe['zone'] != null,
                               onChanged: (v) =>
@@ -319,7 +270,7 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
                             error: _fe['street'],
                             child: BoundInput(
                               keyboardType: TextInputType.number,
-                              formatters: digits4,
+                              formatters: digits6,
                               value: _f.street,
                               error: _fe['street'] != null,
                               onChanged: (v) =>
@@ -334,7 +285,7 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
                             error: _fe['building'],
                             child: BoundInput(
                               keyboardType: TextInputType.number,
-                              formatters: digits4,
+                              formatters: digits6,
                               value: _f.building,
                               error: _fe['building'] != null,
                               onChanged: (v) =>

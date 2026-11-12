@@ -40,7 +40,7 @@ class TicketPage extends ConsumerWidget {
     final fmt = context.fmt;
     final replies = ref.watch(supportRepositoryProvider).supportsReplies;
     final store = ref.watch(supportStoreProvider);
-    final list = store.value;
+    final list = store.value?.items;
     // The API's request is read on its own: its photos and conversation.
     final detail = replies ? ref.watch(ticketDetailProvider(id)) : null;
     if ((list == null && store.isLoading) ||

@@ -18,7 +18,7 @@ void main() {
   );
 
   test('the seed has one resolved request, with its note', () async {
-    final list = (await make().list()).dataOrNull!;
+    final list = (await make().page()).dataOrNull!.items;
     expect(list.single.ref, 'SR-1036');
     expect(list.single.isOpen, isFalse);
     expect(list.single.resolution?.note, 'resolved_reclean');

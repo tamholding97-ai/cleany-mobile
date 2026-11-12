@@ -6,6 +6,9 @@ import '../../../../app/providers/api_mode_provider.dart';
 import '../../../../app/providers/app_providers.dart';
 import '../../../../app/providers/auth_session_provider.dart';
 import '../../../../core/network/api_result.dart';
+import '../../../../core/network/paged.dart';
+import '../../../../core/riverpod/paginated_state.dart';
+import '../../../../core/riverpod/pagination_mixin.dart';
 import '../../../auth/presentation/viewmodels/current_user_viewmodel.dart';
 import '../../../profile/presentation/providers/account_providers.dart';
 import '../../../updates/domain/entities/inbox_entities.dart';
@@ -39,24 +42,48 @@ final supportRepositoryProvider = Provider<SupportRepository>((ref) {
   return repo;
 });
 
-/// The prototype's `support`: the member's requests, newest first.
-class SupportStore extends AsyncNotifier<List<Ticket>> {
+/// The prototype's `support`: the member's requests, latest activity
+/// first, page by page (`GET /support-requests?page=`).
+class SupportStore extends AsyncNotifier<PaginatedState<Ticket>>
+    with PaginationMixin<Ticket> {
+  static const _none = PaginatedState<Ticket>(
+    items: [],
+    page: 1,
+    hasMore: false,
+  );
+
   @override
-  FutureOr<List<Ticket>> build() async {
+  Future<PaginatedState<Ticket>> build() async {
     final signedIn = await ref.watch(authSessionProvider.future);
-    if (!signedIn) return const [];
+    if (!signedIn) return _none;
     final repo = ref.watch(supportRepositoryProvider);
     final sub = repo.reviewed.listen(_onReviewed);
     ref.onDispose(sub.cancel);
-    final r = await repo.list();
-    return r.when(success: (l) => l, error: (e) => throw e);
+    return firstPage();
+  }
+
+  /// 50 a page (the API's most), as before paging: Profile's count of
+  /// open requests and a booking's requests read the loaded ones.
+  @override
+  int get pageSize => 50;
+
+  @override
+  Future<ApiResult<Paged<Ticket>>> fetchPage(int page) =>
+      ref.read(supportRepositoryProvider).page(page: page, pageSize: pageSize);
+
+  /// The loaded requests, with [edit] applied.
+  void _items(List<Ticket> Function(List<Ticket>) edit) {
+    final s = state.value ?? _none;
+    state = AsyncData(s.copyWith(items: edit(s.items)));
   }
 
   void _onReviewed(Ticket t) {
-    state = AsyncData([
-      for (final x in state.value ?? const <Ticket>[])
-        if (x.id == t.id) t else x,
-    ]);
+    _items(
+      (items) => [
+        for (final x in items)
+          if (x.id == t.id) t else x,
+      ],
+    );
     ref
         .read(inboxStoreProvider.notifier)
         .notify(
@@ -76,10 +103,12 @@ class SupportStore extends AsyncNotifier<List<Ticket>> {
     final r = await ref.read(supportRepositoryProvider).reply(id, body);
     r.when(
       success: (t) {
-        state = AsyncData([
-          for (final x in state.value ?? const <Ticket>[])
-            if (x.id == t.id) t else x,
-        ]);
+        _items(
+          (items) => [
+            for (final x in items)
+              if (x.id == t.id) t else x,
+          ],
+        );
         ref.invalidate(ticketDetailProvider(id));
       },
       error: (_) {},
@@ -105,7 +134,7 @@ class SupportStore extends AsyncNotifier<List<Ticket>> {
         );
     r.when(
       success: (t) {
-        state = AsyncData([t, ...?state.value]);
+        _items((items) => [t, ...items.where((x) => x.id != t.id)]);
         ref
             .read(inboxStoreProvider.notifier)
             .notify(
@@ -124,9 +153,10 @@ class SupportStore extends AsyncNotifier<List<Ticket>> {
   }
 }
 
-final supportStoreProvider = AsyncNotifierProvider<SupportStore, List<Ticket>>(
-  SupportStore.new,
-);
+final supportStoreProvider =
+    AsyncNotifierProvider<SupportStore, PaginatedState<Ticket>>(
+      SupportStore.new,
+    );
 
 /// One request with its photos and conversation (`GET
 /// /support-requests/{id}`); the sample's comes from the list.

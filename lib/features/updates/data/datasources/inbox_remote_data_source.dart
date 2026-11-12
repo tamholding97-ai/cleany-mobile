@@ -5,7 +5,22 @@ import '../../../../core/utils/i18n.dart' show Bilingual;
 import '../../domain/entities/inbox_entities.dart';
 
 /// One page of the member's inbox, with the badge's count.
-typedef InboxPage = ({List<AppNotification> items, int unreadCount});
+typedef InboxPage = ({
+  List<AppNotification> items,
+  int unreadCount,
+  bool hasMore,
+});
+
+/// A page reply's `pages` when it says, else `page * pageSize < total`.
+bool pageHasMore(Map<dynamic, dynamic> m) {
+  int? n(Object? v) => int.tryParse('${v ?? ''}');
+  final page = n(m['page']) ?? 1;
+  final pages = n(m['pages']);
+  if (pages != null) return page < pages;
+  final total = n(m['total']);
+  final size = n(m['pageSize']);
+  return total != null && size != null && page * size < total;
+}
 
 class InboxRemoteDataSource {
   InboxRemoteDataSource(this._dioClient);
@@ -13,7 +28,7 @@ class InboxRemoteDataSource {
   final DioClient _dioClient;
 
   /// `GET /notifications`: newest first.
-  Future<InboxPage> page({int page = 1, int pageSize = 50}) =>
+  Future<InboxPage> page({int page = 1, int pageSize = 20}) =>
       _dioClient.unwrap(
         () => _dioClient.get(
           ApiEndpoints.notifications,
@@ -28,6 +43,7 @@ class InboxRemoteDataSource {
                 if (x is Map) notificationFromJson(x),
             ],
             unreadCount: int.tryParse('${m['unreadCount']}') ?? 0,
+            hasMore: pageHasMore(m),
           );
         },
       );
@@ -42,11 +58,11 @@ class InboxRemoteDataSource {
 
   /// `GET /updates`: offers, news and tips showing now, pinned first.
   /// Signed in, `unseen` and each item's `isNew` come too.
-  Future<Map<String, dynamic>> updates({int pageSize = 50}) =>
+  Future<Map<String, dynamic>> updates({int page = 1, int pageSize = 20}) =>
       _dioClient.unwrap(
         () => _dioClient.get(
           ApiEndpoints.updates,
-          queryParameters: {'pageSize': pageSize},
+          queryParameters: {'page': page, 'pageSize': pageSize},
         ),
         fromJson: (json) => (json as Map).cast<String, dynamic>(),
       );

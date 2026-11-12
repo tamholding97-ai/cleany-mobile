@@ -1,4 +1,5 @@
 import '../../../../core/network/api_result.dart';
+import '../../../../core/network/paged.dart';
 import '../entities/shop_entities.dart';
 
 /// The planned `api/shop.php` (README › Cleany Shop API). Failures carry
@@ -7,6 +8,9 @@ import '../entities/shop_entities.dart';
 /// `visit_unavailable`, `no_address`, `outside_area`, `price_changed`,
 /// `card_declined`, `card_invalid`, `too_late`, `signed_out`, `validation`.
 abstract interface class ShopRepository {
+  /// Orders a page: [orders] and each [ordersPage].
+  static const ordersPageSize = 50;
+
   /// Paying by card in the app. False where the backend has no card
   /// gateway yet: Checkout offers card or cash on delivery only.
   bool get supportsOnlinePayment;
@@ -37,7 +41,12 @@ abstract interface class ShopRepository {
   /// result is the order's id.
   Future<ApiResult<String>> place(PlaceOrderRequest request);
 
+  /// The newest orders (page 1, [ordersPageSize] of them).
   Future<ApiResult<List<ShopOrder>>> orders();
+
+  /// Page [page] of the orders, [ordersPageSize] a page, newest first:
+  /// My orders reads the ones after [orders]' as it scrolls.
+  Future<ApiResult<Paged<ShopOrder>>> ordersPage(int page);
 
   Future<ApiResult<ShopOrder>> order(String id);
 

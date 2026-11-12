@@ -70,6 +70,11 @@ Flutter 3.50.0 (`.fvmrc`). After changing an `.arb` file: `flutter gen-l10n`.
 - A ViewModel is an `AsyncNotifier` with `AsyncActionMixin`: `runAction` handles
   loading, the error toast, and `onSuccess` / `onFailure`.
 - Lists use `PaginationMixin` with `AppPaginatedSliver` / `AppPaginatedListView`.
+  A list drawn in a `Column` (grouped rows, a tab inside a page) ends with
+  `LoadMoreFooter`: it loads the next page when it comes within 400 px of the
+  bottom of the scroll view, shows a spinner while that page loads, and shows
+  Retry if it fails. State kept inside a bigger one (the inbox) uses
+  `PageCursor`.
 - On success, sign-in flips `authSessionProvider` and the router's redirect
   reacts: pages don't navigate after signing in.
 - `session_reset_provider.dart` resets everything loaded when a session ends.

@@ -3,6 +3,7 @@ import 'dart:io';
 
 import '../../../../core/network/api_result.dart';
 import '../../../../core/network/network_exception.dart';
+import '../../../../core/network/paged.dart';
 import '../../domain/entities/support_entities.dart';
 import '../../domain/repositories/support_repository.dart';
 import '../datasources/support_requests_remote_data_source.dart';
@@ -135,10 +136,16 @@ class ApiSupportRepository implements SupportRepository {
   Stream<Ticket> get reviewed => const Stream.empty();
 
   @override
-  Future<ApiResult<List<Ticket>>> list() => _guard(() async {
-    final rows = await _remote.list();
-    return [for (final r in rows) ticketFromJson(r)];
-  });
+  Future<ApiResult<Paged<Ticket>>> page({int page = 1, int pageSize = 20}) =>
+      _guard(() async {
+        final p = await _remote.list(page: page, pageSize: pageSize);
+        return Paged(
+          items: [for (final r in p.items) ticketFromJson(r)],
+          total: p.total,
+          page: p.page,
+          hasMore: p.hasMore,
+        );
+      });
 
   Future<List<String>> _photos(String id, Map<String, dynamic> j) async {
     final out = <String>[];

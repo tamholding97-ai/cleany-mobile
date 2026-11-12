@@ -1,4 +1,5 @@
 import '../../../../core/network/api_result.dart';
+import '../../../../core/network/paged.dart';
 import '../entities/catalog.dart';
 import '../entities/catalog_activity.dart';
 import '../entities/catalog_entities.dart';
@@ -11,8 +12,12 @@ abstract class CatalogRepository {
   /// `appConfig.get()`, normalised.
   Future<ApiResult<DashboardConfig>> getDashboardConfig();
 
-  /// `companies.reviews`.
-  Future<ApiResult<List<CompanyReview>>> getReviews(String companyId);
+  /// `companies.reviews`: one page, newest first.
+  Future<ApiResult<Paged<CompanyReview>>> getReviews(
+    String companyId, {
+    int page = 1,
+    int pageSize = 20,
+  });
 
   /// `form.nextWindows`: up to [max] open times of day from today to
   /// [aheadDays] ahead for one service.

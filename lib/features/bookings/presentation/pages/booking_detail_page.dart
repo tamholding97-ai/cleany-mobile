@@ -100,7 +100,7 @@ class _Detail extends ConsumerWidget {
     final active = upcomingStatuses.contains(b.status);
     final skipped = b.checklist.where((c) => c.state == 'skipped').toList();
     final tickets = [
-      for (final t in ref.watch(supportStoreProvider).value ?? const [])
+      for (final t in ref.watch(supportStoreProvider).value?.items ?? const [])
         if (t.bookingId == b.id) t,
     ];
     final tentative = b.tentative;

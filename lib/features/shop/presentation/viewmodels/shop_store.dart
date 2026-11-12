@@ -3,6 +3,9 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/api_result.dart';
+import '../../../../core/network/paged.dart';
+import '../../../../core/riverpod/paginated_state.dart';
+import '../../../../core/riverpod/pagination_mixin.dart';
 import '../../domain/entities/shop_entities.dart';
 import '../../domain/repositories/shop_repository.dart';
 import '../providers/shop_providers.dart';
@@ -132,3 +135,29 @@ class ShopStore extends AsyncNotifier<ShopData> {
 final shopStoreProvider = AsyncNotifierProvider<ShopStore, ShopData>(
   ShopStore.new,
 );
+
+/// My orders after [ShopData.orders] (the store's page 1, kept fresh by
+/// its polling): page 2 onwards (`GET /shop/orders?page=`), loaded as the
+/// list scrolls. A full first page is the only sign there may be more.
+class OlderShopOrders extends AsyncNotifier<PaginatedState<ShopOrder>>
+    with PaginationMixin<ShopOrder> {
+  @override
+  Future<PaginatedState<ShopOrder>> build() async {
+    await ref.watch(shopCustomerIdProvider.future);
+    final full = ref.watch(
+      shopStoreProvider.select(
+        (a) => (a.value?.orders.length ?? 0) >= ShopRepository.ordersPageSize,
+      ),
+    );
+    return PaginatedState(items: const [], page: 1, hasMore: full);
+  }
+
+  @override
+  Future<ApiResult<Paged<ShopOrder>>> fetchPage(int page) =>
+      ref.read(shopRepositoryProvider).ordersPage(page);
+}
+
+final olderShopOrdersProvider =
+    AsyncNotifierProvider<OlderShopOrders, PaginatedState<ShopOrder>>(
+      OlderShopOrders.new,
+    );

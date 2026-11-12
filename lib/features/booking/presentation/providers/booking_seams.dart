@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/providers/locale_provider.dart';
 import '../../../../core/network/api_result.dart';
+import '../../../../core/network/paged.dart';
 import '../../../../core/utils/i18n.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../catalog/domain/entities/catalog.dart';
@@ -234,21 +235,40 @@ class BookingAccountSource implements AccountBookingsSource {
       for (final b in repo.list())
         if (repo.payment(b) case final p? when p.status != 'void') p,
     ]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
-    return [
-      for (final p in list)
-        AccountPayment(
-          id: p.id,
-          bookingId: p.bookingId,
-          method: p.method,
-          amount: p.amount,
-          status: p.status,
-          createdAt: msToDate(p.createdAt),
-          paidAt: p.paidAt == null ? null : msToDate(p.paidAt!),
-          collectedAt: p.collectedAt == null ? null : msToDate(p.collectedAt!),
-          paidVia: p.paidVia,
-          receiptNo: p.receiptNo,
-        ),
-    ];
+    return [for (final p in list) _accountPayment(p)];
+  }
+
+  static AccountPayment _accountPayment(Payment p) => AccountPayment(
+    id: p.id,
+    bookingId: p.bookingId,
+    method: p.method,
+    amount: p.amount,
+    status: p.status,
+    createdAt: msToDate(p.createdAt),
+    paidAt: p.paidAt == null ? null : msToDate(p.paidAt!),
+    collectedAt: p.collectedAt == null ? null : msToDate(p.collectedAt!),
+    paidVia: p.paidVia,
+    receiptNo: p.receiptNo,
+  );
+
+  @override
+  Future<ApiResult<Paged<AccountPayment>>> paymentsPage({
+    int page = 1,
+    int pageSize = 20,
+  }) async {
+    final repo = await _repo;
+    final r = await repo.paymentsPage(page: page, pageSize: pageSize);
+    return r.map(
+      (p) => Paged(
+        items: [
+          for (final x in p.items)
+            if (x.status != 'void') _accountPayment(x),
+        ],
+        total: p.total,
+        page: p.page,
+        hasMore: p.hasMore,
+      ),
+    );
   }
 
   @override

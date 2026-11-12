@@ -1,3 +1,4 @@
+import '../../../../core/riverpod/paginated_state.dart';
 import '../../../../core/utils/i18n.dart';
 import '../../../shop/domain/entities/shop_entities.dart';
 
@@ -120,7 +121,14 @@ class InboxState {
     this.hasFeed = true,
     this.unreadTotal,
     this.unseenFeed,
+    this.itemsPage = PageCursor.done,
+    this.feedPage = PageCursor.done,
   });
+
+  /// How far [items] (`GET /notifications`) and [feed] (`GET /updates`)
+  /// are read: the inbox loads the next page as its end comes into view.
+  final PageCursor itemsPage;
+  final PageCursor feedPage;
 
   /// The server's count of offers and news not seen yet (`unseen`).
   final int? unseenFeed;
@@ -150,9 +158,14 @@ class InboxState {
     List<AppNotification>? items,
     DateTime? feedSeenAt,
     int? Function()? unreadTotal,
+    List<({FeedItem item, DateTime at})>? feed,
+    PageCursor? itemsPage,
+    PageCursor? feedPage,
   }) => InboxState(
     items: items ?? this.items,
-    feed: feed,
+    feed: feed ?? this.feed,
+    itemsPage: itemsPage ?? this.itemsPage,
+    feedPage: feedPage ?? this.feedPage,
     feedSeenAt: feedSeenAt ?? this.feedSeenAt,
     hasFeed: hasFeed,
     unreadTotal: unreadTotal != null ? unreadTotal() : this.unreadTotal,

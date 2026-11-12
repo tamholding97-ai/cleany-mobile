@@ -8,7 +8,7 @@ import UIKit
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
-    GMSServices.provideAPIKey("AIzaSyASoJfdLpiJLO65zIFdTzOpMGFNXRXLCRQ")
+    GMSServices.provideAPIKey("AIzaSyC8w3yn6EDxIRycQc-oLTKQ_pJFkhmIMrQ")
     GeneratedPluginRegistrant.register(with: self)
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
