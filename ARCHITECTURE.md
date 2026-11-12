@@ -43,7 +43,7 @@ flutter run -t lib/main_dev.dart       # or main_staging.dart / main_prod.dart
 flutter analyze && flutter test
 ```
 
-Flutter 3.47.4 (`.fvmrc`). After changing an `.arb` file: `flutter gen-l10n`.
+Flutter 3.50.0 (`.fvmrc`). After changing an `.arb` file: `flutter gen-l10n`.
 
 ## Networking
 

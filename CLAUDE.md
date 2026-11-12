@@ -12,7 +12,7 @@ The companion app for partner companies and their teams is a separate project: `
 | iOS bundle id | still `com.cleany.Cleany` (not changed yet) |
 | Backend | `https://app-api.cleany.qa/api/v1` · Swagger `https://app-api.cleany.qa/api/docs` · spec saved in `docs/api/app-api.openapi.json` |
 | Design source | Web prototype v1.7 (`~/Downloads/cleany-app-v1.7`, README describes every flow and rule) |
-| Flutter | 3.47.4, Dart 3.13; Gradle wrapper 8.14.3 (Flutter needs ≥ 8.14) |
+| Flutter | 3.50.0, Dart 3.14; Gradle 9.5.0, AGP 9.3.1, Kotlin 2.4.20 (Flutter 3.50 needs Gradle ≥ 9.3.1, AGP ≥ 9.1.1). `android.newDsl=false` and `android.builtInKotlin=false` keep the old DSL and the `kotlin-android` plugin for now |
 | Git remote | `https://github.com/tamholding/cleany-mobile.git` |
 
 Read `ARCHITECTURE.md` for folders, networking, Riverpod, the UI kit, routes and sample data. It is the reference for code style.
