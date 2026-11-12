@@ -48,8 +48,11 @@ class AuthLayout extends StatelessWidget {
     this.sub,
     required this.child,
     this.footer,
+    this.back = true,
   });
 
+  /// False on a step that can't be gone back from (the sign-up's mobile).
+  final bool back;
   final String title;
   final String? sub;
   final Widget child;
@@ -66,7 +69,7 @@ class AuthLayout extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const AppNavBar(),
+              AppNavBar(back: back),
               AppScroll(
                 children: [
                   Padding(

@@ -52,7 +52,7 @@ class _PersonalPageState extends ConsumerState<PersonalPage> {
     // with a code first (the sheet below).
     final api = ref.read(useApiProvider);
     final newEmail = _email.text.trim();
-    final emailChanged = api && newEmail != user.email;
+    final emailChanged = api && !user.isEmailVerified && newEmail != user.email;
     final l = context.l10n;
     final errors = {
       if (Validators.name(_name.text) != null) 'name': l.errName,
@@ -116,6 +116,10 @@ class _PersonalPageState extends ConsumerState<PersonalPage> {
     }
     final phone = user?.phone ?? '';
     final api = ref.watch(useApiProvider);
+    // Verified contacts are locked: they can't be changed in the app.
+    final phoneLocked = phone.isNotEmpty && (user?.isPhoneVerified ?? false);
+    final emailLocked =
+        (user?.email ?? '').isNotEmpty && (user?.isEmailVerified ?? false);
     return Screen(
       children: [
         AppNavBar(title: l.personalDetails, titleAlways: true),
@@ -153,10 +157,17 @@ class _PersonalPageState extends ConsumerState<PersonalPage> {
                 else ...[
                   Field(
                     label: l.mobile,
-                    hint: api ? l.contactChangeHint : l.phoneChangeHint,
-                    child: _VerifiedPhone(phone: formatPhone(phone)),
+                    hint: phoneLocked
+                        ? l.contactLockedHint
+                        : api
+                        ? l.contactChangeHint
+                        : l.phoneChangeHint,
+                    child: _VerifiedPhone(
+                      phone: formatPhone(phone),
+                      locked: phoneLocked,
+                    ),
                   ),
-                  if (api)
+                  if (api && !phoneLocked)
                     Align(
                       alignment: AlignmentDirectional.centerStart,
                       child: LinkButton(
@@ -166,18 +177,25 @@ class _PersonalPageState extends ConsumerState<PersonalPage> {
                       ),
                     ),
                 ],
-                Field(
-                  label: l.email,
-                  error: _fe['email'],
-                  child: AppTextInput(
-                    controller: _email,
-                    icon: AppIcon.mail,
-                    ltr: true,
-                    keyboardType: TextInputType.emailAddress,
-                    error: _fe['email'] != null,
-                    autofillHints: const [AutofillHints.email],
+                if (emailLocked)
+                  Field(
+                    label: l.email,
+                    hint: l.contactLockedHint,
+                    child: _VerifiedPhone(phone: user!.email, locked: true),
+                  )
+                else
+                  Field(
+                    label: l.email,
+                    error: _fe['email'],
+                    child: AppTextInput(
+                      controller: _email,
+                      icon: AppIcon.mail,
+                      ltr: true,
+                      keyboardType: TextInputType.emailAddress,
+                      error: _fe['email'] != null,
+                      autofillHints: const [AutofillHints.email],
+                    ),
                   ),
-                ),
               ],
             ),
           ],
@@ -200,19 +218,20 @@ class _PersonalPageState extends ConsumerState<PersonalPage> {
   }
 }
 
-/// The read-only mobile: `.input` with the verified seal as its `.prefix`.
-/// The kit's input takes only text there.
+/// A read-only contact: `.input` with the verified seal as its `.prefix`.
+/// [locked]: verified, so it can't be changed — dimmed, with a lock.
 class _VerifiedPhone extends StatelessWidget {
-  const _VerifiedPhone({required this.phone});
+  const _VerifiedPhone({required this.phone, this.locked = false});
 
   final String phone;
+  final bool locked;
 
   @override
   Widget build(BuildContext context) {
     final type = context.type;
     return CssBox(
       height: 54,
-      color: CustomColors.card,
+      color: locked ? CustomColors.paper2 : CustomColors.card,
       radius: const BorderRadius.all(Radius.circular(15)),
       shadows: const [CssShadow.line(CustomColors.line2)],
       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -241,9 +260,15 @@ class _VerifiedPhone extends StatelessWidget {
               textAlign: context.isRtl ? TextAlign.right : TextAlign.left,
               style: type
                   .bodyFont(size: 16, height: type.baseHeight)
-                  .copyWith(color: CustomColors.ink),
+                  .copyWith(
+                    color: locked ? CustomColors.ink3 : CustomColors.ink,
+                  ),
             ),
           ),
+          if (locked) ...[
+            Gaps.x10,
+            const Ic(AppIcon.lock, size: 18, color: CustomColors.ink3),
+          ],
         ],
       ),
     );

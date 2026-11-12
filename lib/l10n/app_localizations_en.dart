@@ -5070,4 +5070,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get phoneAddHint => 'We\'ll text you a 6-digit code to verify it.';
+
+  @override
+  String get contactLockedHint =>
+      'Verified. It can\'t be changed in the app; contact support if it needs to change.';
+
+  @override
+  String get phoneUseOther => 'Use a different number';
 }

@@ -97,6 +97,7 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
           },
           onFailure: (e) {
             if (!mounted) return;
+            ref.read(pendingPhoneProvider.notifier).clear();
             setState(() {
               if (e is ValidationException) {
                 _fe = {

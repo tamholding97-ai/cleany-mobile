@@ -8719,6 +8719,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'We\'ll text you a 6-digit code to verify it.'**
   String get phoneAddHint;
+
+  /// No description provided for @contactLockedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified. It can\'t be changed in the app; contact support if it needs to change.'**
+  String get contactLockedHint;
+
+  /// No description provided for @phoneUseOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a different number'**
+  String get phoneUseOther;
 }
 
 class _AppLocalizationsDelegate

@@ -12,6 +12,8 @@ import '../../features/profile/profile_routes.dart';
 import '../../features/shop/shop_routes.dart';
 import '../../features/support/support_routes.dart';
 import '../../features/updates/updates_routes.dart';
+import '../../features/profile/presentation/widgets/phone_verify_gate.dart';
+import '../providers/api_mode_provider.dart';
 import '../providers/auth_session_provider.dart';
 import '../providers/guest_session_provider.dart';
 import '../shell/app_frame.dart';
@@ -64,6 +66,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   late final GoRouter router;
   // Someone here a moment ago: their sign-out isn't a link to come back to.
   var hadVisitor = false;
+  // A new member's mobile still to verify (`VerifyPhonePage`). API mode
+  // only: the sample sign-up has no separate mobile step.
+  bool phonePending() =>
+      ref.read(useApiProvider) && ref.read(pendingPhoneProvider) != null;
   router = GoRouter(
     initialLocation: AppRoutes.start,
     refreshListenable: ref.watch(goRouterRefreshNotifierProvider),
@@ -95,6 +101,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             _authRoutes.contains(topPathOf(router))) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (!_authRoutes.contains(topPathOf(router))) return;
+            if (phonePending()) {
+              router.go(AppRoutes.verifyPhone);
+              return;
+            }
             final pending = ref.read(pendingLinkProvider.notifier).take();
             router.go(AppRoutes.homeTab);
             if (pending != null) {
@@ -106,6 +116,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           return null;
         }
         if (path != AppRoutes.start && !_authRoutes.contains(path)) return null;
+        // Just signed up: the mobile's code before anything else.
+        if (phonePending()) return AppRoutes.verifyPhone;
         // Signed in: Home, with the page they were on the way to pushed
         // over it (`takeAfterAuth`).
         final pending = ref.read(pendingLinkProvider.notifier).take();

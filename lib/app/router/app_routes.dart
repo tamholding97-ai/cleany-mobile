@@ -17,6 +17,7 @@ abstract final class AppRoutes {
   static const signIn = '/sign-in';
   static const signUp = '/sign-up';
   static const verify = '/verify';
+  static const verifyPhone = '/verify-phone';
   static const forgot = '/forgot';
   static const authGate = '/auth-gate';
   static const services = '/services';

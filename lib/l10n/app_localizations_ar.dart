@@ -5072,4 +5072,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get phoneAddHint => 'سنرسل لك رمزًا من 6 أرقام للتحقق منه.';
+
+  @override
+  String get contactLockedHint =>
+      'تم التحقق منه. لا يمكن تغييره من التطبيق؛ تواصل مع الدعم إذا احتجت إلى تغييره.';
+
+  @override
+  String get phoneUseOther => 'استخدم رقمًا آخر';
 }
