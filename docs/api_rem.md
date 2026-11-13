@@ -5,7 +5,7 @@ What the mobile apps need that the APIs don't provide yet. The list was made by 
 - Customer API: `https://app-api.cleany.qa/api/docs` (Cleany Mobile API 1.0.0)
 - Partner API: `https://partner-api.cleany.qa/api/docs` (Cleany Companies API 1.0.0)
 
-Checked on 11 Nov 2026 against the live specs (`/api/openapi.json`); the customer section was updated on 12 Nov after the Swagger update, and on 14 Nov (section 1.7).
+Checked on 11 Nov 2026 against the live specs (`/api/openapi.json`); the customer section was updated on 12 Nov after the Swagger update, and on 14 Nov (sections 1.7–1.9, a full audit of every screen).
 
 **Priority:** P1 = blocks a core flow (booking, payment, running a job) · P2 = a screen is hidden or degraded · P3 = nice to have or needs clarifying.
 
@@ -93,11 +93,164 @@ The app uses the API for every value the API sends (names, photos, icons, prices
 | C47 | Verified contacts | The app no longer lets a verified email or mobile be changed (the member contacts support). Should `POST /profile/email` and `POST /profile/phone` also refuse a change to a verified contact? |
 | C48 | `GET /notifications` paging | The reply has `items`, `total`, `page`, `pageSize` but no `pages`, unlike the other lists. Please add `pages` (the app works it out from `total` meanwhile). |
 
+### 1.8 Full audit, 14 Nov (every screen, start to end)
+
+Checked against the spec (identical to the live `/api/openapi.json`) and live public GETs. Signed-in replies couldn't be checked live (no test account, C2). Items already listed above are not repeated; additions to them are in 1.9.
+
+#### Auth
+
+| # | Endpoint | Gap | Fields / params | P |
+|---|---|---|---|---|
+| C49 | `/forgot-password/verify` vs the spec intro | Contradiction: the intro says codes are valid **1 minute** (`expiresInSeconds: 60`), `forgot-password/verify` says **10 minutes**. Which is right for each code (sign-up, sign-in, reset, email/phone change)? | — | P2 |
+| C50 | `/otp/send`, `/register` | Is SMS delivery live? `OTP_DELIVERY_UNAVAILABLE` isn't documented per endpoint. | — | P2 |
+| C51 | `/auth/login`, `/register/verify`, `/otp/verify` | `deviceName` is accepted but never returned anywhere (see C24). | `deviceName` | P3 |
+
+#### App config, version, maintenance
+
+| # | Endpoint | Gap | Fields / params | P |
+|---|---|---|---|---|
+| C52 | `GET /app/version` (or `/app/config`) | No maintenance flag: the app can't tell at start that maintenance is on, or until when. | `maintenance {on, message, until}` | P2 |
+| C53 | `GET /app/version` live | `minVersion`, `latestVersion` and `storeUrl` are `null` on Android and iOS: forced/optional update can't work and has no store link. | set the values | P2 |
+| C54 | `GET /app/config` | Response has no schema. Live keys: `categories[{key,visible}]`, `nextAvailable{enabled,when,who,everyDays,aheadDays}`, `shop{enabled,homeBanner}`. Also missing: `nextAvailable.max` (app uses 4) and a default category/type for a new visitor (app uses `residential_cleaning` / `res_regular`). | `nextAvailable.max`, `defaultCategory`, `defaultType` | P3 |
+| C55 | headers | The app sends `X-Locale` as well as `Accept-Language`: which one does the server read? | — | P3 |
+
+#### Profile, devices, legal
+
+| # | Endpoint | Gap | Fields / params | P |
+|---|---|---|---|---|
+| C56 | `GET /devices` | Lists push registrations, not signed-in sessions, so it's empty until push works for the new package. Need a sessions list and sign-out per session / all others. | `GET /sessions` → `id, deviceName, platform, model, appVersion, lastSeenAt, current`; `DELETE /sessions/{id}`; `POST /sessions/sign-out-others` | P2 |
+| C57 | `GET /legal/{kind}` | A public web URL for the privacy policy (the stores need one) and a "what changed" summary when the member is asked to accept again. `LEGAL_NOT_FOUND` comes as HTTP 200 and isn't listed as an error. | `url`, `changes` | P3 |
+| C58 | `/addresses` | `accessNotes` exists in the spec; the app keeps access notes per booking instead. Decide one place. `label` is free text: please add `kind` (`home`/`work`/`other`) next to `label` (the app guesses the kind from the English label). `POST` replies only `{id, isDefault}`, so the app reloads the list. Errors not listed: `VALIDATION_ERROR`, `AREA_NOT_FOUND`, pin outside an area. The example still has `mapUrl` (the app doesn't send it). | `kind`; the full address in the reply | P3 |
+
+#### Notifications, offers & news
+
+| # | Endpoint | Gap | Fields / params | P |
+|---|---|---|---|---|
+| C59 | `GET /notifications` | Items have no `group`; the query enum is `bookings, shop, support, messages` but the design's filter chips are `bookings, offers, support, shop`. No unread count per group. | `group` on items; `unreadByGroup`; align `messages`/`offers` | P2 |
+| C60 | `GET /notifications` `data` | Keys to open the right screen aren't documented; the app only reads `bookingId`/`ref`, so shop and support notifications open nothing. Same keys as the push payload please. | `bookingId, orderId, supportRequestId, updateId, ref, screen` | P2 |
+| C61 | `/notifications/settings` | Each item needs an `icon`/`group`; always-on types (booking updates) aren't returned, so the design's locked row can't be shown. | `icon`, `group`, `locked` | P3 |
+| C62 | `GET /updates` live | `photo` is null on every item. No `book` link kind (the design has "Book now"), no button `label`, no company on an offer linked to a category. | `photo`, link kind `book`, `cta.label`, `companyId` | P2 |
+
+#### Support, FAQ, support requests
+
+| # | Endpoint | Gap | Fields / params | P |
+|---|---|---|---|---|
+| C63 | `GET /support-requests` | Rows have only `id, ref, type, status, booking, hasReply`: no dates or preview (the list shows 1 Jan 1970 when `createdAt` is missing). | `createdAt, updatedAt, lastMessage` | P2 |
+| C64 | `GET /support-requests/{id}` | The example has only `ref, status, messages`. Need `id, type, description, contactPhone, createdAt, updatedAt, booking {id, ref, startAt, serviceName}, photos[{id,url}]`, the `from` values, an agent name, and a resolution (`reclean`/`refund`/…). | as listed | P2 |
+| C65 | support types and limits | No list of request types with en/ar names and icons (the app has 6 built in; `app` and `account` exist on the API but aren't in the form). Status enum: the app also accepts `reviewing, in_progress, closed` — which are real? `description` and reply `body` limits; photos on a reply; photos are Bearer-only (no signed/thumbnail URL). `POST /feedback` `message` limits (the app uses 10–1000). | `GET /support/types`; limits | P3 |
+
+#### Home, catalogue, companies, search
+
+| # | Endpoint | Gap | Fields / params | P |
+|---|---|---|---|---|
+| C66 | (none) | Home's featured services slides come from the app's own list. | `GET /home/featured` or a `featured` flag on types | P2 |
+| C67 | `/catalog` or `/profile` | First-booking offer: whether this member still qualifies (the card shows when they have no bookings; `pct` falls back to 15; the button always opens residential cleaning). | `firstBookingEligible`, `firstBooking.pct`, `firstBooking.category` | P3 |
+| C68 | `/catalog` | Labels for `family` (`cleaning`, `maintenance`, `repair`, `facility`, `other`): the key is sent, the name isn't. | `families[{key, name}]` | P2 |
+| C69 | `/catalog/{key}` | Estimate inputs per type are built into the app (`rate`, `min_h`, `base`, `room`, `bath`, `sqm`, `auto_workers`, `round_to`): they set the interim price, the hours/team sent to `/availability`, and whether a type is quote-only. | per-type pricing inputs | P2 |
+| C70 | `/catalog` | Cleany's hourly services come from a built-in list (`regular`, `move`, `postfinish`, `deep`, `office`): a new Cleany hourly type never shows as a service card. Quoted-service tiles (AC, plumbing, painting) and "extra services" are built in too. | a `services` list per category | P2 |
+| C71 | `/catalog` | `maxTeamSize`: the app says 3, the form offers 1–5. Booking confirmation note ("Cleany confirms the exact arrival time…") is app text. | `maxTeamSize`, `confirmNote` | P2 |
+| C72 | `/catalog/{key}`, `/companies/{id}` | Opening these adds them to "recently viewed"; the app pre-loads all 11 categories and every company at start, so recently viewed becomes everything. Need `record=false` (as `/search` has) or a bulk read. | `record=false` | P2 |
+| C73 | `/catalog` | Start-up needs 1 + 11 + 2×companies calls. Please allow `include=types,providers` on `/catalog`, and add `about`, `website`, `materialsPerHour`, `rating`, `reviewsCount` to `/companies` rows. | `include=` | P2 |
+| C74 | `/companies` | `featured` flag, listing `level`, `coverPosition`; partner provider rows in `/catalog/{key}` have no `areas`, so the app can't hide partners that don't serve the customer. `/companies?area=<unknown>` answers an empty success, `/companies/nearby` answers `AREA_NOT_FOUND`: make them agree. Reviews: `items[].id`. | `featured`, `level`, `coverPosition`, `areas`, `id` | P2 |
+| C75 | `/catalog`, search | No search keywords/synonyms per category, and names come in one language only (the app's search can't match the other language). `/search/suggest`, `/trending`, `/recently-viewed` exist but the app doesn't call them yet (app-side). | `keywords[]`, `nameAr` | P3 |
+
+#### Availability and estimate
+
+| # | Endpoint | Gap | Fields / params | P |
+|---|---|---|---|---|
+| C76 | `GET /availability` | Doesn't take the customer's area or address, so the app can offer times for a company that doesn't serve them; the booking then fails at the end with `AREA_NOT_SERVED`. Same for `POST /estimate`. | `area` or `addressId` | P2 |
+| C77 | `GET /availability` | Should take the form's answers (`rooms`, `bathrooms`, `size`, `workers`, `hours{}`) so the server works out hours and team itself (today the app sends its own estimate). `types` is optional live but the default isn't documented. `teamSize` here vs `workers` in `/estimate`: please use one name. Add `no_team` to `reason` (today "no trained team" and "booked" both read `full`). A per-window `promo` flag instead of the app applying `discounts.morning` itself. | as listed | P2 |
+| C78 | `POST /estimate` | Body has no schema: `hours` shape (`{typeKey: h}`, range), `workers` (`"auto"` or 1..?), `materials` (`company`/`customer`), `size` unit; `quote` reason values; rate limit (the app calls it on each form change, cached). | schema | P2 |
+
+#### Booking form and `POST /bookings`
+
+| # | Endpoint | Gap | Fields / params | P |
+|---|---|---|---|---|
+| C79 | (none) | **The booking form itself** (steps, fields per family, required rules, option lists in en/ar, limits) is built into the app, though the server already has it ("shared by cleany.qa/book, the dashboard and the app"). A new category the app doesn't know can't be booked. | `GET /booking/form` (or `/catalog.form`) | P2 |
+| C80 | `POST /bookings` | **Answers the API has no field for, so they're lost today:** `propertyType` (apartment, villa, office, commercial, other), `frequency` (once/daily/weekly/monthly), `equipment` (cleany/customer), `started`, `urgency`, `problemLocation`, `requiredServices[]`, `contract`, `facilityType`, `totalArea`, `floors`, `facilityUnits`, `units`, `taxNumber`, and the terms version accepted. | as listed | **P1** |
+| C81 | `POST /bookings` | **Recurring bookings:** the form asks how often (weekly etc.) and shows "repeats weekly", but the API has no recurrence. | `frequency` + how repeats are created | **P1** |
+| C82 | `POST /bookings` `address` | No `lat`, `lng`, `buildingName` (separate from `building`), `floor`, `propertyType`: the saved address's pin is lost on the booking. | as listed | **P1** |
+| C83 | `POST /bookings` | Undocumented values: `contact.type` (individual/business), `contact.company`, `payment` (`cash`, `card_on_site`, `pay_link`, later `online`), `schedule.type`, `workers`, `materials`. Attachment limits for C10: 6 files, 10 MB image, 40 MB video, 100 MB total, file types. | enums | P2 |
+
+#### My bookings (list and detail)
+
+| # | Endpoint | Gap | Fields / params | P |
+|---|---|---|---|---|
+| C84 | `GET /bookings` rows | Missing: `reviewed` (the Rate button shows on every completed booking), `completedAt`, `cancelRequest.status`, `arrivedAt`, `endAt` (the app adds the hours to the start), counts per tab (3 calls today for the badges). `company` is a name string, not `{id, kind, name}`. | as listed | P2 |
+| C85 | `GET /bookings/{id}` | **Timeline**: the field name and shape (`timeline[] {status, at, note}`) aren't documented; the app builds one entry from the status. Also `onWayAt`, `arrivedAt`, `startedAt`, `completedAt`, `createdAt`, `rescheduled` (count), `confirmedWhen {date, window, alt}`. | as listed | **P1** |
+| C86 | `GET /bookings/{id}` | **Price breakdown**: `money {lines[{type, hours, rate, workers, amount}], services, materials, discount{kind, pct, amount}, vat, total}` — today only the total shows. `payment` (method) field name. | as listed | **P1** |
+| C87 | `GET /bookings/{id}` | **The form's answers** aren't returned (`rooms`, `bathrooms`, `size`, `materials`, `equipment`, `frequency`, maintenance answers, `description`), so the detail can't show what was asked, and "repeats …" can't show. | `answers {…}` | **P1** |
+| C88 | `GET /bookings/{id}` | `team[] {id, name, photo, role, phone}` (only names today); `checklist[] {label, state: done/skipped, reason}` (always empty); `address.buildingName`, `address.floor`, `notes.parking`; `cancelRequest {id, reason, note, at, fee, refund, free, status}` and `cancel {reason, at, fee}` (the cancellation card never shows); `can.review` + `reviewUntil` (server 30 days vs app 21). | as listed | P2 |
+
+#### Booking actions, rating
+
+| # | Endpoint | Gap | Fields / params | P |
+|---|---|---|---|---|
+| C89 | `GET /bookings/{id}/policy` | `cancel.refund`, `cancel.lateFeePct`, `reschedule.minHours`, `freeCancelHours` given up front (the 50 % / 24 h text is app constants); `reason` values (matched by substring today). | as listed | P2 |
+| C90 | cancel / decline | `POST /cancel-request` `reason` values the app sends: `plans`, `mistake`, `time`, `price`, `other` — please accept and document them. Quote/visit decline: a `reasonKey` (`price`, `time`, `other_co`, `not_needed`) next to the free text. `quotes.final.declineReason`, `declinedAt`, `basis` (site visit or review). `visit/decline` replies `quote_declined` (not `visit_declined`) and doesn't list `BOOKING_NOT_FOUND`. | as listed | P3 |
+| C91 | `POST /bookings/{id}/review` | `tags`: the spec example sends text ("On time"), the app sends ids (`punctual`, `thorough`, `friendly`, `respectful`, `value`, `missed`, `late`…). Pick ids and give their labels. `review.status` values, comment limit (app 600), `review.id`, `review.createdAt`. | as listed | P2 |
+
+#### Payments and receipts
+
+| # | Endpoint | Gap | Fields / params | P |
+|---|---|---|---|---|
+| C92 | (none) / `GET /bookings/{id}` | **Money owed**: `due {amount, reason: pay_link/late_fee/outstanding, expiresAt}` on the booking (a customer can't see a late fee even before card payment exists), and `POST /bookings/{id}/pay` once the gateway exists (C6). | as listed | P1 (with C6) |
+| C93 | `GET /payments` rows | Booking summary per row (`categoryKey`/`types`, `company`, `startAt`) — rows whose booking isn't loaded are dropped; `receiptNo`/`hasReceipt` (one receipt call per row today); `refundOf`; `card {brand, last4}`, `txn`, `collectedBy`, `collectedAt`, `paidAt`. Are Shop payments in this list? | as listed | P2 |
+| C94 | `GET /bookings/{id}/receipt` | `card`, `txn`, `collectedBy`, `refunds[]`, visit `startAt`/`endAt`, company address/phone/VAT number (Cleany's address is app text). `?format=html` needs Bearer, so it can't be opened or shared: add a signed link. | as listed | P3 |
+
+#### Shop
+
+| # | Endpoint | Gap | Fields / params | P |
+|---|---|---|---|---|
+| C95 | (none) | Shop order receipt. | `GET /shop/orders/{id}/receipt` | P2 |
+| C96 | `GET /shop/orders/{id}` | `payment {amount, cardBrand, cardLast4, txn, paidAt, refundedAt, receiptNo}` (the spec has only `method`, `status`); `payment.status` values (`due`, `collected`, `paid`, `refunded`, `void`); `history[] {status, at, by}` incl. a moved delivery. | as listed | P2 |
+| C97 | `GET /shop` | Category `icon`, `tint`, `photo`, `order` (a new category key gets a grey tint); names in both languages. `pageSize > 100` returns `VALIDATION_ERROR` but still sends data. `/shop/categories` doesn't exist (fine if intended). | as listed | P3 |
+| C98 | Shop misc | `GET /shop/cart` without `X-Device-Id` answers `CART_NEEDS_DEVICE` ("Sign in to use the cart.") and `freeOver: 0`, documented only on POST. `/shop/delivery` `why` values (`friday`, `closed`, `past`, `full`). `/shop/orders/{id}/cancel`: is `reason` required? `buy-again` `skipped` shape. `/track`: driver position or map link. Error codes for `/shop/quote`, buy-again, `PRODUCT_NOT_FOUND`, `SHOP_ORDER_NOT_FOUND`. | as listed | P3 |
+
+#### Across the spec
+
+| # | Gap | P |
+|---|---|---|
+| C99 | 38 GET responses are `data: {type: object}` with only an example (extends C30 from request bodies to responses). Several booking routes (`/bookings/{id}`, `/policy`, `/receipt`, `/visit/*`, `/quote/*`, `/reschedule`, `/cancel-request`, `/review`) have no `security` in the spec but need Bearer. A 401 reply has no `data` key; a 200 failure has `data: null`. | P2 |
+
+### 1.9 Additions to earlier items (found in the 14 Nov audit)
+
+| # | Addition |
+|---|---|
+| C1 | Not just evenings: live on 14 Nov, Najma (all week 08–20) is `full` in every window for 8 days; Cleany AC mornings are all `full`; Sidra (`sat_thu`) shows Friday as `full`/`closed` mixed (should be all `closed`); the same query gave different answers minutes apart. |
+| C3 | See C85–C88 for the exact detail fields. |
+| C4 | Also the policy `reason` values (C89), and `visit_declined` vs `quote_declined`. |
+| C5 | See C80–C83: the exact missing fields. The app also doesn't send `addressId` yet (app-side, being fixed). |
+| C6 | Also the `due` object and `POST /bookings/{id}/pay` (C92), and `payment: "pay_link"` on `POST /bookings`. |
+| C7 | Risk today: the mobile is added after the account exists, so a mobile already in use only shows up after an email-only account was created. |
+| C8 | `mapUrl` is still in the example; `accessNotes` unused (C58). |
+| C9 | Two extra calls per company today (C73). Review tags: ids or text (C91). |
+| C10 | Limits in C83. |
+| C11 | More than the status message: see C63–C64. |
+| C13 | No response schema; the app accepts only `everyDays` ∈ {1,3,7}, `aheadDays` ∈ {3,7,14}; max 4 built in (C54). |
+| C14 | Live photos null; no `book` link kind; no CTA label (C62). |
+| C16 | See C84. |
+| C18 | Also `featured`, `level`, `coverPosition`, provider `areas` (C74). |
+| C20 | See C59–C60. |
+| C22 | Live `contact.email` is now `support@cleany.qa`; phone, WhatsApp, address, hours and FAQ categories still missing; `faqs: []`. |
+| C24 | See C56 (sessions, not push devices). |
+| C25 | Also the `quote` reason values (C78). |
+| C27 | Still placeholders on 14 Nov. |
+| C29 | Please make sure customer members can't have 2FA turned on (or turn `/auth/2fa/*` off on app-api); otherwise they can't sign in to the app. |
+| C30 | Responses too (C99). |
+| C33 | Live: all 18 products `photo: null`; `stock.left` is `null` when in stock. |
+| C35 | Values the design uses: `status` `paid`, `refund_pending`, `refunded`, `partially_refunded`, `due`, `collected`, `outstanding`, `void`; `kind` `charge`, `refund`, `fee`. |
+| C37 | Category photos are live now for all 11 categories; still null for services, types, products and companies. |
+| C39 | Also `freeCancelHours` (24), `maxTeamSize`, site-visit length (2 h) (C71, C89). |
+| C41 | `family` now exists on categories, but with no labels (C68); the Home group titles are still app text. |
+| C43 | Also a lat/lng → area lookup on the server. |
+| C44 | The booking form has 5 property types (adds `commercial`, `other`) vs the address's 3, and `POST /bookings` has no `propertyType` (C80). |
+
 ### 1.5 Behaviour to confirm (unchanged)
 
 | # | Topic | Question |
 |---|---|---|
-| C26 | Account deletion | `DELETE /profile` deletes straight away; the design had a 30-day grace period. Which is right (legal check)? |
+| C26 | Account deletion | Decided 14 Nov: `DELETE /profile` deletes the account straight away, as it does now. No grace period. |
 | C27 | Live content | Terms and privacy texts are still placeholders; the FAQs are empty. |
 | C29 | Two-factor | Decided 14 Nov: not used in the customer app (the 2FA endpoints can stay for other clients). |
 
@@ -105,15 +258,19 @@ The app uses the API for every value the API sends (names, photos, icons, prices
 
 ## 2. Partner app (`partner-api.cleany.qa`)
 
-These are the gaps known so far from the spec. The partner app's API integration starts after the customer app, and this section will be completed then.
+**Scope (decided 14 Nov):** the partner app does **not** register companies, has **no wallet** and doesn't create or edit services. It has two roles:
+- **Admin** (owner/manager): current orders, order history, total orders, accept an order, assign employees, notifications.
+- **Employee**: their own assigned jobs (active and past), start and end a job, photos at the end, cash collected, notifications. For inspection services: visit, inspect, write and submit the quotation; the customer accepts or rejects it in the customer app; then the job runs as usual.
 
 | # | Area | What the app needs | Why |
 |---|---|---|---|
-| P1 | **Team-member logins** (P1, decision needed) | The API says team members have *no login* ("the office gives them work"). If employees should run their own jobs on their phones (on the way, arrived, start, checklist, finish, payment), the API needs: a team-member sign-in (employee ID or mobile + password/OTP), "my jobs" for a date range, one job, the same job actions as `/orders/{id}/...` limited to the member's own jobs, an issue report to the supervisor, and push notices for assigned / removed / cancelled jobs. | Without it, the employee view in the Partner app can only run on sample data. The company's owner/manager runs each visit instead. |
-| P2 | **Packages vs category wallets** (P1, clarify) | The design has Basic / Premium / Enterprise packages (30 days). The API has a main wallet plus one wallet per category, with each order's fee taken from it, and no package endpoints. Please confirm the category-wallet model replaces packages. | The app's Wallet screens follow whichever model is confirmed. |
-| P3 | **Online / card top-ups** (P2) | Card or online payment to add funds to the wallet (only bank transfer exists). | "Add funds" is bank transfer only. |
-| P4 | **Test accounts** (P1) | A company owner login with active services, team members and orders in several statuses; plus an application in progress. | Needed to test the partner flows live. |
-| P5 | **Push notifications** (P2) | The list of notice kinds sent to companies (new order, cancellation request, low wallet …), with their `data` keys for opening the right screen. | Deep links from notices. |
+| P1 | **Employee sign-in** (P1) | The API says team members have *no login* ("the office gives them work"). Needed: an employee sign-in (mobile + code, or ID + password), "my jobs" (active / past), one job, and the job actions limited to the employee's own jobs: `start`, `finish`, `payment` (cash amount), `inspection`, `final-quote` (and `on-the-way` / `arrived` if used). Push notices for assigned / removed / cancelled jobs. | The whole employee side depends on it. |
+| P2 | **Photos when finishing** (P1) | `POST /orders/{id}/finish` takes no body. Needed: upload job photos (after, and before if wanted) with limits, and return them on the order. | The employee submits pictures at the end of a job. |
+| P3 | **Order totals** (P2) | Counts for the admin's dashboard: total orders and per tab (`new`, `upcoming`, `active`, `past`), from `GET /orders` or a summary endpoint. | "Total number of orders". |
+| P4 | **Test accounts** (P1) | A company owner login, team members (with employee logins once P1 exists), and orders in several statuses, including an inspection service. | Needed to test the partner flows live. |
+| P5 | **Push notifications** (P2) | The list of notice kinds for admins and employees (new order, assigned, cancellation request, quotation accepted/declined…), with their `data` keys for opening the right screen. | Notifications screen and deep links. |
+
+Not used by the partner app (scope): `/apply/*`, `/wallets*`, `/services*` (create/edit), `/profile*`, `/agreement*`, `/application`, `/timeline`, `/users` invitations.
 
 ---
 
