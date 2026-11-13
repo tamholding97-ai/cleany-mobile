@@ -263,9 +263,34 @@ Already in the API and used: `GET /orders?tab=`, `GET /orders/{id}`, `/accept`, 
 | P1 | **Employee sign-in.** The API says team members have no login. Needed: an employee login with **email and password**, the same as the admin's (`POST /auth/login` with a `role: employee`, or a separate route), forgot / change password, "my jobs" (active / past), one job, and the job actions limited to the employee's own jobs: `start`, `finish`, `payment` (cash amount), `inspection`, `final-quote`. The app doesn't use `on-the-way` or `arrived`: please let `start` work from `assigned` directly. | P1 |
 | P2 | **Photos when finishing.** `POST /orders/{id}/finish` takes no body. Needed: up to **4 optional photos** after the work (on `finish`, or a separate upload), their size and type limits, and the photos on the order (for the admin and the customer). | P1 |
 | P6 | **Inspection without the initial estimate.** Today the API expects `initial-quote` → the customer approves the visit → `site-visit` → `inspection` → `final-quote`. We don't use the initial estimate or the customer's visit approval: please let the admin assign the visiting employee straight from `received` (e.g. `site-visit` or `assign` allowed from `received` for inspection services), let that **employee** send `inspection` and `final-quote` for their own job, and after `quote_accepted` let the order go on like any other (accept at a time → assign → start → finish → payment). Document the statuses for this path. | P1 |
+| P7 | **Inspection photos.** `POST /orders/{id}/inspection` takes `issue` and `findings` only. Needed: up to 4 photos, shown to the admin and the customer with the quotation. | P2 |
+| P8 | **Reject reason.** `POST /orders/{id}/unable` should accept an optional `reason` (up to 300 characters) and show it to the customer. | P3 |
+| P9 | **Cash different from the total.** `POST /orders/{id}/payment` `{method: "cash", amount}`: what happens when the amount collected differs from the order total (less or more)? Is it allowed, and how is it recorded for the customer and the company? | P2 |
 | P3 | **Order totals** for the admin: total orders and per tab (`new`, `upcoming`, `active`, `past`), on `GET /orders` or a summary endpoint. | P2 |
 | P4 | **Test accounts:** see section 1. | P1 |
 | P5 | **Notifications:** the notice kinds for admins and employees (new order, assigned, cancellation request, quotation accepted / declined…) and their `data` keys, to open the right screen. | P2 |
+
+
+### 3.1 Partner screens and the data each one sends and shows
+
+| Role | Screen | Sends | Shows |
+|---|---|---|---|
+| Admin | Home | — | totals: total, new, current, completed; "N orders waiting for you"; today's orders |
+| Admin | Orders | — | New / Current / History, with a "next step" tag on cards that need the admin |
+| Admin | Accept order | `start` (exact arrival time, 30-minute steps inside the customer's time of day) | the customer's day and time of day (morning 08–12, afternoon 12–16, evening 16–20), free trained team per slot, visit length |
+| Admin | Reject order | `reason` (optional, up to 300 characters) → `POST /orders/{id}/unable` | the order ref, "can't be undone" |
+| Admin | Assign (normal, or after an accepted quotation) | `staffIds` (exactly the team size) | each candidate: role, free / busy / not trained; the employee who inspected is preselected |
+| Admin | Schedule site visit (inspection) | `start`, `staffId` (45-minute visit) | days, times inside the customer's time of day, each employee free / busy / not trained |
+| Admin | Order detail | — | customer, address, services, team, cancellation request, inspection card, quotation card, end-of-job card (photos, cash), job log |
+| Admin | Team (read only) | — | name, role, email, shift, day off, trained services |
+| Employee | My jobs | — | Active / Past, own jobs only |
+| Employee | Job | Start | customer, address, time, services, team; Start opens 1 hour before the arrival time |
+| Employee | End job | `photos` (0–4, optional), cash `amount` (> 0, prefilled with the order total, editable) | the order total, a warning when the cash differs |
+| Employee | Inspection + quotation | `issue` (required, up to 200), `notes` (up to 1000), `photos` (0–4); `work[]` (at least one line), `materials[] {name, qty ≥ 1, unitPrice}`, `labour` (QAR), `duration` (whole hours 1–24) | live preview: materials, labour, subtotal, VAT, total, valid 3 days; then "Waiting for the customer" |
+| Both | Quotation card | — | sent date, work lines, materials, labour, subtotal, VAT, total, hours, status (waiting until / accepted on / declined on) |
+| Both | Past job | — | completed at, cash collected, photos |
+| Both | Notifications | read-all | the notices |
+| Both | Profile | language | name, email, company, sign out |
 
 ---
 
