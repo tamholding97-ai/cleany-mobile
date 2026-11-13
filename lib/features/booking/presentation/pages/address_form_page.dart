@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../app/providers/app_providers.dart';
+import '../../../../core/network/api_result.dart';
 import '../../../../app/router/app_page.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/network/network_exception.dart';
@@ -137,8 +139,16 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
       icon: AppIcon.trash,
     );
     if (!ok || !mounted) return;
-    final r = await ref.read(addressRepositoryProvider).remove(widget.id!);
+    setState(() => _busy = true);
+    final loader = ref.read(screenLoaderServiceProvider)..show();
+    final ApiResult<void> r;
+    try {
+      r = await ref.read(addressRepositoryProvider).remove(widget.id!);
+    } finally {
+      loader.hide();
+    }
     if (!mounted) return;
+    setState(() => _busy = false);
     r.when(
       success: (_) {
         ref.invalidate(shopAddressesProvider);

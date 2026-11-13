@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../app/providers/app_providers.dart';
+import '../../../../core/network/api_result.dart';
 import '../../../../app/router/app_page.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../core/extensions/context_extensions.dart';
@@ -103,9 +105,14 @@ class _AddressCardState extends ConsumerState<_AddressCard> {
     );
     if (!ok || !mounted) return;
     setState(() => _busy = true);
-    final r = await ref
-        .read(addressRepositoryProvider)
-        .remove(widget.address.id);
+    // The confirm sheet has closed: the screen loader shows the delete.
+    final loader = ref.read(screenLoaderServiceProvider)..show();
+    final ApiResult<void> r;
+    try {
+      r = await ref.read(addressRepositoryProvider).remove(widget.address.id);
+    } finally {
+      loader.hide();
+    }
     if (!mounted) return;
     setState(() => _busy = false);
     r.when(
