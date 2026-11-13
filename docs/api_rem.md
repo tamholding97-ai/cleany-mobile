@@ -5,7 +5,7 @@ What the mobile apps need that the APIs don't provide yet. The list was made by 
 - Customer API: `https://app-api.cleany.qa/api/docs` (Cleany Mobile API 1.0.0)
 - Partner API: `https://partner-api.cleany.qa/api/docs` (Cleany Companies API 1.0.0)
 
-Checked on 11 Nov 2026 against the live specs (`/api/openapi.json`); the customer section was updated on 12 Nov after the Swagger update.
+Checked on 11 Nov 2026 against the live specs (`/api/openapi.json`); the customer section was updated on 12 Nov after the Swagger update, and on 14 Nov (section 1.7).
 
 **Priority:** P1 = blocks a core flow (booking, payment, running a job) · P2 = a screen is hidden or degraded · P3 = nice to have or needs clarifying.
 
@@ -81,6 +81,17 @@ The app uses the API for every value the API sends (names, photos, icons, prices
 | C41 | Booking form | No names for the time-of-day windows (only `k`, `from`, `to`), no category groups ("Cleaning" / "Maintenance") with their subtitles. |
 | C42 | Companies | No jobs count, response time or languages (those stat cells are hidden). |
 
+
+### 1.7 Found 13–14 Nov (addresses, profile, paging)
+
+| # | Topic | What the app needs |
+|---|---|---|
+| C43 | **Service areas** (P2) | No endpoint lists the areas. The app has its own 12 areas (names in English and Arabic, zone numbers) and rough map outlines to pick the area from the address pin. Please add `GET /areas`: `key`, names (en/ar), zones, and a boundary (polygon or bounds) per area, so new areas don't need an app update. |
+| C44 | Property types | The allowed `propertyType` values aren't listed. The app offers `apartment`, `villa` and `office` (townhouse was removed: please confirm the server maps an old `townhouse` to `villa` or still accepts it). |
+| C45 | Address numbers | The app takes zone, street and building as digits only, up to 6 each. Please document the server's limits (and whether `zone` must be 1–98). |
+| C46 | Default address | Please confirm that `PATCH /addresses/{id}` with `isDefault: true`, or a new address sent with `isDefault: true`, clears the previous default on the server. |
+| C47 | Verified contacts | The app no longer lets a verified email or mobile be changed (the member contacts support). Should `POST /profile/email` and `POST /profile/phone` also refuse a change to a verified contact? |
+| C48 | `GET /notifications` paging | The reply has `items`, `total`, `page`, `pageSize` but no `pages`, unlike the other lists. Please add `pages` (the app works it out from `total` meanwhile). |
 
 ### 1.5 Behaviour to confirm (unchanged)
 
