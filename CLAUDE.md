@@ -61,7 +61,7 @@ flutter build appbundle --release    # Play Console upload
 ### Remaining
 - **Backend gaps:** see `/Users/mac/StudioProjects/api_rem.md`, section 1 (shared with the backend team). The main blockers are a test account, live availability (every slot shows full), the booking detail and status docs, the booking request schema, online payment, and sign-up taking both email and mobile.
 - Hidden until the backend has them: Shop, online payment and receipts, rate visit, support tickets, offers/news feed, booking photos, saved addresses (kept only in memory).
-- App side, still to do: a two-factor code screen, forcing `mustChangePassword`, a global maintenance screen, refreshing tokens before they expire, wiring `/app/errors`, `/app/activity` and `/app/usage`.
+- App side, still to do: forcing `mustChangePassword`, a global maintenance screen, refreshing tokens before they expire, wiring `/app/errors`, `/app/activity` and `/app/usage`.
 - Firebase for the new package (push), iOS bundle id/signing/TestFlight.
 - Remove the keystore and `key.properties` from git.
 - Arabic/RTL pass and full regression, then QA builds (Day 10 = 18 Nov in `../Cleany_10_Day_Plan.xlsx`).

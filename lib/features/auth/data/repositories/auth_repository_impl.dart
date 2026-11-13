@@ -269,7 +269,6 @@ AppException mapAuthError(AppException e, [Object? context]) {
     'ACCOUNT_DEACTIVATED' ||
     'ACCOUNT_DELETED' ||
     'ACCOUNT_NOT_ACTIVE' => as('account_blocked'),
-    'TWO_FACTOR_REQUIRED' => as('two_factor_required'),
     _ => e,
   };
 }

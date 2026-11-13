@@ -42,7 +42,7 @@ Updated 12 Nov 2026 after the Swagger update (56 → 94 endpoints). The app is c
 
 | # | Area | What the app needs |
 |---|---|---|
-| C8 | Saved addresses (partly) | The endpoints exist, but there are no `propertyType`, `floor` or map-pin fields. The app sends `propertyType` and `floor`; please confirm whether they're kept. |
+| C8 | Saved addresses (partly) | The map pin is in (`lat`, `lng`, `mapUrl`; the app now picks it on a Google Map). Still no documented `propertyType` or `floor`: the app sends both; please confirm they're kept. |
 | C9 | Reviews (partly) | `rating`, `reviewsCount` and `jobsDone` on `GET /companies` (the app makes one extra call per company today); reviews for Cleany's own team; the list of review tags. |
 | C10 | Booking attachments | Upload photos/videos with a booking request (up to 6 files). Still no endpoint; the field is hidden. |
 | C16 | `GET /bookings` rows | `companyId`, company `kind`, `types`, `hours`, `workers`, address summary. |
@@ -88,7 +88,7 @@ The app uses the API for every value the API sends (names, photos, icons, prices
 |---|---|---|
 | C26 | Account deletion | `DELETE /profile` deletes straight away; the design had a 30-day grace period. Which is right (legal check)? |
 | C27 | Live content | Terms and privacy texts are still placeholders; the FAQs are empty. |
-| C29 | Two-factor | Is 2FA meant for customers? The app has no 2FA code screen yet. |
+| C29 | Two-factor | Decided 14 Nov: not used in the customer app (the 2FA endpoints can stay for other clients). |
 
 ---
 

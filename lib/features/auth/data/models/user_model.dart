@@ -14,7 +14,6 @@ class UserModel extends UserEntity {
     super.isPhoneVerified,
     super.hasPassword,
     super.mustChangePassword,
-    super.twoFactorEnabled,
     super.legalPending,
   });
 
@@ -31,7 +30,6 @@ class UserModel extends UserEntity {
     isPhoneVerified: json['phoneVerified'] == true,
     hasPassword: json['hasPassword'] != false,
     mustChangePassword: json['mustChangePassword'] == true,
-    twoFactorEnabled: json['twoFactorEnabled'] == true,
     legalPending: [
       for (final p
           in json['legalPending'] is List
@@ -57,7 +55,6 @@ class UserModel extends UserEntity {
     'phoneVerified': isPhoneVerified,
     'hasPassword': hasPassword,
     'mustChangePassword': mustChangePassword,
-    'twoFactorEnabled': twoFactorEnabled,
     'legalPending': [
       for (final p in legalPending) {'kind': p.kind, 'version': p.version},
     ],

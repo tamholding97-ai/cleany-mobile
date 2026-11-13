@@ -14,7 +14,7 @@ void main() {
   late _MockDio dio;
   setUp(() => dio = _MockDio());
 
-  test('success with data: null is a success (e.g. 2FA disable)', () async {
+  test('success with data: null is a success (e.g. logout)', () async {
     await expectLater(
       dio.unwrapVoid(
         () async => _reply({

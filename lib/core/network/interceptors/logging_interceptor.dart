@@ -41,9 +41,7 @@ class AppLoggingInterceptor extends Interceptor {
     'accesstoken',
     'refreshtoken',
     'idtoken',
-    'challengetoken',
     'secret',
-    'otpauthuri',
   };
 
   static const _encoder = JsonEncoder.withIndent('  ');

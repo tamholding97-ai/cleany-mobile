@@ -17,8 +17,6 @@ abstract final class ApiEndpoints {
   static const google = '/auth/google';
   static const apple = '/auth/apple';
 
-  /// After a sign-in answered `TWO_FACTOR_REQUIRED`.
-  static const twoFactorVerify = '/auth/2fa/verify';
 
   /// Body `refreshToken`: new tokens; the old refresh token stops working.
   static const refresh = '/auth/refresh';

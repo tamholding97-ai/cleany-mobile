@@ -28,7 +28,6 @@ class UserEntity extends Equatable {
     this.isPhoneVerified = false,
     this.hasPassword = true,
     this.mustChangePassword = false,
-    this.twoFactorEnabled = false,
     this.legalPending = const [],
   });
 
@@ -58,7 +57,6 @@ class UserEntity extends Equatable {
 
   /// Signed in with a temporary password from an admin.
   final bool mustChangePassword;
-  final bool twoFactorEnabled;
 
   /// Not empty: show these documents and accept them first.
   final List<PendingLegal> legalPending;
@@ -77,7 +75,6 @@ class UserEntity extends Equatable {
     isPhoneVerified,
     hasPassword,
     mustChangePassword,
-    twoFactorEnabled,
     legalPending,
   ];
 }

@@ -153,16 +153,10 @@ class AuthRemoteDataSource {
         ),
       );
 
-  /// A sign-in that needs the authenticator code answers 200 with
-  /// `code: TWO_FACTOR_REQUIRED` and a challenge instead of tokens.
+  /// The tokens and the member. The customer app has no two-factor
+  /// sign-in: a reply without tokens is an error.
   static AuthSession _session(dynamic json) {
     final data = json as Map<String, dynamic>;
-    if (data['twoFactorRequired'] == true) {
-      throw const BadRequestException(
-        't:err_generic',
-        errorCode: 'TWO_FACTOR_REQUIRED',
-      );
-    }
     final token = data['accessToken']?.toString();
     final member = data['member'];
     if (token == null || token.isEmpty || member is! Map<String, dynamic>) {

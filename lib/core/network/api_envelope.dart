@@ -84,7 +84,7 @@ extension DioClientEnvelope on DioClient {
 
   /// For calls whose reply `data` the app doesn't use: succeeds whenever
   /// the body says `success: true` — even when `data` is `null` (e.g.
-  /// `POST /auth/2fa/disable`) — and throws with the server's message
+  /// `POST /auth/logout`) — and throws with the server's message
   /// and code otherwise.
   Future<void> unwrapVoid(Future<Response<dynamic>> Function() call) async {
     final response = await call();
