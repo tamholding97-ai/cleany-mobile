@@ -31,6 +31,7 @@ Only open requests are listed. The numbers (C…, P…, B…) match our tracking
 | C1 | **Live availability** | On 14 Nov: Najma (open all week 08–20) is `full` in every window for 8 days; Cleany AC mornings are all `full`; Cleany evenings are closed; Sidra (`sat_thu`) shows Friday as a mix of `full` and `closed` (should be all `closed`); the same query gave different answers minutes apart. |
 | P1 | **Employee sign-in (partner)** | See section 3. |
 | P2 | **Job photos (partner)** | See section 3. |
+| P6 | **Inspection flow (partner)** | See section 3. |
 
 ---
 
@@ -172,7 +173,14 @@ The partner app only handles orders. It does **not** register companies, has **n
 
 - **Admin** (owner or manager): current orders, order history, total orders, accept an order, assign employees, notifications.
 - **Admin** also sees the team list and picks employees when assigning.
-- **Employee:** signs in with email and password (like the admin); their own assigned jobs (active and past); **Start** and **End** a job (no "on the way" / "arrived" steps); up to 4 optional photos at the end; the cash collected; notifications. For an **inspection** service: visit, inspect, write and submit the quotation; the customer accepts or rejects it in the customer app; then the job runs as usual.
+- **Employee:** signs in with email and password (like the admin); their own assigned jobs (active and past); **Start** and **End** a job (no "on the way" / "arrived" steps); up to 4 optional photos at the end; the cash collected; notifications.
+
+**Inspection services** (decided 14 Nov), with **no initial estimate and no "approve the site visit" step**:
+
+1. The admin receives the order and assigns an employee to visit.
+2. The employee visits, adds the inspection details (the issue found, notes) and the quotation (work, materials qty × price, labour, duration).
+3. The customer accepts or rejects it in the customer app. Rejected: the request closes.
+4. Accepted: it continues exactly like any other service (the admin accepts and assigns, the employee does Start → End with photos → cash).
 
 Already in the API and used: `GET /orders?tab=`, `GET /orders/{id}`, `/accept`, `/candidates`, `/assign`, `/site-visit`, `/inspection`, `/final-quote`, `/on-the-way`, `/arrived`, `/start`, `/finish`, `/payment` (`{method: "cash", amount}`), `GET /notices`, `POST /notices/read-all`.
 
@@ -180,6 +188,7 @@ Already in the API and used: `GET /orders?tab=`, `GET /orders/{id}`, `/accept`, 
 |---|---|---|
 | P1 | **Employee sign-in.** The API says team members have no login. Needed: an employee login with **email and password**, the same as the admin's (`POST /auth/login` with a `role: employee`, or a separate route), forgot / change password, "my jobs" (active / past), one job, and the job actions limited to the employee's own jobs: `start`, `finish`, `payment` (cash amount), `inspection`, `final-quote`. The app doesn't use `on-the-way` or `arrived`: please let `start` work from `assigned` directly. | P1 |
 | P2 | **Photos when finishing.** `POST /orders/{id}/finish` takes no body. Needed: up to **4 optional photos** after the work (on `finish`, or a separate upload), their size and type limits, and the photos on the order (for the admin and the customer). | P1 |
+| P6 | **Inspection without the initial estimate.** Today the API expects `initial-quote` → the customer approves the visit → `site-visit` → `inspection` → `final-quote`. We don't use the initial estimate or the customer's visit approval: please let the admin assign the visiting employee straight from `received` (e.g. `site-visit` or `assign` allowed from `received` for inspection services), let that **employee** send `inspection` and `final-quote` for their own job, and after `quote_accepted` let the order go on like any other (accept at a time → assign → start → finish → payment). Document the statuses for this path. | P1 |
 | P3 | **Order totals** for the admin: total orders and per tab (`new`, `upcoming`, `active`, `past`), on `GET /orders` or a summary endpoint. | P2 |
 | P4 | **Test accounts:** see section 1. | P1 |
 | P5 | **Notifications:** the notice kinds for admins and employees (new order, assigned, cancellation request, quotation accepted / declined…) and their `data` keys, to open the right screen. | P2 |
