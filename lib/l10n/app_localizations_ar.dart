@@ -5136,4 +5136,15 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get addrIsDefault =>
       'هذا عنوانك الافتراضي. اجعل عنوانًا آخر افتراضيًا لتغييره.';
+
+  @override
+  String get emailAddHint =>
+      'تم التحقق من رقم جوالك. سنرسل الآن رمزًا من 6 أرقام إلى بريدك الإلكتروني للتحقق منه.';
+
+  @override
+  String get emailUseOther => 'استخدم بريدًا آخر';
+
+  @override
+  String get emailAfterMobileHint =>
+      'سنرسل رمزًا إلى بريدك للتحقق منه بعد التحقق من جوالك.';
 }

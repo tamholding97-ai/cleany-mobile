@@ -5136,4 +5136,15 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get addrIsDefault =>
       'This is your default. Make another address the default to change it.';
+
+  @override
+  String get emailAddHint =>
+      'Your mobile is verified. Now we\'ll email you a 6-digit code to verify your email.';
+
+  @override
+  String get emailUseOther => 'Use a different email';
+
+  @override
+  String get emailAfterMobileHint =>
+      'We\'ll email you a code to verify it after your mobile.';
 }

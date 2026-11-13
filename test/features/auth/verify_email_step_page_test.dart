@@ -10,7 +10,7 @@ import 'package:cleany/features/auth/presentation/viewmodels/current_user_viewmo
 import 'package:cleany/features/profile/domain/entities/account_entities.dart';
 import 'package:cleany/features/profile/domain/repositories/account_repository.dart';
 import 'package:cleany/features/profile/presentation/providers/account_providers.dart';
-import 'package:cleany/features/profile/presentation/widgets/phone_verify_gate.dart';
+import 'package:cleany/features/profile/presentation/widgets/pending_email.dart';
 import 'package:cleany/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -20,12 +20,18 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../test_utils/sample_config.dart';
 
-/// Sign-up's mobile step: the code goes to the number typed at sign-up,
-/// and Home comes only once it's right.
+/// Sign-up's email step: after the mobile, the code goes to the email typed
+/// at sign-up, and Home comes only once it's right.
 
 class _Repo extends Mock implements AccountRepository {}
 
-const _user = UserEntity(id: 'u1', name: 'Noor', email: 'noor@example.com');
+const _user = UserEntity(
+  id: 'u1',
+  name: 'Noor',
+  email: '',
+  phone: '+974 5566 7788',
+  isPhoneVerified: true,
+);
 
 class _NewMember extends CurrentUserViewModel {
   @override
@@ -53,10 +59,10 @@ Future<ProviderContainer> _open(WidgetTester t, _Repo repo) async {
     ],
   );
   addTearDown(container.dispose);
-  container.read(pendingPhoneProvider.notifier).keep('5566 7788');
+  container.read(pendingEmailProvider.notifier).keep('noor@example.com');
   await container.read(currentUserProvider.future);
   final router = GoRouter(
-    initialLocation: AppRoutes.verifyPhone,
+    initialLocation: AppRoutes.verifyEmailStep,
     routes: [
       ...authRoutes,
       GoRoute(
@@ -93,19 +99,19 @@ void main() {
     registerFallbackValue('');
   });
 
-  testWidgets('sends the code to the sign-up mobile, then Home', (t) async {
+  testWidgets('sends the code to the sign-up email, then Home', (t) async {
     final repo = _Repo();
     when(
-      () => repo.requestContactChange(email: false, value: '5566 7788'),
+      () => repo.requestContactChange(email: true, value: 'noor@example.com'),
     ).thenAnswer(
       (_) async => const ApiResult.success(
-        ContactCodeSent(destination: '+974 •••• 7788'),
+        ContactCodeSent(destination: 'n•••@example.com'),
       ),
     );
     when(
       () => repo.confirmContactChange(
-        email: false,
-        value: '5566 7788',
+        email: true,
+        value: 'noor@example.com',
         code: '123456',
       ),
     ).thenAnswer(
@@ -116,15 +122,16 @@ void main() {
           email: 'noor@example.com',
           phone: '+974 5566 7788',
           isPhoneVerified: true,
+          isEmailVerified: true,
         ),
       ),
     );
     final container = await _open(t, repo);
 
     verify(
-      () => repo.requestContactChange(email: false, value: '5566 7788'),
+      () => repo.requestContactChange(email: true, value: 'noor@example.com'),
     ).called(1);
-    expect(find.textContaining('+974 •••• 7788'), findsOneWidget);
+    expect(find.textContaining('n•••@example.com'), findsOneWidget);
     expect(find.byType(OtpInput), findsOneWidget);
 
     await t.enterText(find.byType(TextField), '123456');
@@ -132,7 +139,7 @@ void main() {
       await t.pump(const Duration(milliseconds: 100));
     }
     expect(find.byKey(const Key('home')), findsOneWidget);
-    expect(container.read(pendingPhoneProvider), isNull);
+    expect(container.read(pendingEmailProvider), isNull);
   });
 
   testWidgets('a wrong code stays on the step, with the error', (t) async {
@@ -144,7 +151,7 @@ void main() {
       ),
     ).thenAnswer(
       (_) async => const ApiResult.success(
-        ContactCodeSent(destination: '+974 •••• 7788'),
+        ContactCodeSent(destination: 'n•••@example.com'),
       ),
     );
     when(
@@ -166,6 +173,6 @@ void main() {
     }
     expect(find.byKey(const Key('home')), findsNothing);
     expect(find.byType(OtpInput), findsOneWidget);
-    expect(container.read(pendingPhoneProvider), '5566 7788');
+    expect(container.read(pendingEmailProvider), 'noor@example.com');
   });
 }

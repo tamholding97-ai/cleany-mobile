@@ -16,7 +16,7 @@ import '../../../../core/widgets/buttons.dart';
 import '../../../../core/widgets/fields.dart';
 import '../../../../core/widgets/icons.dart';
 import '../../../legal/presentation/widgets/legal_sheet.dart';
-import '../../../profile/presentation/widgets/phone_verify_gate.dart';
+import '../../../profile/presentation/widgets/pending_email.dart';
 import '../viewmodels/sign_up_viewmodel.dart';
 import '../widgets/auth_layout.dart';
 import '../widgets/identifier_field.dart';
@@ -76,9 +76,9 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
       _err = null;
       _fe = const {};
     });
-    // The API signs up with the email; the mobile is verified with its
-    // own code right after (`PhoneVerifyGate`).
-    ref.read(pendingPhoneProvider.notifier).keep(_phone.text);
+    // The API signs up with one contact: the mobile first (its code by
+    // SMS), then the email with its own code (`VerifyEmailStepPage`).
+    ref.read(pendingEmailProvider.notifier).keep(_email.text);
     await ref
         .read(signUpViewModelProvider.notifier)
         .createAccount(
@@ -97,7 +97,7 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
           },
           onFailure: (e) {
             if (!mounted) return;
-            ref.read(pendingPhoneProvider.notifier).clear();
+            ref.read(pendingEmailProvider.notifier).clear();
             setState(() {
               if (e is ValidationException) {
                 _fe = {
@@ -160,6 +160,7 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
             Field(
               label: l.email,
               error: _fe['email'],
+              hint: l.emailAfterMobileHint,
               child: AppTextInput(
                 controller: _email,
                 icon: AppIcon.mail,

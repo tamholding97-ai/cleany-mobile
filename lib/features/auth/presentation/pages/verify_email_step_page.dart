@@ -8,31 +8,35 @@ import '../../../../app/router/app_routes.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/network/network_exception.dart';
 import '../../../../core/utils/app_message.dart';
+import '../../../../core/utils/validators.dart';
 import '../../../../core/widgets/buttons.dart';
 import '../../../../core/widgets/fields.dart';
+import '../../../../core/widgets/icons.dart';
 import '../../../../core/widgets/otp_input.dart';
 import '../../../../core/widgets/toast.dart';
 import '../../../profile/presentation/providers/account_providers.dart';
-import '../../../profile/presentation/widgets/phone_verify_gate.dart';
+import '../../../profile/presentation/widgets/pending_email.dart';
 import '../viewmodels/auth_viewmodel.dart';
 import '../viewmodels/current_user_viewmodel.dart';
 import '../widgets/auth_layout.dart';
 
-/// Sign-up's last step: the mobile typed on the sign-up form, verified with
-/// its own code. The API signs up with the email alone, so the mobile is
-/// added once the account exists (`POST /profile/phone` → `…/verify`).
+/// Sign-up's second step: the email typed on the sign-up form, verified
+/// with its own code. The mobile was verified first (the account is
+/// created with it, `POST /auth/register`); the API takes one contact at
+/// sign-up, so the email is added now (`POST /profile/email` → `…/verify`).
 /// There's no going back from here: Home only once the code is right
 /// (or the member signs out).
-class VerifyPhonePage extends ConsumerStatefulWidget {
-  const VerifyPhonePage({super.key});
+class VerifyEmailStepPage extends ConsumerStatefulWidget {
+  const VerifyEmailStepPage({super.key});
 
   @override
-  ConsumerState<VerifyPhonePage> createState() => _VerifyPhonePageState();
+  ConsumerState<VerifyEmailStepPage> createState() =>
+      _VerifyEmailStepPageState();
 }
 
-class _VerifyPhonePageState extends ConsumerState<VerifyPhonePage> {
-  late final _phone = TextEditingController(
-    text: ref.read(pendingPhoneProvider) ?? '',
+class _VerifyEmailStepPageState extends ConsumerState<VerifyEmailStepPage> {
+  late final _email = TextEditingController(
+    text: ref.read(pendingEmailProvider) ?? '',
   );
   final _code = TextEditingController();
 
@@ -48,10 +52,13 @@ class _VerifyPhonePageState extends ConsumerState<VerifyPhonePage> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       // Already has one (verified elsewhere): nothing to do here.
-      if ((ref.read(currentUserProvider).value?.phone ?? '').isNotEmpty) {
-        ref.read(pendingPhoneProvider.notifier).clear();
+      final user = ref.read(currentUserProvider).value;
+      if (user != null &&
+          user.email.isNotEmpty &&
+          user.isEmailVerified) {
+        ref.read(pendingEmailProvider.notifier).clear();
         context.go(AppRoutes.homeTab);
-      } else if (_phone.text.isNotEmpty) {
+      } else if (_email.text.isNotEmpty) {
         unawaited(_send());
       }
     });
@@ -59,21 +66,20 @@ class _VerifyPhonePageState extends ConsumerState<VerifyPhonePage> {
 
   @override
   void dispose() {
-    _phone.dispose();
+    _email.dispose();
     _code.dispose();
     super.dispose();
   }
 
   String _message(AppException e) => switch (e.errorCode) {
-    'bad_code' => context.l10n.errBadCode,
+    'bad_code' => context.l10n.errBadCodeEmail,
     _ => localizedAppMessage(context, e.message),
   };
 
   Future<void> _send() async {
     if (_busy) return;
-    final digits = _phone.text.replaceAll(RegExp(r'\D'), '');
-    if (digits.length < 8) {
-      setState(() => _err = context.l10n.errPhone);
+    if (Validators.email(_email.text) != null) {
+      setState(() => _err = context.l10n.errEmail);
       return;
     }
     setState(() {
@@ -82,7 +88,7 @@ class _VerifyPhonePageState extends ConsumerState<VerifyPhonePage> {
     });
     final r = await ref
         .read(accountStoreProvider.notifier)
-        .requestContactChange(email: false, value: _phone.text);
+        .requestContactChange(email: true, value: _email.text.trim());
     if (!mounted) return;
     setState(() {
       _busy = false;
@@ -107,11 +113,15 @@ class _VerifyPhonePageState extends ConsumerState<VerifyPhonePage> {
     });
     final r = await ref
         .read(accountStoreProvider.notifier)
-        .confirmContactChange(email: false, value: _phone.text, code: code);
+        .confirmContactChange(
+          email: true,
+          value: _email.text.trim(),
+          code: code,
+        );
     if (!mounted) return;
     r.when(
       success: (_) {
-        ref.read(pendingPhoneProvider.notifier).clear();
+        ref.read(pendingEmailProvider.notifier).clear();
         AppToast.show(l.welcomeToast);
         context.go(AppRoutes.homeTab);
       },
@@ -123,14 +133,14 @@ class _VerifyPhonePageState extends ConsumerState<VerifyPhonePage> {
     );
   }
 
-  void _otherNumber() => setState(() {
+  void _otherEmail() => setState(() {
     _sentTo = null;
     _err = null;
     _code.clear();
   });
 
   Future<void> _signOut() async {
-    ref.read(pendingPhoneProvider.notifier).clear();
+    ref.read(pendingEmailProvider.notifier).clear();
     await ref.read(authViewModelProvider.notifier).logout();
   }
 
@@ -142,8 +152,8 @@ class _VerifyPhonePageState extends ConsumerState<VerifyPhonePage> {
       canPop: false,
       child: AuthLayout(
         back: false,
-        title: l.verifyT,
-        sub: sent == null ? l.phoneAddHint : l.codeSentToDest(sent),
+        title: l.verifyEmailT,
+        sub: sent == null ? l.emailAddHint : l.codeSentToDest(sent),
         footer: Center(
           child: LinkButton(
             label: l.signOut,
@@ -156,14 +166,14 @@ class _VerifyPhonePageState extends ConsumerState<VerifyPhonePage> {
           children: [
             if (sent == null) ...[
               Field(
-                label: l.mobile,
+                label: l.email,
                 error: _err,
                 child: AppTextInput(
-                  controller: _phone,
-                  prefix: '+974',
-                  placeholder: '5566 7788',
+                  controller: _email,
+                  icon: AppIcon.mail,
+                  placeholder: 'you@example.com',
                   ltr: true,
-                  keyboardType: TextInputType.phone,
+                  keyboardType: TextInputType.emailAddress,
                   error: _err != null,
                   textInputAction: TextInputAction.done,
                   onSubmitted: (_) => unawaited(_send()),
@@ -201,8 +211,8 @@ class _VerifyPhonePageState extends ConsumerState<VerifyPhonePage> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   LinkButton(
-                    label: l.phoneUseOther,
-                    onPressed: _busy ? null : _otherNumber,
+                    label: l.emailUseOther,
+                    onPressed: _busy ? null : _otherEmail,
                   ),
                   LinkButton(
                     label: l.resend,

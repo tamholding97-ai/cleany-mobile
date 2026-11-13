@@ -8839,6 +8839,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This is your default. Make another address the default to change it.'**
   String get addrIsDefault;
+
+  /// No description provided for @emailAddHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your mobile is verified. Now we\'ll email you a 6-digit code to verify your email.'**
+  String get emailAddHint;
+
+  /// No description provided for @emailUseOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a different email'**
+  String get emailUseOther;
+
+  /// No description provided for @emailAfterMobileHint.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll email you a code to verify it after your mobile.'**
+  String get emailAfterMobileHint;
 }
 
 class _AppLocalizationsDelegate

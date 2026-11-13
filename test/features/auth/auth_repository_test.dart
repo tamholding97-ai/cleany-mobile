@@ -22,6 +22,9 @@ const _member = UserModel(
 const AuthSession _session = (token: 'tok', refreshToken: 'ref', user: _member);
 const AuthIdentifier _email = (email: 'a@b.qa', phone: null);
 
+/// Sign-up goes to the mobile first (the email is verified after).
+const AuthIdentifier _signUpPhone = (email: null, phone: '+974 5512 3456');
+
 void main() {
   late _Remote remote;
   late _Storage storage;
@@ -95,12 +98,12 @@ void main() {
     expect(e.message, 'Invalid');
   });
 
-  test('sign up sends a code and stores no session', () async {
+  test('sign up sends the code to the mobile and stores no session', () async {
     await create();
     verify(
       () => remote.register(
         name: 'A',
-        identifier: _email,
+        identifier: _signUpPhone,
         password: 'Secret123!',
       ),
     ).called(1);
@@ -137,11 +140,15 @@ void main() {
   });
 
   test('the sign-up code creates the account and signs in', () async {
-    when(() => remote.verifyRegistration(identifier: _email, code: '123456'))
-        .thenAnswer((_) async => _session);
+    when(
+      () => remote.verifyRegistration(identifier: _signUpPhone, code: '123456'),
+    ).thenAnswer((_) async => _session);
     await create();
 
-    final result = await repo.verifyEmail(identifier: 'a@b.qa', otp: '123456');
+    final result = await repo.verifyEmail(
+      identifier: '+974 5512 3456',
+      otp: '123456',
+    );
 
     expect(result.dataOrNull, _member);
     verifyNever(
@@ -154,11 +161,11 @@ void main() {
 
   test('resending during sign up registers again', () async {
     await create();
-    await repo.sendOtp(identifier: 'a@b.qa');
+    await repo.sendOtp(identifier: '+974 5512 3456');
     verify(
       () => remote.register(
         name: 'A',
-        identifier: _email,
+        identifier: _signUpPhone,
         password: 'Secret123!',
       ),
     ).called(2);

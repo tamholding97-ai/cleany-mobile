@@ -7,7 +7,7 @@ import 'presentation/pages/forgot_page.dart';
 import 'presentation/pages/sign_in_page.dart';
 import 'presentation/pages/sign_up_page.dart';
 import 'presentation/pages/verify_page.dart';
-import 'presentation/pages/verify_phone_page.dart';
+import 'presentation/pages/verify_email_step_page.dart';
 import 'presentation/pages/welcome_page.dart';
 
 /// Auth's pages. Pushed over the tabs; add new ones here, never in
@@ -40,11 +40,11 @@ final authRoutes = <RouteBase>[
     ),
   ),
   GoRoute(
-    path: AppRoutes.verifyPhone,
+    path: AppRoutes.verifyEmailStep,
     pageBuilder: (_, s) => AppPage(
       key: s.pageKey,
       transition: NavTransition.fade,
-      child: const VerifyPhonePage(),
+      child: const VerifyEmailStepPage(),
     ),
   ),
   GoRoute(

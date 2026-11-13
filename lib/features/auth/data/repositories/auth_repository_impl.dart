@@ -28,10 +28,10 @@ class AuthRepositoryImpl implements AuthRepository {
   /// A sign-up waiting for its code: who, and what to resend with.
   ({String name, AuthIdentifier id, String password})? _pending;
 
-  /// Sign-up sends its code to the email when there is one (the sign-up
-  /// screen asks for both, the API takes one).
+  /// Sign-up sends its code to the mobile when there is one (the sign-up
+  /// screen asks for both, the API takes one); the email is verified next.
   @override
-  bool get sendsCodesBySms => false;
+  bool get sendsCodesBySms => true;
 
   /// An email when it has an `@`, otherwise a Qatar mobile (+974 …).
   static AuthIdentifier identifierOf(String input) {
@@ -70,9 +70,11 @@ class AuthRepositoryImpl implements AuthRepository {
     String? fcmToken,
     String? profilePhotoPath,
   }) => _guard(() async {
-    final id = email.trim().isNotEmpty
-        ? identifierOf(email)
-        : identifierOf(phone);
+    // The mobile first: its code goes by SMS, and a number already in use
+    // is caught before any account exists. The email is added after.
+    final id = phone.trim().isNotEmpty
+        ? identifierOf(phone)
+        : identifierOf(email);
     await _remoteDataSource.register(
       name: name,
       identifier: id,
@@ -83,7 +85,7 @@ class AuthRepositoryImpl implements AuthRepository {
       id: '',
       name: name,
       email: email.trim(),
-      phone: phone.trim().isEmpty ? null : phone.trim(),
+      phone: id.phone,
     );
   }, context: _Ctx.register);
 
