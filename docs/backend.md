@@ -13,6 +13,80 @@ Only open requests are listed. The numbers (C…, P…, B…) match our tracking
 
 ---
 
+## 0. The complete flow
+
+Three people take part:
+
+- **Customer**, in the customer app.
+- **Admin**, the company's owner or manager, in the partner app. The admin only handles orders: current orders, order history, total orders, accept, assign employees, the team list and notifications. No company registration, no wallet, no service editing.
+- **Employee**, the company's team member, in the partner app. Signs in with email and password like the admin, and sees only their own jobs (active and past).
+
+Payment is **cash**, collected by the employee when the job is done.
+
+Endpoints marked **(new)** or **(change)** don't exist or don't work this way yet; the item number points to the request below.
+
+### 0.1 Normal service (cleaning, or anything priced up front)
+
+| # | Who | App | Action | Endpoint | Status after |
+|---|---|---|---|---|---|
+| 1 | Customer | Customer | Books: the 6-step form (customer, service, property and address, date and time of day, extras, review), cash | `POST /bookings` (**change**: the missing fields, C80–C82) | `received` |
+| 2 | Admin | Partner | Sees the new order (push notice + Orders → New) | `GET /orders?tab=new`, `GET /notices` | — |
+| 3 | Admin | Partner | **Accepts** it at an exact arrival time inside the customer's time of day | `POST /orders/{id}/accept` | `confirmed` |
+| 4 | Admin | Partner | **Assigns** the employee(s) from the team list (who's free and trained) | `GET /orders/{id}/candidates`, `POST /orders/{id}/assign` | `assigned` |
+| 5 | Customer | Customer | Told: time confirmed, team assigned | push | — |
+| 6 | Employee | Partner | Sees the job under My jobs → Active | `GET /my/jobs` (**new**, P1) | — |
+| 7 | Employee | Partner | **Start** at the address (no "on the way" or "arrived" steps) | `POST /orders/{id}/start` (**change**: from `assigned`, by the employee, P1) | `in_progress` |
+| 8 | Employee | Partner | **End**, with up to 4 optional photos | `POST /orders/{id}/finish` (**change**: photos, P2) | `completed` |
+| 9 | Employee | Partner | Enters the **cash collected** | `POST /orders/{id}/payment` `{method: "cash", amount}` (by the employee, P1) | paid |
+| 10 | Customer | Customer | Asked to rate the visit; sees the receipt | `POST /bookings/{id}/review`, `GET /bookings/{id}/receipt` | — |
+| 11 | Admin | Partner | The order is in the history; totals update | `GET /orders?tab=past` (**change**: totals, P3) | — |
+
+### 0.2 Inspection service (maintenance, repairs, AC, plumbing… priced by quotation)
+
+There is **no initial estimate** and **no step where the customer approves the visit**.
+
+| # | Who | App | Action | Endpoint | Status after |
+|---|---|---|---|---|---|
+| 1 | Customer | Customer | Books an inspection service ("Free inspection, then a quotation"), with the details and photos | `POST /bookings` (**change**: C80–C82; photos C10) | `received` |
+| 2 | Admin | Partner | Sees the new order | `GET /orders?tab=new` | — |
+| 3 | Admin | Partner | **Assigns an employee** to visit, at a day and time | `POST /orders/{id}/site-visit` `{start, staffId}` (**change**: straight from `received`, P6) | `visit_scheduled` |
+| 4 | Customer | Customer | Told the day, the time and who's coming | push | — |
+| 5 | Employee | Partner | Sees the visit under My jobs → Active | `GET /my/jobs` (**new**, P1) | — |
+| 6 | Employee | Partner | Visits and records the **inspection**: the issue found, notes | `POST /orders/{id}/inspection` (**change**: by the employee, P6) | `inspected` |
+| 7 | Employee | Partner | Writes and submits the **quotation**: the work line by line, materials (qty × price), labour, duration. The server adds VAT and the total. | `POST /orders/{id}/final-quote` (**change**: by the employee, P6) | `quote_sent` |
+| 8 | Customer | Customer | Sees the quotation (valid 3 days) and **accepts** or **rejects** it (with a reason) | `POST /bookings/{id}/quote/accept`, `/quote/decline` | `quote_accepted` / `quote_declined` |
+| 9 | Admin, employee | Partner | Told the answer | push (P5) | — |
+| 10 | — | — | **Rejected:** the request closes | — | `quote_declined` (past) |
+| 11 | — | — | **Accepted:** it continues exactly like a normal service, from step 3 of 0.1: the admin accepts at a time and assigns (the employee who inspected is suggested), the employee does Start → End with photos → cash collected, the customer rates | as in 0.1 (**change**: `accept` from `quote_accepted`, P6) | `confirmed` → `assigned` → `in_progress` → `completed` |
+
+### 0.3 Other paths
+
+| Path | Who | Endpoint | Status after |
+|---|---|---|---|
+| Customer asks to cancel | Customer → Admin answers | `POST /bookings/{id}/cancel-request` → `POST /orders/{id}/cancellation` | `cancelled`, or back to where it was |
+| Customer reschedules | Customer | `POST /bookings/{id}/reschedule` | the order's new time |
+| The company can't do it (before it starts) | Admin | `POST /orders/{id}/unable` | `unable` |
+| The quotation expires (3 days, no answer) | — | — | closed (please confirm the status name) |
+
+### 0.4 Status names, one list for both apps
+
+Please confirm this list (C4) and use the same names in both APIs:
+
+`received` → (inspection: `visit_scheduled` → `inspected` → `quote_sent` → `quote_accepted` / `quote_declined`) → `confirmed` → `assigned` → `in_progress` → `completed`; or `cancelled`, `unable`.
+
+| App tab | Statuses |
+|---|---|
+| Customer: Upcoming | `received`, `visit_scheduled`, `inspected`, `quote_sent`, `quote_accepted`, `confirmed`, `assigned` (a later day) |
+| Customer: Active | `assigned` (today), `in_progress` |
+| Customer: Past | `completed`, `cancelled`, `quote_declined`, `unable` |
+| Admin: New | `received` |
+| Admin: Current | `visit_scheduled`, `inspected`, `quote_sent`, `quote_accepted`, `confirmed`, `assigned`, `in_progress` |
+| Admin: History | `completed`, `cancelled`, `quote_declined`, `unable` |
+| Employee: Active | their own jobs in `visit_scheduled`, `assigned`, `in_progress` |
+| Employee: Past | their own jobs in `inspected`/`quote_sent` (done visits), `completed` |
+
+---
+
 ## 1. Most urgent (P1)
 
 | # | Need | Details |
