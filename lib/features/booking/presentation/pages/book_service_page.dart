@@ -152,6 +152,7 @@ class _BookServicePageState extends ConsumerState<BookServicePage>
                     active: E('description') != null,
                     child: Field(
                       label: fl('description'),
+                      required: req('description'),
                       optional: !req('description'),
                       error: E('description'),
                       child: BoundArea(

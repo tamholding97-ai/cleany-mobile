@@ -133,6 +133,7 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
           children: [
             Field(
               label: l.fullName,
+              required: true,
               error: _fe['name'],
               child: AppTextInput(
                 controller: _name,
@@ -145,6 +146,7 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
             ),
             Field(
               label: l.mobile,
+              required: true,
               error: _fe['phone'],
               hint: l.mobileHint,
               child: AppTextInput(
@@ -159,6 +161,7 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
             ),
             Field(
               label: l.email,
+              required: true,
               error: _fe['email'],
               hint: l.emailAfterMobileHint,
               child: AppTextInput(
@@ -174,6 +177,7 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
             ),
             Field(
               label: l.password,
+              required: true,
               error: _fe['password'],
               hint: l.passwordHint,
               child: PasswordInput(

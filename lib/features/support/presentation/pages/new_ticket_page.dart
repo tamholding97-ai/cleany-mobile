@@ -138,6 +138,7 @@ class _NewTicketPageState extends ConsumerState<NewTicketPage> {
                 ),
                 Field(
                   label: l.whatHappened,
+                  required: true,
                   error: _fe['type'],
                   child: _TypeGrid(
                     value: _type,
@@ -146,6 +147,7 @@ class _NewTicketPageState extends ConsumerState<NewTicketPage> {
                 ),
                 Field(
                   label: l.tellUsMore,
+                  required: true,
                   error: _fe['desc'],
                   child: AppTextArea(
                     controller: _desc,
@@ -164,6 +166,7 @@ class _NewTicketPageState extends ConsumerState<NewTicketPage> {
                 ),
                 Field(
                   label: l.contactNumber,
+                  required: true,
                   error: _fe['phone'],
                   hint: _fe['phone'] != null ? null : l.contactNumberSupport,
                   child: AppTextInput(

@@ -107,6 +107,7 @@ class _SecurityPageState extends ConsumerState<SecurityPage> {
                       Text(l.changePassword, style: type.h3),
                       Field(
                         label: l.currentPassword,
+                        required: true,
                         child: PasswordInput(
                           controller: _cur,
                           onChanged: (_) => setState(() {}),
@@ -114,6 +115,7 @@ class _SecurityPageState extends ConsumerState<SecurityPage> {
                       ),
                       Field(
                         label: l.newPassword,
+                        required: true,
                         hint: api ? l.pwRulesHint : l.passwordHint,
                         child: PasswordInput(
                           controller: _next,

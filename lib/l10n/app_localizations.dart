@@ -8887,6 +8887,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'One more'**
   String get spMore;
+
+  /// No description provided for @spInCartNow.
+  ///
+  /// In en, this message translates to:
+  /// **'In your cart'**
+  String get spInCartNow;
+
+  /// No description provided for @spViewCart.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{View cart · 1 item} other{View cart · {n} items}}'**
+  String spViewCart(int n);
 }
 
 class _AppLocalizationsDelegate

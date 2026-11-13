@@ -18,6 +18,7 @@ class Field extends StatelessWidget {
     super.key,
     this.label,
     this.optional = false,
+    this.required = false,
     this.error,
     this.hint,
     required this.child,
@@ -25,6 +26,9 @@ class Field extends StatelessWidget {
 
   final String? label;
   final bool optional;
+
+  /// Must be filled: a red `*` after the label.
+  final bool required;
   final String? error;
   final String? hint;
   final Widget child;
@@ -40,8 +44,17 @@ class Field extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Flexible(
-                child: Text(
-                  label!,
+                child: Text.rich(
+                  TextSpan(
+                    text: label,
+                    children: [
+                      if (required)
+                        const TextSpan(
+                          text: ' *',
+                          style: TextStyle(color: CustomColors.err),
+                        ),
+                    ],
+                  ),
                   style: type.bodyFont(
                     size: 13,
                     weight: 600,

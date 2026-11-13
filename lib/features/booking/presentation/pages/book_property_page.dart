@@ -434,6 +434,7 @@ class _BookPropertyPageState extends ConsumerState<BookPropertyPage>
       active: E(k) != null,
       child: Field(
         label: fl(k),
+        required: req(k),
         optional: !req(k),
         error: E(k),
         child: BoundInput(
@@ -522,6 +523,7 @@ class _BookPropertyPageState extends ConsumerState<BookPropertyPage>
                 active: E('size') != null || E('total_area') != null,
                 child: Field(
                   label: fl(sized),
+                  required: req(sized),
                   optional: !req(sized),
                   error: E('size') ?? E('total_area'),
                   hint: has('size') && req('size') ? fl('size', 'hint') : null,
@@ -684,6 +686,7 @@ class _BookPropertyPageState extends ConsumerState<BookPropertyPage>
                 active: E('area') != null,
                 child: Field(
                   label: fl('area'),
+                  required: true,
                   error: E('area'),
                   child: PickerInput(
                     text: areaKey != null && areaKey != ''
@@ -708,6 +711,7 @@ class _BookPropertyPageState extends ConsumerState<BookPropertyPage>
                 active: E('street') != null,
                 child: Field(
                   label: fl('street'),
+                  required: true,
                   error: E('street'),
                   child: BoundInput(
                     value: s('street'),
@@ -724,6 +728,7 @@ class _BookPropertyPageState extends ConsumerState<BookPropertyPage>
                   Expanded(
                     child: Field(
                       label: fl('zone'),
+                      required: req('zone'),
                       optional: !req('zone'),
                       error: E('zone'),
                       child: BoundInput(
@@ -743,6 +748,7 @@ class _BookPropertyPageState extends ConsumerState<BookPropertyPage>
                   Expanded(
                     child: Field(
                       label: fl('building_number'),
+                      required: req('building_number'),
                       optional: !req('building_number'),
                       error: E('building_number'),
                       child: BoundInput(
@@ -762,6 +768,7 @@ class _BookPropertyPageState extends ConsumerState<BookPropertyPage>
               ),
               Field(
                 label: fl('building_name'),
+                required: req('building_name'),
                 optional: !req('building_name'),
                 child: BoundInput(
                   value: s('building_name'),
@@ -772,6 +779,7 @@ class _BookPropertyPageState extends ConsumerState<BookPropertyPage>
               ),
               Field(
                 label: fl('unit'),
+                required: req('unit'),
                 optional: !req('unit'),
                 child: BoundInput(
                   value: s('unit'),
@@ -809,6 +817,7 @@ class _BookPropertyPageState extends ConsumerState<BookPropertyPage>
               active: E('map') != null,
               child: Field(
                 label: fl('map'),
+                required: req('map'),
                 optional: !req('map'),
                 error: E('map'),
                 hint: fl('map', 'hint'),
@@ -836,6 +845,7 @@ class _BookPropertyPageState extends ConsumerState<BookPropertyPage>
             ),
             Field(
               label: fl('access'),
+              required: req('access'),
               optional: !req('access'),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,

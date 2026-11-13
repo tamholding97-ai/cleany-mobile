@@ -151,6 +151,7 @@ class _ContactChangeState extends ConsumerState<_ContactChange> {
             if (sent == null) ...[
               Field(
                 label: widget.email ? l.newEmail : l.newMobile,
+                required: true,
                 child: AppTextInput(
                   controller: _value,
                   icon: widget.email ? AppIcon.mail : null,

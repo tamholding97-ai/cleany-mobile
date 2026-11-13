@@ -2933,5 +2933,8 @@
   "emailAddProfileHint": "We'll email you a 6-digit code to verify it.",
   "spBestSeller": "Best Seller",
   "spLess": "One less",
-  "spMore": "One more"
+  "spMore": "One more",
+  "spInCartNow": "In your cart",
+  "spViewCart": "{n, plural, =1{View cart · 1 item} other{View cart · {n} items}}",
+  "@spViewCart": {"placeholders": {"n": {"type": "int"}}}
 }

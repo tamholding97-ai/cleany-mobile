@@ -463,6 +463,7 @@ class _BookingPaymentSheetState extends State<BookingPaymentSheet> {
             ),
             Field(
               label: l.cardNumber,
+              required: true,
               child: AppTextInput(
                 controller: _num,
                 icon: AppIcon.card,
@@ -479,6 +480,7 @@ class _BookingPaymentSheetState extends State<BookingPaymentSheet> {
                 Expanded(
                   child: Field(
                     label: l.expiry,
+                    required: true,
                     child: AppTextInput(
                       controller: _exp,
                       ltr: true,
@@ -495,6 +497,7 @@ class _BookingPaymentSheetState extends State<BookingPaymentSheet> {
                 Expanded(
                   child: Field(
                     label: 'CVC',
+                    required: true,
                     child: AppTextInput(
                       controller: _cvc,
                       ltr: true,
@@ -514,6 +517,7 @@ class _BookingPaymentSheetState extends State<BookingPaymentSheet> {
             ),
             Field(
               label: l.nameOnCard,
+              required: true,
               child: AppTextInput(
                 controller: _name,
                 autofillHints: const [AutofillHints.creditCardName],

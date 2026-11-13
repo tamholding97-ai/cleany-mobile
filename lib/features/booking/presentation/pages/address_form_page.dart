@@ -48,6 +48,7 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
           ? ref.read(addressRepositoryProvider).get(widget.id!)
           : null) ??
       const SavedAddress();
+
   /// The default already: it stays one until another takes its place.
   late final bool _wasDefault = _f.isDefault;
   Map<String, String> _fe = const {};
@@ -220,6 +221,7 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
                     ),
                     Field(
                       label: l.propertyType,
+                      required: true,
                       error: _fe['propertyType'],
                       child: CellGrid(
                         columns: 3,
@@ -253,6 +255,7 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
                         Expanded(
                           child: Field(
                             label: l.zone,
+                            required: true,
                             error: _fe['zone'],
                             child: BoundInput(
                               ltr: true,
@@ -269,6 +272,7 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
                         Expanded(
                           child: Field(
                             label: l.street,
+                            required: true,
                             error: _fe['street'],
                             child: BoundInput(
                               keyboardType: TextInputType.number,
@@ -284,6 +288,7 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
                         Expanded(
                           child: Field(
                             label: l.building,
+                            required: true,
                             error: _fe['building'],
                             child: BoundInput(
                               keyboardType: TextInputType.number,
@@ -312,6 +317,7 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
                         Expanded(
                           child: Field(
                             label: l.unit,
+                            required: !noUnit,
                             error: _fe['unit'],
                             optional: noUnit,
                             child: BoundInput(

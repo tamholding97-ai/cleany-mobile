@@ -81,12 +81,7 @@ class AuthRepositoryImpl implements AuthRepository {
       password: password,
     );
     _pending = (name: name, id: id, password: password);
-    return UserEntity(
-      id: '',
-      name: name,
-      email: email.trim(),
-      phone: id.phone,
-    );
+    return UserEntity(id: '', name: name, email: email.trim(), phone: id.phone);
   }, context: _Ctx.register);
 
   /// The sign-up's code when one is waiting for [identifier], otherwise a

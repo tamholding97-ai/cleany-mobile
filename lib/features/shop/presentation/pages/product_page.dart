@@ -1,9 +1,13 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/router/app_page.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../core/extensions/context_extensions.dart';
+import '../../../../core/utils/haptics.dart';
+import '../../../../core/widgets/toast.dart';
 import '../../../../core/theme/css_paint.dart';
 import '../../../../core/theme/custom_colors.dart';
 import '../../../../core/theme/design_tokens.dart';
@@ -87,6 +91,23 @@ class _ProductState extends ConsumerState<_Product> {
       _busy = false;
       if (ok) _qty = 1;
     });
+  }
+
+  /// Already in the cart: the stepper is the cart's quantity (0 takes it
+  /// out), as on the product cards.
+  Future<void> _setInCart(int qty) async {
+    if (_busy) return;
+    Haptics.tap();
+    setState(() => _busy = true);
+    final r = await ref
+        .read(shopStoreProvider.notifier)
+        .setQty(widget.product.id, qty);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    r.when(
+      success: (_) {},
+      error: (e) => AppToast.show(context.shopError(e), icon: AppIcon.info),
+    );
   }
 
   @override
@@ -222,12 +243,24 @@ class _ProductState extends ConsumerState<_Product> {
                             if (!out)
                               Padding(
                                 padding: const EdgeInsets.only(top: 16),
-                                child: _QtyCard(
-                                  value: n,
-                                  max: room < 1 ? 1 : room,
-                                  inCart: inCart,
-                                  onChanged: (v) => setState(() => _qty = v),
-                                ),
+                                child: inCart > 0
+                                    ? _QtyCard(
+                                        value: inCart,
+                                        min: 0,
+                                        max: math.max(
+                                          inCart,
+                                          math.min(ShopRules.maxQty, p.left),
+                                        ),
+                                        sub: l.spInCartNow,
+                                        onChanged: _busy ? null : _setInCart,
+                                      )
+                                    : _QtyCard(
+                                        value: n,
+                                        min: 1,
+                                        max: room < 1 ? 1 : room,
+                                        onChanged: (v) =>
+                                            setState(() => _qty = v),
+                                      ),
                               )
                             else
                               Note(text: l.spOutNote),
@@ -261,12 +294,18 @@ class _ProductState extends ConsumerState<_Product> {
                     block: true,
                     icon: AppIcon.bag,
                     loading: _busy,
+                    // In the cart already: the stepper above changes it,
+                    // so the button goes to the cart.
                     label: out
                         ? l.spOut
-                        : room <= 0
-                        ? l.spMaxInCart
+                        : inCart > 0
+                        ? l.spViewCart(inCart)
                         : l.spAddCart(fmt.money(p.price * n, exact: true)),
-                    onPressed: out || room <= 0 ? null : () => _add(n),
+                    onPressed: out
+                        ? null
+                        : inCart > 0
+                        ? () => context.pushTo(AppRoutes.cart)
+                        : () => _add(n),
                   ),
                 ),
               ],
@@ -422,13 +461,17 @@ class _HowTo extends StatelessWidget {
 class _QtyCard extends StatelessWidget {
   const _QtyCard({
     required this.value,
+    required this.min,
     required this.max,
-    required this.inCart,
     required this.onChanged,
+    this.sub,
   });
 
-  final int value, max, inCart;
-  final ValueChanged<int> onChanged;
+  final int value, min, max;
+  final String? sub;
+
+  /// Null while the cart is being changed.
+  final ValueChanged<int>? onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -455,16 +498,24 @@ class _QtyCard extends StatelessWidget {
                     color: CustomColors.ink,
                   ),
                 ),
-                if (inCart > 0)
+                if (sub != null)
                   Text(
-                    l.spInCart(inCart),
+                    sub!,
                     style: type.tiny.copyWith(color: CustomColors.ink3),
                   ),
               ],
             ),
           ),
           Gaps.x12,
-          QtyStep(value: value, min: 1, max: max, onChanged: onChanged),
+          IgnorePointer(
+            ignoring: onChanged == null,
+            child: QtyStep(
+              value: value,
+              min: min,
+              max: max,
+              onChanged: onChanged ?? (_) {},
+            ),
+          ),
         ],
       ),
     );

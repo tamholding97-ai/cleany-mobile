@@ -174,6 +174,7 @@ class _VerifyEmailStepPageState extends ConsumerState<VerifyEmailStepPage> {
             if (sent == null) ...[
               Field(
                 label: l.email,
+                required: true,
                 error: _err,
                 child: AppTextInput(
                   controller: _email,
@@ -234,4 +235,3 @@ class _VerifyEmailStepPageState extends ConsumerState<VerifyEmailStepPage> {
     );
   }
 }
-

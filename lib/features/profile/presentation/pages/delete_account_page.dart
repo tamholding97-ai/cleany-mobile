@@ -285,6 +285,7 @@ class _DeleteNowState extends ConsumerState<_DeleteNow> {
                 if (hasPassword)
                   Field(
                     label: l.currentPassword,
+                    required: true,
                     hint: l.delNowPasswordHint,
                     child: PasswordInput(
                       controller: _password,

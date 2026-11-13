@@ -233,6 +233,7 @@ class _ShopPaymentSheetState extends State<ShopPaymentSheet> {
             ),
             Field(
               label: l.cardNumber,
+              required: true,
               child: AppTextInput(
                 controller: _num,
                 icon: AppIcon.card,
@@ -249,6 +250,7 @@ class _ShopPaymentSheetState extends State<ShopPaymentSheet> {
                 Expanded(
                   child: Field(
                     label: l.expiry,
+                    required: true,
                     child: AppTextInput(
                       controller: _exp,
                       ltr: true,
@@ -265,6 +267,7 @@ class _ShopPaymentSheetState extends State<ShopPaymentSheet> {
                 Expanded(
                   child: Field(
                     label: 'CVC',
+                    required: true,
                     child: AppTextInput(
                       controller: _cvc,
                       ltr: true,
@@ -284,6 +287,7 @@ class _ShopPaymentSheetState extends State<ShopPaymentSheet> {
             ),
             Field(
               label: l.nameOnCard,
+              required: true,
               child: AppTextInput(
                 controller: _name,
                 autofillHints: const [AutofillHints.creditCardName],

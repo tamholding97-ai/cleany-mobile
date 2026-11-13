@@ -272,10 +272,7 @@ class _ProductCardState extends ConsumerState<ProductCard> {
                       PositionedDirectional(
                         top: 8,
                         start: 8,
-                        child: _Badge(
-                          icon: AppIcon.thumbs,
-                          label: '$likes%',
-                        ),
+                        child: _Badge(icon: AppIcon.thumbs, label: '$likes%'),
                       ),
                     if (p.state == StockState.low)
                       _Flag(
@@ -463,9 +460,7 @@ class _QtyPill extends StatelessWidget {
           child: Ic(
             icon,
             size: 17,
-            color: onTap == null
-                ? CustomColors.nightFg2
-                : CustomColors.white,
+            color: onTap == null ? CustomColors.nightFg2 : CustomColors.white,
           ),
         ),
       ),

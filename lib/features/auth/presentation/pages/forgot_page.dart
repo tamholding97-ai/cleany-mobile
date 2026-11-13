@@ -142,6 +142,7 @@ class _ForgotPageState extends ConsumerState<ForgotPage> {
             ? [
                 Field(
                   label: l.identifier,
+                  required: true,
                   error: _idError,
                   child: IdentifierInput(
                     controller: _identifier,
@@ -162,6 +163,7 @@ class _ForgotPageState extends ConsumerState<ForgotPage> {
             : [
                 Field(
                   label: l.code,
+                  required: true,
                   child: OtpInput(
                     controller: _code,
                     error: _err?.errorCode == 'bad_code',
@@ -170,6 +172,7 @@ class _ForgotPageState extends ConsumerState<ForgotPage> {
                 ),
                 Field(
                   label: l.newPassword,
+                  required: true,
                   error: _pwError,
                   hint: l.passwordHint,
                   child: PasswordInput(

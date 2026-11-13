@@ -97,6 +97,7 @@ class _SignInPageState extends ConsumerState<SignInPage> {
           children: [
             Field(
               label: l.identifier,
+              required: true,
               error: _idError,
               child: IdentifierInput(
                 controller: _identifier,
@@ -107,6 +108,7 @@ class _SignInPageState extends ConsumerState<SignInPage> {
             const SizedBox(height: 16),
             Field(
               label: l.password,
+              required: true,
               error: _pwError,
               child: PasswordInput(
                 controller: _password,

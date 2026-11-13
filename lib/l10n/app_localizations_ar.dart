@@ -5163,4 +5163,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get spMore => 'قطعة أخرى';
+
+  @override
+  String get spInCartNow => 'في سلتك';
+
+  @override
+  String spViewCart(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'عرض السلة · $n قطع',
+      one: 'عرض السلة · قطعة واحدة',
+    );
+    return '$_temp0';
+  }
 }

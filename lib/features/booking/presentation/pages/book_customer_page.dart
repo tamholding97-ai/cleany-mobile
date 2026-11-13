@@ -154,6 +154,7 @@ class _BookCustomerPageState extends ConsumerState<BookCustomerPage>
                   active: E('name') != null,
                   child: Field(
                     label: fl('name'),
+                    required: true,
                     error: E('name'),
                     child: BoundInput(
                       icon: AppIcon.user,
@@ -169,6 +170,7 @@ class _BookCustomerPageState extends ConsumerState<BookCustomerPage>
                   active: E('mobile') != null,
                   child: Field(
                     label: fl('mobile'),
+                    required: true,
                     error: E('mobile'),
                     hint: fl('mobile', 'hint'),
                     child: BoundInput(
@@ -187,6 +189,7 @@ class _BookCustomerPageState extends ConsumerState<BookCustomerPage>
                   active: E('email') != null,
                   child: Field(
                     label: fl('email'),
+                    required: true,
                     error: E('email'),
                     hint: fl('email', 'hint'),
                     child: BoundInput(
@@ -241,6 +244,7 @@ class _BookCustomerPageState extends ConsumerState<BookCustomerPage>
                     active: E('company') != null,
                     child: Field(
                       label: fl('company'),
+                      required: true,
                       error: E('company'),
                       child: BoundInput(
                         icon: AppIcon.buildings,

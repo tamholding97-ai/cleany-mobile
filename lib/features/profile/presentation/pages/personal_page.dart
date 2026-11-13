@@ -131,6 +131,7 @@ class _PersonalPageState extends ConsumerState<PersonalPage> {
               children: [
                 Field(
                   label: l.fullName,
+                  required: true,
                   error: _fe['name'],
                   child: AppTextInput(
                     controller: _name,

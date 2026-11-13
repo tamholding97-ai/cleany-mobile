@@ -2919,5 +2919,7 @@
   "emailAddProfileHint": "سنرسل رمزًا من 6 أرقام إلى بريدك للتحقق منه.",
   "spBestSeller": "الأكثر مبيعًا",
   "spLess": "قطعة أقل",
-  "spMore": "قطعة أخرى"
+  "spMore": "قطعة أخرى",
+  "spInCartNow": "في سلتك",
+  "spViewCart": "{n, plural, =1{عرض السلة · قطعة واحدة} other{عرض السلة · {n} قطع}}"
 }
