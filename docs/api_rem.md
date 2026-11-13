@@ -260,12 +260,13 @@ Checked against the spec (identical to the live `/api/openapi.json`) and live pu
 
 **Scope (decided 14 Nov):** the partner app does **not** register companies, has **no wallet** and doesn't create or edit services. It has two roles:
 - **Admin** (owner/manager): current orders, order history, total orders, accept an order, assign employees, notifications.
-- **Employee**: their own assigned jobs (active and past), start and end a job, photos at the end, cash collected, notifications. For inspection services: visit, inspect, write and submit the quotation; the customer accepts or rejects it in the customer app; then the job runs as usual.
+- **Admin** also sees the team list and picks employees when assigning.
+- **Employee**: signs in with email and password (like the admin); their own assigned jobs (active and past); Start and End only (no on-the-way / arrived); up to 4 optional photos at the end; cash collected; notifications. For inspection services: visit, inspect, write and submit the quotation; the customer accepts or rejects it in the customer app; then the job runs as usual.
 
 | # | Area | What the app needs | Why |
 |---|---|---|---|
-| P1 | **Employee sign-in** (P1) | The API says team members have *no login* ("the office gives them work"). Needed: an employee sign-in (mobile + code, or ID + password), "my jobs" (active / past), one job, and the job actions limited to the employee's own jobs: `start`, `finish`, `payment` (cash amount), `inspection`, `final-quote` (and `on-the-way` / `arrived` if used). Push notices for assigned / removed / cancelled jobs. | The whole employee side depends on it. |
-| P2 | **Photos when finishing** (P1) | `POST /orders/{id}/finish` takes no body. Needed: upload job photos (after, and before if wanted) with limits, and return them on the order. | The employee submits pictures at the end of a job. |
+| P1 | **Employee sign-in** (P1) | The API says team members have *no login* ("the office gives them work"). Needed: an employee login with email and password (like the admin), "my jobs" (active / past), one job, and the job actions limited to the employee's own jobs: `start`, `finish`, `payment` (cash amount), `inspection`, `final-quote`. No `on-the-way` / `arrived`: `start` should work from `assigned`. Push notices for assigned / removed / cancelled jobs. | The whole employee side depends on it. |
+| P2 | **Photos when finishing** (P1) | `POST /orders/{id}/finish` takes no body. Needed: up to 4 optional photos after the work, with limits, returned on the order. | The employee submits pictures at the end of a job. |
 | P3 | **Order totals** (P2) | Counts for the admin's dashboard: total orders and per tab (`new`, `upcoming`, `active`, `past`), from `GET /orders` or a summary endpoint. | "Total number of orders". |
 | P4 | **Test accounts** (P1) | A company owner login, team members (with employee logins once P1 exists), and orders in several statuses, including an inspection service. | Needed to test the partner flows live. |
 | P5 | **Push notifications** (P2) | The list of notice kinds for admins and employees (new order, assigned, cancellation request, quotation accepted/declined…), with their `data` keys for opening the right screen. | Notifications screen and deep links. |

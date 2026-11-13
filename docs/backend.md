@@ -171,14 +171,15 @@ Only open requests are listed. The numbers (C…, P…, B…) match our tracking
 The partner app only handles orders. It does **not** register companies, has **no wallet** and doesn't create or edit services. Two roles:
 
 - **Admin** (owner or manager): current orders, order history, total orders, accept an order, assign employees, notifications.
-- **Employee:** their own assigned jobs (active and past); start and end a job; photos at the end; the cash collected; notifications. For an **inspection** service: visit, inspect, write and submit the quotation; the customer accepts or rejects it in the customer app; then the job runs as usual.
+- **Admin** also sees the team list and picks employees when assigning.
+- **Employee:** signs in with email and password (like the admin); their own assigned jobs (active and past); **Start** and **End** a job (no "on the way" / "arrived" steps); up to 4 optional photos at the end; the cash collected; notifications. For an **inspection** service: visit, inspect, write and submit the quotation; the customer accepts or rejects it in the customer app; then the job runs as usual.
 
 Already in the API and used: `GET /orders?tab=`, `GET /orders/{id}`, `/accept`, `/candidates`, `/assign`, `/site-visit`, `/inspection`, `/final-quote`, `/on-the-way`, `/arrived`, `/start`, `/finish`, `/payment` (`{method: "cash", amount}`), `GET /notices`, `POST /notices/read-all`.
 
 | # | Need | P |
 |---|---|---|
-| P1 | **Employee sign-in.** The API says team members have no login. Needed: an employee sign-in (mobile + code, or ID + password), "my jobs" (active / past), one job, and the job actions limited to the employee's own jobs: `start`, `finish`, `payment`, `inspection`, `final-quote` (and `on-the-way` / `arrived` if used). | P1 |
-| P2 | **Photos when finishing.** `POST /orders/{id}/finish` takes no body. Needed: upload job photos (and say whether before-photos are wanted), limits, and the photos on the order. | P1 |
+| P1 | **Employee sign-in.** The API says team members have no login. Needed: an employee login with **email and password**, the same as the admin's (`POST /auth/login` with a `role: employee`, or a separate route), forgot / change password, "my jobs" (active / past), one job, and the job actions limited to the employee's own jobs: `start`, `finish`, `payment` (cash amount), `inspection`, `final-quote`. The app doesn't use `on-the-way` or `arrived`: please let `start` work from `assigned` directly. | P1 |
+| P2 | **Photos when finishing.** `POST /orders/{id}/finish` takes no body. Needed: up to **4 optional photos** after the work (on `finish`, or a separate upload), their size and type limits, and the photos on the order (for the admin and the customer). | P1 |
 | P3 | **Order totals** for the admin: total orders and per tab (`new`, `upcoming`, `active`, `past`), on `GET /orders` or a summary endpoint. | P2 |
 | P4 | **Test accounts:** see section 1. | P1 |
 | P5 | **Notifications:** the notice kinds for admins and employees (new order, assigned, cancellation request, quotation accepted / declined…) and their `data` keys, to open the right screen. | P2 |
