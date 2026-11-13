@@ -1066,6 +1066,10 @@ class ApiBookingRepository implements BookingRepository {
           was?.companyName,
       userId: _owner,
       source: 'form',
+      // The API sends no form answers back (api_rem C3): keep the ones
+      // this device sent.
+      form: was?.form,
+      attachments: was?.attachments ?? const [],
       family: fam,
       category: category,
       types: types,

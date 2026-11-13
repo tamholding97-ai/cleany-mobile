@@ -458,7 +458,8 @@ class _Detail extends ConsumerWidget {
             ),
         ],
       ),
-      if (b.isForm) AnswersCard(b: b),
+      // API bookings carry no form answers yet (api_rem C3).
+      if (b.isForm && b.form != null) AnswersCard(b: b),
       if (b.isForm && b.attachments.isNotEmpty)
         _Attachments(list: b.attachments),
       if (recurring && active)
