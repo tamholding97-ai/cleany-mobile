@@ -8869,6 +8869,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'We\'ll email you a 6-digit code to verify it.'**
   String get emailAddProfileHint;
+
+  /// No description provided for @spBestSeller.
+  ///
+  /// In en, this message translates to:
+  /// **'Best Seller'**
+  String get spBestSeller;
+
+  /// No description provided for @spLess.
+  ///
+  /// In en, this message translates to:
+  /// **'One less'**
+  String get spLess;
+
+  /// No description provided for @spMore.
+  ///
+  /// In en, this message translates to:
+  /// **'One more'**
+  String get spMore;
 }
 
 class _AppLocalizationsDelegate

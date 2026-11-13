@@ -5154,4 +5154,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get emailAddProfileHint =>
       'We\'ll email you a 6-digit code to verify it.';
+
+  @override
+  String get spBestSeller => 'Best Seller';
+
+  @override
+  String get spLess => 'One less';
+
+  @override
+  String get spMore => 'One more';
 }

@@ -5154,4 +5154,13 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get emailAddProfileHint =>
       'سنرسل رمزًا من 6 أرقام إلى بريدك للتحقق منه.';
+
+  @override
+  String get spBestSeller => 'الأكثر مبيعًا';
+
+  @override
+  String get spLess => 'قطعة أقل';
+
+  @override
+  String get spMore => 'قطعة أخرى';
 }

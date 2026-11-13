@@ -8,6 +8,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
+import '../../../../app/providers/app_providers.dart';
 import '../../../../core/services/places_service.dart';
 import '../../../../core/theme/css_paint.dart';
 import '../../../../core/theme/custom_colors.dart';
@@ -107,9 +108,15 @@ class _AddressMapState extends ConsumerState<AddressMap>
     unawaited(_name());
   }
 
+  /// Waits for the map (at most 10 s: a map that never loads mustn't keep
+  /// the screen loader up).
   Future<void> _goTo(LatLng to) async {
-    final map = await _map.future;
-    await map.animateCamera(CameraUpdate.newLatLngZoom(to, 17));
+    try {
+      final map = await _map.future.timeout(const Duration(seconds: 10));
+      await map.animateCamera(CameraUpdate.newLatLngZoom(to, 17));
+    } on TimeoutException {
+      return;
+    }
   }
 
   Future<void> _search() async {
@@ -175,19 +182,26 @@ class _AddressMapState extends ConsumerState<AddressMap>
       }
       // A fresh fix: the last known one can be another city. That one
       // only when no fix comes in time.
-      Position? here;
+      // The screen loader while the phone finds where it is (a few
+      // seconds) and the map moves there.
+      final loader = ref.read(screenLoaderServiceProvider)..show();
       try {
-        here = await Geolocator.getCurrentPosition(
-          locationSettings: const LocationSettings(
-            accuracy: LocationAccuracy.high,
-            timeLimit: Duration(seconds: 12),
-          ),
-        );
-      } on Exception {
-        here = await Geolocator.getLastKnownPosition();
+        Position? here;
+        try {
+          here = await Geolocator.getCurrentPosition(
+            locationSettings: const LocationSettings(
+              accuracy: LocationAccuracy.high,
+              timeLimit: Duration(seconds: 12),
+            ),
+          );
+        } on Exception {
+          here = await Geolocator.getLastKnownPosition();
+        }
+        if (!mounted || here == null) return;
+        await _goTo(LatLng(here.latitude, here.longitude));
+      } finally {
+        loader.hide();
       }
-      if (!mounted || here == null) return;
-      await _goTo(LatLng(here.latitude, here.longitude));
     } on Exception {
       if (mounted && !auto) {
         AppToast.show(l.mapLocationOff, icon: AppIcon.warning);

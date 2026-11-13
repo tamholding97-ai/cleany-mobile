@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -192,17 +194,28 @@ class ProductCard extends ConsumerStatefulWidget {
 
 class _ProductCardState extends ConsumerState<ProductCard> {
   bool _busy = false;
-  bool _down = false;
-
-  void _press(bool down) {
-    if (_down != down) setState(() => _down = down);
-  }
 
   Future<void> _add() async {
     if (_busy) return;
     setState(() => _busy = true);
     await addToCart(context, ref, widget.product);
     if (mounted) setState(() => _busy = false);
+  }
+
+  /// One more or one less of what's in the cart (0 takes it out).
+  Future<void> _setQty(int qty) async {
+    if (_busy) return;
+    Haptics.tap();
+    setState(() => _busy = true);
+    final r = await ref
+        .read(shopStoreProvider.notifier)
+        .setQty(widget.product.id, qty);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    r.when(
+      success: (_) {},
+      error: (e) => AppToast.show(context.shopError(e), icon: AppIcon.info),
+    );
   }
 
   @override
@@ -212,8 +225,17 @@ class _ProductCardState extends ConsumerState<ProductCard> {
     final l = context.l10n;
     final fmt = context.fmt;
     final out = p.state == StockState.out;
+    final qty =
+        ref
+            .watch(shopStoreProvider)
+            .value
+            ?.cart
+            .lines
+            .where((x) => x.product.id == p.id)
+            .fold<int>(0, (n, x) => n + x.qty) ??
+        0;
     Widget art = Padding(
-      padding: const EdgeInsets.fromLTRB(4, 6, 4, 2),
+      padding: const EdgeInsets.all(10),
       child: ProductArt(art: p.art, photo: p.photo),
     );
     if (out) {
@@ -222,157 +244,258 @@ class _ProductCardState extends ConsumerState<ProductCard> {
         child: ColorFiltered(colorFilter: grayscale(0.6), child: art),
       );
     }
-    Widget artBox = SizedBox(
-      height: 124,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          ArtTile(category: p.category, child: art),
-          if (p.state == StockState.low)
-            _Flag(
-              label: l.spLeft(p.left),
-              bg: CustomColors.warnSoft,
-              fg: CustomColors.warn,
-            ),
-          if (out)
-            _Flag(
-              label: l.spOut,
-              bg: const Color(0xBF17120E),
-              fg: CustomColors.white,
-            ),
-        ],
-      ),
-    );
-    if (_down) {
-      artBox = ColorFiltered(
-        colorFilter: const ColorFilter.matrix(<double>[
-          .97,
-          0,
-          0,
-          0,
-          0,
-          0,
-          .97,
-          0,
-          0,
-          0,
-          0,
-          0,
-          .97,
-          0,
-          0,
-          0,
-          0,
-          0,
-          1,
-          0,
-        ]),
-        child: artBox,
-      );
-    }
-    return CssBox(
-      color: CustomColors.card,
-      radius: const BorderRadius.all(Radius.circular(20)),
-      shadows: cardShadows,
-      clip: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Semantics(
-            button: true,
-            label: fmt.l(p.name),
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTapDown: (_) => _press(true),
-              onTapUp: (_) => _press(false),
-              onTapCancel: () => _press(false),
-              onTap: widget.onOpen,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  artBox,
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        ConstrainedBox(
-                          constraints: const BoxConstraints(
-                            minHeight: 13.5 * 2.44,
-                          ),
-                          child: Text(
-                            fmt.l(p.name),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: type.bodyFont(
-                              size: 13.5,
-                              weight: 600,
-                              height: 1.22,
-                              color: CustomColors.ink,
-                            ),
-                          ),
+    // The rating as a share of happy customers, when there are reviews.
+    final likes = p.reviews > 0 ? (p.rating / 5 * 100).round() : null;
+    return Semantics(
+      button: true,
+      label: fmt.l(p.name),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onOpen,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // The photo on its category's tinted tile (as before), the add
+            // button over its corner.
+            AspectRatio(
+              aspectRatio: 1,
+              child: ArtTile(
+                category: p.category,
+                radius: const BorderRadius.all(Radius.circular(18)),
+                shadows: cardShadows,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    art,
+                    if (likes != null && !out && p.state != StockState.low)
+                      PositionedDirectional(
+                        top: 8,
+                        start: 8,
+                        child: _Badge(
+                          icon: AppIcon.thumbs,
+                          label: '$likes%',
                         ),
-                        const SizedBox(height: 2),
-                        Text(
-                          fmt.l(p.size),
-                          style: type.bodyFont(
-                            size: 12,
-                            height: type.baseHeight,
-                            color: CustomColors.ink3,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+                      ),
+                    if (p.state == StockState.low)
+                      _Flag(
+                        label: l.spLeft(p.left),
+                        bg: CustomColors.warnSoft,
+                        fg: CustomColors.warn,
+                      ),
+                    if (out)
+                      _Flag(
+                        label: l.spOut,
+                        bg: const Color(0xBF17120E),
+                        fg: CustomColors.white,
+                      ),
+                    if (!out)
+                      PositionedDirectional(
+                        end: 8,
+                        bottom: 8,
+                        child: qty == 0
+                            ? _RoundButton(
+                                icon: AppIcon.plus,
+                                label: l.spAddName(fmt.l(p.name)),
+                                busy: _busy,
+                                onTap: _add,
+                              )
+                            : _QtyPill(
+                                qty: qty,
+                                busy: _busy,
+                                max: p.left,
+                                onMinus: () => _setQty(qty - 1),
+                                onPlus: () => _setQty(qty + 1),
+                              ),
+                      ),
+                  ],
+                ),
               ),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 10, 10),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Money(
-                    p.price,
-                    exact: true,
-                    style: type.displayFont(
-                      size: 14.5,
-                      weight: 650,
-                      em: -0.01,
-                      height: type.baseHeight,
-                      color: CustomColors.ink,
-                    ),
-                  ),
-                ),
-                Gaps.x8,
-                AnimatedOpacity(
-                  opacity: out || _busy ? 0.28 : 1,
-                  duration: const Duration(milliseconds: 200),
-                  child: PressScale(
-                    scale: 0.9,
-                    duration: const Duration(milliseconds: 150),
-                    semanticLabel: l.spAddName(fmt.l(p.name)),
-                    onTap: out || _busy ? null : _add,
-                    child: const CssBox(
-                      width: 34,
-                      height: 34,
-                      color: CustomColors.night,
-                      radius: pillR,
-                      alignment: Alignment.center,
-                      child: Ic(
-                        AppIcon.plus,
-                        size: 17,
-                        color: CustomColors.white,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+            const SizedBox(height: 8),
+            Money(
+              p.price,
+              exact: true,
+              style: type.displayFont(
+                size: 15,
+                weight: 700,
+                em: -0.01,
+                height: 1.2,
+                color: CustomColors.ink,
+              ),
             ),
+            if (p.best) ...[
+              const SizedBox(height: 2),
+              Text(
+                '\u{1F525} ${l.spBestSeller}',
+                style: type.bodyFont(
+                  size: 12.5,
+                  weight: 650,
+                  height: 1.25,
+                  color: const Color(0xFFE2541B),
+                ),
+              ),
+            ],
+            const SizedBox(height: 2),
+            Text(
+              fmt.l(p.name),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: type.bodyFont(
+                size: 13.5,
+                weight: 500,
+                height: 1.25,
+                color: CustomColors.ink,
+              ),
+            ),
+            if (fmt.l(p.size).isNotEmpty)
+              Text(
+                fmt.l(p.size),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: type.bodyFont(
+                  size: 12,
+                  height: 1.3,
+                  color: CustomColors.ink3,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A small white pill over the photo's corner (the rating).
+class _Badge extends StatelessWidget {
+  const _Badge({required this.icon, required this.label});
+
+  final AppIcon icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => CssBox(
+    color: CustomColors.night,
+    radius: pillR,
+    padding: const EdgeInsets.fromLTRB(8, 3, 9, 3),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 4,
+      children: [
+        Ic(icon, size: 13, color: CustomColors.white),
+        Text(
+          label,
+          textDirection: TextDirection.ltr,
+          style: context.type.bodyFont(
+            size: 12,
+            weight: 650,
+            height: 1.2,
+            color: CustomColors.white,
           ),
-        ],
+        ),
+      ],
+    ),
+  );
+}
+
+/// The dark round "+" on a product that isn't in the cart.
+class _RoundButton extends StatelessWidget {
+  const _RoundButton({
+    required this.icon,
+    required this.label,
+    required this.busy,
+    required this.onTap,
+  });
+
+  final AppIcon icon;
+  final String label;
+  final bool busy;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => AnimatedOpacity(
+    opacity: busy ? 0.4 : 1,
+    duration: const Duration(milliseconds: 200),
+    child: PressScale(
+      scale: 0.9,
+      duration: const Duration(milliseconds: 150),
+      semanticLabel: label,
+      onTap: busy ? null : onTap,
+      child: CssBox(
+        width: 40,
+        height: 40,
+        color: const Color(0xE617120E),
+        radius: pillR,
+        alignment: Alignment.center,
+        child: Ic(icon, size: 19, color: CustomColors.white),
+      ),
+    ),
+  );
+}
+
+/// "− 2 +" over the photo once the product is in the cart.
+class _QtyPill extends StatelessWidget {
+  const _QtyPill({
+    required this.qty,
+    required this.busy,
+    required this.max,
+    required this.onMinus,
+    required this.onPlus,
+  });
+
+  final int qty, max;
+  final bool busy;
+  final VoidCallback onMinus, onPlus;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final cap = max <= 0 ? ShopRules.maxQty : min(ShopRules.maxQty, max);
+    final canAdd = !busy && qty < cap;
+    Widget tap(AppIcon icon, String label, VoidCallback? onTap) => PressScale(
+      scale: 0.85,
+      semanticLabel: label,
+      onTap: onTap,
+      child: SizedBox(
+        width: 36,
+        height: 40,
+        child: Center(
+          child: Ic(
+            icon,
+            size: 17,
+            color: onTap == null
+                ? CustomColors.nightFg2
+                : CustomColors.white,
+          ),
+        ),
+      ),
+    );
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: CssBox(
+        height: 40,
+        color: const Color(0xE617120E),
+        radius: pillR,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            tap(AppIcon.minus, l.spLess, busy ? null : onMinus),
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 150),
+              child: Text(
+                '$qty',
+                key: ValueKey(qty),
+                style: context.type.displayFont(
+                  size: 15,
+                  weight: 650,
+                  height: 1.2,
+                  color: CustomColors.white,
+                ),
+              ),
+            ),
+            tap(AppIcon.plus, l.spMore, canAdd ? onPlus : null),
+          ],
+        ),
       ),
     );
   }
