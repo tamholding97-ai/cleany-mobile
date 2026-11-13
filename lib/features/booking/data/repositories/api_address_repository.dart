@@ -44,7 +44,6 @@ SavedAddress savedAddressFromJson(Map<String, dynamic> j, {String? userId}) {
     buildingName: '${j['buildingName'] ?? ''}',
     unit: '${j['unit'] ?? ''}',
     floor: '${j['floor'] ?? ''}',
-    map: '${j['mapUrl'] ?? ''}',
     lat: (j['lat'] as num?)?.toDouble(),
     lng: (j['lng'] as num?)?.toDouble(),
     isDefault: j['isDefault'] == true,
@@ -66,7 +65,6 @@ Map<String, dynamic> savedAddressBody(SavedAddress a) => {
   'unit': a.unit.trim(),
   'propertyType': a.propertyType,
   if (a.floor.trim().isNotEmpty) 'floor': a.floor.trim(),
-  if (a.map.trim().isNotEmpty) 'mapUrl': a.map.trim(),
   if (a.lat != null && a.lng != null) ...{'lat': a.lat, 'lng': a.lng},
   if (a.isDefault) 'isDefault': true,
 };
@@ -82,7 +80,7 @@ String _code(String c) => switch (c) {
 /// what was read last (the form and Home read it synchronously) and reads
 /// again in the background; [changes] fires when it lands.
 ///
-/// The map pin is `lat`/`lng` (and a Maps link in `mapUrl`). The property
+/// The map pin is `lat`/`lng` (no `mapUrl`: the pin is enough). The property
 /// type and floor are sent too; the server may ignore them.
 class ApiAddressRepository implements AddressRepository {
   ApiAddressRepository(this._remote, {required this._customerId});

@@ -72,7 +72,7 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
     });
   }
 
-  /// The real map settled on a point: the pin, a Maps link, and the
+  /// The real map settled on a point: the pin and the
   /// service area there (when it's one we serve).
   void _onPlaced(PlaceSpot spot) {
     Haptics.select();
@@ -81,7 +81,6 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
       _f = _f.copyWith(
         lat: spot.lat,
         lng: spot.lng,
-        map: 'https://maps.google.com/?q=${spot.lat},${spot.lng}',
         area: area,
         zone: area != null ? _zoneFor(_f, area) : null,
       );

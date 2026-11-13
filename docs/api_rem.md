@@ -42,7 +42,7 @@ Updated 12 Nov 2026 after the Swagger update (56 → 94 endpoints). The app is c
 
 | # | Area | What the app needs |
 |---|---|---|
-| C8 | Saved addresses (partly) | The map pin is in (`lat`, `lng`, `mapUrl`; the app now picks it on a Google Map). Still no documented `propertyType` or `floor`: the app sends both; please confirm they're kept. |
+| C8 | Saved addresses (partly) | The map pin is in (`lat`, `lng`; the app picks it on a Google Map and doesn't use `mapUrl`). Still no documented `propertyType` or `floor`: the app sends both; please confirm they're kept. |
 | C9 | Reviews (partly) | `rating`, `reviewsCount` and `jobsDone` on `GET /companies` (the app makes one extra call per company today); reviews for Cleany's own team; the list of review tags. |
 | C10 | Booking attachments | Upload photos/videos with a booking request (up to 6 files). Still no endpoint; the field is hidden. |
 | C16 | `GET /bookings` rows | `companyId`, company `kind`, `types`, `hours`, `workers`, address summary. |

@@ -55,6 +55,15 @@ void main() {
     expect(body['area'], 'the_pearl');
     expect(body['building'], '12');
     expect(body['buildingName'], 'Porto Arabia');
+    // The pin, never a Maps link.
+    expect(body.containsKey('mapUrl'), isFalse);
+    expect(body.containsKey('lat'), isFalse);
+    final pinned = savedAddressBody(
+      a.copyWith(lat: 25.3712, lng: 51.5511, map: 'https://x.example'),
+    );
+    expect(pinned['lat'], 25.3712);
+    expect(pinned['lng'], 51.5511);
+    expect(pinned.containsKey('mapUrl'), isFalse);
   });
 
   group('the repository', () {
