@@ -9,10 +9,8 @@ import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/network/network_exception.dart';
 import '../../../../core/widgets/buttons.dart';
 import '../../../../core/widgets/fields.dart';
-import '../../../../core/widgets/icons.dart';
 import '../../../../core/widgets/toast.dart';
 import '../viewmodels/auth_viewmodel.dart';
-import '../viewmodels/forgot_password_viewmodel.dart';
 import '../widgets/auth_layout.dart';
 import '../widgets/identifier_field.dart';
 
@@ -81,29 +79,6 @@ class _SignInPageState extends ConsumerState<SignInPage> {
     _endBusy();
   }
 
-  Future<void> _useCode() async {
-    final l = context.l10n;
-    final id = _identifier.text;
-    final error = identifierError(l, id);
-    if (error != null) {
-      setState(() => _idError = error);
-      return;
-    }
-    setState(() => _busy = true);
-    await ref
-        .read(forgotPasswordViewModelProvider.notifier)
-        .requestLoginCode(
-          identifier: id,
-          onSent: () {
-            if (mounted) _toVerify(displayIdentifier(id), 'login');
-          },
-          onFailure: (e) {
-            if (mounted) setState(() => _err = e);
-          },
-        );
-    _endBusy();
-  }
-
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -166,16 +141,6 @@ class _SignInPageState extends ConsumerState<SignInPage> {
               loading: _busy,
               label: l.signIn,
               onPressed: () => unawaited(_submit()),
-            ),
-            const SizedBox(height: 16),
-            OrDivider(label: l.or),
-            const SizedBox(height: 16),
-            AppButton(
-              block: true,
-              variant: ButtonVariant.ghost,
-              icon: AppIcon.device,
-              label: l.signInCode,
-              onPressed: _busy ? null : () => unawaited(_useCode()),
             ),
           ],
         ),

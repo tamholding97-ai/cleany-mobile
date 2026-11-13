@@ -155,23 +155,12 @@ void main() {
       expect(find.textContaining('Too many attempts'), findsOneWidget);
     });
 
-    testWidgets('a one-time code goes to a known number only', (tester) async {
+    testWidgets('sign-in is with a password only (no one-time code)', (
+      tester,
+    ) async {
       await _open(tester, AppRoutes.signIn);
-      await _type(tester, 0, '6612 3456');
-      await tester.tap(_button(l.signInCode));
-      await _settle(tester);
-      expect(find.text(l.errNoAccount), findsOneWidget);
-
-      await _type(tester, 0, 'nobody@example.com');
-      await tester.tap(_button(l.signInCode));
-      await _settle(tester);
-      expect(find.text(l.errNoAccountEmail), findsOneWidget);
-
-      await _type(tester, 0, '5512 3456');
-      await tester.tap(_button(l.signInCode));
-      await _settle(tester);
-      expect(find.text(l.verifyT), findsOneWidget);
-      expect(find.text(l.verifySub('+974 5512 3456')), findsOneWidget);
+      expect(find.text(l.signInCode), findsNothing);
+      expect(find.text(l.or), findsNothing);
     });
 
     testWidgets('an unverified account is sent to the code', (tester) async {
