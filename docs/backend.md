@@ -182,7 +182,7 @@ The partner app only handles orders. It does **not** register companies, has **n
 3. The customer accepts or rejects it in the customer app. Rejected: the request closes.
 4. Accepted: it continues exactly like any other service (the admin accepts and assigns, the employee does Start → End with photos → cash).
 
-Already in the API and used: `GET /orders?tab=`, `GET /orders/{id}`, `/accept`, `/candidates`, `/assign`, `/site-visit`, `/inspection`, `/final-quote`, `/on-the-way`, `/arrived`, `/start`, `/finish`, `/payment` (`{method: "cash", amount}`), `GET /notices`, `POST /notices/read-all`.
+Already in the API and used: `GET /orders?tab=`, `GET /orders/{id}`, `/accept`, `/candidates`, `/assign`, `/site-visit`, `/inspection`, `/final-quote`, `/start`, `/finish`, `/payment` (`{method: "cash", amount}`), `GET /team`, `GET /notices`, `POST /notices/read-all`. Not used: `/initial-quote`, `/on-the-way`, `/arrived`.
 
 | # | Need | P |
 |---|---|---|
