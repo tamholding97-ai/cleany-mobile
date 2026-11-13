@@ -1920,7 +1920,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get savedAddresses => 'Saved addresses';
 
   @override
-  String get security => 'Sign-in and security';
+  String get security => 'Change password';
 
   @override
   String get gActivity => 'Activity';

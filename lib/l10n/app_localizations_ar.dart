@@ -1947,7 +1947,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get savedAddresses => 'العناوين المحفوظة';
 
   @override
-  String get security => 'الدخول والأمان';
+  String get security => 'تغيير كلمة المرور';
 
   @override
   String get gActivity => 'النشاط';

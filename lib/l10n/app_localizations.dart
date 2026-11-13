@@ -3449,7 +3449,7 @@ abstract class AppLocalizations {
   /// No description provided for @security.
   ///
   /// In en, this message translates to:
-  /// **'Sign-in and security'**
+  /// **'Change password'**
   String get security;
 
   /// No description provided for @gActivity.

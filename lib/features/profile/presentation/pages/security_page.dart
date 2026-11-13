@@ -82,7 +82,6 @@ class _SecurityPageState extends ConsumerState<SecurityPage> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final type = context.type;
     final account = ref.watch(accountStoreProvider);
     final devices = account.value?.devices ?? const [];
     final devicesLoading = account.value == null && account.isLoading;
@@ -104,7 +103,6 @@ class _SecurityPageState extends ConsumerState<SecurityPage> {
                   child: GapColumn(
                     gap: 16,
                     children: [
-                      Text(l.changePassword, style: type.h3),
                       Field(
                         label: l.currentPassword,
                         required: true,
