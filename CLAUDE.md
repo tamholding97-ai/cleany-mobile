@@ -39,7 +39,7 @@ flutter build appbundle --release    # Play Console upload
 
 - Upload keystore `android/app/cleany-upload.jks`, passwords in `android/key.properties` (alias `upload`).
 - Upload certificate SHA-256: `4B:54:68:6C:C6:90:54:DF:48:5B:2E:59:BF:A3:37:C2:A6:AD:49:8C:87:A3:41:D6:96:3D:84:F6:89:32:E7:C5`. It was re-issued with a start date of 1 Nov 2026 because the Mac clock was 11 hours ahead and Play rejected a "not yet valid" certificate.
-- **Both files were committed by mistake** (`c873f32`, `bb19818`) and are on GitHub, even though `android/.gitignore` excludes them. Remove them from git and history; consider a Play upload-key reset.
+- Both files were committed (`c873f32`, `bb19818`) and are on GitHub, even though `android/.gitignore` excludes them. Decided 14 Nov: keep them, no Play upload-key reset.
 - Release build: R8 minify + resource shrink, `allowBackup=false`, `usesCleartextTraffic=false` (`android/app/build.gradle` is the file Gradle uses; `build.gradle.kts` is unused).
 - `google-services.json` has `package_name` edited to `com.sayndtech.cleany`, but Firebase still has the app registered under the old package. Register the new package in Firebase project `cleany-674fe` and replace the file (and `lib/firebase_options.dart`).
 - Play Store assets are in `store_assets/google_play/` (4 screenshots 1080×1920, icon 512, feature graphic 1024×500). One screenshot shows test data ("ahmed22").
@@ -63,7 +63,6 @@ flutter build appbundle --release    # Play Console upload
 - Hidden until the backend has them: Shop, online payment and receipts, rate visit, support tickets, offers/news feed, booking photos, saved addresses (kept only in memory).
 - App side, still to do: forcing `mustChangePassword`, a global maintenance screen, refreshing tokens before they expire, wiring `/app/errors`, `/app/activity` and `/app/usage`.
 - Firebase for the new package (push), iOS bundle id/signing/TestFlight.
-- Remove the keystore and `key.properties` from git.
 - Arabic/RTL pass and full regression, then QA builds (Day 10 = 18 Nov in `../Cleany_10_Day_Plan.xlsx`).
 
 ## Gotchas
