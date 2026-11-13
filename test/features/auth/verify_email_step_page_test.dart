@@ -46,7 +46,25 @@ class _SignedOut extends AuthSessionController {
   Future<bool> build() async => false;
 }
 
-Future<ProviderContainer> _open(WidgetTester t, _Repo repo) async {
+/// Still holding the account signed in before, with its own verified email.
+class _StaleMember extends CurrentUserViewModel {
+  @override
+  Future<UserEntity?> build() async => const UserEntity(
+    id: 'old',
+    name: 'Old',
+    email: 'old@example.com',
+    isEmailVerified: true,
+  );
+
+  @override
+  Future<AppException?> refreshQuietly() async => null;
+}
+
+Future<ProviderContainer> _open(
+  WidgetTester t,
+  _Repo repo, {
+  CurrentUserViewModel Function() user = _NewMember.new,
+}) async {
   t.view.physicalSize = const Size(2400, 2000);
   t.view.devicePixelRatio = 2;
   addTearDown(t.view.reset);
@@ -54,7 +72,7 @@ Future<ProviderContainer> _open(WidgetTester t, _Repo repo) async {
     overrides: [
       sampleConfigOverride,
       accountRepositoryProvider.overrideWithValue(repo),
-      currentUserProvider.overrideWith(_NewMember.new),
+      currentUserProvider.overrideWith(user),
       authSessionProvider.overrideWith(_SignedOut.new),
     ],
   );
@@ -174,5 +192,28 @@ void main() {
     expect(find.byKey(const Key('home')), findsNothing);
     expect(find.byType(OtpInput), findsOneWidget);
     expect(container.read(pendingEmailProvider), 'noor@example.com');
+  });
+
+  testWidgets('a verified email of another account never skips the step', (
+    t,
+  ) async {
+    final repo = _Repo();
+    when(
+      () => repo.requestContactChange(
+        email: any(named: 'email'),
+        value: any(named: 'value'),
+      ),
+    ).thenAnswer(
+      (_) async => const ApiResult.success(
+        ContactCodeSent(destination: 'n•••@example.com'),
+      ),
+    );
+    await _open(t, repo, user: _StaleMember.new);
+
+    verify(
+      () => repo.requestContactChange(email: true, value: 'noor@example.com'),
+    ).called(1);
+    expect(find.byKey(const Key('home')), findsNothing);
+    expect(find.byType(OtpInput), findsOneWidget);
   });
 }

@@ -5147,4 +5147,11 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get emailAfterMobileHint =>
       'سنرسل رمزًا إلى بريدك للتحقق منه بعد التحقق من جوالك.';
+
+  @override
+  String get emailAdd => 'أضف بريدك الإلكتروني';
+
+  @override
+  String get emailAddProfileHint =>
+      'سنرسل رمزًا من 6 أرقام إلى بريدك للتحقق منه.';
 }

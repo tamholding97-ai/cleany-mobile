@@ -177,7 +177,22 @@ class _PersonalPageState extends ConsumerState<PersonalPage> {
                       ),
                     ),
                 ],
-                if (emailLocked)
+                // No email yet (signed up with the mobile and the email
+                // step wasn't finished): add one, with its own code.
+                if ((user?.email ?? '').trim().isEmpty && api)
+                  Field(
+                    label: l.email,
+                    hint: l.emailAddProfileHint,
+                    child: AppButton(
+                      block: true,
+                      variant: ButtonVariant.ghost,
+                      icon: AppIcon.mail,
+                      label: l.emailAdd,
+                      onPressed: () =>
+                          showContactChangeSheet(context, email: true),
+                    ),
+                  )
+                else if (emailLocked)
                   Field(
                     label: l.email,
                     hint: l.contactLockedHint,

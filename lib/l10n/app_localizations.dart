@@ -8857,6 +8857,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'We\'ll email you a code to verify it after your mobile.'**
   String get emailAfterMobileHint;
+
+  /// No description provided for @emailAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your email'**
+  String get emailAdd;
+
+  /// No description provided for @emailAddProfileHint.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll email you a 6-digit code to verify it.'**
+  String get emailAddProfileHint;
 }
 
 class _AppLocalizationsDelegate

@@ -49,19 +49,26 @@ class _VerifyEmailStepPageState extends ConsumerState<VerifyEmailStepPage> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      // Already has one (verified elsewhere): nothing to do here.
-      final user = ref.read(currentUserProvider).value;
-      if (user != null &&
-          user.email.isNotEmpty &&
-          user.isEmailVerified) {
-        ref.read(pendingEmailProvider.notifier).clear();
-        context.go(AppRoutes.homeTab);
-      } else if (_email.text.isNotEmpty) {
-        unawaited(_send());
-      }
-    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_begin()));
+  }
+
+  /// Skips the step only when this account already has this very email,
+  /// verified: read fresh from the server, never the profile cached from
+  /// whoever was signed in before.
+  Future<void> _begin() async {
+    final typed = _email.text.trim().toLowerCase();
+    await ref.read(currentUserProvider.notifier).refreshQuietly();
+    if (!mounted) return;
+    final user = ref.read(currentUserProvider).value;
+    if (user != null &&
+        user.isEmailVerified &&
+        typed.isNotEmpty &&
+        user.email.trim().toLowerCase() == typed) {
+      ref.read(pendingEmailProvider.notifier).clear();
+      context.go(AppRoutes.homeTab);
+    } else if (typed.isNotEmpty) {
+      unawaited(_send());
+    }
   }
 
   @override

@@ -5147,4 +5147,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get emailAfterMobileHint =>
       'We\'ll email you a code to verify it after your mobile.';
+
+  @override
+  String get emailAdd => 'Add your email';
+
+  @override
+  String get emailAddProfileHint =>
+      'We\'ll email you a 6-digit code to verify it.';
 }

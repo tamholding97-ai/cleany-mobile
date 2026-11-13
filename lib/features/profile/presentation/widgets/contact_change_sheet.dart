@@ -136,7 +136,9 @@ class _ContactChangeState extends ConsumerState<_ContactChange> {
       children: [
         SheetHead(
           title: widget.email
-              ? l.changeEmailT
+              ? ((ref.watch(currentUserProvider).value?.email ?? '').isEmpty
+                    ? l.emailAdd
+                    : l.changeEmailT)
               : (ref.watch(currentUserProvider).value?.phone ?? '').isEmpty
               ? l.phoneAdd
               : l.changePhoneT,
