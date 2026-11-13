@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import '../../../../core/utils/i18n.dart';
 
 class ServiceArea {
@@ -33,52 +31,61 @@ ServiceArea? serviceAreaById(String? id) {
   return null;
 }
 
-/// Each area's middle on the real map, and how far it reaches (km).
-const _areaCentres = <String, (double, double, double)>{
-  'lusail': (25.4200, 51.4900, 6),
-  'pearl': (25.3700, 51.5500, 3),
-  'westbay': (25.3220, 51.5300, 3),
-  'waab': (25.2650, 51.4650, 3),
-  'sadd': (25.2840, 51.5020, 2.5),
-  'msheireb': (25.2860, 51.5270, 1.5),
-  'wakrah': (25.1700, 51.6000, 7),
-  'rayyan': (25.2900, 51.4300, 5),
-  'gharrafa': (25.3400, 51.4500, 3),
-  'educity': (25.3150, 51.4400, 2.5),
-  'oldairport': (25.2550, 51.5600, 3),
-  'khor': (25.6800, 51.5000, 10),
+/// What Google calls the places inside each area (neighbourhoods, and the
+/// towns that are areas of their own), lower case.
+const _areaNames = <String, String>{
+  'the pearl': 'pearl',
+  'the pearl-qatar': 'pearl',
+  'medina centrale': 'pearl',
+  'porto arabia': 'pearl',
+  'qanat quartier': 'pearl',
+  'viva bahriya': 'pearl',
+  'lusail': 'lusail',
+  'west bay': 'westbay',
+  'diplomatic area': 'westbay',
+  'al dafna': 'westbay',
+  'al waab': 'waab',
+  'al sadd': 'sadd',
+  'msheireb': 'msheireb',
+  'msheireb downtown doha': 'msheireb',
+  'al wakrah': 'wakrah',
+  'al gharrafa': 'gharrafa',
+  'education city': 'educity',
+  'qatar foundation': 'educity',
+  'old airport': 'oldairport',
+  'al matar al qadeem': 'oldairport',
+  'al khor': 'khor',
 };
 
-String _plain(String s) => s
-    .toLowerCase()
-    .replaceAll(RegExp(r'^(al|the)[\s-]+'), '')
-    .replaceAll(RegExp(r'[^a-z]'), '');
+/// Each area's rough outline on the real map (south, west, north, east),
+/// checked in this order: the small areas inside a bigger one come first.
+const _areaBoxes = <(String, double, double, double, double)>[
+  ('pearl', 25.358, 51.539, 25.392, 51.566),
+  ('msheireb', 25.281, 51.519, 25.293, 51.536),
+  ('westbay', 25.308, 51.508, 25.347, 51.546),
+  ('educity', 25.300, 51.418, 25.330, 51.456),
+  ('sadd', 25.274, 51.488, 25.293, 51.516),
+  ('oldairport', 25.238, 51.543, 25.272, 51.582),
+  ('waab', 25.248, 51.438, 25.282, 51.490),
+  ('gharrafa', 25.325, 51.428, 25.362, 51.472),
+  ('lusail', 25.375, 51.466, 25.482, 51.565),
+  ('rayyan', 25.255, 51.375, 25.325, 51.470),
+  ('wakrah', 25.125, 51.565, 25.205, 51.635),
+  ('khor', 25.635, 51.455, 25.725, 51.545),
+];
 
-/// The service area at a point on the real map: by Google's district names
-/// ([names], English) first, else the nearest area's middle within its
-/// reach. Null outside every area.
+/// The service area at a point on the real map: by what Google calls it
+/// ([names]: neighbourhoods first, then towns), else by the areas'
+/// outlines. Null outside every area.
 String? areaAt(double lat, double lng, {List<String> names = const []}) {
   for (final n in names) {
-    final p = _plain(n);
-    if (p.isEmpty) continue;
-    for (final a in serviceAreas) {
-      if (_plain(a.name.en) == p) return a.id;
-    }
+    final id = _areaNames[n.trim().toLowerCase()];
+    if (id != null) return id;
   }
-  String? best;
-  var bestKm = double.infinity;
-  for (final e in _areaCentres.entries) {
-    final (alat, alng, reach) = e.value;
-    // Short distances: a flat-earth approximation is plenty.
-    final dy = (lat - alat) * 111.0;
-    final dx = (lng - alng) * 111.0 * 0.904; // cos(25.3°)
-    final km = math.sqrt(dx * dx + dy * dy);
-    if (km <= reach && km < bestKm) {
-      best = e.key;
-      bestKm = km;
-    }
+  for (final (id, s, w, n, e) in _areaBoxes) {
+    if (lat >= s && lat <= n && lng >= w && lng <= e) return id;
   }
-  return best;
+  return null;
 }
 
 /// Booking-form area keys (kit) to the app's area ids.

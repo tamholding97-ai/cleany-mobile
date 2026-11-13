@@ -28,9 +28,9 @@ class PlaceSpot {
   /// The full address line, in the app's language.
   final String formatted;
 
-  /// The point's neighbourhood and district names (English), to match a
-  /// Cleany service area. Not the municipality: "Al Rayyan" the
-  /// municipality also covers Education City and Al Waab.
+  /// The point's neighbourhood names, then its town names (English), to
+  /// match a Cleany service area. Never the municipality: "Al Rayyan"
+  /// the municipality also covers Education City and Al Waab.
   final List<String> names;
 }
 
@@ -146,27 +146,33 @@ class PlacesService {
           .replaceFirst(RegExp(r'^[A-Z0-9]{4}\+[A-Z0-9]{2,3}[,،]?\s*'), '');
       break;
     }
-    final names = <String>{};
+    // Neighbourhoods first, then towns ("Lusail"): the area matcher
+    // takes the first name it knows.
+    final hoods = <String>{}, towns = <String>{};
     for (final r in ((e?['results'] as List?) ?? const [])
         .whereType<Map<String, dynamic>>()) {
       for (final c in ((r['address_components'] as List?) ?? const [])
           .whereType<Map<String, dynamic>>()) {
         final types = (c['types'] as List?) ?? const [];
+        final name = '${c['long_name']}';
         if (types.any(
           (t) =>
               t == 'neighborhood' ||
               t == 'sublocality' ||
               t == 'sublocality_level_1',
         )) {
-          names.add('${c['long_name']}');
+          hoods.add(name);
+        } else if (types.contains('locality')) {
+          towns.add(name);
         }
       }
     }
+    final names = [...hoods, ...towns];
     return PlaceSpot(
       lat: spot.lat,
       lng: spot.lng,
       formatted: formatted,
-      names: names.toList(),
+      names: names,
     );
   }
 }

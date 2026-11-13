@@ -14,6 +14,7 @@ import '../../../../core/utils/haptics.dart';
 import '../../../../core/utils/i18n.dart';
 import '../../../../core/widgets/bars.dart';
 import '../../../../core/widgets/buttons.dart';
+import '../../../../core/widgets/controls.dart';
 import '../../../../core/widgets/fields.dart';
 import '../../../../core/widgets/icons.dart';
 import '../../../../core/widgets/pills.dart';
@@ -47,6 +48,8 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
           ? ref.read(addressRepositoryProvider).get(widget.id!)
           : null) ??
       const SavedAddress();
+  /// The default already: it stays one until another takes its place.
+  late final bool _wasDefault = _f.isDefault;
   Map<String, String> _fe = const {};
   var _busy = false;
 
@@ -330,6 +333,42 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
                               onChanged: (v) => _f = _f.copyWith(floor: v),
                             ),
                           ),
+                        ),
+                      ],
+                    ),
+                    // Exactly one default: it's turned off by making
+                    // another address the default.
+                    Row(
+                      spacing: 12,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            spacing: 2,
+                            children: [
+                              Text(
+                                l.addrMakeDefault,
+                                style: type.body.copyWith(
+                                  color: CustomColors.ink,
+                                ),
+                              ),
+                              Text(
+                                _wasDefault
+                                    ? l.addrIsDefault
+                                    : l.addrMakeDefaultSub,
+                                style: type.small.copyWith(
+                                  color: CustomColors.ink3,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        AppToggle(
+                          on: _f.isDefault,
+                          disabled: _wasDefault,
+                          label: l.addrMakeDefault,
+                          onChanged: (v) =>
+                              setState(() => _f = _f.copyWith(isDefault: v)),
                         ),
                       ],
                     ),

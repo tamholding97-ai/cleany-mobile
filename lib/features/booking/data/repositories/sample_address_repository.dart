@@ -121,7 +121,12 @@ class SampleAddressRepository implements AddressRepository {
       final first = !_all.any((x) => x.userId == me);
       _all.add(clean.copyWith(id: id, isDefault: first));
     }
-    _changes.add(null);
+    // Asked to be the default: it takes the place of the last one.
+    if (a.isDefault) {
+      setDefault(id);
+    } else {
+      _changes.add(null);
+    }
     return ApiResult.success(id);
   }
 

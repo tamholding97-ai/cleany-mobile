@@ -68,6 +68,7 @@ Map<String, dynamic> savedAddressBody(SavedAddress a) => {
   if (a.floor.trim().isNotEmpty) 'floor': a.floor.trim(),
   if (a.map.trim().isNotEmpty) 'mapUrl': a.map.trim(),
   if (a.lat != null && a.lng != null) ...{'lat': a.lat, 'lng': a.lng},
+  if (a.isDefault) 'isDefault': true,
 };
 
 String _code(String c) => switch (c) {

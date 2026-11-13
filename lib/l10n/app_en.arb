@@ -2922,5 +2922,8 @@
   "locBlockedT": "Allow location access",
   "locBlockedMsg": "Location access for Cleany is turned off. Allow it in Settings so the map can open where you are and place your address correctly.",
   "openSettings": "Open Settings",
-  "notNow": "Not now"
+  "notNow": "Not now",
+  "addrMakeDefault": "Default address",
+  "addrMakeDefaultSub": "Use this address first when you book.",
+  "addrIsDefault": "This is your default. Make another address the default to change it."
 }

@@ -8821,6 +8821,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not now'**
   String get notNow;
+
+  /// No description provided for @addrMakeDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Default address'**
+  String get addrMakeDefault;
+
+  /// No description provided for @addrMakeDefaultSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this address first when you book.'**
+  String get addrMakeDefaultSub;
+
+  /// No description provided for @addrIsDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'This is your default. Make another address the default to change it.'**
+  String get addrIsDefault;
 }
 
 class _AppLocalizationsDelegate

@@ -5126,4 +5126,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notNow => 'ليس الآن';
+
+  @override
+  String get addrMakeDefault => 'العنوان الافتراضي';
+
+  @override
+  String get addrMakeDefaultSub => 'استخدم هذا العنوان أولاً عند الحجز.';
+
+  @override
+  String get addrIsDefault =>
+      'هذا عنوانك الافتراضي. اجعل عنوانًا آخر افتراضيًا لتغييره.';
 }

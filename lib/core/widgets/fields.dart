@@ -165,7 +165,36 @@ class _InputBoxState extends State<_InputBox> {
 
   void _changed() {
     setState(() {});
-    if (widget.focusNode.hasFocus) _raiseKeyboard();
+    if (widget.focusNode.hasFocus) {
+      _raiseKeyboard();
+      _wakeCaret();
+    }
+  }
+
+  /// Flutter 3.50 on Android: the keyboard hides and shows again just after
+  /// a field is focused, and that stops the caret's blink timer; Flutter
+  /// only starts it again when the text or the caret changes, so the field
+  /// shows no caret until something is typed. Once the keyboard has
+  /// settled, setting the same caret again starts the blink.
+  void _wakeCaret() {
+    if (defaultTargetPlatform != TargetPlatform.android) return;
+    for (final ms in const [350, 800]) {
+      Future<void>.delayed(Duration(milliseconds: ms), () {
+        if (!mounted || !widget.focusNode.hasFocus) return;
+        final field = widget.focusNode.context
+            ?.findAncestorStateOfType<EditableTextState>();
+        if (field == null || field.widget.readOnly) return;
+        final text = field.widget.controller;
+        final caret = text.selection;
+        if (!caret.isValid || !caret.isCollapsed) return;
+        text.selection = caret.copyWith(
+          affinity: caret.affinity == TextAffinity.downstream
+              ? TextAffinity.upstream
+              : TextAffinity.downstream,
+        );
+        text.selection = caret;
+      });
+    }
   }
 
   /// Flutter 3.50 on Android: the keyboard a first tap asks for is hidden
@@ -380,6 +409,35 @@ class AppTextInput extends StatefulWidget {
 class _AppTextInputState extends State<AppTextInput> {
   FocusNode? _ownFocus;
   FocusNode get _focus => widget.focusNode ?? (_ownFocus ??= FocusNode());
+  TextEditingController? _ownText;
+  TextEditingController get _text =>
+      widget.controller ?? (_ownText ??= TextEditingController());
+
+  @override
+  void initState() {
+    super.initState();
+    _focus.addListener(_placeCaret);
+  }
+
+  @override
+  void didUpdateWidget(covariant AppTextInput old) {
+    super.didUpdateWidget(old);
+    if (old.focusNode != widget.focusNode) {
+      (old.focusNode ?? _ownFocus)?.removeListener(_placeCaret);
+      _focus.addListener(_placeCaret);
+    }
+  }
+
+  /// A field focused without a tap on its text (the box's padding, the
+  /// keyboard re-request) has no caret position yet, and draws no caret
+  /// until something is typed. It goes at the end, as a tap there puts it.
+  void _placeCaret() {
+    if (!_focus.hasFocus || widget.readOnly) return;
+    final text = _text;
+    if (!text.selection.isValid) {
+      text.selection = TextSelection.collapsed(offset: text.text.length);
+    }
+  }
 
   /// A tap anywhere outside the field (the box counts as the field) closes
   /// the keyboard.
@@ -387,7 +445,9 @@ class _AppTextInputState extends State<AppTextInput> {
 
   @override
   void dispose() {
+    _focus.removeListener(_placeCaret);
     _ownFocus?.dispose();
+    _ownText?.dispose();
     super.dispose();
   }
 
@@ -439,7 +499,7 @@ class _AppTextInputState extends State<AppTextInput> {
           ],
           Expanded(
             child: TextField(
-              controller: widget.controller,
+              controller: _text,
               focusNode: _focus,
               onChanged: widget.onChanged,
               onSubmitted: widget.onSubmitted,

@@ -5126,4 +5126,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notNow => 'Not now';
+
+  @override
+  String get addrMakeDefault => 'Default address';
+
+  @override
+  String get addrMakeDefaultSub => 'Use this address first when you book.';
+
+  @override
+  String get addrIsDefault =>
+      'This is your default. Make another address the default to change it.';
 }
