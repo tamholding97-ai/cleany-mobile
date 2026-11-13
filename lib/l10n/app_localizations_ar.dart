@@ -5177,4 +5177,11 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get removeAddressT => 'حذف هذا العنوان؟';
+
+  @override
+  String get removeAddressB =>
+      'لن يظهر عند الحجز، وتحتفظ الحجوزات السابقة بعنوانها.';
 }

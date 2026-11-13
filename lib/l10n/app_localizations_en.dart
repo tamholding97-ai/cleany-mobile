@@ -5177,4 +5177,11 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get removeAddressT => 'Remove this address?';
+
+  @override
+  String get removeAddressB =>
+      'It won\'t be offered when you book. Bookings already made keep their address.';
 }

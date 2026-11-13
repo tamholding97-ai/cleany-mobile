@@ -20,6 +20,7 @@ import '../../../../core/widgets/icons.dart';
 import '../../../../core/widgets/pills.dart';
 import '../../../../core/widgets/press_scale.dart';
 import '../../../../core/widgets/screen.dart';
+import '../../../../core/widgets/sheets.dart';
 import '../../../../core/widgets/surfaces.dart';
 import '../../../../core/widgets/toast.dart';
 import '../../../shop/presentation/providers/shop_providers.dart';
@@ -127,11 +128,25 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
 
   Future<void> _remove() async {
     final l = context.l10n;
-    await ref.read(addressRepositoryProvider).remove(widget.id!);
+    final ok = await showConfirm(
+      context,
+      title: l.removeAddressT,
+      message: l.removeAddressB,
+      confirmLabel: l.remove,
+      destructive: true,
+      icon: AppIcon.trash,
+    );
+    if (!ok || !mounted) return;
+    final r = await ref.read(addressRepositoryProvider).remove(widget.id!);
     if (!mounted) return;
-    ref.invalidate(shopAddressesProvider);
-    AppToast.show(l.addressRemoved);
-    context.back();
+    r.when(
+      success: (_) {
+        ref.invalidate(shopAddressesProvider);
+        AppToast.show(l.addressRemoved);
+        context.back();
+      },
+      error: (_) => AppToast.show(l.errGeneric, icon: AppIcon.warning),
+    );
   }
 
   @override

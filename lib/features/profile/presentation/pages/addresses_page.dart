@@ -15,6 +15,11 @@ import '../../../../core/widgets/media.dart';
 import '../../../../core/widgets/pills.dart';
 import '../../../../core/widgets/screen.dart';
 import '../../../../core/widgets/skeletons.dart';
+import '../../../shop/presentation/providers/shop_providers.dart';
+import '../../../booking/presentation/providers/booking_providers.dart';
+import '../../../../core/widgets/toast.dart';
+import '../../../../core/widgets/sheets.dart';
+import '../../../../core/widgets/press_scale.dart';
 import '../../domain/entities/account_entities.dart';
 import '../providers/account_providers.dart';
 import '../widgets/profile_parts.dart';
@@ -69,14 +74,52 @@ class AddressesPage extends ConsumerWidget {
   }
 }
 
-/// `.addr-card`.
-class _AddressCard extends StatelessWidget {
+/// `.addr-card`, with Edit and Delete.
+class _AddressCard extends ConsumerStatefulWidget {
   const _AddressCard({required this.address});
 
   final SavedAddress address;
 
   @override
+  ConsumerState<_AddressCard> createState() => _AddressCardState();
+}
+
+class _AddressCardState extends ConsumerState<_AddressCard> {
+  bool _busy = false;
+
+  void _edit() =>
+      context.pushTo('${AppRoutes.addressForm}?id=${widget.address.id}');
+
+  /// Asks first; the list refreshes on its own once it's gone.
+  Future<void> _delete() async {
+    final l = context.l10n;
+    final ok = await showConfirm(
+      context,
+      title: l.removeAddressT,
+      message: l.removeAddressB,
+      confirmLabel: l.remove,
+      destructive: true,
+      icon: AppIcon.trash,
+    );
+    if (!ok || !mounted) return;
+    setState(() => _busy = true);
+    final r = await ref
+        .read(addressRepositoryProvider)
+        .remove(widget.address.id);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    r.when(
+      success: (_) {
+        ref.invalidate(shopAddressesProvider);
+        AppToast.show(l.addressRemoved);
+      },
+      error: (_) => AppToast.show(l.errGeneric, icon: AppIcon.warning),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final address = widget.address;
     final a = address;
     final l = context.l10n;
     final type = context.type;
@@ -94,7 +137,7 @@ class _AddressCard extends StatelessWidget {
     final unit = a.unit.isEmpty ? '' : ' · ${l.unitShort(a.unit)}';
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: () => context.pushTo('${AppRoutes.addressForm}?id=${a.id}'),
+      onTap: _edit,
       child: CssBox(
         color: CustomColors.card,
         radius: const BorderRadius.all(Radius.circular(20)),
@@ -154,11 +197,64 @@ class _AddressCard extends StatelessWidget {
                 ],
               ),
             ),
-            Gaps.x14,
-            const Ic(AppIcon.edit, size: 16, color: CustomColors.ink4),
+            Gaps.x10,
+            Opacity(
+              opacity: _busy ? 0.4 : 1,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 8,
+                children: [
+                  _RoundIcon(
+                    icon: AppIcon.edit,
+                    label: l.editAddress,
+                    color: CustomColors.ink,
+                    background: CustomColors.paper2,
+                    onTap: _busy ? null : _edit,
+                  ),
+                  _RoundIcon(
+                    icon: AppIcon.trash,
+                    label: l.removeAddress,
+                    color: CustomColors.err,
+                    background: CustomColors.errSoft,
+                    onTap: _busy ? null : _delete,
+                  ),
+                ],
+              ),
+            ),
           ],
         ),
       ),
     );
   }
+}
+
+/// A 36 px round icon button on a card.
+class _RoundIcon extends StatelessWidget {
+  const _RoundIcon({
+    required this.icon,
+    required this.label,
+    required this.color,
+    required this.background,
+    required this.onTap,
+  });
+
+  final AppIcon icon;
+  final String label;
+  final Color color, background;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => PressScale(
+    scale: 0.9,
+    semanticLabel: label,
+    onTap: onTap,
+    child: CssBox(
+      width: 36,
+      height: 36,
+      color: background,
+      radius: const BorderRadius.all(Radius.circular(18)),
+      alignment: Alignment.center,
+      child: Ic(icon, size: 17, color: color),
+    ),
+  );
 }

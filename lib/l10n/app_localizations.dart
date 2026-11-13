@@ -8899,6 +8899,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{n, plural, =1{View cart · 1 item} other{View cart · {n} items}}'**
   String spViewCart(int n);
+
+  /// No description provided for @removeAddressT.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this address?'**
+  String get removeAddressT;
+
+  /// No description provided for @removeAddressB.
+  ///
+  /// In en, this message translates to:
+  /// **'It won\'t be offered when you book. Bookings already made keep their address.'**
+  String get removeAddressB;
 }
 
 class _AppLocalizationsDelegate

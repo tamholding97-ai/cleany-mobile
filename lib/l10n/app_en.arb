@@ -2936,5 +2936,7 @@
   "spMore": "One more",
   "spInCartNow": "In your cart",
   "spViewCart": "{n, plural, =1{View cart · 1 item} other{View cart · {n} items}}",
-  "@spViewCart": {"placeholders": {"n": {"type": "int"}}}
+  "@spViewCart": {"placeholders": {"n": {"type": "int"}}},
+  "removeAddressT": "Remove this address?",
+  "removeAddressB": "It won't be offered when you book. Bookings already made keep their address."
 }
