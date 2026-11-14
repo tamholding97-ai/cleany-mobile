@@ -3020,5 +3020,19 @@
   "finishPhotosT": "صور العمل المنجز",
   "videoLabel": "فيديو",
   "cancelReasonLine": "السبب: {r}",
-  "rateUntil": "يمكنك تقييم هذه الزيارة حتى {date}."
+  "rateUntil": "يمكنك تقييم هذه الزيارة حتى {date}.",
+  "stVisitApproval": "زيارة معاينة بانتظار موافقتك",
+  "stVisitApproved": "تمت الموافقة على زيارة المعاينة",
+  "stVisitScheduled": "تم حجز زيارة المعاينة",
+  "stInspected": "تمت المعاينة",
+  "stLongVisitApproval": "تعرض {company} زيارة معاينة مجانية. وافق عليها للمتابعة.",
+  "stLongVisitApproved": "ستحجز {company} زيارة المعاينة وتخبرك بموعدها.",
+  "stLongVisitScheduled": "حجزت {company} زيارة معاينة مجانية للاطلاع على العمل وإعداد عرض السعر.",
+  "stLongInspected": "عاين الفني العمل، وتُعدّ {company} عرض السعر الآن.",
+  "tlVisitBooked": "حجز زيارة المعاينة",
+  "tlInspected": "تمت المعاينة",
+  "tlNowVisit": "ستحجز {company} زيارة معاينة مجانية",
+  "tlNowInspected": "تُعدّ {company} عرض السعر",
+  "siteVisitT": "زيارة المعاينة",
+  "siteVisitTech": "الفني: {name}"
 }

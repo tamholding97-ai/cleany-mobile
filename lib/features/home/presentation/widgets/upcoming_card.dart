@@ -231,7 +231,16 @@ class _MiniProgressState extends State<_MiniProgress>
   }
 
   int get _idx {
-    const preStart = ['received', 'reviewing', 'quote_sent', 'quote_accepted'];
+    const preStart = [
+      'received',
+      'reviewing',
+      'visit_approval',
+      'visit_approved',
+      'visit_scheduled',
+      'inspected',
+      'quote_sent',
+      'quote_accepted',
+    ];
     return _steps.indexOf(
       preStart.contains(widget.status) ? 'pending' : widget.status,
     );

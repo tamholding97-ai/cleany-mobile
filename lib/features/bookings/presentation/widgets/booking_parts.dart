@@ -162,8 +162,30 @@ class BookingTimeline extends StatelessWidget {
     ].contains(b.status);
     final ownTeam = data.repo.appTeam(b);
     final team = teamNames(context, data, b);
+    // A request priced by quotation with a site visit (guide §5.3): the
+    // visit booked (its day, time and technician), then the inspection.
+    final visit = b.siteVisit;
+    final visitFlow =
+        quote &&
+        (visit != null ||
+            siteVisitStatuses.contains(b.status) ||
+            b.history.any((h) => siteVisitStatuses.contains(h.status)));
+    final visitStart = visit?.start;
+    final visitWhen = visitStart == null
+        ? null
+        : [
+            '${fmt.date(visitStart)}, ${fmt.time(visitStart)}',
+            if ((visit?.technician ?? '').isNotEmpty) visit!.technician,
+          ].join(' · ');
+    final inspectedNow =
+        visit != null &&
+        (visit.issue.isNotEmpty ||
+            visit.findings.isNotEmpty ||
+            visit.photos.isNotEmpty);
     final now = <String, String Function()>{
       'reviewing': () => l.tlNowReviewing(company),
+      'visit': () => l.tlNowVisit(company),
+      'inspected': () => visitWhen ?? l.tlNowVisit(company),
       'quote': () => l.tlNowQuote(company),
       'quote_accepted': () => l.tlNowAccept,
       'confirmed': () => l.tlNowConfirm(company),
@@ -184,8 +206,31 @@ class BookingTimeline extends StatelessWidget {
         last('received'),
         b.rescheduled > 0 ? l.tlRescheduled : null,
       ),
-      if (quote) ...[
+      if (visitFlow) ...[
+        (
+          'visit',
+          l.tlVisitBooked,
+          last('visit_scheduled') ??
+              (visitStart != null
+                  ? HistoryEntry('visit_scheduled', b.createdAt)
+                  : null),
+          visitWhen,
+        ),
+        (
+          'inspected',
+          l.tlInspected,
+          last('inspected') ??
+              (inspectedNow
+                  ? HistoryEntry(
+                      'inspected',
+                      visitStart?.millisecondsSinceEpoch ?? b.createdAt,
+                    )
+                  : null),
+          null,
+        ),
+      ] else if (quote)
         ('reviewing', l.tlReview(company), last('reviewing'), null),
+      if (quote) ...[
         (
           'quote',
           l.tlQuote,
@@ -790,7 +835,8 @@ class _QuoteCardState extends ConsumerState<QuoteCard> {
     if (b.canApproveVisit || b.canDeclineVisit) return _siteVisit(b);
     final q = b.quote;
     if (q == null) {
-      if (!const ['received', 'reviewing'].contains(b.status)) {
+      if (!const ['received', 'reviewing'].contains(b.status) &&
+          !siteVisitStatuses.contains(b.status)) {
         return const SizedBox.shrink();
       }
       return _QcBox(

@@ -5404,4 +5404,60 @@ class AppLocalizationsEn extends AppLocalizations {
   String rateUntil(String date) {
     return 'You can rate this visit until $date.';
   }
+
+  @override
+  String get stVisitApproval => 'Site visit to approve';
+
+  @override
+  String get stVisitApproved => 'Site visit approved';
+
+  @override
+  String get stVisitScheduled => 'Site visit booked';
+
+  @override
+  String get stInspected => 'Inspected';
+
+  @override
+  String stLongVisitApproval(String company) {
+    return '$company offers a free site visit. Approve it to go on.';
+  }
+
+  @override
+  String stLongVisitApproved(String company) {
+    return '$company will book the site visit and tell you when.';
+  }
+
+  @override
+  String stLongVisitScheduled(String company) {
+    return '$company booked a free site visit to see the work and prepare your quotation.';
+  }
+
+  @override
+  String stLongInspected(String company) {
+    return 'The technician inspected the work. $company is preparing your quotation.';
+  }
+
+  @override
+  String get tlVisitBooked => 'Site visit booked';
+
+  @override
+  String get tlInspected => 'Inspection done';
+
+  @override
+  String tlNowVisit(String company) {
+    return '$company will book a free site visit';
+  }
+
+  @override
+  String tlNowInspected(String company) {
+    return '$company is preparing your quotation';
+  }
+
+  @override
+  String get siteVisitT => 'Site visit';
+
+  @override
+  String siteVisitTech(String name) {
+    return 'Technician: $name';
+  }
 }

@@ -347,30 +347,74 @@ class RemoteFileGrid extends ConsumerWidget {
   }
 }
 
-/// The site visit's inspection (`siteVisit`): the issue found, the
-/// technician's notes and photos.
-class InspectionCard extends StatelessWidget {
-  const InspectionCard({super.key, required this.visit});
+/// The site visit (`siteVisit`, guide §5.3): as soon as it's booked, its
+/// day, time and technician; once done, the issue found, the technician's
+/// notes and photos.
+class SiteVisitCard extends StatelessWidget {
+  const SiteVisitCard({super.key, required this.visit, required this.status});
 
   final SiteVisit visit;
+
+  /// The booking's status (`visit_scheduled`, `inspected`...).
+  final String status;
 
   @override
   Widget build(BuildContext context) {
     final v = visit;
-    if (v.issue.isEmpty && v.findings.isEmpty && v.photos.isEmpty) {
+    final booked = v.start != null;
+    final inspected =
+        v.issue.isNotEmpty || v.findings.isNotEmpty || v.photos.isNotEmpty;
+    if (!booked && !inspected && v.technician.isEmpty) {
       return const SizedBox.shrink();
     }
     final l = context.l10n;
+    final fmt = context.fmt;
+    final start = v.start;
+    final end = v.end;
+    final when = start == null
+        ? null
+        : '${fmt.dateLong(start)} · '
+              '${end != null ? fmt.timeRange(start, end) : fmt.time(start)}';
     return AppCard(
       padding: 16,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          BkLabelRow(left: Text(l.inspectionT)),
-          if (v.technician.isNotEmpty)
-            Text(v.technician, style: context.tinyMuted),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              RowIc(
+                gold: !inspected,
+                child: Ic(
+                  inspected ? AppIcon.clipboard : AppIcon.calCheck,
+                  size: 19,
+                  color: inspected ? CustomColors.ink2 : CustomColors.goldInk,
+                ),
+              ),
+              Gaps.x12,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      inspected ? l.inspectionT : l.siteVisitT,
+                      style: context.strong,
+                    ),
+                    if (when != null) Text(when, style: context.smallMuted),
+                    if (v.technician.isNotEmpty)
+                      Text(
+                        l.siteVisitTech(v.technician),
+                        style: context.tinyMuted,
+                      ),
+                  ],
+                ),
+              ),
+              Gaps.x8,
+              StatusPill(status: status),
+            ],
+          ),
           if (v.issue.isNotEmpty) ...[
-            Gaps.y8,
+            Gaps.y12,
             Text(v.issue, style: context.strong),
           ],
           if (v.findings.isNotEmpty) ...[

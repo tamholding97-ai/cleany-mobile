@@ -43,8 +43,18 @@ const activeStatuses = ['pending', 'confirmed', 'assigned', 'in_progress'];
 const requestedStatuses = [
   'received',
   'reviewing',
+  ...siteVisitStatuses,
   'quote_sent',
   'quote_accepted',
+];
+
+/// A request priced by quotation on its way to the quotation (guide §5.3):
+/// the visit to approve (older requests), approved, booked, then done.
+const siteVisitStatuses = [
+  'visit_approval',
+  'visit_approved',
+  'visit_scheduled',
+  'inspected',
 ];
 const upcomingStatuses = [...requestedStatuses, ...activeStatuses];
 const pastStatuses = ['completed', 'cancelled', 'quote_declined', 'unable'];
@@ -756,7 +766,12 @@ CancelQuote cancelQuoteRule(Booking b, int now) {
   if (b.status == 'quote_sent') {
     return const CancelQuote(allowed: false, reason: 'quote');
   }
-  if (const ['received', 'reviewing', 'quote_accepted'].contains(b.status)) {
+  if (const [
+    'received',
+    'reviewing',
+    ...siteVisitStatuses,
+    'quote_accepted',
+  ].contains(b.status)) {
     final paid = b.payMethod == 'online' && b.price != null
         ? b.price!.total
         : 0.0;

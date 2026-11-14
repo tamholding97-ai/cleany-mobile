@@ -455,7 +455,7 @@ void main() {
   });
 
   test('API statuses map to the app\'s', () {
-    expect(appStatus('visit_approved'), 'reviewing');
+    expect(appStatus('visit_approved'), 'visit_approved');
     expect(appStatus('confirmed'), 'confirmed');
     expect(appStatus('quote_declined'), 'quote_declined');
     expect(appStatus('something_new'), 'received');
@@ -509,9 +509,11 @@ void main() {
   });
 
   test('the step-1 statuses all have a place', () {
-    expect(appStatus('visit_approval'), 'reviewing');
-    expect(appStatus('visit_scheduled'), 'reviewing');
-    expect(appStatus('inspected'), 'reviewing');
+    expect(appStatus('visit_approval'), 'visit_approval');
+    expect(appStatus('visit_approved'), 'visit_approved');
+    expect(appStatus('visit_scheduled'), 'visit_scheduled');
+    expect(appStatus('inspected'), 'inspected');
+    expect(appStatus('reviewing'), 'reviewing');
     expect(appStatus('unable'), 'unable');
   });
 
@@ -824,9 +826,8 @@ void main() {
       },
       'can': {'acceptFinal': !expired, 'declineFinal': !expired},
     };
-    when(
-      () => remote.detail('q1'),
-    ).thenAnswer((_) async => detail(expired: false));
+    when(() => remote.detail('q1'))
+        .thenAnswer((_) async => detail(expired: false));
     when(() => remote.policy(any())).thenAnswer((_) async => {});
     when(() => remote.page(page: any(named: 'page'))).thenAnswer(
       (_) async => const Paged(items: [], total: 0, page: 1, hasMore: false),

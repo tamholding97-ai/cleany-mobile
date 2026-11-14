@@ -31,21 +31,17 @@ int? _ms(Object? iso) =>
     DateTime.tryParse('${iso ?? ''}')?.millisecondsSinceEpoch;
 
 /// The API's booking statuses (guide §6, one list for both apps) in the
-/// app's vocabulary (`booking_engine`'s `upcomingStatuses` /
-/// `pastStatuses`). The site-visit steps (`visit_approval`,
-/// `visit_approved`, `visit_scheduled`, `inspected`) all read as the
-/// company working on the quotation; anything unknown reads as a request
-/// just received.
+/// app's vocabulary (`booking_engine`'s `requestedStatuses` /
+/// `pastStatuses`). The site-visit steps keep their own names, so the
+/// customer is told when the visit is booked and when it was done
+/// (guide §5.3); anything unknown reads as a request just received.
 String appStatus(String? s) => switch (s) {
   'received' || 'new' || 'requested' => 'received',
-  'reviewing' ||
-  'under_review' ||
-  'visit_approval' ||
-  'inspected' ||
-  'visit_approved' ||
-  'visit_scheduled' ||
-  'visit_done' ||
-  'site_visit' => 'reviewing',
+  'reviewing' || 'under_review' => 'reviewing',
+  'visit_approval' => 'visit_approval',
+  'visit_approved' => 'visit_approved',
+  'visit_scheduled' || 'site_visit' => 'visit_scheduled',
+  'inspected' || 'visit_done' => 'inspected',
   'quote_sent' || 'initial_quote_sent' || 'final_quote_sent' => 'quote_sent',
   'quote_accepted' => 'quote_accepted',
   'quote_declined' || 'visit_declined' => 'quote_declined',

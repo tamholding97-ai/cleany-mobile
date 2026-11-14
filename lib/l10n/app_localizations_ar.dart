@@ -5406,4 +5406,60 @@ class AppLocalizationsAr extends AppLocalizations {
   String rateUntil(String date) {
     return 'يمكنك تقييم هذه الزيارة حتى $date.';
   }
+
+  @override
+  String get stVisitApproval => 'زيارة معاينة بانتظار موافقتك';
+
+  @override
+  String get stVisitApproved => 'تمت الموافقة على زيارة المعاينة';
+
+  @override
+  String get stVisitScheduled => 'تم حجز زيارة المعاينة';
+
+  @override
+  String get stInspected => 'تمت المعاينة';
+
+  @override
+  String stLongVisitApproval(String company) {
+    return 'تعرض $company زيارة معاينة مجانية. وافق عليها للمتابعة.';
+  }
+
+  @override
+  String stLongVisitApproved(String company) {
+    return 'ستحجز $company زيارة المعاينة وتخبرك بموعدها.';
+  }
+
+  @override
+  String stLongVisitScheduled(String company) {
+    return 'حجزت $company زيارة معاينة مجانية للاطلاع على العمل وإعداد عرض السعر.';
+  }
+
+  @override
+  String stLongInspected(String company) {
+    return 'عاين الفني العمل، وتُعدّ $company عرض السعر الآن.';
+  }
+
+  @override
+  String get tlVisitBooked => 'حجز زيارة المعاينة';
+
+  @override
+  String get tlInspected => 'تمت المعاينة';
+
+  @override
+  String tlNowVisit(String company) {
+    return 'ستحجز $company زيارة معاينة مجانية';
+  }
+
+  @override
+  String tlNowInspected(String company) {
+    return 'تُعدّ $company عرض السعر';
+  }
+
+  @override
+  String get siteVisitT => 'زيارة المعاينة';
+
+  @override
+  String siteVisitTech(String name) {
+    return 'الفني: $name';
+  }
 }

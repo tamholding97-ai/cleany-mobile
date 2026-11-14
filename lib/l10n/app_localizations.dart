@@ -9211,6 +9211,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You can rate this visit until {date}.'**
   String rateUntil(String date);
+
+  /// No description provided for @stVisitApproval.
+  ///
+  /// In en, this message translates to:
+  /// **'Site visit to approve'**
+  String get stVisitApproval;
+
+  /// No description provided for @stVisitApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Site visit approved'**
+  String get stVisitApproved;
+
+  /// No description provided for @stVisitScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Site visit booked'**
+  String get stVisitScheduled;
+
+  /// No description provided for @stInspected.
+  ///
+  /// In en, this message translates to:
+  /// **'Inspected'**
+  String get stInspected;
+
+  /// No description provided for @stLongVisitApproval.
+  ///
+  /// In en, this message translates to:
+  /// **'{company} offers a free site visit. Approve it to go on.'**
+  String stLongVisitApproval(String company);
+
+  /// No description provided for @stLongVisitApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'{company} will book the site visit and tell you when.'**
+  String stLongVisitApproved(String company);
+
+  /// No description provided for @stLongVisitScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'{company} booked a free site visit to see the work and prepare your quotation.'**
+  String stLongVisitScheduled(String company);
+
+  /// No description provided for @stLongInspected.
+  ///
+  /// In en, this message translates to:
+  /// **'The technician inspected the work. {company} is preparing your quotation.'**
+  String stLongInspected(String company);
+
+  /// No description provided for @tlVisitBooked.
+  ///
+  /// In en, this message translates to:
+  /// **'Site visit booked'**
+  String get tlVisitBooked;
+
+  /// No description provided for @tlInspected.
+  ///
+  /// In en, this message translates to:
+  /// **'Inspection done'**
+  String get tlInspected;
+
+  /// No description provided for @tlNowVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'{company} will book a free site visit'**
+  String tlNowVisit(String company);
+
+  /// No description provided for @tlNowInspected.
+  ///
+  /// In en, this message translates to:
+  /// **'{company} is preparing your quotation'**
+  String tlNowInspected(String company);
+
+  /// No description provided for @siteVisitT.
+  ///
+  /// In en, this message translates to:
+  /// **'Site visit'**
+  String get siteVisitT;
+
+  /// No description provided for @siteVisitTech.
+  ///
+  /// In en, this message translates to:
+  /// **'Technician: {name}'**
+  String siteVisitTech(String name);
 }
 
 class _AppLocalizationsDelegate

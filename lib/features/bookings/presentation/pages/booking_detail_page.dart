@@ -217,8 +217,10 @@ class _Detail extends ConsumerWidget {
         ),
       if (b.cancelRequest != null) CancelRequestCard(b: b, company: company),
       if (b.status == 'quote_sent') QuoteCard(b: b, data: data, now: now),
-      if (b.siteVisit != null && b.status == 'quote_sent')
-        InspectionCard(visit: b.siteVisit!),
+      // The site visit as soon as it's booked, then the inspection.
+      if (b.siteVisit != null &&
+          (b.status == 'quote_sent' || siteVisitStatuses.contains(b.status)))
+        SiteVisitCard(visit: b.siteVisit!, status: b.status),
       AppCard(
         padding: 20,
         child: Column(
@@ -253,7 +255,8 @@ class _Detail extends ConsumerWidget {
           b.pricing == 'quote' &&
           b.quote?.status != 'accepted' &&
           (b.quote != null ||
-              const ['received', 'reviewing'].contains(b.status)))
+              const ['received', 'reviewing'].contains(b.status) ||
+              siteVisitStatuses.contains(b.status)))
         QuoteCard(b: b, data: data, now: now),
       if (team.isNotEmpty)
         AppCard(
@@ -492,8 +495,10 @@ class _Detail extends ConsumerWidget {
         RemoteFilesCard(title: l.bfAttachments, files: b.files)
       else if (b.isForm && b.attachments.any((a) => a.path != null))
         _Attachments(list: b.attachments),
-      if (b.siteVisit != null && b.status != 'quote_sent')
-        InspectionCard(visit: b.siteVisit!),
+      if (b.siteVisit != null &&
+          b.status != 'quote_sent' &&
+          !siteVisitStatuses.contains(b.status))
+        SiteVisitCard(visit: b.siteVisit!, status: b.status),
       if (b.finishPhotos.isNotEmpty)
         RemoteFilesCard(title: l.finishPhotosT, files: b.finishPhotos),
       if (repeats && active)

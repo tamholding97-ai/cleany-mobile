@@ -20,7 +20,11 @@ const _pillR = BorderRadius.all(Radius.circular(Radii.pill));
   'completed' => (CustomColors.paper3, CustomColors.ink2),
   'cancelled' || 'unable' => (CustomColors.errSoft, CustomColors.err),
   'received' => (CustomColors.warnSoft, CustomColors.warn),
-  'reviewing' => (CustomColors.infoSoft, CustomColors.info),
+  'reviewing' ||
+  'visit_approval' ||
+  'visit_approved' ||
+  'visit_scheduled' ||
+  'inspected' => (CustomColors.infoSoft, CustomColors.info),
   'quote_sent' => (CustomColors.goldSoft, CustomColors.goldInk),
   'quote_accepted' => (CustomColors.okSoft, CustomColors.ok),
   'quote_declined' => (CustomColors.paper3, CustomColors.ink3),
