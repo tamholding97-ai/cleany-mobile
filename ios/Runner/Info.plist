@@ -6,6 +6,11 @@
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>ar</string>
+	</array>
 	<key>CFBundleDisplayName</key>
 	<string>Cleany</string>
 	<key>CFBundleExecutable</key>
@@ -29,13 +34,13 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>We need camera access to let you take photos for your profile and services.</string>
-	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-    <string>Cleany uses your location to open the map where you are when you add an address, so the team arrives at the right door, and to show services available in your area.</string>
+	<string>Cleany uses the camera so you can take photos or videos of what needs doing, for a booking or a support request.</string>
     <key>NSLocationWhenInUseUsageDescription</key>
-    <string>Cleany uses your location to open the map where you are when you add an address, so the team arrives at the right door, and to show services available in your area.</string>
+    <string>Cleany uses your location to open the map where you are when you add an address, so the team arrives at the right door.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Cleany uses the microphone only while you record a video for a booking.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>We need access to your photos to let you upload profile and service images.</string>
+	<string>Cleany uses your photos so you can add pictures or videos of what needs doing, for a booking or a support request.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

@@ -17,6 +17,18 @@ subprojects {
     project.evaluationDependsOn(':app')
 }
 
+// Android lint crashes inside some plugins with this AGP and Kotlin
+// (NoSuchMethodError in its JavaDoc parser, google_maps_flutter_android,
+// firebase_core): the release "lint vital" check is a lint bug, not a
+// problem in the app, so it doesn't stop the release build.
+subprojects {
+    tasks.configureEach { task ->
+        if (task.name.startsWith("lintVital")) {
+            task.enabled = false
+        }
+    }
+}
+
 tasks.register("clean", Delete) {
     delete rootProject.layout.buildDirectory
 }

@@ -1,0 +1,5 @@
+"CFBundleDisplayName" = "Cleany";
+"NSCameraUsageDescription" = "Cleany uses the camera so you can take photos or videos of what needs doing, for a booking or a support request.";
+"NSPhotoLibraryUsageDescription" = "Cleany uses your photos so you can add pictures or videos of what needs doing, for a booking or a support request.";
+"NSMicrophoneUsageDescription" = "Cleany uses the microphone only while you record a video for a booking.";
+"NSLocationWhenInUseUsageDescription" = "Cleany uses your location to open the map where you are when you add an address, so the team arrives at the right door.";
