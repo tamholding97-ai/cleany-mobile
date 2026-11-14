@@ -19,7 +19,7 @@ class Catalog {
     required this.hours,
     required this.confirmNote,
     required List<CompanyListing> listing,
-    this.policy = const CatalogPolicy(),
+    this.policy = CatalogPolicy.sample,
   }) : listing = [...listing]
          ..sort(
            (x, y) => y.level != x.level

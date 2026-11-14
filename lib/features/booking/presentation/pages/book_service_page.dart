@@ -59,7 +59,7 @@ class _BookServicePageState extends ConsumerState<BookServicePage>
 
   void _toggleType(String k, List<String> sel) {
     final max = BK.maxTypes;
-    if (!sel.contains(k) && sel.length >= max) {
+    if (max != null && !sel.contains(k) && sel.length >= max) {
       AppToast.show(context.l10n.bfTypesMax(max), icon: AppIcon.info);
       return;
     }
@@ -123,7 +123,10 @@ class _BookServicePageState extends ConsumerState<BookServicePage>
               BfSection.stack(
                 gap: 8,
                 children: [
-                  BfLabel(fl('types'), sub: l.bfTypesMax(max)),
+                  BfLabel(
+                    fl('types'),
+                    sub: max != null ? l.bfTypesMax(max) : null,
+                  ),
                   TinyMuted(
                     fam == 'cleaning' ? l.bfTypesMulti : l.bfTypesMultiQ,
                     margin: const EdgeInsets.fromLTRB(2, 0, 2, 4),
@@ -159,7 +162,8 @@ class _BookServicePageState extends ConsumerState<BookServicePage>
                         value: '${BK.get(p, 'description') ?? ''}',
                         onChanged: (v) => d.setP('description', v),
                         rows: 4,
-                        maxLength: BK.limits['description'] as int,
+                        // api_rem C79: no limit from the API yet.
+                        maxLength: BK.limit('description'),
                         placeholder: fl('description', 'ph'),
                         error: E('description') != null,
                       ),

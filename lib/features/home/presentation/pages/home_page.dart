@@ -327,12 +327,13 @@ class _HomePageState extends ConsumerState<HomePage> {
                   child: const _HomeSkeleton(),
                 ),
               if (signedIn) const HomeRatePrompt(),
-              if (!hasBookings)
+              // The server's first-booking offer only.
+              if (!hasBookings && (catalog?.policy.firstBookingPct ?? 0) > 0)
                 Pad(
                   child: Padding(
                     padding: const EdgeInsets.only(top: 30),
                     child: _PromoCard(
-                      pct: catalog?.policy.firstBookingPct ?? 15,
+                      pct: catalog!.policy.firstBookingPct!,
                       onBook: () => startBooking(
                         context,
                         category: 'residential_cleaning',

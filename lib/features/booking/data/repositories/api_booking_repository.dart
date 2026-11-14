@@ -505,9 +505,17 @@ class ApiBookingRepository implements BookingRepository {
   @override
   CancelQuote cancelQuote(Booking b) {
     final c = _map(_policies[b.id]?['cancel']);
-    if (c.isEmpty) return cancelQuoteRule(b, _now);
+    if (c.isEmpty) {
+      // Until `/policy` is read: only what the status says; anything
+      // depending on hours or a fee waits for the server.
+      final rule = cancelQuoteRule(b, _now);
+      return rule.deadline == null && rule.fee == 0
+          ? rule
+          : const CancelQuote(allowed: false, reason: 'loading');
+    }
     final allowed = c['allowed'] == true;
     final fee = _num(c['fee']) ?? 0;
+    final pct = _num(c['feePct'])?.round();
     final reason = _str(c['reason']);
     return CancelQuote(
       allowed: allowed,
@@ -524,13 +532,20 @@ class ApiBookingRepository implements BookingRepository {
       free: fee == 0,
       fee: fee,
       deadline: _ms(c['freeUntil']),
+      feePct: pct != null && pct > 0 ? pct : null,
     );
   }
 
   @override
   RescheduleRule rescheduleRule(Booking b) {
     final r = _map(_policies[b.id]?['reschedule']);
-    if (r.isEmpty) return rescheduleRuleOf(b, _now);
+    if (r.isEmpty) {
+      // Until `/policy` is read: the status only, never the app's hours.
+      final rule = rescheduleRuleOf(b, _now);
+      return rule.deadline == null && rule.reason != 'late'
+          ? rule
+          : const RescheduleRule(allowed: false, reason: 'loading');
+    }
     final allowed = r['allowed'] == true;
     final reason = _str(r['reason']);
     return RescheduleRule(
@@ -544,6 +559,12 @@ class ApiBookingRepository implements BookingRepository {
             },
       deadline: _ms(r['until']),
       tentative: requestedStatuses.contains(b.status),
+      // From the server's deadline: the hours between it and the start.
+      minHours: switch (_ms(r['until'])) {
+        final until? when b.start > until =>
+          ((b.start - until) / kHour).round(),
+        _ => null,
+      },
     );
   }
 
@@ -674,18 +695,13 @@ class ApiBookingRepository implements BookingRepository {
     if (e != null && e['pricing'] == 'quote') {
       return FormPrice(pricing: 'quote', reason: _str(e['quote']) ?? 'chosen');
     }
+    // Only the server's money (`POST /estimate`): while it's being read
+    // nothing is shown, never the app's own rates and offers.
     return FormPrice(
       pricing: pricing,
       reason: pricing == 'quote' ? 'chosen' : null,
-      price: e != null
-          ? _priceOf(e, providerId)
-          : formPrice(
-              _db,
-              p: p,
-              providerId: providerId,
-              day: day,
-              window: window,
-            ),
+      price: e != null ? _priceOf(e, providerId) : null,
+      pending: e == null && pricing == 'estimate',
     );
   }
 
@@ -760,9 +776,7 @@ class ApiBookingRepository implements BookingRepository {
   }
 
   bool _promo(String day, String window) =>
-      window == 'morning' &&
-      _catalog.policy.morningPct > 0 &&
-      _catalog.policy.morningDays.contains(dowOf(day));
+      _catalog.policy.morningOn(dowOf(day), window);
 
   @override
   List<WindowInfo> windows(BookingPayload p, String day, String providerId) {
@@ -1155,7 +1169,8 @@ class ApiBookingRepository implements BookingRepository {
         ..initialQuote = was.initialQuote
         ..siteVisit = was.siteVisit
         ..canApproveVisit = was.canApproveVisit
-        ..canDeclineVisit = was.canDeclineVisit;
+        ..canDeclineVisit = was.canDeclineVisit
+        ..canReview = was.canReview;
     }
     return b;
   }
@@ -1176,6 +1191,8 @@ class ApiBookingRepository implements BookingRepository {
     b
       ..canApproveVisit = can['approveVisit'] == true
       ..canDeclineVisit = can['declineVisit'] == true
+      // The server's review window, not the app's.
+      ..canReview = can['review'] == true
       ..initialQuote = initial.isEmpty
           ? null
           : InitialQuote(

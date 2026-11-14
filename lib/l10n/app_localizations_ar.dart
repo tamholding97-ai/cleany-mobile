@@ -1210,7 +1210,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get coErrTooLong =>
-      'الزيارة الواحدة حتى 10 ساعات. قلّل الساعات أو احجز زيارة أخرى.';
+      'هذه الزيارة أطول من أن تكون حجزًا واحدًا. قلّل الساعات أو احجز زيارة أخرى.';
 
   @override
   String get coErrNotOffered => 'لم تعد هذه الشركة تقدّم إحدى هذه الخدمات.';
@@ -1503,7 +1503,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String policyPartnerLate(Object company, Object pct) {
-    return 'يبدأ هذا الحجز خلال 24 ساعة: إذا قبلت $company طلب الإلغاء تُطبق رسوم بنسبة $pct%.';
+    return 'يقترب موعد هذا الحجز: إذا قبلت $company طلب الإلغاء تُطبق رسوم بنسبة $pct%.';
   }
 
   @override
@@ -1743,22 +1743,22 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String crFreeRefund(Object company, Object v) {
-    return 'أُرسل قبل أكثر من 24 ساعة من البدء: إذا قبلت $company فلا رسوم، ويُعاد $v إلى بطاقتك.';
+    return 'أُرسل قبل انتهاء وقت الإلغاء المجاني: إذا قبلت $company فلا رسوم، ويُعاد $v إلى بطاقتك.';
   }
 
   @override
   String crFree(Object company) {
-    return 'أُرسل قبل أكثر من 24 ساعة من البدء: إذا قبلت $company فلا يوجد ما تدفعه.';
+    return 'أُرسل قبل انتهاء وقت الإلغاء المجاني: إذا قبلت $company فلا يوجد ما تدفعه.';
   }
 
   @override
   String crFeeRefund(Object company, Object pct, Object fee, Object v) {
-    return 'الموعد خلال 24 ساعة. إذا قبلت $company تُطبق رسوم بنسبة $pct% قيمتها $fee، ويُعاد $v إلى بطاقتك.';
+    return 'انتهى وقت الإلغاء المجاني. إذا قبلت $company تُطبق رسوم بنسبة $pct% قيمتها $fee، ويُعاد $v إلى بطاقتك.';
   }
 
   @override
   String crFee(Object company, Object pct, Object fee) {
-    return 'الموعد خلال 24 ساعة. إذا قبلت $company تُطبق رسوم بنسبة $pct% قيمتها $fee تُدفع عبر التطبيق.';
+    return 'انتهى وقت الإلغاء المجاني. إذا قبلت $company تُطبق رسوم بنسبة $pct% قيمتها $fee تُدفع عبر التطبيق.';
   }
 
   @override
@@ -2850,8 +2850,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get coChangesT => 'التعديل والإلغاء';
 
   @override
-  String get coChangesCleany =>
-      'غيّر الموعد حتى 24 ساعة قبل البدء، ولا يمكن إلغاء خدمات كليني.';
+  String coChangesCleany(Object h) {
+    return 'غيّر الموعد حتى $h ساعة قبل البدء، ولا يمكن إلغاء خدمات كليني.';
+  }
 
   @override
   String coChangesPartner(Object h, Object pct) {
@@ -3443,7 +3444,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get bfEEmail => 'أدخل بريدًا إلكترونيًا صحيحًا';
 
   @override
-  String get bfEShort => 'أخبرنا بتفاصيل أكثر (10 أحرف على الأقل)';
+  String bfEShort(Object n) {
+    return 'أخبرنا بالمزيد قليلًا (على الأقل $n أحرف)';
+  }
 
   @override
   String get bfENumber => 'أدخل رقمًا';
@@ -3452,7 +3455,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get bfEPast => 'اختر اليوم أو تاريخًا لاحقًا';
 
   @override
-  String get bfEFar => 'اختر تاريخًا خلال 30 يومًا';
+  String bfEFar(Object n) {
+    return 'اختر تاريخًا خلال $n يومًا';
+  }
 
   @override
   String get bfEClosed => 'اختر تاريخًا أو فترة أخرى';
@@ -3464,7 +3469,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get bfEMap => 'الصق رابطًا من خرائط Google';
 
   @override
-  String get bfETooMany => 'اختر 4 كحد أقصى';
+  String bfETooMany(Object n) {
+    return 'اختر $n كحد أقصى';
+  }
 
   @override
   String get bfEConsent => 'يرجى الموافقة للمتابعة';
@@ -4370,10 +4377,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get spWinShut => 'مغلق';
 
   @override
-  String get spWinFri => 'من 2 م';
+  String spWinFri(Object time) {
+    return 'من $time';
+  }
 
   @override
-  String get spWinFriday => 'نوصل أيام الجمعة من الساعة 2 مساءً.';
+  String spWinFriday(Object time) {
+    return 'نوصل أيام الجمعة ابتداءً من $time.';
+  }
 
   @override
   String get spWinClosed =>
@@ -5184,4 +5195,53 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get removeAddressB =>
       'لن يظهر عند الحجز، وتحتفظ الحجوزات السابقة بعنوانها.';
+
+  @override
+  String get multiCtaBNoMax => 'فريق واحد وموعد واحد وإجمالي واحد.';
+
+  @override
+  String get gtkMultiBNoMax =>
+      'احجز عدة خدمات من كليني معًا: فريق واحد وموعد واحد وإجمالي واحد.';
+
+  @override
+  String get gtkSuppliesBNoRate =>
+      'استخدم مستلزماتك، أو اطلب من الفريق إحضار المنتجات والمعدات. يظهر سعرها في التقدير.';
+
+  @override
+  String get gtkCancelBNoHours =>
+      'غيّر الموعد من الحجوزات قبل البدء. ويمكن تغيير موعد حجوزات كليني لكن لا يمكن إلغاؤها.';
+
+  @override
+  String get gtkPartnerCancelBNoHours =>
+      'غيّر الموعد من الحجوزات قبل البدء. والإلغاء بطلب، ويعرض حجزك أي رسوم قبل إرساله.';
+
+  @override
+  String get coChangesCleanyNoHours =>
+      'غيّر الموعد من الحجوزات قبل البدء، ولا يمكن إلغاء خدمات كليني.';
+
+  @override
+  String get coChangesPartnerNoHours =>
+      'غيّر الموعد من الحجوزات قبل البدء. وللإلغاء أرسل طلبًا، ويعرض حجزك أي رسوم قبل إرساله.';
+
+  @override
+  String get reschedLateNoHours =>
+      'اقترب موعد البدء ولا يمكن تغييره من هنا. يمكن لخدمة العملاء مساعدتك.';
+
+  @override
+  String policyPartnerFreeNoPct(Object company, Object when) {
+    return 'للإلغاء أرسل طلبًا إلى $company. إذا قُبل قبل $when فلا رسوم، وبعده قد تُطبق رسوم.';
+  }
+
+  @override
+  String crFeeAmount(Object company, Object fee) {
+    return 'إذا قبلت $company تُطبق رسوم قيمتها $fee.';
+  }
+
+  @override
+  String get vatLabel => 'ضريبة القيمة المضافة';
+
+  @override
+  String dayStartsAt(Object time) {
+    return 'تبدأ الزيارات في هذا اليوم الساعة $time.';
+  }
 }

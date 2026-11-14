@@ -119,10 +119,10 @@ class _ProductState extends ConsumerState<_Product> {
     final type = context.type;
     final sat = MediaQuery.paddingOf(context).top;
     final inCart = data.cart.qtyOf(p.id);
-    final room = (ShopRules.maxQty - inCart).clamp(
-      0,
-      p.left - inCart < 0 ? 0 : p.left - inCart,
-    );
+    final settings = data.catalog.settings;
+    final room = settings.cap(p.left) - inCart < 0
+        ? 0
+        : settings.cap(p.left) - inCart;
     final n = _qty.clamp(1, room < 1 ? 1 : room);
     final first = data.delivery.days.isEmpty
         ? null
@@ -249,7 +249,7 @@ class _ProductState extends ConsumerState<_Product> {
                                         min: 0,
                                         max: math.max(
                                           inCart,
-                                          math.min(ShopRules.maxQty, p.left),
+                                          settings.cap(p.left),
                                         ),
                                         sub: l.spInCartNow,
                                         onChanged: _busy ? null : _setInCart,

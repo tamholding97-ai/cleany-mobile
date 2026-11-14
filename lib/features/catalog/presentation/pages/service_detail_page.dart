@@ -291,11 +291,11 @@ class _SdBody extends StatelessWidget {
                           icon: AppIcon.timer,
                           text: ll.minHours(s.minHours),
                         ),
-                        Gaps.y6,
-                        _Fact(
-                          icon: AppIcon.users,
-                          text: ll.cleanersRange(policy.maxCleaners),
-                        ),
+                        // api_rem C71: no team size in the API yet.
+                        if (policy.maxCleaners case final n?) ...[
+                          Gaps.y6,
+                          _Fact(icon: AppIcon.users, text: ll.cleanersRange(n)),
+                        ],
                       ],
                     ),
                   ],
@@ -430,13 +430,17 @@ class _SdBody extends StatelessWidget {
                   icon: AppIcon.plusCircle,
                   iconTone: IconTone.gold,
                   title: ll.gtkMultiT,
-                  sub: ll.gtkMultiB(policy.maxVisitHours),
+                  sub: policy.maxVisitHours != null
+                      ? ll.gtkMultiB(policy.maxVisitHours!)
+                      : ll.gtkMultiBNoMax,
                 ),
                 AppRow(
                   icon: AppIcon.package,
                   iconTone: IconTone.gold,
                   title: ll.gtkSuppliesT,
-                  sub: ll.gtkSuppliesB(fmt.money(policy.suppliesRate)),
+                  sub: policy.suppliesRate != null
+                      ? ll.gtkSuppliesB(fmt.money(policy.suppliesRate!))
+                      : ll.gtkSuppliesBNoRate,
                 ),
                 AppRow(
                   icon: AppIcon.shield,
@@ -448,7 +452,10 @@ class _SdBody extends StatelessWidget {
                   icon: AppIcon.calendar,
                   iconTone: IconTone.gold,
                   title: ll.gtkCancelT,
-                  sub: ll.gtkCancelB(policy.rescheduleMinHours),
+                  // api_rem C39/C71: no reschedule hours in the API yet.
+                  sub: policy.rescheduleMinHours != null
+                      ? ll.gtkCancelB(policy.rescheduleMinHours!)
+                      : ll.gtkCancelBNoHours,
                 ),
               ],
             ),

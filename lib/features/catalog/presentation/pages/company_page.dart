@@ -945,12 +945,20 @@ class _AboutTab extends StatelessWidget {
             AppRow(
               icon: AppIcon.calSlash,
               title: l.coChangesT,
+              // api_rem C39/C71: the hours and the fee only when the
+              // server has them; the booking's own policy has the exact
+              // ones.
               sub: Catalog.isCleany(p.id)
-                  ? l.coChangesCleany
-                  : l.coChangesPartner(
-                      policy.freeCancelHours,
-                      policy.lateCancelFeePct,
-                    ),
+                  ? policy.rescheduleMinHours != null
+                        ? l.coChangesCleany(policy.rescheduleMinHours!)
+                        : l.coChangesCleanyNoHours
+                  : policy.freeCancelHours != null &&
+                        policy.lateCancelFeePct != null
+                  ? l.coChangesPartner(
+                      policy.freeCancelHours!,
+                      policy.lateCancelFeePct!,
+                    )
+                  : l.coChangesPartnerNoHours,
             ),
             // A partner's own hours and areas (the API's); Cleany's are
             // the app's wording.

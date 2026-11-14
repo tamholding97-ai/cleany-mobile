@@ -179,10 +179,12 @@ class _ShopHome extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(kGutter, 12, kGutter, 0),
                   child: _LiveCard(order: live.first),
                 ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(kGutter, 14, kGutter, 0),
-                child: _Promo(freeOver: cat.settings.freeOver),
-              ),
+              // Only with the server's free-delivery amount.
+              if (cat.settings.freeOver case final over? when over > 0)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(kGutter, 14, kGutter, 0),
+                  child: _Promo(freeOver: over),
+                ),
               const SizedBox(height: 24),
               Pad(child: Eyebrow(l.spByCat)),
               CategoryTiles(

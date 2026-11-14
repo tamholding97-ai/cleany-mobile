@@ -554,6 +554,10 @@ class Booking {
   bool canApproveVisit = false;
   bool canDeclineVisit = false;
 
+  /// From the API: whether the visit can still be rated (`can.review`);
+  /// null with the sample (its own 21-day window).
+  bool? canReview;
+
   bool get isForm => source == 'form';
 
   /// `isTentative`.
@@ -571,6 +575,7 @@ class CancelQuote {
     this.fee = 0,
     this.refund = 0,
     this.deadline,
+    this.feePct,
   });
 
   final bool allowed;
@@ -578,6 +583,10 @@ class CancelQuote {
   final bool free;
   final double fee, refund;
   final int? deadline;
+
+  /// The late fee in percent, when known (the server's `cancel.feePct`
+  /// once it applies); null: the words leave it out.
+  final int? feePct;
 }
 
 class RescheduleRule {
@@ -586,12 +595,17 @@ class RescheduleRule {
     this.reason,
     this.deadline,
     this.tentative = false,
+    this.minHours,
   });
 
   final bool allowed;
   final String? reason;
   final int? deadline;
   final bool tentative;
+
+  /// How many hours before the start changes close, when known (the
+  /// server's `reschedule.until`); null: the words leave it out.
+  final int? minHours;
 }
 
 /// One bookable start, for `slotsFor`.
@@ -648,11 +662,19 @@ class EarliestWindowInfo {
 
 /// `form.price`.
 class FormPrice {
-  const FormPrice({required this.pricing, this.reason, this.price});
+  const FormPrice({
+    required this.pricing,
+    this.reason,
+    this.price,
+    this.pending = false,
+  });
 
   final String pricing;
   final String? reason;
   final BookingPrice? price;
+
+  /// The server's estimate is being read: no price to show yet.
+  final bool pending;
 }
 
 class FormCheckout {

@@ -21,7 +21,6 @@ import '../../../../core/widgets/sheets.dart';
 import '../../../catalog/domain/entities/catalog.dart';
 import '../../domain/entities/booking_entities.dart';
 import '../../domain/kit/booking_kit.dart';
-import '../../domain/services/booking_engine.dart';
 import 'form_parts.dart';
 import 'visit_text.dart';
 
@@ -49,7 +48,10 @@ List<_GtkRow> _goodToKnow(
   final cleany = Catalog.isCleany(providerId);
   final fam = c['family'];
   final from = fam == 'cleaning' ? catalog.catFrom(category, providerId) : null;
-  final hours = BookingConfig.rescheduleMinHours;
+  // api_rem C39/C71: no hours or fee in the catalogue yet (null in API
+  // mode); each booking's policy has its own.
+  final hours = catalog.policy.rescheduleMinHours;
+  final pct = catalog.policy.lateCancelFeePct;
   return [
     if (fam == 'cleaning' && from != null) ...[
       _GtkRow(null, l.gtkEstT, l.gtkEstB(fmt.money(from))),
@@ -57,21 +59,19 @@ List<_GtkRow> _goodToKnow(
         AppIcon.spray,
         l.gtkMatT,
         // The company's own price (the API's), else the form's.
-        l.gtkMatB(
-          fmt.money(
-            co.materialsRate ?? BK.estimateRules['materials_per_hour'] as num,
-          ),
-        ),
+        switch (co.materialsRate ?? BK.materialsRate) {
+          final rate? => l.gtkMatB(fmt.money(rate)),
+          null => l.gtkSuppliesBNoRate,
+        },
       ),
     ] else if (fam == 'facility')
       _GtkRow(AppIcon.buildings, l.gtkSurveyT, l.gtkSurveyB)
     else ...[
       _GtkRow(AppIcon.seal, l.gtkQuoteT, l.gtkQuoteB),
-      _GtkRow(
-        AppIcon.camera,
-        l.gtkPhotosT,
-        l.gtkPhotosB(BK.limits['files'] as int),
-      ),
+      // Photos only where they can be sent (the sample; no upload in the
+      // API yet).
+      if (BK.limit('files') case final n?)
+        _GtkRow(AppIcon.camera, l.gtkPhotosT, l.gtkPhotosB(n)),
     ],
     _GtkRow(AppIcon.calendar, l.gtkTimeT, l.gtkTimeB(company)),
     if (cleany)
@@ -79,12 +79,18 @@ List<_GtkRow> _goodToKnow(
     else
       _GtkRow(AppIcon.sealFill, l.gtkPartnerT(company), l.gtkPartnerB),
     if (cleany)
-      _GtkRow(AppIcon.refresh, l.gtkCancelT, l.gtkCancelB(hours))
+      _GtkRow(
+        AppIcon.refresh,
+        l.gtkCancelT,
+        hours != null ? l.gtkCancelB(hours) : l.gtkCancelBNoHours,
+      )
     else
       _GtkRow(
         AppIcon.refresh,
         l.gtkPartnerCancelT,
-        l.gtkPartnerCancelB(hours, BookingConfig.lateCancelFeePct),
+        hours != null && pct != null
+            ? l.gtkPartnerCancelB(hours, pct)
+            : l.gtkPartnerCancelBNoHours,
       ),
   ];
 }

@@ -8,7 +8,7 @@ import '../../../booking/domain/kit/booking_areas.dart' show areaToApp;
 import '../../domain/entities/shop_entities.dart';
 import '../../domain/repositories/shop_repository.dart';
 import '../datasources/shop_remote_data_source.dart';
-import '../shop_catalog.dart' show shopCategories, shopWindows;
+import '../shop_catalog.dart' show shopCategories;
 
 Map<String, dynamic> _map(Object? v) =>
     v is Map ? v.cast<String, dynamic>() : const <String, dynamic>{};
@@ -16,6 +16,9 @@ Map<String, dynamic> _map(Object? v) =>
 List<dynamic> _list(Object? v) => v is List ? v : const [];
 
 num _num(Object? v) => v is num ? v : num.tryParse('${v ?? ''}') ?? 0;
+
+/// A number the server may leave out: null then, never a default.
+num? _numOr(Object? v) => v is num ? v : num.tryParse('${v ?? ''}');
 
 int? _int(Object? v) => v is num ? v.round() : int.tryParse('${v ?? ''}');
 
@@ -177,17 +180,22 @@ ShopCatalog shopCatalogFromJson(Map<String, dynamic> j) {
     products: [
       for (final p in _list(j['products'])) shopProductFromJson(_map(p)),
     ],
+    // All three are the server's: a missing one isn't shown or applied.
     settings: ShopSettings(
-      fee: settings['freeAll'] == true ? 0 : _num(settings['fee'] ?? 10),
-      freeOver: _num(settings['freeOver'] ?? 150),
+      fee: settings['freeAll'] == true ? 0 : _numOr(settings['fee']),
+      freeOver: settings['freeAll'] == true
+          ? null
+          : _numOr(settings['freeOver']),
+      maxPerProduct: _int(settings['maxPerProduct']),
     ),
     open: j['open'] != false,
   );
 }
 
 /// `GET /shop/cart` (and `buy-again`'s `cart`). [baseFee] is the
-/// catalogue's fee: the cart only says what applies now.
-ShopCart shopCartFromJson(Map<String, dynamic> j, {num baseFee = 10}) {
+/// catalogue's fee: the cart only says what applies now (null when the
+/// catalogue hasn't been read or has none).
+ShopCart shopCartFromJson(Map<String, dynamic> j, {num? baseFee}) {
   final lines = [
     for (final l in _list(j['lines']))
       () {
@@ -209,7 +217,7 @@ ShopCart shopCartFromJson(Map<String, dynamic> j, {num baseFee = 10}) {
     subtotal: _num(j['subtotal']),
     fee: _num(j['fee']),
     total: _num(j['total']),
-    freeOver: _num(j['freeOver'] ?? 150),
+    freeOver: j['freeAll'] == true ? null : _numOr(j['freeOver']),
     baseFee: j['freeAll'] == true ? 0 : baseFee,
     toFree: _num(j['toFree']),
   );
@@ -229,16 +237,19 @@ DateTime? qatarAt(String? day, String? hhmm) {
   );
 }
 
-/// The window's times on [day] (`w10`, `w14`, `w18`).
-(DateTime, DateTime)? _windowOn(String? day, String? slot) {
-  final w = shopWindows.where((x) => x.id == slot).firstOrNull;
-  final d = DateTime.tryParse(day ?? '');
-  if (w == null || d == null) return null;
-  final base = DateTime.utc(d.year, d.month, d.day, -3);
-  return (
-    base.add(Duration(minutes: w.from)),
-    base.add(Duration(minutes: w.to)),
-  );
+/// The window's times on [day], from the server's windows ([slots]: `w10`
+/// → `10:00`–`14:00`, as `GET /shop/delivery` names them). Null when the
+/// window isn't known: no times are made up.
+(DateTime, DateTime)? _windowOn(
+  String? day,
+  String? slot,
+  Map<String, (String, String)> slots,
+) {
+  final w = slots[slot];
+  if (w == null) return null;
+  final from = qatarAt(day, w.$1);
+  final to = qatarAt(day, w.$2);
+  return from == null || to == null ? null : (from, to);
 }
 
 /// An address the API sends (a saved one, or an order's copy).
@@ -312,7 +323,8 @@ DeliveryOptions deliveryFromJson(
           bookingId: bookingId,
           ref: '${v['ref'] ?? ''}',
           from: start,
-          to: _time(v['endAt']) ?? start.add(const Duration(hours: 3)),
+          // api_rem C31: no `endAt` yet; the start, not a made-up length.
+          to: _time(v['endAt']) ?? start,
           address: shopAddressFromJson(_map(v['address'])),
         );
   }
@@ -328,20 +340,22 @@ const _steps = {
 };
 
 /// An order row (`GET /shop/orders`), or one with its `items`
-/// (`GET /shop/orders/{id}`).
-ShopOrder shopOrderFromJson(Map<String, dynamic> j) {
+/// (`GET /shop/orders/{id}`). [slots] are the server's delivery windows
+/// by id, for the times of a window delivery.
+ShopOrder shopOrderFromJson(
+  Map<String, dynamic> j, {
+  Map<String, (String, String)> slots = const {},
+}) {
   final times = _map(j['times']);
   final placedAt = _time(times['placed']) ?? _time(j['createdAt']);
   final d = _map(j['delivery']);
   final type = '${d['type'] ?? 'window'}';
   final visit = _map(d['visit']);
   final isVisit = type == 'visit';
-  final window = _windowOn(_str(d['day']), _str(d['slot']));
+  final window = _windowOn(_str(d['day']), _str(d['slot']), slots);
   final vStart = _time(visit['startAt']);
   final from = isVisit ? vStart : window?.$1;
-  final to = isVisit
-      ? _time(visit['endAt']) ?? vStart?.add(const Duration(hours: 3))
-      : window?.$2;
+  final to = isVisit ? _time(visit['endAt']) ?? vStart : window?.$2;
   final fallback = placedAt ?? DateTime.fromMillisecondsSinceEpoch(0);
   final total = _num(j['total']);
   final pay = _map(j['payment']);
@@ -462,7 +476,7 @@ class ApiShopRepository implements ShopRepository {
 
   final _events = StreamController<ShopOrderEvent>.broadcast();
   String? _customer;
-  num _baseFee = 10;
+  num? _baseFee;
   ShopCart _cart = ShopCart.empty;
   final _orders = <String, ShopOrder>{};
 
@@ -537,29 +551,71 @@ class ApiShopRepository implements ShopRepository {
   Future<ApiResult<ShopCart>> add(String productId, int n) =>
       setQty(productId, _cart.qtyOf(productId) + n);
 
-  @override
-  Future<ApiResult<DeliveryOptions>> delivery() => _guard(
-    () async => deliveryFromJson(await _remote.delivery(), known: visitLookup),
-  );
+  Future<Map<String, dynamic>>? _deliveryRead;
 
-  /// The cart's totals: as they are for a window, without the fee for a
-  /// visit (it's free).
+  /// One `GET /shop/delivery` for the times and the visit's quote read
+  /// together.
+  Future<Map<String, dynamic>> _deliveryJson() => _deliveryRead ??= _remote
+      .delivery()
+      .whenComplete(() => _deliveryRead = null);
+
+  /// The windows' times by id (`w10` → 10:00–14:00), from the last
+  /// `GET /shop/delivery`, for an order that only names its window.
+  final _slotTimes = <String, (String, String)>{};
+
+  @override
+  Future<ApiResult<DeliveryOptions>> delivery() => _guard(() async {
+    final json = await _deliveryJson();
+    _learnSlots(json);
+    return deliveryFromJson(json, known: visitLookup);
+  });
+
+  /// The windows' times, read once when no delivery times were read yet.
+  Future<Map<String, (String, String)>> _slots() async {
+    if (_slotTimes.isEmpty) {
+      try {
+        _learnSlots(await _deliveryJson());
+      } on AppException {
+        // The order's times stay unknown until the next read.
+      }
+    }
+    return _slotTimes;
+  }
+
+  void _learnSlots(Map<String, dynamic> json) {
+    for (final d in _list(json['days'])) {
+      for (final s in _list(_map(d)['slots'])) {
+        final x = _map(s);
+        final id = _str(x['id']);
+        final from = _str(x['from']);
+        final to = _str(x['to']);
+        if (id != null && from != null && to != null) {
+          _slotTimes[id] = (from, to);
+        }
+      }
+    }
+  }
+
+  /// The cart's totals for a window; for the next visit, the server's
+  /// own quote (`POST /shop/quote` `{type: visit, bookingId}`). When that
+  /// can't be read, the window's totals: the server checks the total
+  /// again when the order is placed (`expectTotal`).
   @override
   Future<ApiResult<ShopCart>> quote({required bool visit}) async {
     final r = await cart();
-    if (!visit) return r;
-    return r.map(
-      (c) => ShopCart(
-        lines: c.lines,
-        count: c.count,
-        subtotal: c.subtotal,
-        fee: 0,
-        total: c.subtotal,
-        freeOver: c.freeOver,
-        baseFee: c.baseFee,
-        toFree: 0,
-      ),
-    );
+    if (!visit || r.dataOrNull?.lines.isEmpty != false) return r;
+    try {
+      final v = _map((await _deliveryJson())['visit']);
+      final bookingId = _str(v['bookingId']);
+      if (bookingId == null) return r;
+      final json = await _remote.quote({
+        'type': 'visit',
+        'bookingId': bookingId,
+      });
+      return ApiResult.success(shopCartFromJson(json, baseFee: _baseFee));
+    } on AppException {
+      return r;
+    }
   }
 
   /// `POST /shop/orders`'s body.
@@ -590,7 +646,7 @@ class ApiShopRepository implements ShopRepository {
         idempotencyKey: request.idempotencyKey,
       );
       final id = '${json['id']}';
-      final o = shopOrderFromJson(json);
+      final o = shopOrderFromJson(json, slots: _slotTimes);
       _orders[id] = o;
       _emit('shop_placed', o);
       return id;
@@ -644,7 +700,7 @@ class ApiShopRepository implements ShopRepository {
       final status = '${row['status']}';
       var o = before;
       if (o == null || o.status != status || o.isLive) {
-        o = shopOrderFromJson(await _remote.order(id));
+        o = shopOrderFromJson(await _remote.order(id), slots: await _slots());
       }
       _orders[id] = o;
       if (before != null && before.status != o.status) {
@@ -658,7 +714,7 @@ class ApiShopRepository implements ShopRepository {
 
   @override
   Future<ApiResult<ShopOrder>> order(String id) => _guard(() async {
-    final o = shopOrderFromJson(await _remote.order(id));
+    final o = shopOrderFromJson(await _remote.order(id), slots: await _slots());
     _orders[id] = o;
     return o;
   });
@@ -666,7 +722,7 @@ class ApiShopRepository implements ShopRepository {
   @override
   Future<ApiResult<ShopOrder>> cancel(String id) => _guard(() async {
     await _remote.cancel(id);
-    final o = shopOrderFromJson(await _remote.order(id));
+    final o = shopOrderFromJson(await _remote.order(id), slots: await _slots());
     _orders[id] = o;
     _emit('shop_cancelled', o);
     return o;

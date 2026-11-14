@@ -113,8 +113,18 @@ mixin StepChecks<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     return found;
   }
 
-  /// The worded error for a field, or null.
-  String? E(String k) => errs[k] == null ? null : context.t('bf_e_${errs[k]}');
+  /// The worded error for a field, or null. The limits in the words are
+  /// the form's rules (the server's in API mode).
+  String? E(String k) => errs[k] == null
+      ? null
+      : context.t('bf_e_${errs[k]}', {
+          'n': switch (errs[k]) {
+            'far' => BK.hours['days_ahead'],
+            'too_many' => BK.maxTypes,
+            'short' => BK.limit('description_min'),
+            _ => null,
+          },
+        });
 }
 
 /// `.bf-prog`: six bars; the current one has a moving sheen.
@@ -262,6 +272,12 @@ class BarPrice extends StatelessWidget {
       return (
         label: BK.text('est_total', context.lang),
         value: AnimatedMoney(pr.price!.total, exact: true),
+      );
+    }
+    if (pr.pending) {
+      return (
+        label: BK.text('est_total', context.lang),
+        value: Text('…', style: q),
       );
     }
     return (label: l.bfPrice, value: Text(l.bfQuote, style: q));
@@ -1165,7 +1181,8 @@ class BoundArea extends StatefulWidget {
   final String value;
   final ValueChanged<String> onChanged;
   final String? placeholder;
-  final int rows, maxLength;
+  final int rows;
+  final int? maxLength;
   final bool error;
 
   @override

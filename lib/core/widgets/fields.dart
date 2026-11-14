@@ -623,7 +623,9 @@ class AppTextArea extends StatefulWidget {
   final ValueChanged<String>? onChanged;
   final String? placeholder;
   final int rows;
-  final int maxLength;
+
+  /// Null: no limit of the app's own (the server checks it).
+  final int? maxLength;
   final bool error;
   final TextDirection? textDirection;
 

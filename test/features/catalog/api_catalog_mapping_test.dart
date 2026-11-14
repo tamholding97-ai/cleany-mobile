@@ -51,6 +51,78 @@ void main() {
     expect(c.cleany.reviews, 0);
   });
 
+  test('booking rules are the server\'s; what it lacks stays null', () {
+    final c = buildCatalog(
+      root: {
+        'categories': const [],
+        'booking': {
+          'hours': {
+            'sat': ['08:00', '20:00'],
+            'fri': ['13:00', '20:00'],
+          },
+          'windows': [
+            {'k': 'morning', 'from': '08:00', 'to': '12:00'},
+          ],
+          'leadMinutes': 90,
+          'daysAhead': 14,
+          'closedDays': [
+            {'day': '2026-12-18', 'name': 'National Day'},
+          ],
+          'maxTypes': 3,
+          'maxTypeHours': 6,
+          'maxVisitHours': 9,
+          'vatRate': 0.05,
+        },
+        'discounts': {
+          'firstBooking': {'pct': 12},
+          'morning': {
+            'pct': 8,
+            'days': ['sun'],
+            'window': 'morning',
+          },
+        },
+      },
+      details: const [],
+      companies: const [],
+      now: DateTime.utc(2026, 11, 14),
+    );
+    final p = c.policy;
+    expect(p.maxTypes, 3);
+    expect(p.maxTypeHours, 6);
+    expect(p.maxVisitHours, 9);
+    expect(p.vatPct, 5);
+    expect(p.closedDays, ['2026-12-18']);
+    expect(p.firstBookingPct, 12);
+    expect(p.morningOn(0, 'morning'), isTrue);
+    expect(p.morningOn(1, 'morning'), isFalse);
+    expect(c.hours.leadMinutes, 90);
+    expect(c.hours.daysAhead, 14);
+    // No field in the API: no number of the app's own.
+    expect(p.maxCleaners, isNull);
+    expect(p.rescheduleMinHours, isNull);
+    expect(p.freeCancelHours, isNull);
+    expect(p.lateCancelFeePct, isNull);
+    expect(p.suppliesRate, isNull);
+
+    final none = buildCatalog(
+      root: const {'categories': []},
+      details: const [],
+      companies: const [],
+      now: DateTime.utc(2026, 11, 14),
+    );
+    expect(none.windows, isEmpty);
+    expect(none.policy.firstBookingPct, isNull);
+    expect(none.policy.hasMorningOffer, isFalse);
+    expect(none.policy.vatPct, isNull);
+  });
+
+  test('vatRate: a fraction or a percent, both in percent', () {
+    expect(vatPctOf(0), 0);
+    expect(vatPctOf(0.05), 5);
+    expect(vatPctOf(5), 5);
+    expect(vatPctOf(null), isNull);
+  });
+
   test('photos, icons, names and company details come from the API', () {
     final live = jsonDecode(
       File('test/fixtures/api/catalog_live_2026-11-12.json').readAsStringSync(),

@@ -1279,7 +1279,8 @@ class _CancelRequestSheetState extends State<CancelRequestSheet> {
     final card = b.payMethod == 'online';
     final refund = fmt.money(q.refund, exact: true);
     final fee = fmt.money(q.fee, exact: true);
-    final pct = BookingConfig.lateCancelFeePct;
+    // The fee's percentage is the booking's policy (the server's).
+    final pct = q.feePct;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1334,12 +1335,14 @@ class _CancelRequestSheetState extends State<CancelRequestSheet> {
               Note(
                 icon: AppIcon.warning,
                 tone: NoteTone.warn,
-                text: context.t(card ? 'cr_fee_refund' : 'cr_fee', {
-                  'fee': fee,
-                  'v': refund,
-                  'pct': pct,
-                  'company': company,
-                }),
+                text: pct == null
+                    ? l.crFeeAmount(company, fee)
+                    : context.t(card ? 'cr_fee_refund' : 'cr_fee', {
+                        'fee': fee,
+                        'v': refund,
+                        'pct': pct,
+                        'company': company,
+                      }),
               ),
             Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,

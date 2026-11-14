@@ -356,8 +356,11 @@ class EstimateLines extends StatelessWidget {
             kind: KvKind.discount,
             v: '−${fmt.money(d.amount, exact: true)}',
           ),
+        // The rate in the label only when the server gave it.
         KV(
-          k: BK.text('est_vat', lang, {'rate': BK.estimateRules['vat_rate']}),
+          k: BK.vatPct != null
+              ? BK.text('est_vat', lang, {'rate': BK.vatPct})
+              : context.l10n.vatLabel,
           child: Money(price.tax, exact: true),
         ),
         if (recurring)
@@ -580,7 +583,7 @@ Map<String, List<AnswerRow>> answerRows(
         fl('attachments'),
         attachments.isEmpty
             ? null
-            : l.bfAttachCount(attachments.length, BK.limits['files'] as int),
+            : l.bfAttachCount(attachments.length, BK.limit('files') ?? 0),
       ),
     ],
     'review': [

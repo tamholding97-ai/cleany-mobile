@@ -164,10 +164,10 @@ class _ReschedulePageState extends ConsumerState<ReschedulePage> {
                           right: context.relDay(BK.dayNoon(day)),
                         ),
                       ),
-                      if (BK.dow(day) == 'fri') ...[
+                      if (BK.lateStart(day, lang) case final t?) ...[
                         Note(
                           icon: AppIcon.info,
-                          text: BK.text('friday_note', lang),
+                          text: context.l10n.dayStartsAt(t),
                         ),
                         Gaps.y8,
                       ],

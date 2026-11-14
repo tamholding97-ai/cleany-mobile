@@ -2,7 +2,9 @@ import 'package:equatable/equatable.dart';
 
 import '../../../../core/utils/i18n.dart' show Bilingual;
 
-/// The shop's rules: `SHOP_RULES` in `data/shopCatalog.js`.
+/// The shop's rules: `SHOP_RULES` in `data/shopCatalog.js`. The sample
+/// shop's only: against the API every one of them is the server's
+/// (`GET /shop` `settings`, `GET /shop/cart`, `GET /shop/delivery`).
 abstract final class ShopRules {
   static const num fee = 10;
   static const num freeOver = 150;
@@ -91,12 +93,28 @@ class ShopProduct extends Equatable {
 }
 
 class ShopSettings extends Equatable {
-  const ShopSettings({required this.fee, required this.freeOver});
+  const ShopSettings({
+    required this.fee,
+    required this.freeOver,
+    this.maxPerProduct,
+  });
 
-  final num fee, freeOver;
+  /// Null when the server doesn't say: the text that would show it is
+  /// left out.
+  final num? fee, freeOver;
+
+  /// How many of one product an order can have (`settings.maxPerProduct`);
+  /// null: only the stock limits it (the server still answers `MAX_QTY`).
+  final int? maxPerProduct;
+
+  /// The most of one product a customer can have with [left] in stock.
+  int cap(int left) {
+    final max = maxPerProduct;
+    return max == null || left < max ? left : max;
+  }
 
   @override
-  List<Object?> get props => [fee, freeOver];
+  List<Object?> get props => [fee, freeOver, maxPerProduct];
 }
 
 /// `shop.catalog()`.
@@ -170,14 +188,18 @@ class ShopCart extends Equatable {
     subtotal: 0,
     fee: 0,
     total: 0,
-    freeOver: ShopRules.freeOver,
-    baseFee: ShopRules.fee,
+    freeOver: null,
+    baseFee: null,
     toFree: 0,
   );
 
   final List<CartLine> lines;
   final int count;
-  final num subtotal, fee, total, freeOver, baseFee, toFree;
+  final num subtotal, fee, total, toFree;
+
+  /// The free-delivery amount and the usual fee; null until the server
+  /// has said (nothing is shown for them then).
+  final num? freeOver, baseFee;
 
   int qtyOf(String id) {
     for (final l in lines) {

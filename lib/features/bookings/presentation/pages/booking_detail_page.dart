@@ -557,7 +557,9 @@ class _Detail extends ConsumerWidget {
             ),
           if (active && !rr.allowed && rr.reason == 'late')
             Text(
-              l.reschedLate(BookingConfig.rescheduleMinHours),
+              rr.minHours != null
+                  ? l.reschedLate(rr.minHours!)
+                  : l.reschedLateNoHours,
               textAlign: TextAlign.center,
               style: context.tinyMuted,
             ),
@@ -585,18 +587,26 @@ class _Detail extends ConsumerWidget {
       ),
       if (active)
         () {
-          final pct = BookingConfig.lateCancelFeePct;
+          // The booking's policy (the server's): the fee only when known.
+          final pct = cq.feePct;
           final deadline = cq.deadline == null ? null : msToDate(cq.deadline!);
           final text = cleany
               ? l.cleanyNoCancelNote
               : cq.allowed && cq.free && deadline != null
-              ? l.policyPartnerFree(
-                  company,
-                  '${fmt.date(deadline)}, ${fmt.time(deadline)}',
-                  pct,
-                )
-              : cq.allowed
+              ? pct != null
+                    ? l.policyPartnerFree(
+                        company,
+                        '${fmt.date(deadline)}, ${fmt.time(deadline)}',
+                        pct,
+                      )
+                    : l.policyPartnerFreeNoPct(
+                        company,
+                        '${fmt.date(deadline)}, ${fmt.time(deadline)}',
+                      )
+              : cq.allowed && pct != null
               ? l.policyPartnerLate(company, pct)
+              : cq.allowed && cq.fee > 0
+              ? l.crFeeAmount(company, fmt.money(cq.fee, exact: true))
               : '';
           return Text(
             text,

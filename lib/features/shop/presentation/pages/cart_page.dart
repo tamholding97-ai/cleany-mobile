@@ -103,6 +103,7 @@ class CartPage extends ConsumerWidget {
                           _Line(
                             key: ValueKey(cart.lines[i].id),
                             line: cart.lines[i],
+                            settings: data.catalog.settings,
                             onChanged: (n) =>
                                 _set(context, ref, cart.lines[i], n),
                           ),
@@ -112,8 +113,11 @@ class CartPage extends ConsumerWidget {
                   ),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(kGutter, 16, kGutter, 0),
-                    child: cart.toFree > 0
+                    // The free-delivery bar only with the server's amount.
+                    child: cart.toFree > 0 && (cart.freeOver ?? 0) > 0
                         ? _FreeBar(cart: cart)
+                        : cart.toFree > 0
+                        ? const SizedBox.shrink()
                         : Note(
                             icon: AppIcon.truck,
                             tone: NoteTone.ok,
@@ -130,14 +134,16 @@ class CartPage extends ConsumerWidget {
                           fee: cart.fee,
                           total: cart.total,
                         ),
-                        Gaps.y10,
-                        Text(
-                          l.spFeeNote(
-                            fmt.money(cart.baseFee),
-                            fmt.money(cart.freeOver),
-                          ),
-                          style: type.tiny.copyWith(color: CustomColors.ink3),
-                        ),
+                        if (cart.baseFee case final fee?)
+                          if (cart.freeOver case final over? when over > 0) ...[
+                            Gaps.y10,
+                            Text(
+                              l.spFeeNote(fmt.money(fee), fmt.money(over)),
+                              style: type.tiny.copyWith(
+                                color: CustomColors.ink3,
+                              ),
+                            ),
+                          ],
                       ],
                     ),
                   ),
@@ -167,9 +173,15 @@ class CartPage extends ConsumerWidget {
 }
 
 class _Line extends StatelessWidget {
-  const _Line({super.key, required this.line, required this.onChanged});
+  const _Line({
+    super.key,
+    required this.line,
+    required this.settings,
+    required this.onChanged,
+  });
 
   final CartLine line;
+  final ShopSettings settings;
   final ValueChanged<int> onChanged;
 
   @override
@@ -231,7 +243,7 @@ class _Line extends StatelessWidget {
                       small: true,
                       value: line.qty,
                       min: 0,
-                      max: _maxOf(line),
+                      max: _maxOf(settings, line),
                       onChanged: onChanged,
                     ),
                     Gaps.x10,
@@ -255,9 +267,11 @@ class _Line extends StatelessWidget {
     );
   }
 
-  int _maxOf(CartLine x) {
-    final cap = x.left > x.qty ? x.left : x.qty;
-    return cap < ShopRules.maxQty ? cap : ShopRules.maxQty;
+  /// The stock and the shop's own limit per product (the server's
+  /// `settings.maxPerProduct`), never below what's in the cart.
+  int _maxOf(ShopSettings settings, CartLine x) {
+    final cap = settings.cap(x.left);
+    return cap > x.qty ? cap : x.qty;
   }
 }
 
@@ -295,7 +309,9 @@ class _FreeBar extends StatelessWidget {
           ],
         ),
         Gaps.y10,
-        ShopProgressBar(value: (cart.subtotal / cart.freeOver).clamp(0.0, 1.0)),
+        ShopProgressBar(
+          value: (cart.subtotal / (cart.freeOver ?? 1)).clamp(0.0, 1.0),
+        ),
       ],
     ),
   );

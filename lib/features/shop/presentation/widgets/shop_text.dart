@@ -71,7 +71,12 @@ extension ShopText on BuildContext {
       return left != null && left > 0 ? l10n.spELeft(left) : l10n.spEOut;
     }
     return switch (code) {
-      'max_qty' => l10n.spEMaxQty(ShopRules.maxQty),
+      // The sample's key carries the limit; the API's message says it.
+      'max_qty' => switch (_query(e, 'max')) {
+        final max? => l10n.spEMaxQty(max),
+        _ when !e.message.startsWith('t:') && e.message.isNotEmpty => e.message,
+        _ => l10n.errGeneric,
+      },
       'shop_closed' => l10n.spEShopClosed,
       'price_changed' => l10n.spEPriceChanged,
       'window_closed' => l10n.spEWindowClosed,
@@ -86,9 +91,12 @@ extension ShopText on BuildContext {
     };
   }
 
-  int? _leftInStock(AppException e) {
+  int? _leftInStock(AppException e) => _query(e, 'left');
+
+  /// A number in a sample message key (`t:err_max_qty?max=10`).
+  int? _query(AppException e, String name) {
     if (!e.message.startsWith('t:')) return null;
-    final q = Uri.parse(e.message.substring(2)).queryParameters['left'];
+    final q = Uri.parse(e.message.substring(2)).queryParameters[name];
     return q == null ? null : int.tryParse(q);
   }
 

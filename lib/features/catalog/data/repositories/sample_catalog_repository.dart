@@ -192,8 +192,7 @@ class SampleCatalogRepository implements CatalogRepository {
   KitWindows get _windows => KitWindows(_catalog.windows, _catalog.hours);
 
   bool _promo(String day, String w) =>
-      w == 'morning' &&
-      _catalog.policy.morningDays.contains(KitWindows.dowIndex(day));
+      _catalog.policy.morningOn(KitWindows.dowIndex(day), w);
 
   @override
   Future<ApiResult<List<FreeWindow>>> getNextWindows({

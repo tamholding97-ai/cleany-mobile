@@ -97,7 +97,6 @@ class _BookSchedulePageState extends ConsumerState<BookSchedulePage>
         if (mounted && BK.get(d.p, 'window') == window) d.setP('window', null);
       });
     }
-    final isFri = day != null && BK.dow(day) == 'fri';
     final cleaning = fam == 'cleaning';
     final alt = BK.get(p, 'alt_date') as String?;
     return FormShell(
@@ -189,8 +188,9 @@ class _BookSchedulePageState extends ConsumerState<BookSchedulePage>
             gap: 8,
             children: [
               BfLabel(fl('window'), sub: context.relDay(BK.dayNoon(day))),
-              if (isFri)
-                Note(icon: AppIcon.info, text: BK.text('friday_note', lang)),
+              // The day's own start time (the service hours).
+              if (BK.lateStart(day, lang) case final t?)
+                Note(icon: AppIcon.info, text: context.l10n.dayStartsAt(t)),
               WindowCards(
                 wins: wins,
                 value: window,

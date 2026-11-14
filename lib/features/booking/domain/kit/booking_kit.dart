@@ -62,7 +62,66 @@ double _round100(num v) => (v * 100).round() / 100;
 String numText(num v) => v == v.roundToDouble() ? '${v.toInt()}' : '$v';
 
 abstract final class BK {
-  static const Map<String, dynamic> kit = bookingKitData;
+  static Map<String, dynamic> _kit = bookingKitData;
+
+  /// The form: the kit's fields, options and words, with the server's
+  /// booking rules over its demo values once [useServerRules] ran (API
+  /// mode).
+  static Map<String, dynamic> get kit => _kit;
+
+  /// Whether the server's rules are in use (API mode).
+  static bool get serverRules => !identical(_kit, bookingKitData);
+
+  /// Puts the server's booking rules (`GET /catalog` `booking`) over the
+  /// kit's demo values. What the server has no field for is left out, not
+  /// the demo's number: the materials rate (each company has its own),
+  /// the upload and text limits (api_rem C79), the shortest description
+  /// and the smallest area. The time-of-day names stay the kit's
+  /// (api_rem C68).
+  static void useServerRules({
+    required Map<String, List<String>> days,
+    required int leadMinutes,
+    required int daysAhead,
+    List<String> closedDays = const [],
+    required List<({String k, String from, String to})> windows,
+    int? maxTypes,
+    int? maxTypeHours,
+    int? maxVisitHours,
+    num? vatPct,
+  }) {
+    final k = clonePayload(bookingKitData);
+    final est = _map(k['estimate']);
+    est['max_types'] = maxTypes;
+    est['max_type_hours'] = maxTypeHours;
+    est['max_visit_hours'] = maxVisitHours;
+    est['vat_rate'] = vatPct;
+    est['materials_per_hour'] = null;
+    k['hours'] = <String, dynamic>{
+      'days': {
+        for (final e in days.entries) e.key: <dynamic>[...e.value],
+      },
+      'lead_minutes': leadMinutes,
+      'days_ahead': daysAhead,
+      'closed_days': <dynamic>[...closedDays],
+    };
+    final options = _map(k['options']);
+    final names = {for (final o in _list(options['window'])) _map(o)['k']: o};
+    options['window'] = <dynamic>[
+      for (final w in windows)
+        <String, dynamic>{
+          'k': w.k,
+          'en': _map(names[w.k])['en'] ?? w.k,
+          'ar': _map(names[w.k])['ar'] ?? w.k,
+          'from': w.from,
+          'to': w.to,
+        },
+    ];
+    k['limits'] = <String, dynamic>{};
+    _kit = k;
+  }
+
+  /// Back to the kit's own demo values (sample mode, tests).
+  static void useSampleRules() => _kit = bookingKitData;
 
   // ---------------------------------------------------------- labels
   static String L(Object? o, String lang, [String? key]) {
@@ -146,7 +205,27 @@ abstract final class BK {
     for (final s in _list(kit['steps'])) _map(s),
   ];
 
-  static int get maxTypes => estimateRules['max_types'] as int;
+  /// How many services one visit can have; null: the server didn't say.
+  static int? get maxTypes => estimateRules['max_types'] as int?;
+
+  /// The most hours the customer can set for one service.
+  static int? get maxTypeHours => estimateRules['max_type_hours'] as int?;
+
+  /// VAT in percent; null: the server didn't say.
+  static num? get vatPct => estimateRules['vat_rate'] as num?;
+
+  /// The materials rate per worker-hour; null against the API (each
+  /// company has its own `materialsRate`).
+  static num? get materialsRate => estimateRules['materials_per_hour'] as num?;
+
+  /// A limit of the form's uploads and texts (`files`, `description`...);
+  /// null against the API (api_rem C79).
+  static int? limit(String k) => limits[k] as int?;
+
+  /// Days with no visits.
+  static List<String> get closedDays => [
+    for (final d in _list(hours['closed_days'])) '$d',
+  ];
 
   /// A field's label, using the variant for this kind of service.
   static String fieldLabel(
@@ -397,7 +476,8 @@ abstract final class BK {
       for (final x in items)
         () {
           final o = num_(over[x.k]);
-          final isSet = o >= 1 && o <= 8;
+          final maxH = maxTypeHours;
+          final isSet = o >= 1 && (maxH == null || o <= maxH);
           final calc = _roundUp(x.ch / workers, roundTo);
           return EstimateLine(
             k: x.k,
@@ -426,15 +506,19 @@ abstract final class BK {
     res.workers = workers;
     res.hours = hours;
     res.workerHours = hours * workers;
+    // Against the API the money is the server's (`POST /estimate`): this
+    // one only decides the form's steps, so an unknown rate counts as 0.
+    final mat = materialsRate ?? 0;
     res.materials = get(p, 'materials') == 'customer'
         ? 0
-        : _round100((e['materials_per_hour'] as num) * hours * workers);
+        : _round100(mat * hours * workers);
     res.subtotal = _round100(sub + res.materials);
-    res.vat = (res.subtotal * ((e['vat_rate'] as num?) ?? 0)).round() / 100;
+    res.vat = (res.subtotal * (vatPct ?? 0)).round() / 100;
     res.total = _round100(res.subtotal + res.vat);
+    final maxVisit = e['max_visit_hours'] as num?;
     if (rules.any((r) => r == null)) {
       res.quote = 'mixed';
-    } else if (hours > (e['max_visit_hours'] as num)) {
+    } else if (maxVisit != null && hours > maxVisit) {
       res.quote = 'big';
     }
     return res;
@@ -488,7 +572,8 @@ abstract final class BK {
   static List<int>? windowSpan(String day, Object? w) {
     final win = opt('window', w);
     final hrs = _map(hours['days'])[dow(day)];
-    if (win == null || hrs is! List) return null;
+    if (win == null || hrs is! List || hrs.length < 2) return null;
+    if (closedDays.contains(day)) return null;
     final from = mins(win['from'] as String?);
     final to = mins(win['to'] as String?);
     final h0 = mins(hrs[0] as String?);
@@ -498,7 +583,9 @@ abstract final class BK {
     return b > a ? [a, b] : null;
   }
 
-  /// At least an hour of the window must remain after the lead time.
+  /// At least an hour of the window must remain after the lead time (the
+  /// demo's rule; against the API any of it, the server's free times
+  /// deciding the rest).
   static bool windowOpen(String day, Object? w, int now) {
     final sp = windowSpan(day, w);
     if (sp == null) return false;
@@ -508,7 +595,25 @@ abstract final class BK {
     final earliest = now + (hours['lead_minutes'] as int) * 60000;
     final a = dayTs(day, sp[0]);
     final start = a > earliest ? a : earliest;
-    return dayTs(day, sp[1]) - start >= 3600000;
+    return dayTs(day, sp[1]) - start >= (serverRules ? 1 : 3600000);
+  }
+
+  /// The time visits start on [day] ("1 PM"), when it's later than on
+  /// most days (Friday): from the service hours (the server's in API
+  /// mode); null on a usual day.
+  static String? lateStart(String day, String lang) {
+    final days = _map(hours['days']);
+    final starts = <String, int>{};
+    for (final v in days.values) {
+      if (v is List && v.isNotEmpty) {
+        starts.update('${v[0]}', (n) => n + 1, ifAbsent: () => 1);
+      }
+    }
+    final own = days[dow(day)];
+    if (starts.isEmpty || own is! List || own.isEmpty) return null;
+    final usual = starts.entries.reduce((a, b) => b.value > a.value ? b : a);
+    final start = '${own[0]}';
+    return mins(start) > mins(usual.key) ? fmtTime(start, lang, true) : null;
   }
 
   static bool dayOpen(String day, int now) =>
@@ -727,7 +832,9 @@ abstract final class BK {
         err[k] = 'phone';
       } else if (k == 'email' && !emailOk(v)) {
         err[k] = 'email';
-      } else if (k == 'description' && f.req && '$v'.trim().length < 10) {
+      } else if (k == 'description' &&
+          f.req &&
+          '$v'.trim().length < (limit('description_min') ?? 1)) {
         err[k] = 'short';
       } else if (const [
             'size',
@@ -740,14 +847,16 @@ abstract final class BK {
           ].contains(k) &&
           !(num_(v) >=
               (k == 'size' || k == 'total_area'
-                  ? 5
+                  ? limit('min_area') ?? 1
                   : k == 'bathrooms' || k == 'rooms'
                   ? 0
                   : 1))) {
         err[k] = 'number';
       } else if (k == 'map' && !mapOk(v)) {
         err[k] = 'map';
-      } else if (k == 'types' && (v! as List).length > maxTypes) {
+      } else if (k == 'types' &&
+          maxTypes != null &&
+          (v! as List).length > maxTypes!) {
         err[k] = 'too_many';
       }
     }

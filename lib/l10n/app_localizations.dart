@@ -2225,7 +2225,7 @@ abstract class AppLocalizations {
   /// No description provided for @coErrTooLong.
   ///
   /// In en, this message translates to:
-  /// **'A visit can be up to 10 hours. Reduce the hours or book another visit.'**
+  /// **'This visit is too long for one booking. Reduce the hours or book another visit.'**
   String get coErrTooLong;
 
   /// No description provided for @coErrNotOffered.
@@ -2711,7 +2711,7 @@ abstract class AppLocalizations {
   /// No description provided for @policyPartnerLate.
   ///
   /// In en, this message translates to:
-  /// **'This starts within 24 hours: if {company} accepts a cancellation request, a {pct}% fee applies.'**
+  /// **'This starts soon: if {company} accepts a cancellation request, a {pct}% fee applies.'**
   String policyPartnerLate(Object company, Object pct);
 
   /// No description provided for @confirmTerms.
@@ -3107,25 +3107,25 @@ abstract class AppLocalizations {
   /// No description provided for @crFreeRefund.
   ///
   /// In en, this message translates to:
-  /// **'Sent more than 24 hours before the start: if {company} accepts, there is no fee and {v} goes back to your card.'**
+  /// **'Sent before the free-cancellation time: if {company} accepts, there is no fee and {v} goes back to your card.'**
   String crFreeRefund(Object company, Object v);
 
   /// No description provided for @crFree.
   ///
   /// In en, this message translates to:
-  /// **'Sent more than 24 hours before the start: if {company} accepts, there is nothing to pay.'**
+  /// **'Sent before the free-cancellation time: if {company} accepts, there is nothing to pay.'**
   String crFree(Object company);
 
   /// No description provided for @crFeeRefund.
   ///
   /// In en, this message translates to:
-  /// **'This is within 24 hours of the start. If {company} accepts, a {pct}% fee of {fee} applies and {v} goes back to your card.'**
+  /// **'The free-cancellation time has passed. If {company} accepts, a {pct}% fee of {fee} applies and {v} goes back to your card.'**
   String crFeeRefund(Object company, Object pct, Object fee, Object v);
 
   /// No description provided for @crFee.
   ///
   /// In en, this message translates to:
-  /// **'This is within 24 hours of the start. If {company} accepts, a {pct}% fee of {fee} applies, payable in the app.'**
+  /// **'The free-cancellation time has passed. If {company} accepts, a {pct}% fee of {fee} applies, payable in the app.'**
   String crFee(Object company, Object pct, Object fee);
 
   /// No description provided for @cancelWhy.
@@ -4991,8 +4991,8 @@ abstract class AppLocalizations {
   /// No description provided for @coChangesCleany.
   ///
   /// In en, this message translates to:
-  /// **'Reschedule until 24 hours before the start. Cleany\'s own services can\'t be cancelled.'**
-  String get coChangesCleany;
+  /// **'Reschedule until {h} hours before the start. Cleany\'s own services can\'t be cancelled.'**
+  String coChangesCleany(Object h);
 
   /// No description provided for @coChangesPartner.
   ///
@@ -5993,8 +5993,8 @@ abstract class AppLocalizations {
   /// No description provided for @bfEShort.
   ///
   /// In en, this message translates to:
-  /// **'Tell us a little more (at least 10 characters)'**
-  String get bfEShort;
+  /// **'Tell us a little more (at least {n} characters)'**
+  String bfEShort(Object n);
 
   /// No description provided for @bfENumber.
   ///
@@ -6011,8 +6011,8 @@ abstract class AppLocalizations {
   /// No description provided for @bfEFar.
   ///
   /// In en, this message translates to:
-  /// **'Choose a date within 30 days'**
-  String get bfEFar;
+  /// **'Choose a date within {n} days'**
+  String bfEFar(Object n);
 
   /// No description provided for @bfEClosed.
   ///
@@ -6035,8 +6035,8 @@ abstract class AppLocalizations {
   /// No description provided for @bfETooMany.
   ///
   /// In en, this message translates to:
-  /// **'Choose up to 4'**
-  String get bfETooMany;
+  /// **'Choose up to {n}'**
+  String bfETooMany(Object n);
 
   /// No description provided for @bfEConsent.
   ///
@@ -7499,14 +7499,14 @@ abstract class AppLocalizations {
   /// No description provided for @spWinFri.
   ///
   /// In en, this message translates to:
-  /// **'From 2 PM'**
-  String get spWinFri;
+  /// **'From {time}'**
+  String spWinFri(Object time);
 
   /// No description provided for @spWinFriday.
   ///
   /// In en, this message translates to:
-  /// **'On Fridays we deliver from 2 PM.'**
-  String get spWinFriday;
+  /// **'On Fridays we deliver from {time}.'**
+  String spWinFriday(Object time);
 
   /// No description provided for @spWinClosed.
   ///
@@ -8911,6 +8911,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'It won\'t be offered when you book. Bookings already made keep their address.'**
   String get removeAddressB;
+
+  /// No description provided for @multiCtaBNoMax.
+  ///
+  /// In en, this message translates to:
+  /// **'One team, one time and one total.'**
+  String get multiCtaBNoMax;
+
+  /// No description provided for @gtkMultiBNoMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Book several Cleany services together: one team, one time and one total.'**
+  String get gtkMultiBNoMax;
+
+  /// No description provided for @gtkSuppliesBNoRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Use your own, or ask the team to bring products and equipment. The price shows in your estimate.'**
+  String get gtkSuppliesBNoRate;
+
+  /// No description provided for @gtkCancelBNoHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Reschedule from Bookings before the start. Cleany bookings can be rescheduled but not cancelled.'**
+  String get gtkCancelBNoHours;
+
+  /// No description provided for @gtkPartnerCancelBNoHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Reschedule from Bookings before the start. Cancellation is by request; your booking shows any fee before you send it.'**
+  String get gtkPartnerCancelBNoHours;
+
+  /// No description provided for @coChangesCleanyNoHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Reschedule from Bookings before the start. Cleany\'s own services can\'t be cancelled.'**
+  String get coChangesCleanyNoHours;
+
+  /// No description provided for @coChangesPartnerNoHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Reschedule from Bookings before the start. To cancel, send a request; your booking shows any fee before you send it.'**
+  String get coChangesPartnerNoHours;
+
+  /// No description provided for @reschedLateNoHours.
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s too close to the start to change it here. Customer care can help.'**
+  String get reschedLateNoHours;
+
+  /// No description provided for @policyPartnerFreeNoPct.
+  ///
+  /// In en, this message translates to:
+  /// **'To cancel, send {company} a request. Accepted before {when}: no fee. After that, a fee may apply.'**
+  String policyPartnerFreeNoPct(Object company, Object when);
+
+  /// No description provided for @crFeeAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'If {company} accepts, a fee of {fee} applies.'**
+  String crFeeAmount(Object company, Object fee);
+
+  /// No description provided for @vatLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'VAT'**
+  String get vatLabel;
+
+  /// No description provided for @dayStartsAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Visits start at {time} on this day.'**
+  String dayStartsAt(Object time);
 }
 
 class _AppLocalizationsDelegate

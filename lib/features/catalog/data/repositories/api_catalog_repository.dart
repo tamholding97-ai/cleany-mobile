@@ -8,6 +8,7 @@ import '../../domain/entities/catalog_entities.dart';
 import '../../domain/entities/dashboard_config.dart';
 import '../../domain/entities/kit_entities.dart';
 import '../../domain/repositories/catalog_repository.dart';
+import '../../../booking/domain/kit/booking_kit.dart' show BK;
 import '../datasources/catalog_remote_data_source.dart';
 import '../models/dashboard_config_model.dart';
 import '../sample/sample_catalog_data.dart';
@@ -138,7 +139,7 @@ class ApiCatalogRepository implements CatalogRepository {
     ]);
     _keys = keys;
     _root = root;
-    return buildCatalog(
+    final catalog = buildCatalog(
       root: root,
       details: details,
       companies: listed,
@@ -146,6 +147,8 @@ class ApiCatalogRepository implements CatalogRepository {
       companyRatings: ratings,
       now: _now(),
     );
+    useServerBookingRules(catalog);
+    return catalog;
   });
 
   /// `GET /app/config`. When it can't be read: the defaults, with every
@@ -249,11 +252,15 @@ class ApiCatalogRepository implements CatalogRepository {
   ) {
     final m = _map(_map(root['discounts'])['morning']);
     final days = {for (final d in _list(m['days'])) '$d'};
-    final w = '${m['window'] ?? 'morning'}';
+    // No window or no percentage: no offer to show.
+    final w = (_int(m['pct']) ?? 0) > 0 ? _str(m['window']) : null;
     const dows = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
     return (day, window) {
       final d = DateTime.tryParse(day);
-      return d != null && window == w && days.contains(dows[d.weekday % 7]);
+      return d != null &&
+          w != null &&
+          window == w &&
+          days.contains(dows[d.weekday % 7]);
     };
   }
 }
@@ -539,26 +546,65 @@ Catalog buildCatalog({
     ],
     kitCategories: kitCategories,
     families: sampleFamilies,
-    windows: windows.isEmpty ? sampleWindows : windows,
+    // The server's times of day only: none, none offered.
+    windows: windows,
     hours: KitHours(
       days: {
         for (final e in _map(booking['hours']).entries)
           e.key: [for (final x in _list(e.value)) '$x'],
       },
-      leadMinutes: _int(booking['leadMinutes']) ?? sampleHours.leadMinutes,
-      daysAhead: _int(booking['daysAhead']) ?? sampleHours.daysAhead,
+      // Left out: no lead time of the app's own (the free times are the
+      // server's), and as far ahead as `GET /availability` reads (31 days).
+      leadMinutes: _int(booking['leadMinutes']) ?? 0,
+      daysAhead: _int(booking['daysAhead']) ?? 30,
     ),
     confirmNote: sampleConfirmNote,
     listing: listing,
+    // Only the server's values; what it has no field for stays null
+    // (api_rem C39/C71: team size, reschedule and cancellation hours, the
+    // late fee).
     policy: CatalogPolicy(
-      maxVisitHours: _int(booking['maxVisitHours']) ?? 10,
-      suppliesRate: materials['cleany'] ?? 10,
-      firstBookingPct: _int(first['pct']) ?? 0,
-      morningPct: _int(morning['pct']) ?? 0,
+      maxVisitHours: _int(booking['maxVisitHours']),
+      maxTypes: _int(booking['maxTypes']),
+      maxTypeHours: _int(booking['maxTypeHours']),
+      vatPct: vatPctOf(booking['vatRate']),
+      suppliesRate: materials['cleany'],
+      firstBookingPct: _int(first['pct']),
+      morningPct: _int(morning['pct']),
       morningDays: [for (final d in _list(morning['days'])) ?_dowIndex['$d']],
+      morningWindow: _str(morning['window']),
+      closedDays: closedDaysOf(booking['closedDays']),
     ),
   );
 }
+
+/// The booking form's rules from the server's catalogue, over the kit's
+/// demo values (`BK.useServerRules`).
+void useServerBookingRules(Catalog c) => BK.useServerRules(
+  days: c.hours.days,
+  leadMinutes: c.hours.leadMinutes,
+  daysAhead: c.hours.daysAhead,
+  closedDays: c.policy.closedDays,
+  windows: [for (final w in c.windows) (k: w.k, from: w.from, to: w.to)],
+  maxTypes: c.policy.maxTypes,
+  maxTypeHours: c.policy.maxTypeHours,
+  maxVisitHours: c.policy.maxVisitHours,
+  vatPct: c.policy.vatPct,
+);
+
+/// `booking.vatRate` in percent. The spec doesn't say whether it is a
+/// fraction (0.05) or a percent (5): a value up to 1 is read as a fraction
+/// (api_rem: document `vatRate`'s unit).
+num? vatPctOf(Object? v) {
+  final r = _num(v);
+  if (r == null) return null;
+  return r <= 1 ? (r * 100 * 100).round() / 100 : r;
+}
+
+/// `booking.closedDays`: `[{day, name}]` (or plain dates) → the dates.
+List<String> closedDaysOf(Object? v) => [
+  for (final x in _list(v)) ?(x is Map ? _str(x['day']) : _str(x)),
+];
 
 /// A category's look from the API (`photo`, `photoPosition`, `icon`,
 /// `tint`), the app's own [catLook] filling what it leaves out.

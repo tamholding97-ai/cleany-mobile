@@ -219,6 +219,8 @@ class _CheckoutState extends ConsumerState<_Checkout> {
     final ssel = dsel?.slotOf(_slot) ?? dsel?.firstOpen;
     final q = m ? data.visitQuote : data.windowQuote;
     final wfee = data.windowQuote.fee;
+    // The server's fee for a delivery with the visit.
+    final vfee = data.visitQuote.fee;
     final DeliveryChoice? delivery = m
         ? VisitChoice(bookingId: visit.bookingId)
         : ssel != null
@@ -343,8 +345,8 @@ class _CheckoutState extends ConsumerState<_Checkout> {
                           fmt.date(visit.from),
                           fmt.time(visit.from),
                         ),
-                        fee: l.spFree,
-                        free: true,
+                        fee: vfee != 0 ? fmt.money(vfee) : l.spFree,
+                        free: vfee == 0,
                         onTap: () => setState(() => _visitMode = true),
                       ),
                     ],
@@ -611,6 +613,9 @@ class _When extends StatelessWidget {
               Expanded(
                 child: _SlotCell(
                   slot: day.slots[i],
+                  // The day's first open window (the server's times),
+                  // for "From 2 PM" on a Friday.
+                  opensAt: day.firstOpen?.from,
                   on: selected?.id == day.slots[i].id,
                   onTap: () {
                     final s = day.slots[i];
@@ -618,9 +623,10 @@ class _When extends StatelessWidget {
                       Haptics.select();
                       onPickSlot(s.id);
                     } else {
+                      final opens = day.firstOpen?.from;
                       AppToast.show(
-                        s.why == SlotClosed.friday
-                            ? context.l10n.spWinFriday
+                        s.why == SlotClosed.friday && opens != null
+                            ? context.l10n.spWinFriday(context.fmt.time(opens))
                             : context.l10n.spWinClosed,
                         icon: AppIcon.info,
                       );
@@ -812,9 +818,15 @@ class _DayCell extends StatelessWidget {
 
 /// `.sp-win`.
 class _SlotCell extends StatelessWidget {
-  const _SlotCell({required this.slot, required this.on, required this.onTap});
+  const _SlotCell({
+    required this.slot,
+    required this.on,
+    required this.onTap,
+    this.opensAt,
+  });
 
   final DeliverySlot slot;
+  final DateTime? opensAt;
   final bool on;
   final VoidCallback onTap;
 
@@ -840,8 +852,8 @@ class _SlotCell extends StatelessWidget {
         : CustomColors.ok;
     final note = slot.open
         ? l.spWinOpen
-        : slot.why == SlotClosed.friday
-        ? l.spWinFri
+        : slot.why == SlotClosed.friday && opensAt != null
+        ? l.spWinFri(context.fmt.time(opensAt!))
         : l.spWinShut;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,

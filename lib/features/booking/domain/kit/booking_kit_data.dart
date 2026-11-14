@@ -1236,6 +1236,7 @@ const Map<String, dynamic> bookingKitData = <String, dynamic>{
     'round_to': 0.5,
     'max_visit_hours': 10,
     'max_types': 4,
+    'max_type_hours': 8,
     'auto_workers': <dynamic>[
       <dynamic>[4, 1],
       <dynamic>[10, 2],
@@ -1265,7 +1266,9 @@ const Map<String, dynamic> bookingKitData = <String, dynamic>{
     'video_mb': 40,
     'total_mb': 100,
     'description': 2000,
+    'description_min': 10,
     'instructions': 1000,
+    'min_area': 5,
     'image_types': <dynamic>['jpg', 'jpeg', 'png', 'webp', 'heic'],
     'video_types': <dynamic>['mp4', 'mov', 'webm', 'm4v'],
   },

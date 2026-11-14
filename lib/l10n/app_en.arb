@@ -553,7 +553,7 @@
   },
   "cleaningWord": "Cleaning",
   "totalVisit": "Total for the visit",
-  "coErrTooLong": "A visit can be up to 10 hours. Reduce the hours or book another visit.",
+  "coErrTooLong": "This visit is too long for one booking. Reduce the hours or book another visit.",
   "coErrNotOffered": "This company no longer offers one of these services.",
   "rateHrCleaner": "{v} per hour, per cleaner",
   "@rateHrCleaner": {
@@ -717,7 +717,7 @@
       "pct": {}
     }
   },
-  "policyPartnerLate": "This starts within 24 hours: if {company} accepts a cancellation request, a {pct}% fee applies.",
+  "policyPartnerLate": "This starts soon: if {company} accepts a cancellation request, a {pct}% fee applies.",
   "@policyPartnerLate": {
     "placeholders": {
       "company": {},
@@ -866,20 +866,20 @@
       "company": {}
     }
   },
-  "crFreeRefund": "Sent more than 24 hours before the start: if {company} accepts, there is no fee and {v} goes back to your card.",
+  "crFreeRefund": "Sent before the free-cancellation time: if {company} accepts, there is no fee and {v} goes back to your card.",
   "@crFreeRefund": {
     "placeholders": {
       "company": {},
       "v": {}
     }
   },
-  "crFree": "Sent more than 24 hours before the start: if {company} accepts, there is nothing to pay.",
+  "crFree": "Sent before the free-cancellation time: if {company} accepts, there is nothing to pay.",
   "@crFree": {
     "placeholders": {
       "company": {}
     }
   },
-  "crFeeRefund": "This is within 24 hours of the start. If {company} accepts, a {pct}% fee of {fee} applies and {v} goes back to your card.",
+  "crFeeRefund": "The free-cancellation time has passed. If {company} accepts, a {pct}% fee of {fee} applies and {v} goes back to your card.",
   "@crFeeRefund": {
     "placeholders": {
       "company": {},
@@ -888,7 +888,7 @@
       "v": {}
     }
   },
-  "crFee": "This is within 24 hours of the start. If {company} accepts, a {pct}% fee of {fee} applies, payable in the app.",
+  "crFee": "The free-cancellation time has passed. If {company} accepts, a {pct}% fee of {fee} applies, payable in the app.",
   "@crFee": {
     "placeholders": {
       "company": {},
@@ -1560,7 +1560,7 @@
     }
   },
   "coChangesT": "Changes and cancellations",
-  "coChangesCleany": "Reschedule until 24 hours before the start. Cleany's own services can't be cancelled.",
+  "coChangesCleany": "Reschedule until {h} hours before the start. Cleany's own services can't be cancelled.",
   "coChangesPartner": "Reschedule until {h} hours before. To cancel, send a request; if the company accepts within {h} hours of the start, a {pct}% fee applies.",
   "@coChangesPartner": {
     "placeholders": {
@@ -1916,14 +1916,14 @@
   "bfERequired": "Please fill this in",
   "bfEPhone": "Enter a Qatar mobile number (8 digits)",
   "bfEEmail": "Enter a valid email address",
-  "bfEShort": "Tell us a little more (at least 10 characters)",
+  "bfEShort": "Tell us a little more (at least {n} characters)",
   "bfENumber": "Enter a number",
   "bfEPast": "Choose today or a later date",
-  "bfEFar": "Choose a date within 30 days",
+  "bfEFar": "Choose a date within {n} days",
   "bfEClosed": "Choose another date or time of day",
   "bfESame": "Choose a different day from your preferred date",
   "bfEMap": "Paste a Google Maps link",
-  "bfETooMany": "Choose up to 4",
+  "bfETooMany": "Choose up to {n}",
   "bfEConsent": "Please agree to continue",
   "bfESlotTaken": "That time of day just filled up. Please choose another.",
   "bfENotOffered": "This company does not offer one of the services you chose.",
@@ -2498,8 +2498,8 @@
   "spWindow": "Delivery time",
   "spWinOpen": "Available",
   "spWinShut": "Closed",
-  "spWinFri": "From 2 PM",
-  "spWinFriday": "On Fridays we deliver from 2 PM.",
+  "spWinFri": "From {time}",
+  "spWinFriday": "On Fridays we deliver from {time}.",
   "spWinClosed": "This time has closed. Orders close two hours before each delivery time.",
   "spWithVisit": "With your next Cleany visit",
   "spWithVisitB": "{when} · the team brings it at {time}",
@@ -2936,7 +2936,72 @@
   "spMore": "One more",
   "spInCartNow": "In your cart",
   "spViewCart": "{n, plural, =1{View cart · 1 item} other{View cart · {n} items}}",
-  "@spViewCart": {"placeholders": {"n": {"type": "int"}}},
+  "@spViewCart": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "removeAddressT": "Remove this address?",
-  "removeAddressB": "It won't be offered when you book. Bookings already made keep their address."
+  "removeAddressB": "It won't be offered when you book. Bookings already made keep their address.",
+  "multiCtaBNoMax": "One team, one time and one total.",
+  "gtkMultiBNoMax": "Book several Cleany services together: one team, one time and one total.",
+  "gtkSuppliesBNoRate": "Use your own, or ask the team to bring products and equipment. The price shows in your estimate.",
+  "gtkCancelBNoHours": "Reschedule from Bookings before the start. Cleany bookings can be rescheduled but not cancelled.",
+  "gtkPartnerCancelBNoHours": "Reschedule from Bookings before the start. Cancellation is by request; your booking shows any fee before you send it.",
+  "coChangesCleanyNoHours": "Reschedule from Bookings before the start. Cleany's own services can't be cancelled.",
+  "coChangesPartnerNoHours": "Reschedule from Bookings before the start. To cancel, send a request; your booking shows any fee before you send it.",
+  "reschedLateNoHours": "It's too close to the start to change it here. Customer care can help.",
+  "policyPartnerFreeNoPct": "To cancel, send {company} a request. Accepted before {when}: no fee. After that, a fee may apply.",
+  "@policyPartnerFreeNoPct": {
+    "placeholders": {
+      "company": {},
+      "when": {}
+    }
+  },
+  "crFeeAmount": "If {company} accepts, a fee of {fee} applies.",
+  "@crFeeAmount": {
+    "placeholders": {
+      "company": {},
+      "fee": {}
+    }
+  },
+  "vatLabel": "VAT",
+  "dayStartsAt": "Visits start at {time} on this day.",
+  "@dayStartsAt": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "@coChangesCleany": {
+    "placeholders": {
+      "h": {}
+    }
+  },
+  "@spWinFri": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "@spWinFriday": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "@bfEFar": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "@bfETooMany": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "@bfEShort": {
+    "placeholders": {
+      "n": {}
+    }
+  }
 }

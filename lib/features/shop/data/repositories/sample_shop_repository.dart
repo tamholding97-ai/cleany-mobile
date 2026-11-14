@@ -88,6 +88,7 @@ class SampleShopRepository implements ShopRepository {
   static const _settings = ShopSettings(
     fee: ShopRules.fee,
     freeOver: ShopRules.freeOver,
+    maxPerProduct: ShopRules.maxQty,
   );
 
   @override
@@ -199,7 +200,8 @@ class SampleShopRepository implements ShopRepository {
 
   static num feeFor(ShopSettings s, num subtotal, {required bool visit}) {
     if (visit || subtotal <= 0) return 0;
-    return subtotal >= s.freeOver ? 0 : s.fee;
+    final over = s.freeOver ?? ShopRules.freeOver;
+    return subtotal >= over ? 0 : s.fee ?? ShopRules.fee;
   }
 
   ShopProduct? _view(String id) {
@@ -255,8 +257,8 @@ class SampleShopRepository implements ShopRepository {
       total: _r2(subtotal + fee),
       freeOver: _settings.freeOver,
       baseFee: _settings.fee,
-      toFree: subtotal > 0 && subtotal < _settings.freeOver
-          ? _r2(_settings.freeOver - subtotal)
+      toFree: subtotal > 0 && subtotal < ShopRules.freeOver
+          ? _r2(ShopRules.freeOver - subtotal)
           : 0,
     );
   }

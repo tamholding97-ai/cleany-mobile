@@ -88,6 +88,8 @@ const _order = {
 };
 
 void main() {
+  setUpAll(() => registerFallbackValue(<String, dynamic>{}));
+
   test('the live catalogue maps onto the Shop\'s', () {
     final c = shopCatalogFromJson(_data('shop'));
     expect(c.open, isTrue);
@@ -164,7 +166,29 @@ void main() {
     }, known: (_) => null);
     expect(d.visit?.bookingId, 'b1');
     expect(d.visit?.from, DateTime.utc(2026, 11, 15, 5));
-    expect(d.visit?.to, DateTime.utc(2026, 11, 15, 8));
+    // No `endAt`: the start, not a length of the app's own.
+    expect(d.visit?.to, DateTime.utc(2026, 11, 15, 5));
+  });
+
+  test('settings: the server\'s fee, free-over and limit, none made up', () {
+    final c = shopCatalogFromJson({
+      'settings': {'fee': 12, 'freeOver': 200, 'maxPerProduct': 6},
+    });
+    expect(c.settings.fee, 12);
+    expect(c.settings.freeOver, 200);
+    expect(c.settings.maxPerProduct, 6);
+    expect(c.settings.cap(3), 3);
+    expect(c.settings.cap(999), 6);
+
+    final none = shopCatalogFromJson(const {});
+    expect(none.settings.fee, isNull);
+    expect(none.settings.freeOver, isNull);
+    expect(none.settings.maxPerProduct, isNull);
+    expect(none.settings.cap(8), 8);
+
+    final cart = shopCartFromJson(const {'lines': [], 'subtotal': 0});
+    expect(cart.freeOver, isNull);
+    expect(cart.baseFee, isNull);
   });
 
   test('the cart and an order map from the spec\'s examples', () {
@@ -176,7 +200,7 @@ void main() {
     expect(cart.fee, 10);
     expect(cart.toFree, 114);
 
-    final o = shopOrderFromJson(_order);
+    final o = shopOrderFromJson(_order, slots: {'w14': ('14:00', '18:00')});
     expect(o.ref, 'CS-2026-0141');
     expect(o.status, ShopStatus.out);
     expect(o.isLive, isTrue);
@@ -185,6 +209,7 @@ void main() {
     expect(o.itemCount, 2);
     expect(o.delivery.isVisit, isFalse);
     expect(o.delivery.from, DateTime.utc(2026, 11, 21, 11));
+    expect(o.delivery.to, DateTime.utc(2026, 11, 21, 15));
     expect(o.address.area, 'sadd');
     expect(o.payment.method, ShopPay.cash);
     expect(o.payment.amount, 46);
@@ -247,13 +272,10 @@ void main() {
       ).thenAnswer((_) async => _data('shop'));
       final r = await repo.categoryProducts('kitchen');
       expect(r.isError, isFalse);
-      verify(
-        () => remote.categoryProducts(category: 'kitchen_care'),
-      ).called(1);
+      verify(() => remote.categoryProducts(category: 'kitchen_care')).called(1);
       await repo.categoryProducts('best');
-      verify(
-        () => remote.categoryProducts(category: null, bestSeller: true),
-      ).called(1);
+      verify(() => remote.categoryProducts(category: null, bestSeller: true))
+          .called(1);
     });
 
     test('no card gateway; a guest has no orders', () async {
@@ -273,21 +295,46 @@ void main() {
     });
 
     test(
-      'a visit\'s quote is free; one read for the cart and quotes',
+      'a visit\'s quote is the server\'s; one read for the cart and times',
       () async {
         when(() => remote.cart()).thenAnswer((_) async => _cart);
-        final (cart, window, visit) = await (
+        when(() => remote.delivery()).thenAnswer(
+          (_) async => {
+            'days': const [],
+            'visit': {'bookingId': 'b1', 'startAt': '2026-11-15T05:00:00Z'},
+          },
+        );
+        when(() => remote.quote({'type': 'visit', 'bookingId': 'b1'}))
+            .thenAnswer((_) async => {..._cart, 'fee': 5, 'total': 41});
+        final (cart, window, visit, _) = await (
           repo.cart(),
           repo.quote(visit: false),
           repo.quote(visit: true),
+          repo.delivery(),
         ).wait;
         expect(cart.dataOrNull?.total, 46);
         expect(window.dataOrNull?.fee, 10);
-        expect(visit.dataOrNull?.fee, 0);
-        expect(visit.dataOrNull?.total, 36);
+        expect(visit.dataOrNull?.fee, 5);
+        expect(visit.dataOrNull?.total, 41);
         verify(() => remote.cart()).called(1);
+        verify(() => remote.delivery()).called(1);
       },
     );
+
+    test('a visit quote that fails keeps the window\'s totals', () async {
+      when(() => remote.cart()).thenAnswer((_) async => _cart);
+      when(() => remote.delivery()).thenAnswer(
+        (_) async => {
+          'days': const [],
+          'visit': {'bookingId': 'b1', 'startAt': '2026-11-15T05:00:00Z'},
+        },
+      );
+      when(() => remote.quote(any())).thenThrow(
+        const BadRequestException('x', errorCode: 'VISIT_UNAVAILABLE'),
+      );
+      final visit = await repo.quote(visit: true);
+      expect(visit.dataOrNull?.fee, 10);
+    });
 
     test('adding counts what is in the cart already', () async {
       when(() => remote.cart()).thenAnswer((_) async => _cart);
@@ -316,6 +363,18 @@ void main() {
 
     test('orders: read with their items; a new step fires an event', () async {
       await repo.sessionChanged('u_1');
+      when(() => remote.delivery()).thenAnswer(
+        (_) async => {
+          'days': [
+            {
+              'day': '2026-11-21',
+              'slots': [
+                {'id': 'w14', 'from': '14:00', 'to': '18:00', 'open': true},
+              ],
+            },
+          ],
+        },
+      );
       when(() => remote.orders()).thenAnswer(
         (_) async => [
           {..._order}..remove('items'),
@@ -324,6 +383,11 @@ void main() {
       when(() => remote.order('o1')).thenAnswer((_) async => _order);
       final first = await repo.orders();
       expect(first.dataOrNull?.single.items, hasLength(1));
+      // The window's times are the server's (`GET /shop/delivery`).
+      expect(
+        first.dataOrNull?.single.delivery.to,
+        DateTime.utc(2026, 11, 21, 15),
+      );
 
       final delivered = {
         ..._order,

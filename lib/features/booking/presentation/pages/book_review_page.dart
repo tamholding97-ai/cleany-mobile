@@ -504,9 +504,11 @@ class _BookReviewPageState extends ConsumerState<BookReviewPage> {
             child: Field(
               label: BK.fieldLabel('tax_number', lang, fam),
               optional: true,
-              hint:
-                  '${BK.fieldLabel('tax_number', lang, fam, null, 'hint')} · '
-                  '${BK.text('vat_none', lang)}',
+              // "No VAT applies" only when the server's rate is 0.
+              hint: BK.vatPct == 0
+                  ? '${BK.fieldLabel('tax_number', lang, fam, null, 'hint')} · '
+                        '${BK.text('vat_none', lang)}'
+                  : BK.fieldLabel('tax_number', lang, fam, null, 'hint'),
               child: BoundInput(
                 ltr: true,
                 value: '${BK.get(p, 'tax_number') ?? ''}',

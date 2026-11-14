@@ -780,6 +780,7 @@ CancelQuote cancelQuoteRule(Booking b, int now) {
     fee: fee,
     refund: b.payMethod == 'online' ? round2(total - fee) : 0,
     deadline: b.start - BookingConfig.freeCancelHours * kHour,
+    feePct: BookingConfig.lateCancelFeePct,
   );
 }
 
@@ -794,11 +795,16 @@ RescheduleRule rescheduleRuleOf(Booking b, int now) {
     return const RescheduleRule(allowed: false, reason: 'closed');
   }
   if (b.start - now < BookingConfig.rescheduleMinHours * kHour) {
-    return const RescheduleRule(allowed: false, reason: 'late');
+    return const RescheduleRule(
+      allowed: false,
+      reason: 'late',
+      minHours: BookingConfig.rescheduleMinHours,
+    );
   }
   return RescheduleRule(
     allowed: true,
     deadline: b.start - BookingConfig.rescheduleMinHours * kHour,
+    minHours: BookingConfig.rescheduleMinHours,
   );
 }
 

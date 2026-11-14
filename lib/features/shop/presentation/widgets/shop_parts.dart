@@ -1,4 +1,3 @@
-import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -300,7 +299,14 @@ class _ProductCardState extends ConsumerState<ProductCard> {
                             : _QtyPill(
                                 qty: qty,
                                 busy: _busy,
-                                max: p.left,
+                                max:
+                                    ref
+                                        .watch(shopStoreProvider)
+                                        .value
+                                        ?.catalog
+                                        .settings
+                                        .cap(p.left) ??
+                                    p.left,
                                 onMinus: () => _setQty(qty - 1),
                                 onPlus: () => _setQty(qty + 1),
                               ),
@@ -447,8 +453,7 @@ class _QtyPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final cap = max <= 0 ? ShopRules.maxQty : min(ShopRules.maxQty, max);
-    final canAdd = !busy && qty < cap;
+    final canAdd = !busy && qty < max;
     Widget tap(AppIcon icon, String label, VoidCallback? onTap) => PressScale(
       scale: 0.85,
       semanticLabel: label,

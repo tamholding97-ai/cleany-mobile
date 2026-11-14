@@ -102,8 +102,8 @@ class _NextFreeTimesSheetState extends State<NextFreeTimesSheet> {
                     on: _sel == i,
                     title: context.relDay(KitWindows.dayNoon(x.day)),
                     sub: windows.text(x.day, x.window, ar),
-                    offer: x.promo
-                        ? l.naPopOffer(catalog.policy.morningPct)
+                    offer: x.promo && catalog.policy.morningPct != null
+                        ? l.naPopOffer(catalog.policy.morningPct!)
                         : null,
                     onTap: () {
                       Haptics.select();

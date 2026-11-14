@@ -1195,7 +1195,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get coErrTooLong =>
-      'A visit can be up to 10 hours. Reduce the hours or book another visit.';
+      'This visit is too long for one booking. Reduce the hours or book another visit.';
 
   @override
   String get coErrNotOffered =>
@@ -1475,7 +1475,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String policyPartnerLate(Object company, Object pct) {
-    return 'This starts within 24 hours: if $company accepts a cancellation request, a $pct% fee applies.';
+    return 'This starts soon: if $company accepts a cancellation request, a $pct% fee applies.';
   }
 
   @override
@@ -1713,22 +1713,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String crFreeRefund(Object company, Object v) {
-    return 'Sent more than 24 hours before the start: if $company accepts, there is no fee and $v goes back to your card.';
+    return 'Sent before the free-cancellation time: if $company accepts, there is no fee and $v goes back to your card.';
   }
 
   @override
   String crFree(Object company) {
-    return 'Sent more than 24 hours before the start: if $company accepts, there is nothing to pay.';
+    return 'Sent before the free-cancellation time: if $company accepts, there is nothing to pay.';
   }
 
   @override
   String crFeeRefund(Object company, Object pct, Object fee, Object v) {
-    return 'This is within 24 hours of the start. If $company accepts, a $pct% fee of $fee applies and $v goes back to your card.';
+    return 'The free-cancellation time has passed. If $company accepts, a $pct% fee of $fee applies and $v goes back to your card.';
   }
 
   @override
   String crFee(Object company, Object pct, Object fee) {
-    return 'This is within 24 hours of the start. If $company accepts, a $pct% fee of $fee applies, payable in the app.';
+    return 'The free-cancellation time has passed. If $company accepts, a $pct% fee of $fee applies, payable in the app.';
   }
 
   @override
@@ -2827,8 +2827,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get coChangesT => 'Changes and cancellations';
 
   @override
-  String get coChangesCleany =>
-      'Reschedule until 24 hours before the start. Cleany\'s own services can\'t be cancelled.';
+  String coChangesCleany(Object h) {
+    return 'Reschedule until $h hours before the start. Cleany\'s own services can\'t be cancelled.';
+  }
 
   @override
   String coChangesPartner(Object h, Object pct) {
@@ -3422,7 +3423,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bfEEmail => 'Enter a valid email address';
 
   @override
-  String get bfEShort => 'Tell us a little more (at least 10 characters)';
+  String bfEShort(Object n) {
+    return 'Tell us a little more (at least $n characters)';
+  }
 
   @override
   String get bfENumber => 'Enter a number';
@@ -3431,7 +3434,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bfEPast => 'Choose today or a later date';
 
   @override
-  String get bfEFar => 'Choose a date within 30 days';
+  String bfEFar(Object n) {
+    return 'Choose a date within $n days';
+  }
 
   @override
   String get bfEClosed => 'Choose another date or time of day';
@@ -3443,7 +3448,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bfEMap => 'Paste a Google Maps link';
 
   @override
-  String get bfETooMany => 'Choose up to 4';
+  String bfETooMany(Object n) {
+    return 'Choose up to $n';
+  }
 
   @override
   String get bfEConsent => 'Please agree to continue';
@@ -4355,10 +4362,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get spWinShut => 'Closed';
 
   @override
-  String get spWinFri => 'From 2 PM';
+  String spWinFri(Object time) {
+    return 'From $time';
+  }
 
   @override
-  String get spWinFriday => 'On Fridays we deliver from 2 PM.';
+  String spWinFriday(Object time) {
+    return 'On Fridays we deliver from $time.';
+  }
 
   @override
   String get spWinClosed =>
@@ -5184,4 +5195,53 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get removeAddressB =>
       'It won\'t be offered when you book. Bookings already made keep their address.';
+
+  @override
+  String get multiCtaBNoMax => 'One team, one time and one total.';
+
+  @override
+  String get gtkMultiBNoMax =>
+      'Book several Cleany services together: one team, one time and one total.';
+
+  @override
+  String get gtkSuppliesBNoRate =>
+      'Use your own, or ask the team to bring products and equipment. The price shows in your estimate.';
+
+  @override
+  String get gtkCancelBNoHours =>
+      'Reschedule from Bookings before the start. Cleany bookings can be rescheduled but not cancelled.';
+
+  @override
+  String get gtkPartnerCancelBNoHours =>
+      'Reschedule from Bookings before the start. Cancellation is by request; your booking shows any fee before you send it.';
+
+  @override
+  String get coChangesCleanyNoHours =>
+      'Reschedule from Bookings before the start. Cleany\'s own services can\'t be cancelled.';
+
+  @override
+  String get coChangesPartnerNoHours =>
+      'Reschedule from Bookings before the start. To cancel, send a request; your booking shows any fee before you send it.';
+
+  @override
+  String get reschedLateNoHours =>
+      'It\'s too close to the start to change it here. Customer care can help.';
+
+  @override
+  String policyPartnerFreeNoPct(Object company, Object when) {
+    return 'To cancel, send $company a request. Accepted before $when: no fee. After that, a fee may apply.';
+  }
+
+  @override
+  String crFeeAmount(Object company, Object fee) {
+    return 'If $company accepts, a fee of $fee applies.';
+  }
+
+  @override
+  String get vatLabel => 'VAT';
+
+  @override
+  String dayStartsAt(Object time) {
+    return 'Visits start at $time on this day.';
+  }
 }

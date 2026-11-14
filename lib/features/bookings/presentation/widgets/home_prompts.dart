@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../app/providers/api_mode_provider.dart';
 import '../../../../app/router/app_page.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../core/extensions/context_extensions.dart';
@@ -20,7 +21,8 @@ import '../../../booking/presentation/widgets/form_parts.dart';
 import '../../../booking/presentation/widgets/visit_text.dart';
 import 'booking_parts.dart';
 
-/// Home's "How was your clean?": the last visit not rated, within 21 days.
+/// Home's "How was your clean?": the last visit not rated that can still
+/// be (the server's `can.review`; the sample's 21 days).
 class HomeRatePrompt extends ConsumerWidget {
   const HomeRatePrompt({super.key});
 
@@ -29,6 +31,7 @@ class HomeRatePrompt extends ConsumerWidget {
     final data = ref.watch(bookingDataProvider);
     if (data == null) return const SizedBox.shrink();
     final now = ref.read(bookingClockProvider)();
+    final useApi = ref.watch(useApiProvider);
     final list =
         data.repo
             .list()
@@ -36,7 +39,8 @@ class HomeRatePrompt extends ConsumerWidget {
               (b) =>
                   b.status == 'completed' &&
                   b.reviewId == null &&
-                  now - (b.completedAt ?? b.end) < 21 * kDay,
+                  (b.canReview ??
+                      (!useApi && now - (b.completedAt ?? b.end) < 21 * kDay)),
             )
             .toList()
           ..sort((a, b) => b.start.compareTo(a.start));

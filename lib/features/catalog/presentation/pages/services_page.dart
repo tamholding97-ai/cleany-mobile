@@ -267,7 +267,9 @@ class _SvcBig extends StatelessWidget {
 class _MultiCta extends StatelessWidget {
   const _MultiCta({required this.max, required this.onTap});
 
-  final int max;
+  /// The longest visit (the server's `maxVisitHours`); null: not said.
+
+  final int? max;
   final VoidCallback onTap;
 
   @override
@@ -304,7 +306,10 @@ class _MultiCta extends StatelessWidget {
                   Text(l.multiCtaT, style: type.rowTitle),
                   Padding(
                     padding: const EdgeInsets.only(top: 2),
-                    child: Text(l.multiCtaB(max), style: type.rowSub),
+                    child: Text(
+                      max != null ? l.multiCtaB(max!) : l.multiCtaBNoMax,
+                      style: type.rowSub,
+                    ),
                   ),
                 ],
               ),

@@ -31,6 +31,64 @@ BookingPayload cleaning({
 final monMorning = DateTime.utc(2026, 11, 9, 6).millisecondsSinceEpoch;
 
 void main() {
+  group('the server\'s rules (API mode)', () {
+    tearDown(BK.useSampleRules);
+
+    void useServer({int? maxTypes = 2, num? vat = 5}) => BK.useServerRules(
+      days: const {
+        'sat': ['08:00', '20:00'],
+        'sun': ['08:00', '20:00'],
+        'fri': ['14:00', '20:00'],
+      },
+      leadMinutes: 60,
+      daysAhead: 10,
+      closedDays: const ['2026-11-15'],
+      windows: const [
+        (k: 'morning', from: '09:00', to: '12:00'),
+        (k: 'late', from: '18:00', to: '20:00'),
+      ],
+      maxTypes: maxTypes,
+      maxTypeHours: 6,
+      maxVisitHours: 9,
+      vatPct: vat,
+    );
+
+    test('limits, hours and windows replace the kit\'s', () {
+      useServer();
+      expect(BK.serverRules, isTrue);
+      expect(BK.maxTypes, 2);
+      expect(BK.maxTypeHours, 6);
+      expect(BK.vatPct, 5);
+      expect(BK.materialsRate, isNull);
+      expect(BK.limit('files'), isNull);
+      expect(BK.hours['days_ahead'], 10);
+      expect(BK.opts('window').map((w) => w['k']), ['morning', 'late']);
+      // A known window keeps its name; a new one shows its key.
+      expect(BK.optLabel('window', 'morning', 'en'), 'Morning');
+      expect(BK.optLabel('window', 'late', 'en'), 'late');
+      // A closed day (Sunday 15 Nov) has no window.
+      expect(BK.windowSpan('2026-11-15', 'morning'), isNull);
+      expect(BK.windowSpan('2026-11-14', 'morning'), [540, 720]);
+      expect(BK.lateStart('2026-11-20', 'en'), '2 PM');
+      expect(BK.lateStart('2026-11-14', 'en'), isNull);
+
+      BK.useSampleRules();
+      expect(BK.serverRules, isFalse);
+      expect(BK.maxTypes, 4);
+      expect(BK.limit('files'), 6);
+    });
+
+    test('no max from the server: no limit of the app\'s own', () {
+      useServer(maxTypes: null);
+      final p = cleaning(
+        types: const ['res_regular', 'res_move', 'res_postfinish'],
+      );
+      expect(BK.validateStep('service', p, 0)['types'], isNull);
+      useServer(maxTypes: 2);
+      expect(BK.validateStep('service', p, 0)['types'], 'too_many');
+    });
+  });
+
   group('estimate', () {
     test('matches the kit: hours, team, materials, total', () {
       final e = BK.estimate(cleaning());

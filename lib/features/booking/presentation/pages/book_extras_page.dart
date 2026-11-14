@@ -46,7 +46,8 @@ class _AttachPickerState extends State<AttachPicker> {
   final _picker = ImagePicker();
   var _busy = false;
 
-  int get _limit => BK.limits['files'] as int;
+  // Uploads are only asked for with the sample (no upload in the API).
+  int get _limit => BK.limit('files') ?? 0;
   int get _left => _limit - widget.value.length;
 
   Future<void> _images(Future<List<XFile>> Function() pick) async {
@@ -98,7 +99,7 @@ class _AttachPickerState extends State<AttachPicker> {
 
   Future<void> _video() async {
     final l = context.l10n;
-    final limit = BK.limits['video_mb'] as int;
+    final limit = BK.limit('video_mb') ?? 0;
     setState(() => _busy = true);
     try {
       final x = await _picker.pickVideo(source: ImageSource.gallery);
@@ -132,7 +133,7 @@ class _AttachPickerState extends State<AttachPicker> {
     final l = context.l10n;
     final type = context.type;
     final value = widget.value;
-    final videoMb = BK.limits['video_mb'] as int;
+    final videoMb = BK.limit('video_mb') ?? 0;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -427,7 +428,7 @@ class _BookExtrasPageState extends ConsumerState<BookExtrasPage>
                     value: instructions,
                     onChanged: (v) => d.setP('instructions', v),
                     rows: 3,
-                    maxLength: BK.limits['instructions'] as int,
+                    maxLength: BK.limit('instructions'),
                     placeholder: fl('instructions', 'ph'),
                   ),
                 ],
@@ -466,17 +467,20 @@ class _BookExtrasPageState extends ConsumerState<BookExtrasPage>
                       onTap: () => d.setP('materials', o['k']),
                       icon: o['k'] == 'cleany' ? AppIcon.spray : AppIcon.home,
                       title: BK.L(o, lang),
+                      // The company's own price (the API's), else the
+                      // kit's demo rate; neither: no price line.
                       sub: o['k'] == 'cleany'
-                          ? BK.fill(BK.L(o, lang, 'sub'), {
-                              // The company's own price (the API's).
-                              'rate':
-                                  ref
-                                      .watch(bookingDataProvider)
-                                      ?.catalog
-                                      .companyById(d.providerId)
-                                      .materialsRate ??
-                                  BK.estimateRules['materials_per_hour'],
-                            })
+                          ? switch (ref
+                                    .watch(bookingDataProvider)
+                                    ?.catalog
+                                    .companyById(d.providerId)
+                                    .materialsRate ??
+                                BK.materialsRate) {
+                              final rate? => BK.fill(BK.L(o, lang, 'sub'), {
+                                'rate': rate,
+                              }),
+                              null => null,
+                            }
                           : null,
                     ),
                 ],

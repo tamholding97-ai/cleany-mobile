@@ -225,23 +225,67 @@ class CategoryGroup {
   final List<String> kit;
 }
 
-/// `CONFIG`'s values the catalogue pages show.
+/// `CONFIG`'s values the catalogue pages show. Against the API each one
+/// is the server's (`GET /catalog` `booking` and `discounts`, the
+/// companies' `materialsPerHour`); null when it has none, and whatever
+/// would show it is left out or worded without it. [sample] is the
+/// prototype's demo backend.
 class CatalogPolicy {
   const CatalogPolicy({
-    this.maxCleaners = 3,
-    this.maxVisitHours = 10,
-    this.suppliesRate = 10,
-    this.rescheduleMinHours = 24,
-    this.freeCancelHours = 24,
-    this.lateCancelFeePct = 50,
-    this.firstBookingPct = 15,
-    this.morningPct = 10,
-    this.morningDays = const [0, 1, 2, 3],
+    this.maxCleaners,
+    this.maxVisitHours,
+    this.maxTypes,
+    this.maxTypeHours,
+    this.vatPct,
+    this.suppliesRate,
+    this.rescheduleMinHours,
+    this.freeCancelHours,
+    this.lateCancelFeePct,
+    this.firstBookingPct,
+    this.morningPct,
+    this.morningDays = const [],
+    this.morningWindow,
+    this.closedDays = const [],
   });
 
-  final int maxCleaners, maxVisitHours, suppliesRate, rescheduleMinHours;
-  final int freeCancelHours, lateCancelFeePct, firstBookingPct, morningPct;
+  /// `CONFIG` in `server/engine.js`.
+  static const sample = CatalogPolicy(
+    maxCleaners: 3,
+    maxVisitHours: 10,
+    maxTypes: 4,
+    maxTypeHours: 8,
+    vatPct: 0,
+    suppliesRate: 10,
+    rescheduleMinHours: 24,
+    freeCancelHours: 24,
+    lateCancelFeePct: 50,
+    firstBookingPct: 15,
+    morningPct: 10,
+    morningDays: [0, 1, 2, 3],
+    morningWindow: 'morning',
+  );
+
+  final int? maxCleaners, maxVisitHours, maxTypes, maxTypeHours;
+
+  /// VAT in percent (5 for 5 %).
+  final num? vatPct;
+  final num? suppliesRate;
+  final int? rescheduleMinHours, freeCancelHours, lateCancelFeePct;
+  final int? firstBookingPct, morningPct;
 
   /// 0 = Sunday.
   final List<int> morningDays;
+
+  /// The time of day the morning offer is for (`morning`).
+  final String? morningWindow;
+
+  /// Days with no visits (`2026-12-18`).
+  final List<String> closedDays;
+
+  bool get hasMorningOffer =>
+      (morningPct ?? 0) > 0 && morningDays.isNotEmpty && morningWindow != null;
+
+  /// The morning offer on [window] of a day that is [dow] (0 = Sunday).
+  bool morningOn(int dow, String window) =>
+      hasMorningOffer && window == morningWindow && morningDays.contains(dow);
 }
