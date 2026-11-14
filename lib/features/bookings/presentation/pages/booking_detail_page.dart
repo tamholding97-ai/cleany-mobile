@@ -35,6 +35,7 @@ import '../../../booking/presentation/widgets/visit_text.dart';
 import '../../../catalog/domain/entities/catalog.dart';
 import '../../../catalog/domain/entities/catalog_entities.dart';
 import '../../../support/presentation/providers/support_providers.dart';
+import '../widgets/booking_api_parts.dart';
 import '../widgets/booking_parts.dart';
 import '../widgets/bookings_skeletons.dart';
 import '../../../../core/riverpod/pull_refresh.dart';
@@ -160,7 +161,13 @@ class _Detail extends ConsumerWidget {
           ],
         ),
       ),
-      if (due != null)
+      // What is still owed (API): paid to the team, no card in the app yet.
+      if (b.due != null && !repo.supportsOnlinePayment)
+        FadeUp(
+          duration: const Duration(milliseconds: 400),
+          child: DueCard(due: b.due!),
+        )
+      else if (due != null)
         FadeUp(
           duration: const Duration(milliseconds: 400),
           child: CssBox(
@@ -210,6 +217,8 @@ class _Detail extends ConsumerWidget {
         ),
       if (b.cancelRequest != null) CancelRequestCard(b: b, company: company),
       if (b.status == 'quote_sent') QuoteCard(b: b, data: data, now: now),
+      if (b.siteVisit != null && b.status == 'quote_sent')
+        InspectionCard(visit: b.siteVisit!),
       AppCard(
         padding: 20,
         child: Column(
@@ -277,7 +286,16 @@ class _Detail extends ConsumerWidget {
                       team.map((e) => fmt.l(e.name)).join(l.listSep),
                       style: context.strong,
                     ),
-                    Text(l.teamRole(company), style: context.tinyMuted),
+                    Text(
+                      [
+                        l.teamRole(company),
+                        ...{
+                          for (final e in team)
+                            if ((e.jobTitle ?? '').isNotEmpty) e.jobTitle!,
+                        },
+                      ].join(sep),
+                      style: context.tinyMuted,
+                    ),
                   ],
                 ),
               ),
@@ -468,14 +486,25 @@ class _Detail extends ConsumerWidget {
       ),
       // API bookings carry no form answers yet (api_rem C3).
       if (b.isForm && b.form != null) AnswersCard(b: b),
-      if (b.isForm && b.attachments.isNotEmpty)
+      // The request's photos and videos: the server's (private) once
+      // they're up, this device's until then.
+      if (b.files.isNotEmpty)
+        RemoteFilesCard(title: l.bfAttachments, files: b.files)
+      else if (b.isForm && b.attachments.any((a) => a.path != null))
         _Attachments(list: b.attachments),
+      if (b.siteVisit != null && b.status != 'quote_sent')
+        InspectionCard(visit: b.siteVisit!),
+      if (b.finishPhotos.isNotEmpty)
+        RemoteFilesCard(title: l.finishPhotosT, files: b.finishPhotos),
       if (repeats && active)
         Note(
           icon: AppIcon.repeat,
           text: wish ? l.bfFreqWishNote(company) : l.bfRecurringNote(company),
         ),
-      if (b.status == 'completed') _Checklist(b: b, skipped: skipped),
+      if (b.status == 'completed' && b.checklist.isNotEmpty)
+        _Checklist(b: b, skipped: skipped),
+      // The money as the server breaks it down, when no payment shows it.
+      if (p == null && b.money != null) MoneyCard(b: b),
       if (p != null)
         _PaymentCard(
           b: b,
@@ -534,12 +563,25 @@ class _Detail extends ConsumerWidget {
       Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: _spaced(8, [
-          if (b.status == 'completed' && review == null && repo.supportsReviews)
+          if (b.status == 'completed' &&
+              review == null &&
+              repo.supportsReviews &&
+              b.canReview != false)
             AppButton(
               block: true,
               icon: AppIcon.starLine,
               label: l.rateClean,
               onPressed: () => context.pushTo(AppRoutes.rateOf(b.id)),
+            ),
+          // Rating closes 30 days after the visit (`reviewUntil`).
+          if (b.status == 'completed' &&
+              review == null &&
+              b.canReview == true &&
+              b.reviewUntil != null)
+            Text(
+              l.rateUntil(fmt.date(msToDate(b.reviewUntil!))),
+              textAlign: TextAlign.center,
+              style: context.tinyMuted,
             ),
           if (active)
             AppButton(

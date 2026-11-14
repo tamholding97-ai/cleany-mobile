@@ -5319,4 +5319,89 @@ class AppLocalizationsEn extends AppLocalizations {
   String bfFilesBig(int mb) {
     return 'Photos and videos together can be up to $mb MB.';
   }
+
+  @override
+  String get quoteIssue => 'Issue found';
+
+  @override
+  String get quoteWork => 'Work to do';
+
+  @override
+  String get quoteMaterials => 'Materials';
+
+  @override
+  String get quoteParts => 'Parts';
+
+  @override
+  String get quoteLabour => 'Labour';
+
+  @override
+  String get quoteTakes => 'Time needed';
+
+  @override
+  String daysN(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get quoteExpiredT => 'Quotation expired';
+
+  @override
+  String quoteExpiredB(String company) {
+    return 'It can\'t be accepted any more. $company can send you a new one.';
+  }
+
+  @override
+  String get priceBreakdown => 'Price breakdown';
+
+  @override
+  String get kvSubtotal => 'Subtotal';
+
+  @override
+  String get kvDiscount => 'Discount';
+
+  @override
+  String payCollectedOf(String v, String total) {
+    return 'Collected $v of $total';
+  }
+
+  @override
+  String dueOutstandingB(String v) {
+    return '$v is still owed for this visit. Pay it to the team or contact the company.';
+  }
+
+  @override
+  String dueLateFeeB(String v) {
+    return 'A late cancellation fee of $v is owed.';
+  }
+
+  @override
+  String dueBy(String date) {
+    return 'Due by $date';
+  }
+
+  @override
+  String get inspectionT => 'Site inspection';
+
+  @override
+  String get finishPhotosT => 'Photos of the finished work';
+
+  @override
+  String get videoLabel => 'Video';
+
+  @override
+  String cancelReasonLine(String r) {
+    return 'Reason: $r';
+  }
+
+  @override
+  String rateUntil(String date) {
+    return 'You can rate this visit until $date.';
+  }
 }

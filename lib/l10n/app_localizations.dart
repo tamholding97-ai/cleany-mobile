@@ -9085,6 +9085,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Photos and videos together can be up to {mb} MB.'**
   String bfFilesBig(int mb);
+
+  /// No description provided for @quoteIssue.
+  ///
+  /// In en, this message translates to:
+  /// **'Issue found'**
+  String get quoteIssue;
+
+  /// No description provided for @quoteWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Work to do'**
+  String get quoteWork;
+
+  /// No description provided for @quoteMaterials.
+  ///
+  /// In en, this message translates to:
+  /// **'Materials'**
+  String get quoteMaterials;
+
+  /// No description provided for @quoteParts.
+  ///
+  /// In en, this message translates to:
+  /// **'Parts'**
+  String get quoteParts;
+
+  /// No description provided for @quoteLabour.
+  ///
+  /// In en, this message translates to:
+  /// **'Labour'**
+  String get quoteLabour;
+
+  /// No description provided for @quoteTakes.
+  ///
+  /// In en, this message translates to:
+  /// **'Time needed'**
+  String get quoteTakes;
+
+  /// No description provided for @daysN.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 day} other{{n} days}}'**
+  String daysN(int n);
+
+  /// No description provided for @quoteExpiredT.
+  ///
+  /// In en, this message translates to:
+  /// **'Quotation expired'**
+  String get quoteExpiredT;
+
+  /// No description provided for @quoteExpiredB.
+  ///
+  /// In en, this message translates to:
+  /// **'It can\'t be accepted any more. {company} can send you a new one.'**
+  String quoteExpiredB(String company);
+
+  /// No description provided for @priceBreakdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Price breakdown'**
+  String get priceBreakdown;
+
+  /// No description provided for @kvSubtotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtotal'**
+  String get kvSubtotal;
+
+  /// No description provided for @kvDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount'**
+  String get kvDiscount;
+
+  /// No description provided for @payCollectedOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Collected {v} of {total}'**
+  String payCollectedOf(String v, String total);
+
+  /// No description provided for @dueOutstandingB.
+  ///
+  /// In en, this message translates to:
+  /// **'{v} is still owed for this visit. Pay it to the team or contact the company.'**
+  String dueOutstandingB(String v);
+
+  /// No description provided for @dueLateFeeB.
+  ///
+  /// In en, this message translates to:
+  /// **'A late cancellation fee of {v} is owed.'**
+  String dueLateFeeB(String v);
+
+  /// No description provided for @dueBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Due by {date}'**
+  String dueBy(String date);
+
+  /// No description provided for @inspectionT.
+  ///
+  /// In en, this message translates to:
+  /// **'Site inspection'**
+  String get inspectionT;
+
+  /// No description provided for @finishPhotosT.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos of the finished work'**
+  String get finishPhotosT;
+
+  /// No description provided for @videoLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Video'**
+  String get videoLabel;
+
+  /// No description provided for @cancelReasonLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason: {r}'**
+  String cancelReasonLine(String r);
+
+  /// No description provided for @rateUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'You can rate this visit until {date}.'**
+  String rateUntil(String date);
 }
 
 class _AppLocalizationsDelegate

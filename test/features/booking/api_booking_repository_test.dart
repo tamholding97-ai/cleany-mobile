@@ -620,6 +620,253 @@ void main() {
     expect(b.cancelRequest?.free, isTrue);
   });
 
+  test('the detail: answers, money, lines, team, files, due, events', () async {
+    when(() => remote.detail('d1')).thenAnswer(
+      (_) async => {
+        'booking': {
+          'id': 'd1',
+          'ref': 'CLN-40010',
+          'status': 'completed',
+          'pricing': 'estimate',
+          'category': {'key': 'deep_cleaning'},
+          'preferredDate': '2026-11-10',
+          'timeWindow': 'morning',
+          'startAt': '2026-11-10T06:00:00.000Z',
+          'endAt': '2026-11-10T10:00:00.000Z',
+          'timeConfirmedAt': '2026-11-09T08:00:00.000Z',
+          'onTheWayAt': '2026-11-10T05:30:00.000Z',
+          'arrivedAt': '2026-11-10T06:02:00.000Z',
+          'startedAt': '2026-11-10T06:05:00.000Z',
+          'completedAt': '2026-11-10T09:55:00.000Z',
+          'rescheduled': 1,
+          'workers': 2,
+          'hours': 4,
+          'answers': {
+            'rooms': 3,
+            'bathrooms': 2,
+            'workers': 2,
+            'materials': 'company',
+            'wantsQuote': false,
+            'propertyType': 'apartment',
+            'frequency': 'weekly',
+            'equipment': 'cleany',
+          },
+          'address': {
+            'area': {'key': 'the_pearl', 'nameEn': 'The Pearl'},
+            'zone': '66',
+            'street': '360',
+            'building': '9',
+            'buildingName': 'Tower 9',
+            'floor': '12',
+            'unit': '1204',
+            'lat': 25.37,
+            'lng': 51.55,
+            'notes': 'Call on arrival',
+          },
+          'contact': {
+            'type': 'business',
+            'name': 'Mona',
+            'phone': '+97455123456',
+            'business': 'Doha Towers',
+            'vat': '300123',
+          },
+          'instructions': 'Focus on the kitchen',
+          'money': {
+            'subtotal': 520,
+            'discountKind': 'first',
+            'discount': 52,
+            'vat': 0,
+            'total': 468,
+            'paymentMethod': 'cash',
+            'paymentStatus': 'outstanding',
+            'collected': 400,
+            'balance': 68,
+          },
+        },
+        'lines': [
+          {
+            'typeKey': 'deep_home',
+            'nameEn': 'Deep cleaning',
+            'hours': 4,
+            'rate': 65,
+            'amount': 520,
+            'done': true,
+          },
+        ],
+        'company': {
+          'id': 'p1',
+          'kind': 'partner',
+          'nameEn': 'Sidra',
+          'nameAr': 'سدرة',
+        },
+        'team': [
+          {'name': 'Maria Santos', 'nameAr': 'ماريا', 'jobTitle': 'Cleaner'},
+        ],
+        'cancellation': null,
+        'files': [
+          {
+            'id': 'f1',
+            'kind': 'image',
+            'name': 'a.webp',
+            'url': '/api/v1/bookings/d1/files/f1',
+          },
+        ],
+        'finishPhotos': [
+          {
+            'id': 'f2',
+            'kind': 'image',
+            'name': 'done.webp',
+            'url': '/api/v1/bookings/d1/files/f2',
+          },
+        ],
+        'due': {'amount': 68, 'reason': 'outstanding', 'expiresAt': null},
+        'reviewUntil': '2026-12-10T09:55:00.000Z',
+        'events': [
+          {
+            'kind': 'status',
+            'status': 'received',
+            'note': null,
+            'createdAt': '2026-11-08T08:00:00.000Z',
+          },
+          {
+            'kind': 'status',
+            'status': 'confirmed',
+            'note': 'See you at 9',
+            'createdAt': '2026-11-09T08:00:00.000Z',
+          },
+        ],
+        'can': {'review': true, 'receipt': false},
+        'review': null,
+      },
+    );
+    when(() => remote.policy(any())).thenAnswer((_) async => {});
+    when(() => remote.page(page: any(named: 'page'))).thenAnswer(
+      (_) async => const Paged(items: [], total: 0, page: 1, hasMore: false),
+    );
+    when(() => remote.payments(page: any(named: 'page'))).thenAnswer(
+      (_) async => const Paged(items: [], total: 0, page: 1, hasMore: false),
+    );
+    repo.get('d1');
+    await _settle();
+    await _settle();
+    final b = repo.get('d1')!;
+    // The form's answers, read back as the form's own.
+    expect(BK.get(b.form, 'rooms'), 3);
+    expect(BK.get(b.form, 'frequency'), 'weekly');
+    expect(BK.get(b.form, 'property_type'), 'apartment');
+    expect(BK.get(b.form, 'materials'), 'cleany');
+    expect(BK.get(b.form, 'company'), 'Doha Towers');
+    expect(BK.get(b.form, 'tax_number'), '300123');
+    expect(b.providerId, 'p1');
+    expect(b.address.buildingName, 'Tower 9');
+    expect(b.address.floor, '12');
+    expect(b.address.lat, 25.37);
+    expect(b.notes.access, 'Call on arrival');
+    expect(b.customer?.company, 'Doha Towers');
+    expect(b.rescheduled, 1);
+    expect(b.onWayAt, isNotNull);
+    expect(b.timeConfirmedAt, isNotNull);
+    // The money and each service's line.
+    expect(b.price?.total, 468);
+    expect(b.price?.discount?.amount, 52);
+    expect(b.price?.lines.single.rate, 65);
+    expect(b.money?.collected, 400);
+    expect(b.money?.balance, 68);
+    expect(repo.dueFor(b)?.amount, 68);
+    expect(b.due?.reason, 'outstanding');
+    expect(repo.teamOf(b).single.jobTitle, 'Cleaner');
+    expect(repo.teamOf(b).single.name.ar, 'ماريا');
+    expect(b.files.single.url, '/api/v1/bookings/d1/files/f1');
+    expect(b.finishPhotos.single.id, 'f2');
+    expect(b.history.map((h) => h.status), ['received', 'confirmed']);
+    expect(b.history.last.note, 'See you at 9');
+    expect(b.canReview, isTrue);
+    expect(b.reviewUntil, isNotNull);
+  });
+
+  test('quotes.final in full; an expired one has no Accept', () async {
+    Map<String, dynamic> detail({required bool expired}) => {
+      'booking': {
+        'id': 'q1',
+        'ref': 'CLN-40004',
+        'status': 'quote_sent',
+        'pricing': 'quote',
+        'categoryKey': 'ac_maintenance',
+      },
+      'quotes': {
+        'initial': null,
+        'final': {
+          'amount': 290,
+          'issue': 'Blocked drain line',
+          'work': ['Clear the drain line', 'Replace the tray'],
+          'materials': [
+            {'name': 'Drain tray', 'qty': 2, 'price': 42.5, 'amount': 85},
+          ],
+          'parts': [],
+          'labour': 180,
+          'duration': {'value': 3, 'unit': 'hours'},
+          'validUntil': '2026-11-14T09:00:00.000Z',
+          'expired': expired,
+          'status': 'sent',
+          'sentAt': '2026-11-11T09:00:00.000Z',
+          'decidedAt': null,
+          'declineReason': null,
+        },
+      },
+      'siteVisit': {
+        'status': 'done',
+        'technician': 'Rahul Nair',
+        'issue': 'Blocked drain line',
+        'findings': 'The drain tray is cracked.',
+        'photos': [
+          {'id': 'p1', 'kind': 'image', 'url': '/api/v1/bookings/q1/files/p1'},
+        ],
+      },
+      'can': {'acceptFinal': !expired, 'declineFinal': !expired},
+    };
+    when(
+      () => remote.detail('q1'),
+    ).thenAnswer((_) async => detail(expired: false));
+    when(() => remote.policy(any())).thenAnswer((_) async => {});
+    when(() => remote.page(page: any(named: 'page'))).thenAnswer(
+      (_) async => const Paged(items: [], total: 0, page: 1, hasMore: false),
+    );
+    when(() => remote.payments(page: any(named: 'page'))).thenAnswer(
+      (_) async => const Paged(items: [], total: 0, page: 1, hasMore: false),
+    );
+    repo.get('q1');
+    await _settle();
+    final q = repo.get('q1')!.quote!;
+    expect(q.amount, 290);
+    expect(q.expired, isFalse);
+    expect(q.sentAt, DateTime.utc(2026, 11, 11, 9).millisecondsSinceEpoch);
+    final d = q.detail!;
+    expect(d.issue, 'Blocked drain line');
+    expect(d.work, hasLength(2));
+    expect(d.materials.single.qty, 2);
+    expect(d.materials.single.price, 42.5);
+    expect(d.materials.single.amount, 85);
+    expect(d.labour, 180);
+    expect(d.durationValue, 3);
+    expect(d.durationUnit, 'hours');
+    // 85 + 180 = 265: the rest is VAT.
+    expect(d.vat, 25);
+    final b = repo.get('q1')!;
+    expect(b.canAcceptQuote, isTrue);
+    expect(b.siteVisit?.findings, 'The drain tray is cracked.');
+    expect(b.siteVisit?.photos.single.id, 'p1');
+
+    final expiredQuote = finalQuoteFromJson(
+      {
+        ...(detail(expired: true)['quotes'] as Map)['final']
+            as Map<String, dynamic>,
+      },
+      b,
+      now: now,
+    );
+    expect(expiredQuote.expired, isTrue);
+  });
+
   test('a failed tab page is an error, not an empty tab', () async {
     when(
       () => remote.page(

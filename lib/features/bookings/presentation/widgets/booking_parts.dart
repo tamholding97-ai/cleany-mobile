@@ -29,6 +29,7 @@ import '../../../booking/presentation/widgets/booking_sheets.dart';
 import '../../../booking/presentation/widgets/form_parts.dart';
 import '../../../booking/presentation/widgets/visit_text.dart';
 import '../../../catalog/domain/entities/catalog.dart' show svcKit;
+import 'booking_api_parts.dart';
 
 /// The API's own name when the catalogue doesn't list the company (any
 /// more).
@@ -225,19 +226,28 @@ class BookingTimeline extends StatelessWidget {
     var cur = steps.indexWhere((x) => x.$3 == null);
     if (cur < 0) cur = steps.length;
     String tail(String? extra) => extra != null ? ' · $extra' : '';
+    // A step's own note from the timeline (`events[].note`).
+    String noted(HistoryEntry? h) =>
+        h?.note != null && h!.note!.isNotEmpty ? ' · ${h.note}' : '';
     if (closed) {
+      final reason = b.cancelReason;
       return _Tl(
         items: [
           for (final s in steps.take(cur))
             _TlItem(
               state: 'done',
               title: s.$2,
-              sub: context.ago(msToDate(s.$3!.at)) + tail(s.$4),
+              sub: context.ago(msToDate(s.$3!.at)) + tail(s.$4) + noted(s.$3),
             ),
           _TlItem(
             state: 'bad',
             title: context.t('st_${b.status}'),
-            sub: context.ago(msToDate(b.history.last.at)),
+            // The company's reason when it couldn't do it (`cancelReason`).
+            sub:
+                context.ago(msToDate(b.cancelledAt ?? b.history.last.at)) +
+                (reason != null && reason.isNotEmpty
+                    ? ' · ${l.cancelReasonLine(reason)}'
+                    : noted(b.history.last)),
           ),
         ],
       );
@@ -259,7 +269,7 @@ class BookingTimeline extends StatelessWidget {
               final head = s.$3 != null && st == 'done'
                   ? context.ago(msToDate(s.$3!.at))
                   : now[s.$1]?.call() ?? '';
-              sub = head + tail(s.$4);
+              sub = head + tail(s.$4) + (st == 'done' ? noted(s.$3) : '');
             }
             return _TlItem(state: st, title: s.$2, sub: sub);
           }(),
@@ -846,7 +856,11 @@ class _QuoteCardState extends ConsumerState<QuoteCard> {
       );
     }
     final price = quotePrice(b, q);
-    final expired = widget.now > q.validUntil;
+    // The server's `expired` (its 3 days are over), or past its date.
+    final expired = q.expired || widget.now > q.validUntil;
+    final canAccept = !expired && b.canAcceptQuote != false;
+    final canDecline = !expired && b.canDeclineQuote != false;
+    final detail = q.detail;
     final online = b.payMethod == 'online';
     final how = online
         ? BK.optLabel('payment', 'online', context.lang)
@@ -889,11 +903,15 @@ class _QuoteCardState extends ConsumerState<QuoteCard> {
                     const SizedBox(height: 2),
                     Text(
                       expired
-                          ? l.bfQuoteExpired
+                          ? (detail != null
+                                ? l.quoteExpiredT
+                                : l.bfQuoteExpired)
                           : l.bfQuoteValid(
                               '${fmt.date(valid)}, ${fmt.time(valid)}',
                             ),
-                      style: context.tinyMuted,
+                      style: expired
+                          ? context.tinyMuted.copyWith(color: CustomColors.err)
+                          : context.tinyMuted,
                     ),
                   ],
                 ),
@@ -907,7 +925,10 @@ class _QuoteCardState extends ConsumerState<QuoteCard> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  PriceLines(price: price, catalog: data.catalog),
+                  if (detail != null)
+                    QuoteDetailLines(detail: detail)
+                  else
+                    PriceLines(price: price, catalog: data.catalog),
                   KV(
                     k: l.total,
                     kind: KvKind.total,
@@ -932,7 +953,11 @@ class _QuoteCardState extends ConsumerState<QuoteCard> {
             '${l.bfQuotePayHow(how)}',
             style: context.tinyMuted,
           ),
-          if (!expired) ...[
+          if (expired && detail != null) ...[
+            Gaps.y8,
+            Text(l.quoteExpiredB(company), style: context.smallMuted),
+          ],
+          if (canAccept) ...[
             Gaps.y12,
             AppButton(
               block: true,
@@ -941,14 +966,16 @@ class _QuoteCardState extends ConsumerState<QuoteCard> {
               label: online
                   ? l.bfQuoteAcceptPay(fmt.money(q.amount, exact: true))
                   : l.bfQuoteAccept,
-              onPressed: () => _accept(q),
+              onPressed: _busy ? null : () => _accept(q),
             ),
+          ],
+          if (canDecline) ...[
             Gaps.y6,
             AppButton(
               block: true,
               variant: ButtonVariant.ghost,
               label: l.bfQuoteDecline,
-              onPressed: () => _decline(q),
+              onPressed: _busy ? null : () => _decline(q),
             ),
           ],
         ],

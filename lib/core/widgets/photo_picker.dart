@@ -298,9 +298,12 @@ class _DashedBorder extends CustomPainter {
 /// The prototype's `PhotoGrid`: photos of a request, opening full size.
 /// [photos] are paths, URLs or prototype image names.
 class PhotoGrid extends StatelessWidget {
-  const PhotoGrid({super.key, this.photos = const []});
+  const PhotoGrid({super.key, this.photos = const [], this.images = const []});
 
   final List<String> photos;
+
+  /// Images that aren't a path or a link (a private file of the API).
+  final List<ImageProvider> images;
 
   ImageProvider _provider(String src) => src.startsWith('http')
       ? NetworkImage(src)
@@ -308,7 +311,12 @@ class PhotoGrid extends StatelessWidget {
       ? FileImage(File(src))
       : AssetImage(src.contains('/') ? src : 'assets/images/$src.webp');
 
-  void _open(BuildContext context, String src) {
+  static Widget _broken(BuildContext context, Object error, StackTrace? st) =>
+      const Center(
+        child: Ic(AppIcon.image, size: 22, color: CustomColors.ink4),
+      );
+
+  void _open(BuildContext context, ImageProvider image) {
     Navigator.of(context, rootNavigator: true).push(
       PageRouteBuilder<void>(
         opaque: false,
@@ -325,7 +333,7 @@ class PhotoGrid extends StatelessWidget {
               alignment: Alignment.center,
               child: ClipRRect(
                 borderRadius: _itemR,
-                child: Image(image: _provider(src)),
+                child: Image(image: image, errorBuilder: _broken),
               ),
             ),
           ),
@@ -336,20 +344,21 @@ class PhotoGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (photos.isEmpty) return const SizedBox.shrink();
-    final one = photos.length == 1;
-    Widget tile(String src) => GestureDetector(
-      onTap: () => _open(context, src),
+    final all = [for (final p in photos) _provider(p), ...images];
+    if (all.isEmpty) return const SizedBox.shrink();
+    final one = all.length == 1;
+    Widget tile(ImageProvider image) => GestureDetector(
+      onTap: () => _open(context, image),
       child: CssBox(
         color: CustomColors.paper2,
         radius: _itemR,
         shadows: const [CssShadow.line(CustomColors.line)],
         clip: true,
-        child: Image(image: _provider(src), fit: BoxFit.cover),
+        child: Image(image: image, fit: BoxFit.cover, errorBuilder: _broken),
       ),
     );
     return one
-        ? AspectRatio(aspectRatio: 16 / 10, child: tile(photos.first))
+        ? AspectRatio(aspectRatio: 16 / 10, child: tile(all.first))
         : GridView.count(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
@@ -357,7 +366,7 @@ class PhotoGrid extends StatelessWidget {
             crossAxisCount: 3,
             crossAxisSpacing: 8,
             mainAxisSpacing: 8,
-            children: [for (final p in photos) tile(p)],
+            children: [for (final p in all) tile(p)],
           );
   }
 }

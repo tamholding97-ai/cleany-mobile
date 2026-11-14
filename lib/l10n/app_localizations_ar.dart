@@ -5319,4 +5319,91 @@ class AppLocalizationsAr extends AppLocalizations {
   String bfFilesBig(int mb) {
     return 'يمكن أن يصل حجم الصور والفيديو معًا إلى $mb ميغابايت.';
   }
+
+  @override
+  String get quoteIssue => 'المشكلة';
+
+  @override
+  String get quoteWork => 'الأعمال المطلوبة';
+
+  @override
+  String get quoteMaterials => 'المواد';
+
+  @override
+  String get quoteParts => 'قطع الغيار';
+
+  @override
+  String get quoteLabour => 'أجرة العمل';
+
+  @override
+  String get quoteTakes => 'المدة المطلوبة';
+
+  @override
+  String daysN(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n يومًا',
+      few: '$n أيام',
+      two: 'يومان',
+      one: 'يوم واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get quoteExpiredT => 'انتهت صلاحية عرض السعر';
+
+  @override
+  String quoteExpiredB(String company) {
+    return 'لم يعد بالإمكان قبوله. يمكن لـ$company أن ترسل لك عرضًا جديدًا.';
+  }
+
+  @override
+  String get priceBreakdown => 'تفاصيل السعر';
+
+  @override
+  String get kvSubtotal => 'المجموع الفرعي';
+
+  @override
+  String get kvDiscount => 'الخصم';
+
+  @override
+  String payCollectedOf(String v, String total) {
+    return 'تم تحصيل $v من $total';
+  }
+
+  @override
+  String dueOutstandingB(String v) {
+    return 'لا يزال مبلغ $v مستحقًا لهذه الزيارة. ادفعه للفريق أو تواصل مع الشركة.';
+  }
+
+  @override
+  String dueLateFeeB(String v) {
+    return 'رسوم إلغاء متأخر بقيمة $v مستحقة.';
+  }
+
+  @override
+  String dueBy(String date) {
+    return 'مستحق قبل $date';
+  }
+
+  @override
+  String get inspectionT => 'المعاينة';
+
+  @override
+  String get finishPhotosT => 'صور العمل المنجز';
+
+  @override
+  String get videoLabel => 'فيديو';
+
+  @override
+  String cancelReasonLine(String r) {
+    return 'السبب: $r';
+  }
+
+  @override
+  String rateUntil(String date) {
+    return 'يمكنك تقييم هذه الزيارة حتى $date.';
+  }
 }
