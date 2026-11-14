@@ -4,6 +4,12 @@ import 'dart:ui' as ui;
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 
+/// Photos are made small before they go up (well under the server's
+/// 10 MB a photo and ~12 MB a request): the longest side and the JPEG
+/// quality the picker resizes to.
+const kPhotoMaxSide = 1600;
+const kPhotoQuality = 78;
+
 /// The photo types the server reads (`image_types`, guide §4.3).
 const uploadImageTypes = {'jpg', 'jpeg', 'png', 'webp'};
 
@@ -16,7 +22,7 @@ String _ext(String name) {
 /// WebP; otherwise (an iPhone's HEIC / HEIF, coded in HEVC, which the
 /// server can't read) decoded on the phone and saved as PNG, up to
 /// [maxSide] px. Null when it can't be read at all.
-Future<XFile?> photoForUpload(XFile f, {int maxSide = 2000}) async {
+Future<XFile?> photoForUpload(XFile f, {int maxSide = kPhotoMaxSide}) async {
   if (uploadImageTypes.contains(_ext(f.name.isNotEmpty ? f.name : f.path))) {
     return f;
   }

@@ -14,6 +14,7 @@ import '../../../../core/theme/design_tokens.dart';
 import '../../../../core/utils/i18n.dart';
 import '../../../../core/widgets/fields.dart';
 import '../../../../core/widgets/icons.dart';
+import '../../../../core/widgets/photo_picker.dart';
 import '../../../../core/widgets/press_scale.dart';
 import '../../../../core/widgets/toast.dart';
 import '../../../catalog/domain/entities/catalog.dart';
@@ -22,8 +23,7 @@ import '../../domain/kit/booking_areas.dart';
 import '../../domain/kit/booking_kit.dart';
 import '../providers/booking_providers.dart';
 import '../widgets/form_parts.dart';
-import '../widgets/photo_convert.dart';
-import 'book_schedule_page.dart' show DashedPress;
+import '../../../../core/utils/photo_convert.dart';
 
 const _mb = 1048576;
 
@@ -66,6 +66,10 @@ class _AttachPickerState extends State<AttachPicker> {
       final files = await pick();
       if (!mounted || files.isEmpty) return;
       final limitMb = BK.limit('image_mb');
+      // A gallery that ignores the limit: only what's left, and say so.
+      if (files.length > _left) {
+        AppToast.show(context.l10n.mediaMaxReached(_limit), icon: AppIcon.info);
+      }
       final added = <BookingAttachment>[];
       for (final picked in files.take(_left)) {
         // HEIC / HEIF (an iPhone's) the server can't read: made PNG here.
@@ -106,9 +110,9 @@ class _AttachPickerState extends State<AttachPicker> {
   Future<void> _camera() => _images(() async {
     final x = await _picker.pickImage(
       source: ImageSource.camera,
-      maxWidth: 1000,
-      maxHeight: 1000,
-      imageQuality: 74,
+      maxWidth: kPhotoMaxSide.toDouble(),
+      maxHeight: kPhotoMaxSide.toDouble(),
+      imageQuality: kPhotoQuality,
     );
     return x == null ? <XFile>[] : [x];
   });
@@ -117,16 +121,16 @@ class _AttachPickerState extends State<AttachPicker> {
     if (_left <= 1) {
       final x = await _picker.pickImage(
         source: ImageSource.gallery,
-        maxWidth: 1000,
-        maxHeight: 1000,
-        imageQuality: 74,
+        maxWidth: kPhotoMaxSide.toDouble(),
+        maxHeight: kPhotoMaxSide.toDouble(),
+        imageQuality: kPhotoQuality,
       );
       return x == null ? <XFile>[] : [x];
     }
     return _picker.pickMultiImage(
-      maxWidth: 1000,
-      maxHeight: 1000,
-      imageQuality: 74,
+      maxWidth: kPhotoMaxSide.toDouble(),
+      maxHeight: kPhotoMaxSide.toDouble(),
+      imageQuality: kPhotoQuality,
       limit: _left,
     );
   });
@@ -163,149 +167,46 @@ class _AttachPickerState extends State<AttachPicker> {
     }
   }
 
+  /// The "+" box: Camera, Gallery or Video (the form takes videos).
+  Future<void> _add() async {
+    final source = await showMediaSourceSheet(context, video: true);
+    if (!mounted || source == null) return;
+    switch (source) {
+      case MediaSource.camera:
+        await _camera();
+      case MediaSource.gallery:
+        await _library();
+      case MediaSource.video:
+        await _video();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final type = context.type;
     final value = widget.value;
     final videoMb = BK.limit('video_mb') ?? 0;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (value.isNotEmpty || _busy) ...[
-          LayoutBuilder(
-            builder: (context, c) {
-              final side = (c.maxWidth - 24) / 4;
-              return Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (var i = 0; i < value.length; i++)
-                    SizedBox(
-                      width: side,
-                      height: side,
-                      child: _Item(
-                        item: value[i],
-                        onRemove: () =>
-                            widget.onChanged([...value]..removeAt(i)),
-                      ),
-                    ),
-                  if (_busy)
-                    SizedBox(
-                      width: side,
-                      height: side,
-                      child: const CssBox(
-                        color: CustomColors.paper2,
-                        radius: BorderRadius.all(Radius.circular(14)),
-                        shadows: [CssShadow.line(CustomColors.line)],
-                        alignment: Alignment.center,
-                        child: Spinner(size: 22),
-                      ),
-                    ),
-                ],
-              );
-            },
+    return PickBoxes(
+      busy: _busy,
+      canAdd: _left > 0,
+      onAdd: _add,
+      counter: value.isNotEmpty
+          ? l.mediaCount(value.length, _limit)
+          : l.bfAttachHint(_limit, videoMb),
+      items: [
+        for (var i = 0; i < value.length; i++)
+          _Item(
+            key: ValueKey(value[i].path ?? '$i'),
+            item: value[i],
+            onRemove: () => widget.onChanged([...value]..removeAt(i)),
           ),
-          Gaps.y10,
-        ],
-        if (_left > 0) ...[
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(
-                  child: _PickBtn(
-                    icon: AppIcon.camera,
-                    label: l.takePhoto,
-                    onTap: _busy ? null : _camera,
-                  ),
-                ),
-                Gaps.x8,
-                Expanded(
-                  child: _PickBtn(
-                    icon: AppIcon.image,
-                    label: l.choosePhotos,
-                    onTap: _busy ? null : _library,
-                  ),
-                ),
-                Gaps.x8,
-                Expanded(
-                  child: _PickBtn(
-                    icon: AppIcon.video,
-                    label: l.bfAttachVideo,
-                    onTap: _busy ? null : _video,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Gaps.y10,
-        ],
-        Text(
-          value.isNotEmpty
-              ? l.bfAttachCount(value.length, _limit)
-              : l.bfAttachHint(_limit, videoMb),
-          style: type.bodyFont(
-            size: 12.5,
-            height: 1.45,
-            color: CustomColors.ink3,
-          ),
-        ),
       ],
     );
   }
 }
 
-class _PickBtn extends StatelessWidget {
-  const _PickBtn({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-  });
-
-  final AppIcon icon;
-  final String label;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final type = context.type;
-    return Opacity(
-      opacity: onTap == null ? 0.5 : 1,
-      child: DashedPress(
-        radius: 16,
-        background: CustomColors.card,
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 64),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Ic(icon, size: 20, color: CustomColors.goldInk),
-                Gaps.y4,
-                Text(
-                  label,
-                  textAlign: TextAlign.center,
-                  style: type.bodyFont(
-                    size: 12.5,
-                    weight: 600,
-                    height: 1.25,
-                    color: CustomColors.ink2,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _Item extends StatelessWidget {
-  const _Item({required this.item, required this.onRemove});
+  const _Item({super.key, required this.item, required this.onRemove});
 
   final BookingAttachment item;
   final VoidCallback onRemove;

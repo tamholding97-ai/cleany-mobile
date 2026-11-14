@@ -7,150 +7,122 @@ import '../extensions/context_extensions.dart';
 import '../theme/css_paint.dart';
 import '../theme/custom_colors.dart';
 import '../theme/design_tokens.dart';
+import '../utils/photo_convert.dart';
 import 'icons.dart';
 import 'media.dart';
+import 'sheets.dart';
+import 'surfaces.dart';
+import 'toast.dart';
 
 const _itemR = BorderRadius.all(Radius.circular(14));
 
-/// The prototype's `PhotoPicker`: camera or library, up to [max] photos,
-/// resized before upload (`shrinkImage`: 1000px longest side, 74%).
-/// [value] is local file paths.
-class PhotoPicker extends StatefulWidget {
-  const PhotoPicker({
-    super.key,
-    this.value = const [],
-    required this.onChanged,
-    this.max = 4,
-  });
+/// Where a new photo or video comes from (the "+" box's sheet).
+enum MediaSource { camera, gallery, video }
 
-  final List<String> value;
-  final ValueChanged<List<String>> onChanged;
-  final int max;
-
-  @override
-  State<PhotoPicker> createState() => _PhotoPickerState();
+/// The "+" box's sheet: Camera, Gallery, and Video when [video] is on.
+Future<MediaSource?> showMediaSourceSheet(
+  BuildContext context, {
+  bool video = false,
+}) {
+  final l = context.l10n;
+  return showSheet<MediaSource>(
+    context,
+    label: l.mediaAddT,
+    builder: (ctx, close) => Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SheetHead(title: l.mediaAddT, onClose: () => close()),
+        SheetBody(
+          children: [
+            AppGroup(
+              children: [
+                AppRow(
+                  icon: AppIcon.camera,
+                  title: l.mediaCamera,
+                  chevron: true,
+                  onTap: () => close(MediaSource.camera),
+                ),
+                AppRow(
+                  icon: AppIcon.image,
+                  title: l.mediaGallery,
+                  chevron: true,
+                  onTap: () => close(MediaSource.gallery),
+                ),
+                if (video)
+                  AppRow(
+                    icon: AppIcon.video,
+                    title: l.mediaVideo,
+                    chevron: true,
+                    onTap: () => close(MediaSource.video),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ],
+    ),
+  );
 }
 
-class _PhotoPickerState extends State<PhotoPicker> {
-  bool _busy = false;
-  final _picker = ImagePicker();
-
-  Future<void> _take() => _run(() async {
-    final x = await _picker.pickImage(
-      source: ImageSource.camera,
-      maxWidth: 1000,
-      maxHeight: 1000,
-      imageQuality: 74,
-    );
-    return x == null ? <XFile>[] : [x];
+/// Square boxes, four to a row: the items picked, then one "+" box while
+/// there's room for more ([canAdd]); empty, the "+" box alone, centred.
+/// Under them, "N of max".
+class PickBoxes extends StatelessWidget {
+  const PickBoxes({
+    super.key,
+    required this.items,
+    required this.canAdd,
+    required this.onAdd,
+    required this.counter,
+    this.busy = false,
   });
 
-  Future<void> _choose() => _run(() async {
-    final left = widget.max - widget.value.length;
-    if (left <= 1) {
-      final x = await _picker.pickImage(
-        source: ImageSource.gallery,
-        maxWidth: 1000,
-        maxHeight: 1000,
-        imageQuality: 74,
-      );
-      return x == null ? <XFile>[] : [x];
-    }
-    return _picker.pickMultiImage(
-      maxWidth: 1000,
-      maxHeight: 1000,
-      imageQuality: 74,
-      limit: left,
-    );
-  });
+  final List<Widget> items;
+  final bool canAdd, busy;
+  final VoidCallback onAdd;
 
-  Future<void> _run(Future<List<XFile>> Function() pick) async {
-    setState(() => _busy = true);
-    try {
-      final files = await pick();
-      if (!mounted || files.isEmpty) return;
-      widget.onChanged(
-        [
-          ...widget.value,
-          ...files.map((f) => f.path),
-        ].take(widget.max).toList(),
-      );
-    } catch (_) {
-      // No permission, or the picker was dismissed: nothing to add.
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
+  /// "2 of 4", or a hint while empty.
+  final String counter;
 
   @override
   Widget build(BuildContext context) {
-    final l = context.l10n;
     final type = context.type;
-    final value = widget.value;
-    final left = widget.max - value.length;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (value.isNotEmpty || _busy) ...[
-          GridView.count(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            padding: EdgeInsets.zero,
-            crossAxisCount: 4,
-            crossAxisSpacing: 8,
-            mainAxisSpacing: 8,
-            children: [
-              for (var i = 0; i < value.length; i++)
-                FadeUp(
-                  key: ValueKey(value[i]),
-                  duration: const Duration(milliseconds: 300),
-                  child: _Item(
-                    path: value[i],
-                    removeLabel: l.removePhoto,
-                    onRemove: () => widget.onChanged([
-                      for (var j = 0; j < value.length; j++)
-                        if (j != i) value[j],
-                    ]),
-                  ),
-                ),
-              if (_busy)
-                const CssBox(
-                  color: CustomColors.paper2,
-                  radius: _itemR,
-                  shadows: [CssShadow.line(CustomColors.line)],
-                  alignment: Alignment.center,
-                  child: Spinner(size: 22),
-                ),
-            ],
-          ),
-          Gaps.y10,
-        ],
-        if (left > 0) ...[
-          Row(
-            children: [
-              Expanded(
-                child: _PickButton(
-                  icon: AppIcon.camera,
-                  label: l.takePhoto,
-                  onTap: _busy ? null : _take,
-                ),
-              ),
-              Gaps.x8,
-              Expanded(
-                child: _PickButton(
-                  icon: AppIcon.image,
-                  label: l.choosePhotos,
-                  onTap: _busy ? null : _choose,
-                ),
-              ),
-            ],
-          ),
-          Gaps.y10,
-        ],
+        LayoutBuilder(
+          builder: (context, c) {
+            final side = (c.maxWidth - 24) / 4;
+            Widget box(Widget child) =>
+                SizedBox(width: side, height: side, child: child);
+            final add = box(_AddBox(onTap: busy ? null : onAdd));
+            if (items.isEmpty && !busy) return Center(child: add);
+            return Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final x in items) box(x),
+                if (busy)
+                  box(
+                    const CssBox(
+                      color: CustomColors.paper2,
+                      radius: _itemR,
+                      shadows: [CssShadow.line(CustomColors.line)],
+                      alignment: Alignment.center,
+                      child: Spinner(size: 22),
+                    ),
+                  )
+                else if (canAdd)
+                  add,
+              ],
+            );
+          },
+        ),
+        Gaps.y10,
         Text(
-          value.isNotEmpty
-              ? l.photosCount(value.length, widget.max)
-              : l.photosHint(widget.max),
+          counter,
+          textAlign: TextAlign.center,
           style: type.bodyFont(
             size: 12.5,
             height: 1.45,
@@ -162,27 +134,73 @@ class _PhotoPickerState extends State<PhotoPicker> {
   }
 }
 
-class _Item extends StatelessWidget {
-  const _Item({
-    required this.path,
+/// The dashed "+" box.
+class _AddBox extends StatefulWidget {
+  const _AddBox({required this.onTap});
+
+  final VoidCallback? onTap;
+
+  @override
+  State<_AddBox> createState() => _AddBoxState();
+}
+
+class _AddBoxState extends State<_AddBox> {
+  bool _down = false;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: context.l10n.mediaAddT,
+    child: Opacity(
+      opacity: widget.onTap == null ? 0.5 : 1,
+      child: GestureDetector(
+        onTapDown: (_) => setState(() => _down = true),
+        onTapUp: (_) => setState(() => _down = false),
+        onTapCancel: () => setState(() => _down = false),
+        onTap: widget.onTap,
+        child: CustomPaint(
+          foregroundPainter: const _DashedBorder(),
+          child: CssBox(
+            color: _down ? CustomColors.paper2 : CustomColors.card,
+            radius: const BorderRadius.all(Radius.circular(Radii.md)),
+            alignment: Alignment.center,
+            child: const Ic(
+              AppIcon.plus,
+              size: 26,
+              color: CustomColors.goldInk,
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// A picked photo's box, with ✕ to remove it.
+class PickedBox extends StatelessWidget {
+  const PickedBox({
+    super.key,
+    required this.child,
     required this.removeLabel,
     required this.onRemove,
+    this.dark = false,
   });
 
-  final String path;
+  final Widget child;
   final String removeLabel;
   final VoidCallback onRemove;
+  final bool dark;
 
   @override
   Widget build(BuildContext context) => CssBox(
-    color: CustomColors.paper2,
+    color: dark ? CustomColors.night2 : CustomColors.paper2,
     radius: _itemR,
     shadows: const [CssShadow.line(CustomColors.line)],
     clip: true,
     child: Stack(
       fit: StackFit.expand,
       children: [
-        Image.file(File(path), fit: BoxFit.cover),
+        child,
         PositionedDirectional(
           top: 5,
           end: 5,
@@ -210,62 +228,118 @@ class _Item extends StatelessWidget {
   );
 }
 
-class _PickButton extends StatefulWidget {
-  const _PickButton({
-    required this.icon,
-    required this.label,
-    required this.onTap,
+/// Photos from the camera or the gallery, up to [max]: one "+" box opens
+/// a sheet (Camera / Gallery); the gallery takes only what's left. Photos
+/// are resized (1600 px, 78 %) and an iPhone's HEIC converted before
+/// they're kept. [value] is local file paths.
+class PhotoPicker extends StatefulWidget {
+  const PhotoPicker({
+    super.key,
+    this.value = const [],
+    required this.onChanged,
+    this.max = 4,
   });
 
-  final AppIcon icon;
-  final String label;
-  final VoidCallback? onTap;
+  final List<String> value;
+  final ValueChanged<List<String>> onChanged;
+  final int max;
 
   @override
-  State<_PickButton> createState() => _PickButtonState();
+  State<PhotoPicker> createState() => _PhotoPickerState();
 }
 
-class _PickButtonState extends State<_PickButton> {
-  bool _down = false;
+class _PhotoPickerState extends State<PhotoPicker> {
+  bool _busy = false;
+  final _picker = ImagePicker();
+
+  int get _left => widget.max - widget.value.length;
+
+  Future<void> _add() async {
+    final source = await showMediaSourceSheet(context);
+    if (!mounted || source == null) return;
+    await _run(
+      () async => source == MediaSource.camera
+          ? [
+              ?await _picker.pickImage(
+                source: ImageSource.camera,
+                maxWidth: kPhotoMaxSide.toDouble(),
+                maxHeight: kPhotoMaxSide.toDouble(),
+                imageQuality: kPhotoQuality,
+              ),
+            ]
+          : _left <= 1
+          ? [
+              ?await _picker.pickImage(
+                source: ImageSource.gallery,
+                maxWidth: kPhotoMaxSide.toDouble(),
+                maxHeight: kPhotoMaxSide.toDouble(),
+                imageQuality: kPhotoQuality,
+              ),
+            ]
+          : await _picker.pickMultiImage(
+              maxWidth: kPhotoMaxSide.toDouble(),
+              maxHeight: kPhotoMaxSide.toDouble(),
+              imageQuality: kPhotoQuality,
+              limit: _left,
+            ),
+    );
+  }
+
+  Future<void> _run(Future<List<XFile>> Function() pick) async {
+    final l = context.l10n;
+    setState(() => _busy = true);
+    try {
+      final files = await pick();
+      if (!mounted || files.isEmpty) return;
+      // A gallery that ignores the limit: only what's left, and say so.
+      if (files.length > _left) {
+        AppToast.show(l.mediaMaxReached(widget.max), icon: AppIcon.info);
+      }
+      final kept = <String>[];
+      for (final f in files.take(_left)) {
+        final ok = await photoForUpload(f);
+        if (!mounted) return;
+        if (ok == null) {
+          AppToast.show(l.photoUnreadable, icon: AppIcon.warning);
+          continue;
+        }
+        kept.add(ok.path);
+      }
+      if (kept.isEmpty) return;
+      widget.onChanged([...widget.value, ...kept].take(widget.max).toList());
+    } catch (_) {
+      // No permission, or the picker was dismissed: nothing to add.
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    final type = context.type;
-    return Opacity(
-      opacity: widget.onTap == null ? 0.5 : 1,
-      child: GestureDetector(
-        onTapDown: (_) => setState(() => _down = true),
-        onTapUp: (_) => setState(() => _down = false),
-        onTapCancel: () => setState(() => _down = false),
-        onTap: widget.onTap,
-        child: CustomPaint(
-          foregroundPainter: const _DashedBorder(),
-          child: CssBox(
-            height: 52,
-            color: _down ? CustomColors.paper2 : CustomColors.card,
-            radius: const BorderRadius.all(Radius.circular(Radii.md)),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Ic(widget.icon, size: 21, color: CustomColors.goldInk),
-                Gaps.x8,
-                Flexible(
-                  child: Text(
-                    widget.label,
-                    maxLines: 1,
-                    style: type.bodyFont(
-                      size: 14,
-                      weight: 600,
-                      height: type.baseHeight,
-                      color: CustomColors.ink2,
-                    ),
-                  ),
-                ),
-              ],
+    final l = context.l10n;
+    final value = widget.value;
+    return PickBoxes(
+      busy: _busy,
+      canAdd: _left > 0,
+      onAdd: _add,
+      counter: value.isNotEmpty
+          ? l.mediaCount(value.length, widget.max)
+          : l.photosHint(widget.max),
+      items: [
+        for (var i = 0; i < value.length; i++)
+          FadeUp(
+            key: ValueKey(value[i]),
+            duration: const Duration(milliseconds: 300),
+            child: PickedBox(
+              removeLabel: l.removePhoto,
+              onRemove: () => widget.onChanged([
+                for (var j = 0; j < value.length; j++)
+                  if (j != i) value[j],
+              ]),
+              child: Image.file(File(value[i]), fit: BoxFit.cover),
             ),
           ),
-        ),
-      ),
+      ],
     );
   }
 }
