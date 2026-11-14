@@ -895,17 +895,31 @@ void ensureDay(BookingDb db, String day, int now) {
 /// The notes the team gets with a request (`instructions`): the
 /// customer's own, and with a saved address (no field there for this
 /// visit's access notes) the access notes after them.
-String visitNotes(BookingPayload p, {required bool savedAddress}) {
+///
+/// [savedNotes]: the saved address's own access notes, which the server
+/// has already: not repeated.
+String visitNotes(
+  BookingPayload p, {
+  required bool savedAddress,
+  String? savedNotes,
+}) {
   String text(String k) => '${BK.get(p, k) ?? ''}'.trim();
+  final access = text('access');
   return [
     text('instructions'),
-    if (savedAddress) text('access'),
+    if (savedAddress && access != (savedNotes ?? '').trim()) access,
   ].where((x) => x.isNotEmpty).join('\n\n');
 }
 
 /// Whether [visitNotes] is longer than the server takes (`instructions`,
 /// 1000 characters with the API); false without a limit.
-bool visitNotesTooLong(BookingPayload p, {required bool savedAddress}) {
+bool visitNotesTooLong(
+  BookingPayload p, {
+  required bool savedAddress,
+  String? savedNotes,
+}) {
   final max = BK.limit('instructions');
-  return max != null && visitNotes(p, savedAddress: savedAddress).length > max;
+  return max != null &&
+      visitNotes(p, savedAddress: savedAddress, savedNotes: savedNotes).length >
+          max;
 }

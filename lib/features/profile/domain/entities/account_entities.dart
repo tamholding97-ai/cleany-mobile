@@ -136,10 +136,14 @@ class SavedAddress {
     this.buildingName = '',
     this.unit = '',
     this.isDefault = false,
+    this.accessNotes = '',
   });
 
   final String id, kind, label, propertyType, zone, street, building;
   final String buildingName, unit;
+
+  /// The address's standing access notes.
+  final String accessNotes;
   final Bilingual area;
   final bool isDefault;
 }

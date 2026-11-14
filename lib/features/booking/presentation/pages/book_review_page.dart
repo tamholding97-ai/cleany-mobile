@@ -257,7 +257,10 @@ class _BookReviewPageState extends ConsumerState<BookReviewPage> {
     // With a saved address the access notes travel with the instructions:
     // together they must fit the server's limit.
     final saved = d.addrMode == 'saved' || (d.addrMode == 'new' && d.saveAddr);
-    if (visitNotesTooLong(p, savedAddress: saved)) {
+    final savedNotes = d.addrMode == 'saved' && d.addressId != null
+        ? ref.read(addressRepositoryProvider).get(d.addressId!)?.accessNotes
+        : null;
+    if (visitNotesTooLong(p, savedAddress: saved, savedNotes: savedNotes)) {
       Haptics.tap();
       setState(() => _err = l.bfNotesTooLong(BK.limit('instructions') ?? 0));
       return;
@@ -283,6 +286,7 @@ class _BookReviewPageState extends ConsumerState<BookReviewPage> {
       idem: d.idem,
       termsVersion: terms,
       onUpload: _onUpload,
+      savedAccessNotes: savedNotes,
     );
     final payload = {...p, 'lang': context.lang};
     if (payNow) {
@@ -327,6 +331,7 @@ class _BookReviewPageState extends ConsumerState<BookReviewPage> {
             idem: opts.idem,
             termsVersion: opts.termsVersion,
             onUpload: opts.onUpload,
+            savedAccessNotes: opts.savedAccessNotes,
             checkoutId: co.id,
           ),
         );

@@ -57,6 +57,7 @@ SavedAddress savedAddressFromJson(Map<String, dynamic> j, {String? userId}) {
     lat: (j['lat'] as num?)?.toDouble(),
     lng: (j['lng'] as num?)?.toDouble(),
     isDefault: j['isDefault'] == true,
+    accessNotes: '${j['accessNotes'] ?? ''}',
   );
 }
 
@@ -66,7 +67,9 @@ String _cap(String v, int max) {
 }
 
 /// `POST` / `PATCH /addresses`' body: `kind` for the icon, a `label`, and
-/// every field within the server's lengths ([AddressLimits]).
+/// every field within the server's lengths ([AddressLimits]). The
+/// optional fields always go, empty when the member cleared them, so a
+/// `PATCH` clears them too (the pin as null).
 Map<String, dynamic> savedAddressBody(SavedAddress a) => {
   'kind': _kindLabels.containsKey(a.kind) ? a.kind : 'other',
   'label': _cap(
@@ -80,9 +83,16 @@ Map<String, dynamic> savedAddressBody(SavedAddress a) => {
   'buildingName': _cap(a.buildingName, AddressLimits.buildingName),
   'unit': _cap(a.unit, AddressLimits.unit),
   'propertyType': a.propertyType,
-  if (a.floor.trim().isNotEmpty) 'floor': _cap(a.floor, AddressLimits.floor),
-  if (a.lat != null && a.lng != null) ...{'lat': a.lat, 'lng': a.lng},
-  if (a.isDefault) 'isDefault': true,
+  'floor': _cap(a.floor, AddressLimits.floor),
+  'accessNotes': _cap(a.accessNotes, AddressLimits.accessNotes),
+  if (a.lat != null && a.lng != null) ...{
+    'lat': a.lat,
+    'lng': a.lng,
+  } else if (a.id != null) ...{
+    'lat': null,
+    'lng': null,
+  },
+  'isDefault': a.isDefault,
 };
 
 String _code(String c) => switch (c) {

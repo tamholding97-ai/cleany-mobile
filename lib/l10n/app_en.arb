@@ -3094,5 +3094,7 @@
   "upSent": "Files sent",
   "photoUnreadable": "This photo's format can't be read. Choose another photo.",
   "mbN": "{n} MB",
-  "@mbN": {"placeholders": {"n": {"type": "String"}}}
+  "@mbN": {"placeholders": {"n": {"type": "String"}}},
+  "addrAccessNotes": "Access notes",
+  "addrAccessNotesHint": "Shown to the team on every visit to this address."
 }

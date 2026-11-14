@@ -5516,4 +5516,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String mbN(String n) {
     return '$n ميغابايت';
   }
+
+  @override
+  String get addrAccessNotes => 'ملاحظات الوصول';
+
+  @override
+  String get addrAccessNotesHint => 'تظهر للفريق في كل زيارة لهذا العنوان.';
 }

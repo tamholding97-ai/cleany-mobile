@@ -440,7 +440,12 @@ class SavedAddress {
     this.lat,
     this.lng,
     this.isDefault = false,
+    this.accessNotes = '',
   });
+
+  /// The address's standing access notes (gate code, entrance...), up to
+  /// 500 characters (`accessNotes`).
+  final String accessNotes;
 
   final String? id, userId;
   final String kind, label, propertyType, area, zone, street, building;
@@ -475,6 +480,7 @@ class SavedAddress {
     double? lat,
     double? lng,
     bool? isDefault,
+    String? accessNotes,
   }) => SavedAddress(
     id: id ?? this.id,
     userId: userId ?? this.userId,
@@ -493,6 +499,7 @@ class SavedAddress {
     lat: lat ?? this.lat,
     lng: lng ?? this.lng,
     isDefault: isDefault ?? this.isDefault,
+    accessNotes: accessNotes ?? this.accessNotes,
   );
 }
 
@@ -877,7 +884,12 @@ class SubmitOptions {
     this.idem,
     this.termsVersion,
     this.onUpload,
+    this.savedAccessNotes,
   });
+
+  /// The saved address's own access notes (the server has them already):
+  /// not repeated in the instructions.
+  final String? savedAccessNotes;
 
   final String providerId;
   final String? addressId, checkoutId, payLater, idem;

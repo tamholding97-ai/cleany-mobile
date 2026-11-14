@@ -5515,4 +5515,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String mbN(String n) {
     return '$n MB';
   }
+
+  @override
+  String get addrAccessNotes => 'Access notes';
+
+  @override
+  String get addrAccessNotesHint =>
+      'Shown to the team on every visit to this address.';
 }

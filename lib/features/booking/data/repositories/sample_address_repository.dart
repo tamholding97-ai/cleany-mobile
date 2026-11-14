@@ -97,6 +97,9 @@ class SampleAddressRepository implements AddressRepository {
     if (a.unit.trim().length > AddressLimits.unit) errors['unit'] = 'unit';
     if (a.floor.trim().length > AddressLimits.floor) errors['floor'] = 'floor';
     if (a.label.trim().length > AddressLimits.label) errors['label'] = 'label';
+    if (a.accessNotes.trim().length > AddressLimits.accessNotes) {
+      errors['accessNotes'] = 'accessNotes';
+    }
     return errors;
   }
 

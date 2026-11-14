@@ -9373,6 +9373,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{n} MB'**
   String mbN(String n);
+
+  /// No description provided for @addrAccessNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Access notes'**
+  String get addrAccessNotes;
+
+  /// No description provided for @addrAccessNotesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown to the team on every visit to this address.'**
+  String get addrAccessNotesHint;
 }
 
 class _AppLocalizationsDelegate

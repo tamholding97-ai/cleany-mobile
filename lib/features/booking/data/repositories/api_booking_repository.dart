@@ -1047,7 +1047,11 @@ class ApiBookingRepository implements BookingRepository {
       // access notes: they go to the team with the instructions, within
       // the server's 1000 (the review step stops longer notes first).
       'instructions': () {
-        final notes = visitNotes(p, savedAddress: o.addressId != null);
+        final notes = visitNotes(
+          p,
+          savedAddress: o.addressId != null,
+          savedNotes: o.savedAccessNotes,
+        );
         final max = BK.limit('instructions');
         return max != null && notes.length > max
             ? notes.substring(0, max)

@@ -165,6 +165,8 @@ class _AddressCardState extends ConsumerState<_AddressCard> {
                 switch (a.propertyType) {
                   'villa' => AppIcon.villa,
                   'office' => AppIcon.office,
+                  'commercial' => AppIcon.store,
+                  'other' => AppIcon.dots,
                   _ => AppIcon.apartment,
                 },
                 size: 22,
@@ -203,6 +205,16 @@ class _AddressCardState extends ConsumerState<_AddressCard> {
                       style: CustomTextStyles.tabular(type.rowSub),
                     ),
                   ),
+                  if (a.accessNotes.trim().isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Text(
+                        a.accessNotes.trim(),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: type.rowSub,
+                      ),
+                    ),
                 ],
               ),
             ),

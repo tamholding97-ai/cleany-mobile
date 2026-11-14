@@ -28,6 +28,7 @@ class BookingSavedAddresses implements SavedAddressesSource {
         buildingName: a.buildingName,
         unit: a.unit,
         isDefault: a.isDefault,
+        accessNotes: a.accessNotes,
       ),
   ];
 }

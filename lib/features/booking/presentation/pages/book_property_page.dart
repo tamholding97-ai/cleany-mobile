@@ -352,6 +352,10 @@ class _BookPropertyPageState extends ConsumerState<BookPropertyPage>
           if (a.unit.isNotEmpty) '${ar ? 'الوحدة ' : 'Unit '}${a.unit}',
         ].join(ar ? '، ' : ', '),
         'map': loc['map'] ?? '',
+        // The address's standing access notes, when this visit has none.
+        if ('${loc['access'] ?? ''}'.trim().isEmpty &&
+            a.accessNotes.trim().isNotEmpty)
+          'access': a.accessNotes.trim(),
       };
       if (BK.get(p, 'property_type') == null) {
         BK.set(

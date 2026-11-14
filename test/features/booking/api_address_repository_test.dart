@@ -116,6 +116,30 @@ void main() {
     expect((body['floor'] as String).length, 10);
   });
 
+  test('access notes are read and sent; an edit clears what was emptied', () {
+    expect(savedAddressFromJson(_home).accessNotes, 'Gate code 2580');
+    const edited = SavedAddress(
+      id: 'a1',
+      kind: 'home',
+      area: 'sadd',
+      zone: '38',
+      street: '850',
+      building: '12',
+      unit: '1204',
+    );
+    final body = savedAddressBody(edited);
+    // Cleared by the member: sent empty (the pin as null), not left out.
+    expect(body['floor'], '');
+    expect(body['accessNotes'], '');
+    expect(body.containsKey('lat'), isTrue);
+    expect(body['lat'], isNull);
+    expect(body['isDefault'], isFalse);
+    final notes =
+        savedAddressBody(edited.copyWith(accessNotes: 'x' * 600))['accessNotes']
+            as String;
+    expect(notes.length, 500);
+  });
+
   group('the repository', () {
     late _Remote remote;
     late ApiAddressRepository repo;

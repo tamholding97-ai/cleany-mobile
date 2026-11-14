@@ -953,6 +953,11 @@ void main() {
         'facility_units': '80.2',
       };
     expect(visitNotesTooLong(p, savedAddress: true), isTrue);
+    // The saved address's own notes aren't repeated (the server has them).
+    expect(
+      visitNotesTooLong(p, savedAddress: true, savedNotes: 'b' * 300),
+      isFalse,
+    );
     expect(visitNotesTooLong(p, savedAddress: false), isFalse);
     final body = repo.submitBody(
       p,

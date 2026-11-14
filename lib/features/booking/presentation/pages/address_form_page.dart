@@ -54,6 +54,16 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
 
   /// The default already: it stays one until another takes its place.
   late final bool _wasDefault = _f.isDefault;
+
+  /// The standing access notes (`accessNotes`).
+  late final _notes = TextEditingController(text: _f.accessNotes);
+
+  @override
+  void dispose() {
+    _notes.dispose();
+    super.dispose();
+  }
+
   Map<String, String> _fe = const {};
   var _busy = false;
 
@@ -374,6 +384,18 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
                           ),
                         ),
                       ],
+                    ),
+                    Field(
+                      label: l.addrAccessNotes,
+                      optional: true,
+                      hint: l.addrAccessNotesHint,
+                      child: AppTextArea(
+                        controller: _notes,
+                        rows: 2,
+                        maxLength: AddressLimits.accessNotes,
+                        placeholder: l.accessPh,
+                        onChanged: (v) => _f = _f.copyWith(accessNotes: v),
+                      ),
                     ),
                     // Exactly one default: it's turned off by making
                     // another address the default.
