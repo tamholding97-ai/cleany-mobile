@@ -4,8 +4,9 @@ For the developers of the **Cleany customer app** and the **Cleany Partner app**
 that helps them. Read this file first, then `REQUESTS.md` (the answer to your list "What the Cleany apps need from the
 backend", item by item). For every field, type and error code, the live Swagger is the source of truth.
 
-Last updated **14 November 2026** (step 1 of your requests, and step 2's first two parts: the quotation flow and the
-end of a job). Each later step adds a "What changed" section here (section 8).
+Last updated **14 November 2026** (step 1 of your requests; step 2: the quotation flow, the end of a job, My jobs
+and notifications, the admin's helpers; step 3: Cleany Shop's orders in the Team app, the drivers' deliveries and
+what the customer sees). Each later step adds a "What changed" section here (section 8).
 
 > **For Claude:** treat this guide and the Swagger JSON as the contract. Fetch `…/api/openapi.json` of each API when
 > you need a field's exact name or type, branch on `code` (never on `message`), and keep every status name in one
@@ -15,14 +16,14 @@ end of a job). Each later step adds a "What changed" section here (section 8).
 ## Contents
 
 1. The two APIs
-2. Every request: headers, answers, errors, tokens
+2. Every request: headers, answers, errors, tokens, photos
 3. Signing in (customer, company admin, employee)
 4. The customer app: booking and after
 5. The Partner app: the admin and the employee
 6. Statuses and tabs (one list for both apps)
 7. Test accounts
 8. What changed (step by step)
-9. What comes next (steps 2 and 3)
+9. What comes next
 
 ---
 
@@ -51,6 +52,7 @@ their examples.
 | `X-Platform` | `android` or `ios` | Every call from the apps |
 | `X-App-Version` | the app's version, e.g. `1.4.0` | Compared with the minimum version (`APP_UPDATE_REQUIRED`) |
 | `X-Device-Id` | a stable id per install | Needed for the cart, push, devices and "recently viewed" (`CART_NEEDS_DEVICE`, `INVALID_DEVICE_HEADERS` without it) |
+| `X-Device-Model` | the phone's model, e.g. `iPhone 15` | Optional: shown in the signed-in devices list (`GET /sessions`) |
 | `Authorization` | `Bearer <accessToken>` | Signed-in calls |
 | `X-Booking-Token` | a booking's `trackingToken` | Only the website (a booking without an account); the apps don't need it |
 
@@ -93,6 +95,14 @@ their examples.
   Days are `YYYY-MM-DD` in Qatar time.
 - Money is in QAR, numbers with up to 2 decimals. `vatRate` is a **percent** (`5` = 5 %); it is `0` today.
 - Ids are UUIDs; references look like `CLN-40001` (bookings).
+
+### Photos you send
+
+- On the live server one request can carry up to **12 MB** in all (`POST /bookings/{id}/files` up to 110 MB).
+  Over that, the server's front door answers HTTP **413** before the API sees it (not JSON). So shrink photos
+  before sending (about 2000 px on the long side, JPEG quality 80: usually under 1 MB each); then 4 photos fit
+  easily, although each one may be up to 10 MB.
+- iPhone photos: send them as JPEG (HEIC photos coded in HEVC answer `MEDIA_NOT_ALLOWED`).
 
 ## 3. Signing in
 
@@ -256,19 +266,161 @@ Every answer is kept on the booking (`booking.answers`) and shown to the company
 `buildingName`, `unit`, **`floor`** (10 characters), `lat` / `lng` (the pin), `accessNotes`, `isDefault`. Both answer
 the whole address. `isDefault: true` makes it the default (the earlier one stops being it). Up to 20 addresses.
 
+### 4.6 Cleany Shop orders (My orders)
+
+- `GET /shop/orders?tab=active|past` → `items[]` and **`counts { active, past }`**. Active: on their way (placed,
+  accepted, packed, out for delivery), soonest first; Past: the order history (delivered or cancelled), newest first.
+  (`active=true` still works.)
+- Each order: `status` (`placed` first: show "Waiting to be accepted"), `delivery { type, day, slot, label, window
+  { from, to }, visit }`, `driver` (while it's on its way: a Cleany team member by `name` only, `phone` and `plate`
+  null), `tracking`, `times` (with `accepted` and `pickedUp`), **`steps[]`** (the timeline: `key`, `label` in the
+  app's language, `at`, `done`, `current`; placed → accepted → packed → on the way, "With your team" for an order
+  coming with a visit → delivered; a cancelled order ends with `cancelled`) and `can { cancel, buyAgain, receipt }`.
+- `GET /shop/orders/{id}` adds `items[]` and **`deliveryPhotos[]`** (the driver's photos: load each `url` with the
+  customer's token, `GET /shop/orders/{id}/files/{fileId}`).
+- `GET /shop/orders/{id}/track` → `status`, `tracking`, `driver`, `steps` (ask again every few seconds while it's on
+  its way).
+- **Receipt:** `GET /shop/orders/{id}/receipt` once `can.receipt` (delivered, or paid online): `number`, `issuedAt`,
+  `seller`, `customer`, `address`, `delivery`, `items` (both languages), `money { subtotal, fee, total }`, `payment`,
+  `paid`, `due`; `?format=html` is the printable page in English and Arabic (open it in a browser view with the
+  token). Before that: `SHOP_RECEIPT_NOT_READY`.
+
+### 4.7 Account and app start
+
+- **At start:** `GET /app/version` (no sign-in) answers even during maintenance: **`maintenance { on, message, until }`**:
+  show the maintenance screen when `on` (every other call answers `MAINTENANCE` meanwhile). `GET /app/config` adds
+  `nextAvailable.max` (how many free times the pop-up shows), **`defaults { category, type }`** (a new visitor's first
+  choice), **`options`** (the pop-up settings' allowed values) and **`values`**: every list the app shows, each item
+  `{ key, name }` in the request's language: `families` (+ `pricing`), `windows` (+ `from`, `to`), `propertyTypes`,
+  `customerTypes`, `frequencies`, `addressKinds`, `paymentMethods` (+ `available`), `cancelReasons`,
+  `declineReasons`, `reviewTags` (+ `positive`). Use these names instead of copies in the app.
+- **Signed-in devices** (Profile → Security): `GET /sessions` → `items[] { id, deviceName, platform, model, appVersion,
+  signedInAt, lastSeenAt, current }` (this device first; `model` from `X-Device-Model`, `deviceName` from the sign-in's
+  `deviceName`). `DELETE /sessions/{id}` signs one out: its calls answer **`SESSION_ENDED`** (401) at once and its push
+  stops; `POST /sessions/sign-out-others` signs out all but this one. On `SESSION_ENDED`, sign in again (refreshing won't
+  help).
+- **Profile photo:** `POST /profile/photo` (multipart, `photo`: JPG, PNG or WebP up to 10 MB; send iPhone photos as
+  JPEG) → the profile with `photo { url, updatedAt }`; it's cropped square (512 × 512 WebP) and private: load `url`
+  with the token (it changes with each photo, so a cached copy refreshes). `DELETE /profile/photo` removes it.
+- **Areas on the map:** `GET /areas` → `items[] { key, name, nameEn, nameAr, zones, boundary, bounds, center }`
+  (`boundary`: GeoJSON Polygon or MultiPolygon in [longitude, latitude], null until Cleany's team pastes it in the
+  dashboard → Areas & hours; your 12 outlines can be loaded there). `GET /areas/lookup?lat&lng` → `{ area }` (null
+  outside them all). `GET /companies?area=` with an area Cleany doesn't serve now answers `AREA_NOT_FOUND`, like
+  `/companies/nearby`.
+
+### 4.8 The bell, notification settings and Offers & news
+
+- **The bell:** `GET /notifications?group&page&pageSize&unreadOnly` → `items[] { id, kind, group, title, body, data, read,
+  createdAt }`, `total`, `unreadCount`, **`unreadByGroup { bookings, offers, support, shop }`** (the filters' dots),
+  `page`, `pageSize`, **`pages`**. `group` is the filter: `bookings` (the bookings' and the account's notices),
+  `offers` (Cleany's messages; `messages` still works), `support`, `shop`. **`data.screen`** says what to open:
+  `booking` (`data.bookingId`), `shop_order` (`data.shopOrderId`), `support_request` (`data.supportRequestId`), `update`
+  (`data.updateId`) or `none`; `data.ref` is the booking's or order's reference. The push carries the same keys with
+  `notificationId`, `kind` and `group`. The kinds: bookings `booking_received`, `booking_confirmed`, `team_assigned`,
+  `team_on_the_way`, `visit_started`, `visit_completed`, `visit_reminder`, `visit_scheduled`, `inspection_done`,
+  `final_quote`, `quote_expired`, `booking_rescheduled`, `booking_unable`, `cancel_accepted`, `cancel_declined`; offers
+  `admin_message`; support `support_request`; shop `shop_placed`, `shop_accepted`, `shop_packed`, `shop_out`,
+  `shop_delivered`, `shop_cancelled`, `shop_moved` (Swagger lists them too).
+- **Notification settings:** `GET /notifications/settings` → `items[] { key, group, icon, title, description, enabled,
+  locked, channels { push, email } }` and `channels: ["push", "email"]`. Every type the super admin has on is listed:
+  Bookings, Cleany Shop orders, Support and Account are **`locked`** (always on: show them without a switch); the others
+  (Announcements…) have one. `channels.email` is null for a type that isn't emailed (no switch). `PATCH
+  /notifications/settings { key, enabled?, channels?: { push?, email? } }` (any of them) answers the whole list; turning
+  a locked type off answers `NOTIFICATION_TYPE_LOCKED`. The bell always has everything; push or email off only stops
+  that channel. SMS isn't used for notices.
+- **Offers & news:** `GET /updates` items add **`button`** (the button's words; null: your own, e.g. "Book now"),
+  **`companyId`** (the company the offer is from: a category or book link goes to that company) and **`pinned`**. New
+  link kind **`book`**: "Book now" for the category in `link.value`. `photo` is the one added in the dashboard → App →
+  Offers & news (16:9); the items on the server have none yet.
+
+### 4.9 Help & Support and the legal pages
+
+- **Help & Support** (`GET /support`, no sign-in): `faqs[] { id, category, question, answer }` and `faqCategories[] { key,
+  name, icon }` (the tabs: only those with questions); `contact { title, text, email, phone, whatsapp, address, hours,
+  tips }` (null: not offered: hide that button); and for a request: `requestTypes[] { key, name, icon, aboutBooking }`
+  (booking, team, **late**, **quality**, damage, payment, app, account, other; `aboutBooking`: offer to choose the
+  booking), `statuses`, `resolutions` and `limits` (description 5–2000 characters, a reply up to 2000, feedback 10–1000,
+  4 photos per request and per reply, 10 MB each).
+- **Requests:** each row (list and detail) has `type`, `status`, `resolution { key, name }` (null until the team sets
+  it), `booking { id, ref, startAt, preferredDate, serviceName }`, `hasReply`, `lastMessage { from, body, createdAt }`,
+  `createdAt` and `updatedAt`. The detail adds `photos[]` and `messages[]`: `{ kind: "message", from: "you" | "cleany",
+  agent, body, photos }` or `{ kind: "status", status, body: null }`; `agent` is the team member's first name.
+  **Replying with photos:** `POST /support-requests/{id}/messages` as multipart (`body`, `photos` up to 4) or JSON
+  `{ body }`; words or a photo. **Photo links** (`url`, `thumbUrl`: 400 px) are signed: they open without the token for a
+  day (an `Image.network` needs no headers); fetch the request again for fresh links.
+- **Legal pages:** `GET /legal/{kind}` adds `changes` (what changed in this version, null when not written) and `url`
+  (the page on the website: the stores' privacy policy link). Each `pending` item (`GET /legal/status`, the profile's
+  `legalPending`) has `title`, `changes` and `url`: show them on the "We've updated our terms" screen.
+
+### 4.10 Home, the catalogue and companies
+
+- **One call at start:** `GET /catalog?include=types,providers` gives every category with its `types` and `providers`
+  (as `GET /catalog/{key}`), with `families`, `featured` (Home's featured services), `booking` and `discounts`. Each
+  category has `nameEn`, `nameAr`, `keywords` (search words, both languages) and `tips` ("Good to know").
+- **The booking form's numbers:** `booking.windows[]` with `name`; `booking.estimate { roundTo, autoWorkers, maxWorkers,
+  materialsPerHour }`; each type's `estimate { minHours, base, room, bath, sqm }` (null: quoted): worker-hours = base +
+  rooms × room + bathrooms × bath (or size ÷ sqm), at least minHours, rounded up to `roundTo`; the Auto team from
+  `autoWorkers` ([up to worker-hours, team]). The price is still `POST /estimate`'s.
+- **The rules:** `booking.policy { rescheduleMinHours, freeCancelHours, lateCancelFeePct, siteVisitMinutes (45),
+  quoteValidDays, confirmationNote }`. `discounts.firstBooking { pct, categories, eligible }` (`eligible` when signed in).
+- **A service (type):** `summary`, `photo`, `included[]`, `excluded[]`, `teamSize`, `audience { key, name }`,
+  `defaultHours`, `featured`.
+- **Companies:** each row (and `GET /companies/{id}`) has `kind`, `about`, `website`, `materialsPerHour`, `rating`,
+  `reviewsCount`, `jobsDone`, `responseMinutes`, `badges[] { key, name, icon }`, `languages[] { key, name }`, `listing`,
+  `featured`, `promo`, `coverPosition`; premium and featured first. `GET /companies/{id}` works for Cleany's own company.
+  Reviews have `id`.
+- **Recently viewed:** opening `GET /catalog/{key}` or `GET /companies/{id}` records it; add `record=false` when loading in
+  the background.
+
+### 4.11 Booking: the form, free times, the policy and decisions
+
+- **The form:** `GET /booking/form` (no sign-in) gives the steps, each family's questions per step (`{ key, required,
+  when }`; `conditions` says which answer turns a `when` on: scheduled, business, home, size), the labels, options and
+  limits, in the app's language. Build the form from it: a new category needs no app update.
+- **Free times:** `GET /availability` takes the form's answers (`rooms`, `bathrooms`, `size`, `workers`,
+  `typeHours=res_regular:3`) and works out the visit as the estimate does (`need { hours, teamSize }`), and `area` or
+  `addressId` (a company that doesn't work there: `AREA_NOT_SERVED` at once; `POST /estimate` too). Each time of day has
+  `promo` (the quiet-morning discount, or null).
+- **The policy:** `GET /bookings/{id}/policy` adds `reschedule.minHours`, `cancel.freeCancelHours`, `cancel.lateFeePct`,
+  `cancel.paid`, `cancel.refund` and `reasons` (the cancellation's reasons with their names).
+- **Declining a quotation:** `POST /bookings/{id}/quote/decline { reason?, reasonKey? }` (`reasonKey`: price, time,
+  other_co, not_needed, other); `quotes.final` has `declineReasonKey`, `basis` (site_visit · review) and each material's
+  `nameAr`.
+- **The visit:** each line's `state` (done · skipped · todo) and `skipReason`; `team[].id`; `cancellation.free` and
+  `refund`; `review.id` and `review.status`.
+
+### 4.12 Payments, receipts and the shop's extras
+
+- **Payments:** `GET /payments` lists the bookings' and the Cleany Shop orders' payments (`source`), each with what it
+  was for (`booking { status, paymentStatus, startAt, company, services }` or `shopOrder`), `paidAt`, `collectedAt`,
+  `collectedBy`, `hasReceipt` / `receiptNo`. `card` and `txn` come with the card gateway.
+- **Receipts:** both receipts (`/bookings/{id}/receipt`, `/shop/orders/{id}/receipt`) have **`htmlUrl`**: the printable
+  page as a signed link that opens without the token for 7 days (open it in a browser, or share it). The booking's adds
+  the company's address and phone, `visit.end`, each payment's `collectedBy` and `refunds[]`.
+- **The shop:** categories have `nameEn`, `nameAr`, `icon`, `tint`, `photo`, `order`; products `stock.count` and
+  `usedByTeam`; order rows `summary`; an order `payment { method, status, amount, paidAt, refundedAt, …, receiptNo }`,
+  `history[]`, `mapUrl` (also on `/track`) and each item's `category`; `GET /shop/delivery` → `visit.endAt` and
+  `address`; cancelling needs no body.
+
 ## 5. The Partner app
 
 ### 5.1 The admin: a normal service
 
 1. `GET /orders?tab=new|upcoming|active|past` (+ `q`, `category`, `from`, `to`, `sort`, `page`) → `orders[]` and
-   `counts` per tab. Your **New** = `new`; **Current** = `upcoming` + `active`; **History** = `past`.
+   `counts` per tab. Your **New** = `new`; **Current** = `upcoming` + `active`; **History** = `past`. For Home,
+   `counts` also has `total` (every order), `completed` and `waiting` (the New tab plus the accepted orders still
+   without a team: "N orders waiting for you"). Each row has `window { key, from, to }`: the customer's time of
+   day with its hours (also on the order).
 2. `GET /orders/{id}`: the order (customer, address, answers, files, services, money and the order fee, team,
    payments, timeline) and **`can`**: the steps open now, each a POST below. Every step answers the order as it is
    after it, so the screen just redraws.
-3. `POST /orders/{id}/accept { start }`: an exact arrival time inside the customer's time of day (`received` →
-   `confirmed`). Errors: `TIME_OUTSIDE_WINDOW`, `TIME_CLOSED`, `NO_TEAM_FREE`, `TIME_PAST`.
+3. **The times to offer:** `GET /orders/{id}/slots?day=` → `days` (the days it can be accepted on), `window`,
+   `hours`, `needed` and `slots[{ start, free, reason }]`: every half hour inside the customer's time of day, `free`
+   when a trained team is free for the whole visit, else `reason` (`past` · `closed` · `outside_window` · `no_team` ·
+   `full`). Then `POST /orders/{id}/accept { start }` with a free one (`received` → `confirmed`). Errors:
+   `TIME_OUTSIDE_WINDOW`, `TIME_CLOSED`, `NO_TEAM_FREE`, `TIME_PAST`.
 4. `GET /orders/{id}/candidates` → who is free and trained; `POST /orders/{id}/assign { staffIds }` (exactly the
-   team size) → `assigned`.
+   team size) → `assigned`. The team list (`GET /team`) has each member's `jobsToday`.
 5. The team: `POST /orders/{id}/start` (**straight from `assigned`**: On the way and Arrived are optional),
    `/checklist { done: [line ids] }`, `/finish` (→ `completed`; up to 4 photos, section 5.4), `/payment { method:
    cash, amount }` (section 5.4).
@@ -278,14 +430,19 @@ the whole address. `isDefault: true` makes it the default (the earlier one stops
 7. `GET /orders/{id}/files/{fileId}`: any of the order's files (the customer's, the inspection's, the finished
    work's) with the admin's token.
 
-Notices: `GET /notices`, `POST /notices/read-all`; push: `POST /devices/register { fcmToken }` (with `X-Device-Id`
-and `X-Platform`).
+Notices: `GET /notices`, `POST /notices/read-all` (section 5.5); push: `POST /devices/register { fcmToken }` (with
+`X-Device-Id` and `X-Platform`).
 
 ### 5.2 The employee
 
-- `GET /staff/schedule?from&days` → the member's days: their shift (or off) and their jobs and site visits in order
-  (`items[] { kind: job · site_visit, bookingId, ref, status, start, end }`). This is "My jobs" until step 2 adds a
-  list with Active / Past.
+- **My jobs:** `GET /staff/jobs?tab=active|past&page&pageSize` → `items[]` and `counts { active, past }`. Active: the
+  jobs they're on that are assigned or under way, and the site visits booked with them (soonest first). Past: the
+  jobs done and the visits inspected (latest first). Each row: `bookingId`, `ref`, `kind` (`job` · `site_visit`),
+  `status`, `start`, `end`, **`startOpensAt`** (when to show Start: an hour before the arrival time; the API doesn't
+  refuse an earlier start), `doneAt`, `category`, `services[]`, `customer.name`, `area`, `address` (zone, street,
+  building, building name, unit, floor). A job taken off them, moved or cancelled leaves the list; their notice says
+  so. Cleany's own team also gets **deliveries** here (`kind: delivery`, section 5.7).
+- `GET /staff/schedule?from&days` → their days: the shift (or off) and their jobs and site visits in order.
 - `GET /staff/jobs/{bookingId}` → the job: `order` (no order fee, no customer email), `role` (`work` or
   `site_visit`), `lines`, `team`, `payments`, `files` (load each `url` with the employee's token) and `can`.
 - Steps on their own jobs: `POST /staff/jobs/{id}/start` (**from `assigned`**; `can.start` says when), `/checklist`,
@@ -294,6 +451,9 @@ and `X-Platform`).
 - A site visit (`role: site_visit`, the technician the admin chose): `POST /staff/jobs/{id}/inspection` (the issue
   found, notes and up to 4 photos), then `POST /staff/jobs/{id}/final-quote` (section 5.3). `can.inspect` and
   `can.sendFinal` say when; `quoteRules` gives what the quotation's preview needs.
+
+- `GET /staff/notices` and `POST /staff/notices/read-all` (their bell, section 5.5); push:
+  `POST /staff/devices/register { fcmToken }` with `X-Device-Id` and `X-Platform`.
 
 ### 5.3 A service priced by quotation (maintenance, repairs, AC…)
 
@@ -309,9 +469,11 @@ received → (admin) POST /orders/{id}/site-visit { start, staffId } → visit_s
          → (customer) POST /bookings/{id}/quote/decline → quote_declined (closed)
 ```
 
-- **Booking the visit (admin):** `GET /orders/{id}/visit-candidates?start=` → who is free and trained then (45
-  minutes: `quoteRules.visitMinutes`); `POST /orders/{id}/site-visit { start, staffId }`. Moving it: the same call
-  again. The technician sees it in `GET /staff/schedule` as a `site_visit` item.
+- **Booking the visit (admin):** `GET /orders/{id}/visit-slots?day=` → `days`, `window`, `minutes` (45) and
+  `slots[{ start, free, technicians, reason }]` (every half hour inside the customer's time of day, with how many
+  trained technicians are free); then `GET /orders/{id}/visit-candidates?start=` → who; then
+  `POST /orders/{id}/site-visit { start, staffId }`. Moving it: the same call again. The technician sees it in My
+  jobs and gets a `visit_assigned` notice.
 - **The inspection (employee):** `POST /staff/jobs/{id}/inspection` as JSON `{ issue, findings? }` or as
   `multipart/form-data` with the fields `issue`, `findings` and `photos` (0–4 pictures, JPG, PNG or WebP, 10 MB each;
   iPhone photos as JPEG). The photos come back in `siteVisit.photos` (each with its `url`), for the admin
@@ -341,6 +503,116 @@ received → (admin) POST /orders/{id}/site-visit { start, staffId } → visit_s
     stays true to collect the rest later the same way, and the customer's booking shows it in `due { amount,
     reason: outstanding }`.
   - Once all is collected, another payment answers `ALREADY_PAID`.
+
+### 5.5 Notifications: what each one is and what it opens
+
+Both bells answer `{ notices[{ id, kind, title, body, data, read, createdAt }], unread, more }` (`?limit&before` for
+the next page), texts in `Accept-Language`. Branch on `kind`; open the screen from `data`. Push sends the same once
+Firebase is connected (B1).
+
+| Who | `kind` | When | `data` |
+| --- | --- | --- | --- |
+| Admin (`GET /notices`) | `order_new` | A new request: accept it (or book the site visit) | `bookingId`, `ref` |
+| | `cancel_requested` | The customer asks to cancel: answer it | `bookingId` |
+| | `order_rescheduled` | The customer moved it: accept it again at a time | `bookingId` |
+| | `quote_accepted` / `quote_declined` | The customer answered the final quotation | `bookingId` |
+| | `review_added` | A new review | `bookingId` |
+| | `staff_issue` | A team member reported an issue | `bookingId`, `staffId` |
+| | `cancel_decided_by_cleany` | Cleany's team answered a cancellation request | `bookingId` |
+| | wallet and account kinds | Transfers, funds, low balance… (the company dashboard's) | varies |
+| Employee (`GET /staff/notices`) | `job_assigned` | A job given to them | `bookingId`, `ref`, `start` |
+| | `job_removed` | The office gave it (or their site visit) to someone else | `bookingId`, `ref` |
+| | `job_moved` | The customer moved it: the office sets the new time and the team | `bookingId`, `ref` |
+| | `job_cancelled` | Cancelled, or the company can't do it | `bookingId`, `ref` |
+| | `visit_assigned` / `visit_moved` | A site visit with them, or its new time | `bookingId`, `ref`, `start` |
+| | `quote_accepted` / `quote_declined` | The customer answered their quotation | `bookingId`, `ref` |
+
+`data.bookingId` opens the order (`GET /orders/{id}`) for the admin and the job (`GET /staff/jobs/{id}`) for the
+employee. A notice can outlive what it's about (a job taken off them): show the job's own answer then.
+
+**Cleany Shop** (Cleany's own company and its team only; `data.shopOrderId` opens the order: `GET /shop/orders/{id}`
+for the admin, `GET /staff/deliveries/{id}` for the employee):
+
+| Who | `kind` | When | `data` |
+| --- | --- | --- | --- |
+| Admin (`GET /notices`) | `shop_new` | A new shop order: accept it and choose who delivers it | `shopOrderId`, `ref` |
+| | `shop_cancelled` | The customer (or Cleany's team) cancelled it | `shopOrderId`, `ref` |
+| | `shop_moved` | The visit it was coming with was cancelled: it goes out in a delivery window now, so choose who delivers it | `shopOrderId`, `ref` |
+| | `shop_unpaid` | Delivered, but the payment wasn't collected: it's still owed | `shopOrderId`, `ref` |
+| Employee (`GET /staff/notices`) | `delivery_assigned` | A delivery given to them | `shopOrderId`, `ref`, `day`, `slot` |
+| | `delivery_removed` | The office gave it to someone else | `shopOrderId`, `ref`, `day`, `slot` |
+| | `delivery_cancelled` | It won't go out | `shopOrderId`, `ref`, `day`, `slot` |
+
+The customer's bell (App API, `GET /notifications`) has the shop's own kinds: `shop_placed`, **`shop_accepted`**
+(new), `shop_packed`, `shop_out`, `shop_delivered`, `shop_cancelled` (with the reason when Cleany rejected it),
+`shop_moved`; `data.shopOrderId` opens the order (`GET /shop/orders/{id}`).
+
+### 5.6 Cleany Shop: the admin of Cleany's own company
+
+Only logins of **Cleany's own company** (`ops@cleany.qa`) run the shop's orders; a partner's login gets
+`CLEANY_ONLY` (show the Shop menu to Cleany's company only: `GET /me` → `company.kind` is `cleany`). The drivers
+are Cleany team members with employee IDs.
+
+1. `GET /shop/orders?tab=new|current|past` (+ `q`: the reference, the customer's name or phone; `day`: the delivery
+   day; `page`, `pageSize`) → `orders[]` and `counts { new, current, past }`. Your **New** = `new` (waiting to be
+   accepted, oldest first); **Current** = `current` (accepted, packed or on the way, soonest delivery first);
+   **History** = `past` (delivered or cancelled, latest first). Each row: `ref`, `status`, `customer { name, phone }`
+   (the number to call for this order), `area`, `delivery { type, day, slot, label { en, ar }, visit }`, `itemCount`,
+   `total`, `payment { method, status }`, `driver` (the team member, or null), `createdAt`.
+2. `GET /shop/orders/{id}` → the order: the customer (with `email`), the `address` (zone, street, building, unit,
+   floor, notes, map link, area), the customer's `notes`, `items[]` (both languages, size, price, qty, total and the
+   product's `photo { small, medium, large }`), `subtotal`, `fee`, `total`, `payment`, the delivery day and time,
+   `driver`, `times` (placed, accepted, packed, picked up, out, delivered, cancelled), `cancel { at, by, reason }`,
+   `deliveryPhotos[]` (the driver's photos when it was delivered: load each `url` with the admin's token, `GET
+   /shop/orders/{id}/files/{fileId}`), the timeline `events[]` (`kind`: status · driver · picked_up · payment · moved
+   · note; `by { type, name }`) and **`can { accept, reject, assign }`**. Every step below answers the order as it is
+   after it. `delivery.window { from, to }`: the delivery time's hours.
+3. **Accept:** `POST /shop/orders/{id}/accept` (`placed` → `confirmed`; the customer gets `shop_accepted`).
+   `WRONG_STEP` once it isn't new.
+4. **Reject:** `POST /shop/orders/{id}/reject { reason }` (new or accepted, until it's packed): it's cancelled, the
+   stock goes back, anything paid online is refunded (on delivery: nothing to collect), and the customer's
+   notification carries the reason, so write it for them (1–500 characters). Its driver is told it won't go out.
+   `TOO_LATE` once it's packed, delivered or cancelled.
+5. **The driver:** `GET /shop/orders/{id}/candidates` → `window` and `members[]`: every active team member, with hints
+   for the delivery's window: `onShift`, `jobs` (their jobs and site visits then), `deliveries` (the ones they have
+   in it already), `appLogin` (can see it in the Team app) and `current`. Then `POST /shop/orders/{id}/assign
+   { staffId }` (after accepting, until it's on its way; choosing someone else takes it from the one before). They
+   get `delivery_assigned`; the one before `delivery_removed`. An order coming with the customer's visit
+   (`delivery.type: visit`) goes with the visit's team: no driver (`VISIT_DELIVERY`, and `can.assign` is false).
+6. Picked up, on the way and delivered (with photos and the payment) are the driver's steps in the Team app
+   (section 5.7); the admin follows them in Current (`status`, `times`, `events`). Delivered without the money, the
+   admin gets `shop_unpaid`.
+
+### 5.7 Cleany Shop: the driver and the visit's team (the employee)
+
+The team member the admin gave the delivery to sees it in **My jobs**; an order coming with the customer's visit is
+on that visit's job for its team.
+
+- **My jobs** (`GET /staff/jobs`) has deliveries as rows with **`kind: delivery`**: `shopOrderId` (open it with
+  `GET /staff/deliveries/{shopOrderId}`), `bookingId` null, `ref` (CS-…), `status`, `start` and `end` (the delivery
+  time), `doneAt` (delivered), `customer.name`, `area`, `address`, and `delivery { itemCount, total, payment { method,
+  status }, window { from, to } }`; `category` is null and `services` empty. Active: accepted, packed or on the way;
+  Past: delivered. A delivery given to someone else or cancelled leaves the list (`delivery_removed`,
+  `delivery_cancelled`). A job's row has `shopOrders`: how many shop orders come with that visit, still to hand over.
+- `GET /staff/deliveries/{id}` → the delivery: `role` (`driver`, or `visit_team` for an order coming with their visit),
+  `customer { name, phone }` (the number to call), `address`, the customer's `notes`, `delivery` (day, time, label,
+  `window`), `items[]` (both languages, size, qty, price, the product's `photo`), `subtotal`, `fee`, `total`,
+  `payment` (collect the total when `status` is `due`; nothing when it's `paid` online), `times`, `deliveryPhotos[]`
+  and **`can { pickUp, onTheWay, deliver }`**. Anyone else gets `SHOP_ORDER_NOT_FOUND`.
+- Steps (each answers the delivery as it is after it; each optional but the last):
+  - `POST /staff/deliveries/{id}/picked-up`: collected from Cleany (packed then, if it wasn't; the customer gets
+    `shop_packed`).
+  - `POST /staff/deliveries/{id}/on-the-way` (not with a visit): `out_for_delivery`; the customer gets `shop_out` and
+    tracks it with the driver's name.
+  - `POST /staff/deliveries/{id}/delivered`: no body, JSON `{ collected?, method? }`, or `multipart/form-data` with the
+    same fields and up to 4 `photos` (JPG, PNG or WebP, 10 MB each; send iPhone photos as JPEG). Paid on delivery:
+    `collected` (true by default) marks the money taken; `false` leaves it owed and tells the admin (`shop_unpaid`).
+    `method` (`cash` · `card_on_delivery`) when the customer paid another way than they chose. The customer gets
+    `shop_delivered`.
+  - `GET /staff/deliveries/{id}/files/{fileId}`: a delivery photo, with the employee's token.
+- **With the visit:** `GET /staff/jobs/{bookingId}` → **`shopOrders[]`** `{ id, ref, status, itemCount, total,
+  payment, pickedUp, can }`: the team brings them and hands them over with the same steps (no `on-the-way`). `can`
+  is all false until Cleany's company accepts the order. The admin's order (`GET /orders/{id}`) lists them too.
 
 ## 6. Statuses and tabs
 
@@ -374,6 +646,19 @@ One list for both APIs (`packages/rules/src/statuses.ts` on the server):
 
 The server decides the tab: use `tab` on the lists and `counts` for the badges instead of filtering in the app.
 
+**Cleany Shop's orders** (both apps; `packages/rules/src/shop.ts`):
+
+| Status | Means | Team app tab |
+| --- | --- | --- |
+| `placed` | New: waiting for Cleany's company to accept it | New (`new`) |
+| `confirmed` | Accepted: being prepared | Current (`current`) |
+| `packed` | Packed, ready to go | Current |
+| `out_for_delivery` | On its way | Current |
+| `delivered` | Delivered | History (`past`) |
+| `cancelled` | Cancelled by the customer (until it's packed), rejected by Cleany's company, or cancelled by Cleany's team | History |
+
+The customer can cancel while it's `placed` or `confirmed` (`can.cancel`).
+
 ## 7. Test accounts
 
 All passwords: **`cleany123`**. The sample bookings are made again with fresh dates each time Cleany's team loads
@@ -383,13 +668,15 @@ them (`database/seeds/demo/006_app_testing_demo.sql`), so they always include to
 | --- | --- | --- |
 | Customer | `+974 5512 3456` or `demo@cleany.qa` | Mariam Al Thani: mobile and email confirmed, two saved addresses (Home, Office) |
 | Admin (Sidra Cleaning, a partner) | `ops@sidra.qa` (owner), `desk@sidra.qa` (manager) | |
-| Admin (Cleany's own company) | `ops@cleany.qa` | Cleany's own orders (AC, repairs, Shop later) |
+| Admin (Cleany's own company) | `ops@cleany.qa` | Cleany's own orders (AC, repairs) and Cleany Shop's orders |
 | Employee (Sidra) | `E1001` Maria Santos, `E1002` Joy Mendoza | |
-| Employee (Cleany) | `E1003` Ana Reyes, `E1004` Rahul Nair (the AC technician) | |
+| Employee (Cleany) | `E1003` Ana Reyes, `E1004` Rahul Nair (the AC technician) | Either can be given a shop delivery |
 
 The customer's sample bookings, one in each state: new (received), accepted (confirmed), assigned for today, under
 way, done and not rated yet, done and rated, cancelled, an AC repair with its final quotation waiting, an AC service
 with the site visit booked (Rahul), and a new leak repair request (a quotation service waiting for the company).
+For a shop order, place one in the customer app with the test customer (cash or card on delivery): it shows in the
+Team app's New tab for `ops@cleany.qa`.
 
 ## 8. What changed
 
@@ -447,13 +734,123 @@ App API:
 - `GET /bookings/{id}`: `finishPhotos`, `booking.money.collected` and `balance`; `due` also after a partial
   collection; `booking.cancelReason` when the company gave a reason for `unable`.
 
+### Step 2, part 3: My jobs and notifications (14 November)
+
+Companies API:
+
+- New: **`GET /staff/jobs?tab=active|past`** (My jobs, with `counts`), **`GET /staff/notices`**,
+  **`POST /staff/notices/read-all`**, **`POST /staff/devices/register`**.
+- `order.startOpensAt` on the order and the job (and on My jobs' rows).
+- The employee's notices (section 5.5) are created as things happen; the admin's notice kinds are listed there.
+
+### Step 2, part 4: the admin's helpers (14 November)
+
+Companies API:
+
+- New: **`GET /orders/{id}/slots`** (the arrival times to offer when accepting) and **`GET /orders/{id}/visit-slots`**
+  (the site visit's times, with the free technicians).
+- `GET /orders`: `counts.total`, `counts.completed`, `counts.waiting`; each row's `window { key, from, to }` (also
+  `order.window` on the order). `timeWindow` stays the key.
+- `GET /team`: each member's `jobsToday`.
+
+### Step 3, part 1: Cleany Shop's orders for Cleany's own company (14 November)
+
+Companies API (Cleany's own company only; section 5.6):
+
+- New: **`GET /shop/orders?tab=new|current|past`**, **`GET /shop/orders/{id}`**, **`POST /shop/orders/{id}/accept`**,
+  **`POST /shop/orders/{id}/reject { reason }`**, **`GET /shop/orders/{id}/candidates`**,
+  **`POST /shop/orders/{id}/assign { staffId }`**. A partner's login gets `CLEANY_ONLY`.
+- New notice kinds: the admin's `shop_new`, `shop_cancelled`, `shop_moved`; the employee's `delivery_assigned`,
+  `delivery_removed`, `delivery_cancelled` (section 5.5).
+
+App API:
+
+- A new shop order is **`placed`** (waiting to be accepted) before `confirmed`: show it as "Waiting to be accepted".
+  `GET /shop/orders?status=placed` works, `active=true` includes it, and `can.cancel` is true while it's `placed` or
+  `confirmed`.
+- New notification `shop_accepted`; `shop_cancelled` carries the reason when Cleany rejected the order;
+  `times.accepted` on the order.
+
+### Step 3, part 2: the deliveries, and what the customer sees (14 November)
+
+Companies API:
+
+- New: **`GET /staff/deliveries/{id}`**, **`POST /staff/deliveries/{id}/picked-up`**, **`…/on-the-way`**,
+  **`…/delivered`** (photos and the payment), **`GET /staff/deliveries/{id}/files/{fileId}`** (section 5.7).
+- `GET /staff/jobs`: rows with **`kind: delivery`** (`shopOrderId`, `delivery { … }`; `bookingId` and `category`
+  null for them); every row has `shopOrderId`, `shopOrders` and `delivery` (null or 0 when not a delivery).
+- `GET /staff/jobs/{id}` and `GET /orders/{id}`: **`shopOrders[]`**, the shop orders coming with the visit.
+- `GET /shop/orders/{id}` (admin): `deliveryPhotos[]`, `times.pickedUp`, `delivery.window`; new
+  `GET /shop/orders/{id}/files/{fileId}`. New admin notice: `shop_unpaid`.
+
+App API (section 4.6):
+
+- `GET /shop/orders?tab=active|past` with `counts`; on every order `delivery.window`, `steps[]`, `times.pickedUp`,
+  `can.receipt`; `driver` is the Cleany team member's name while it's on its way.
+- New: **`GET /shop/orders/{id}/receipt`** (and `?format=html`), **`GET /shop/orders/{id}/files/{fileId}`**;
+  `deliveryPhotos[]` on the order; `steps` on `/track`.
+
+### The customer app's other requests, group 1: account and app start (14 November)
+
+App API (section 4.7): `maintenance` on `GET /app/version`; `defaults`, `options`, `values` and `nextAvailable.max` on
+`GET /app/config`; new **`GET /sessions`**, **`DELETE /sessions/{id}`**, **`POST /sessions/sign-out-others`** (and
+`SESSION_ENDED`, 401, for a device signed out); **`POST` / `DELETE` / `GET /profile/photo`** and `photo` on the profile;
+**`GET /areas`**, **`GET /areas/lookup`**; `GET /companies?area=` unknown → `AREA_NOT_FOUND`. New header
+`X-Device-Model` (optional).
+
+### The customer app's other requests, group 2: notifications and Offers & news (14 November)
+
+App API (section 4.8): `GET /notifications` adds `group` and `data.screen` on each item, `unreadByGroup`, `pages` and
+the `offers` filter (`messages` still works); `GET /notifications/settings` lists every type with `group`, `icon`,
+`locked` and `channels`, and `PATCH` takes `channels` (an always-on type answers `NOTIFICATION_TYPE_LOCKED`);
+`GET /updates` adds `button`, `companyId`, `pinned` and the `book` link. A support reply's `data` has
+`supportRequestId` (the older `requestId` stays). Dashboard: Offers & news has Book now, the offer's company and the
+button's words; Bookings, Cleany Shop orders and Support are always on; sending a message works again.
+
+### The customer app's other requests, group 3: Help & Support and the legal pages (14 November)
+
+App API (section 4.9): `GET /support` adds the contact's `phone`, `whatsapp`, `address`, `hours`, each FAQ's `category`,
+`faqCategories`, `requestTypes` (with `late` and `quality`), `statuses`, `resolutions` and `limits`; support requests
+add `resolution`, `booking.startAt` / `preferredDate` / `serviceName`, `lastMessage`, `updatedAt`, a message's `agent`
+and `photos`, photos on a reply (multipart) and signed photo links with `thumbUrl`; `GET /legal/{kind}` and the
+`pending` items add `changes` and `url`. Dashboard: Support has the phone, WhatsApp, address, hours and each question's
+category; a support request has its resolution and shows the customer's reply photos; Legal pages ask what changed.
+
+### The customer app's other requests, group 4: Home, the catalogue and companies (14 November)
+
+App API (section 4.10): `GET /catalog` adds `include=types,providers`, `families`, `featured`, the windows' names,
+`booking.estimate`, `booking.policy`, the first booking's `categories` and `eligible`, and each category's `nameEn`,
+`nameAr`, `keywords`, `tips`; a type adds `summary`, `photo`, `included`, `excluded`, `teamSize`, `audience`,
+`defaultHours`, `featured`, `estimate`; providers add `logo` and `areas`; companies add their rating, reviews count, jobs
+done, response time, badges, languages, listing, promotion line and cover position, and Cleany's own company has a page;
+`record=false`; reviews' `id`; search uses the categories' keywords. Dashboard: a service's app fields and photo, a
+category's tips and search words, a company's "In the app" panel (partners and Cleany), the note after booking.
+
+### The customer app's other requests, group 5: booking (14 November)
+
+App API (section 4.11): new **`GET /booking/form`**; `GET /availability` takes the form's answers, `workers`, `area` /
+`addressId`, and answers `need` and each time of day's `promo`; `POST /estimate` takes `area` / `addressId`; the policy
+adds its numbers, `paid`, `refund` and `reasons`; `reasonKey` on declining a quotation (and an older request's visit);
+the booking adds `quotes.final.basis`, `declineReasonKey`, materials' `nameAr`, `lines[].state` / `skipReason`,
+`team[].id`, `cancellation.free` / `refund`, `review.id`. Companies API: the checklist takes `skipped: [{ id, reason }]`.
+
+### The customer app's other requests, groups 6 and 7: payments, receipts and the shop (14 November)
+
+App API (section 4.12): `GET /payments` adds the shop's payments and each row's details; both receipts add `htmlUrl`
+(a signed link) and the booking's receipt the company's address and phone, `visit.end`, `collectedBy`, `refunds`; the
+shop adds the categories' tiles, `stock.count`, `usedByTeam`, the rows' `summary`, the order's `payment` details,
+`history`, `mapUrl`, the items' `category`, the visit option's `endAt` and `address`; cancelling needs no body.
+Dashboard: a shop category's icon, colour and photo; a product's "Used by our team".
+The guide: section 2 "Photos you send" (the live server takes up to 12 MB per request, so shrink photos first).
+
 ## 9. What comes next
 
-**Step 2, the rest of the Partner app:** "my jobs" with Active / Past; the customer's time of day (`timeWindow { key, from, to }`)
-and the free times when accepting and booking a site visit; totals for Home; the notices' kinds and their `data` for
-both roles; `startOpensAt`.
+Every request in `REQUESTS.md` is done or answered, except what waits for outside services:
 
-**Step 3, Cleany Shop in the Partner app:** shop orders for Cleany's own company (its drivers are Cleany team members
-with employee IDs): accept or reject, assign, picked up, on the way, delivered with photos and the payment.
-
-**Then** the customer app's other requests, in the order of `REQUESTS.md`.
+- **Card payments** (C6, C92): with the card gateway Cleany chooses (then `payment: "pay_link"`, `POST /bookings/{id}/pay`,
+  online shop payments, `card` / `txn` on payments and receipts, refunds linked to their charge).
+- **Push** (B1): with the Firebase apps and the service account on the server; the bell, the push data and the settings
+  are ready.
+- **Content** for Cleany's team in the dashboard: the photos (services, shop products and categories), the FAQs, the
+  legal texts, Contact Support's phone, WhatsApp and hours, each service's summary and what's included, the categories'
+  "Good to know" tips, the companies' badges and languages, and the area outlines.
