@@ -214,6 +214,11 @@ Checked against the spec (identical to the live `/api/openapi.json`) and live pu
 | C100 | `GET /catalog` `booking.vatRate`: unit not documented (fraction or percent). | P3 |
 | C101 | `GET /catalog` `booking.leadMinutes` / `daysAhead`: not marked required. | P3 |
 | C102 | `GET /shop/orders/{id}`: no delivery window `from`/`to` on the order. | P3 |
+| C103 | `POST /bookings` `problemLocation`: accept several places (array). | P2 |
+| C104 | `POST /bookings`: `address.notes` allowed with `addressId`. | P2 |
+| C105 | `GET /bookings/{id}`: type `answers`, `money`, `lines[]` in full. | P2 |
+| C106 | `quotes.final`: `parts` shape; send `vat`. | P3 |
+| C107 | `cancellation`: the company's decision note. | P3 |
 
 ### 1.9 Additions to earlier items (found in the 14 Nov audit)
 

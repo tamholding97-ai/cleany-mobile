@@ -13,6 +13,8 @@ Only open requests are listed. The numbers (C…, P…, B…) match our tracking
 
 ---
 
+> **Status, 15 Nov:** thank you for the reply and the guide. The apps are now built against your 14 Nov spec (both apps: sign-up with both contacts, every booking field, files, the new booking detail, addresses; employee sign-in by ID, `/staff` jobs, photos, partial cash, inspection with photos, quotation with `quoteRules`). **Neither server has it yet**: `app-api.cleany.qa` still has 94 endpoints (no `/profile/email/resend`, no `/bookings/{id}/files`), `partner-api.cleany.qa` still has `/orders/{id}/initial-quote`, and every test account answers `INVALID_CREDENTIALS` / `WRONG_EMPLOYEE_LOGIN`. **Please deploy step 1 and step 2 and seed the test accounts** so we can test live.
+
 ## 0. The complete flow
 
 Three people take part:
@@ -220,6 +222,9 @@ Please confirm this list (C4) and use the same names in both APIs:
 | C79 | (new) `GET /booking/form` | The booking form definition (steps, fields per family, required rules, options in en/ar, limits). It's built into the app today, so a new category can't be booked without an app update. | P2 |
 | C5, C83 | `POST /bookings` | Document every field, and these values: `contact.type` (individual / business), `contact.company`, `payment` (`cash`, `card_on_site`, `pay_link`, later `online`), `schedule.type`, `workers` (incl. `"auto"`), `wantsQuote`, `materials`. | P2 |
 | C10 | (new) | Booking photos and videos: upload with a booking request. Limits: 6 files, 10 MB per image, 40 MB per video, 100 MB total, the file types. | P2 |
+| C103 | `POST /bookings` `problemLocation` | The repair form lets the customer pick **several** places; the field takes one value, so the app sends `whole`. Please accept an array. | P2 |
+| C104 | `POST /bookings` with `addressId` | The customer's notes for **this** visit (gate code, parking) have no field when a saved address is used, so they go in `instructions`. Please allow `address.notes` next to `addressId`. | P2 |
+| C105 | `GET /bookings/{id}` | The spec's example doesn't list the keys of `booking.answers`, `booking.money` and `lines[]`. Please type them in full (the app reads camelCase). | P2 |
 
 ### 2.9 My bookings
 
@@ -229,6 +234,8 @@ Please confirm this list (C4) and use the same names in both APIs:
 | C16, C84 | `GET /bookings` rows | `companyId` and company `{id, kind, name}` (today `company` is a name string), `types`, `hours`, `workers`, address summary, `reviewed`, `completedAt`, `endAt`, `arrivedAt`, `cancelRequest.status`, counts per tab. | P2 |
 | C88 | `GET /bookings/{id}` | `team[] {id, name, photo, role, phone}`; `checklist[] {label, state: done / skipped, reason}`; `address.buildingName`, `address.floor`, `notes.parking`; `cancelRequest {id, reason, note, at, fee, refund, free, status}` and `cancel {reason, at, fee}`; `can.review` and `reviewUntil` (please confirm the window: the server says 30 days). | P2 |
 | C17 | final quotation | Per-service prices, material names, `sentAt`, `basis` (after a site visit or after review), `declineReason`, `declinedAt`. | P2 |
+| C106 | `quotes.final` | `parts`: a list or a number? And please send the quotation's `vat` (the app works it out as amount − net today). | P3 |
+| C107 | `cancellation` | The company's answer to a cancellation request: a `decisionNote` (or similar) to show the customer why it was declined. | P3 |
 | C89 | `GET /bookings/{id}/policy` | `cancel.refund`, `cancel.lateFeePct`, `reschedule.minHours`, `freeCancelHours` up front, and the `reason` values. | P2 |
 | C90 | cancel / decline | Accept and document the cancellation `reason` values the app sends (`plans`, `mistake`, `time`, `price`, `other`); a `reasonKey` on quote and visit decline (`price`, `time`, `other_co`, `not_needed`). `POST …/visit/decline` replies `quote_declined` (should it be `visit_declined`?) and doesn't list `BOOKING_NOT_FOUND`. | P3 |
 | C91 | `POST /bookings/{id}/review` | Tag ids (see 2.6); `review.status` values; comment limit (the app allows 600); `review.id` and `review.createdAt` on the booking. | P2 |
