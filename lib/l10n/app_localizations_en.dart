@@ -3360,8 +3360,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String bfAttachHint(Object max, Object mb) {
-    return 'Up to $max photos or videos (videos up to $mb MB).';
+  String bfAttachHint(Object max) {
+    return 'Up to $max photos.';
   }
 
   @override
@@ -3662,7 +3662,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get bfAttachments => 'Photos and videos';
+  String get bfAttachments => 'Photos';
 
   @override
   String bfCompanyLine(Object company, Object tax) {
@@ -3995,7 +3995,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String gtkPhotosB(Object n) {
-    return 'Add up to $n photos or videos of the place or the problem.';
+    return 'Add up to $n photos of the place or the problem.';
   }
 
   @override
@@ -5306,7 +5306,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String bfUploading(int n, int total, int pct) {
-    return 'Sending photos and videos: $n of $total · $pct%';
+    return 'Sending photos: $n of $total · $pct%';
   }
 
   @override
@@ -5327,7 +5327,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String bfFilesBig(int mb) {
-    return 'Photos and videos together can be up to $mb MB.';
+    return 'Photos together can be up to $mb MB.';
   }
 
   @override

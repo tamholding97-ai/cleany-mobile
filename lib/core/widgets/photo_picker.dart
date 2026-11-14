@@ -16,14 +16,12 @@ import 'toast.dart';
 
 const _itemR = BorderRadius.all(Radius.circular(14));
 
-/// Where a new photo or video comes from (the "+" box's sheet).
-enum MediaSource { camera, gallery, video }
+/// Where a new photo comes from (the "+" box's sheet). Photos only:
+/// the owner decided customers don't send videos.
+enum MediaSource { camera, gallery }
 
-/// The "+" box's sheet: Camera, Gallery, and Video when [video] is on.
-Future<MediaSource?> showMediaSourceSheet(
-  BuildContext context, {
-  bool video = false,
-}) {
+/// The "+" box's sheet: Camera or Gallery.
+Future<MediaSource?> showMediaSourceSheet(BuildContext context) {
   final l = context.l10n;
   return showSheet<MediaSource>(
     context,
@@ -49,13 +47,6 @@ Future<MediaSource?> showMediaSourceSheet(
                   chevron: true,
                   onTap: () => close(MediaSource.gallery),
                 ),
-                if (video)
-                  AppRow(
-                    icon: AppIcon.video,
-                    title: l.mediaVideo,
-                    chevron: true,
-                    onTap: () => close(MediaSource.video),
-                  ),
               ],
             ),
           ],

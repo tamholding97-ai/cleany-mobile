@@ -42,7 +42,7 @@ void main() {
     expect(find.text('Video'), findsNothing);
   });
 
-  testWidgets('the booking form also offers Video; in Arabic too', (t) async {
+  testWidgets('the sheet offers Camera and Gallery only (no video); in Arabic too', (t) async {
     late BuildContext ctx;
     await _pump(
       t,
@@ -54,12 +54,12 @@ void main() {
       ),
       lang: 'ar',
     );
-    showMediaSourceSheet(ctx, video: true);
+    showMediaSourceSheet(ctx);
     await t.pump();
     await t.pump(const Duration(milliseconds: 700));
     expect(find.text('الكاميرا'), findsOneWidget);
     expect(find.text('المعرض'), findsOneWidget);
-    expect(find.text('فيديو'), findsOneWidget);
+    expect(find.text('فيديو'), findsNothing);
   });
 
   testWidgets('below the limit the + box is last; at the limit it goes', (

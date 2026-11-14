@@ -135,49 +135,15 @@ class _AttachPickerState extends State<AttachPicker> {
     );
   });
 
-  Future<void> _video() async {
-    final l = context.l10n;
-    final limit = BK.limit('video_mb') ?? 0;
-    setState(() => _busy = true);
-    try {
-      final x = await _picker.pickVideo(source: ImageSource.gallery);
-      if (!mounted || x == null) return;
-      final size = await x.length();
-      if (!mounted) return;
-      if (size > limit * _mb) {
-        AppToast.show(l.bfVideoBig(limit), icon: AppIcon.warning);
-        return;
-      }
-      if (!_fits(size)) return;
-      widget.onChanged(
-        [
-          ...widget.value,
-          BookingAttachment(
-            kind: 'video',
-            name: x.name,
-            path: x.path,
-            size: size,
-          ),
-        ].take(_limit).toList(),
-      );
-    } catch (_) {
-      // Permission refused or the picker closed: nothing to add.
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  /// The "+" box: Camera, Gallery or Video (the form takes videos).
+  /// The "+" box: Camera or Gallery (photos only).
   Future<void> _add() async {
-    final source = await showMediaSourceSheet(context, video: true);
+    final source = await showMediaSourceSheet(context);
     if (!mounted || source == null) return;
     switch (source) {
       case MediaSource.camera:
         await _camera();
       case MediaSource.gallery:
         await _library();
-      case MediaSource.video:
-        await _video();
     }
   }
 
@@ -185,14 +151,13 @@ class _AttachPickerState extends State<AttachPicker> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final value = widget.value;
-    final videoMb = BK.limit('video_mb') ?? 0;
     return PickBoxes(
       busy: _busy,
       canAdd: _left > 0,
       onAdd: _add,
       counter: value.isNotEmpty
           ? l.mediaCount(value.length, _limit)
-          : l.bfAttachHint(_limit, videoMb),
+          : l.bfAttachHint(_limit),
       items: [
         for (var i = 0; i < value.length; i++)
           _Item(

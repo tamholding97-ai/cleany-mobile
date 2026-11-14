@@ -3379,8 +3379,8 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String bfAttachHint(Object max, Object mb) {
-    return 'حتى $max صور أو مقاطع فيديو (الفيديو حتى $mb ميغابايت).';
+  String bfAttachHint(Object max) {
+    return 'حتى $max صور.';
   }
 
   @override
@@ -3675,7 +3675,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get bfAttachments => 'الصور ومقاطع الفيديو';
+  String get bfAttachments => 'الصور';
 
   @override
   String bfCompanyLine(Object company, Object tax) {
@@ -4008,7 +4008,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String gtkPhotosB(Object n) {
-    return 'أضف حتى $n صور أو مقاطع فيديو للمكان أو المشكلة.';
+    return 'أضف حتى $n صور للمكان أو المشكلة.';
   }
 
   @override
@@ -5304,7 +5304,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String bfUploading(int n, int total, int pct) {
-    return 'جارٍ إرسال الصور والفيديو: $n من $total · $pct٪';
+    return 'جارٍ إرسال الصور: $n من $total · $pct٪';
   }
 
   @override
@@ -5325,7 +5325,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String bfFilesBig(int mb) {
-    return 'يمكن أن يصل حجم الصور والفيديو معًا إلى $mb ميغابايت.';
+    return 'يمكن أن يصل حجم الصور معًا إلى $mb ميغابايت.';
   }
 
   @override

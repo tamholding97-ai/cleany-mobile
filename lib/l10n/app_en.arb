@@ -1876,11 +1876,10 @@
       "max": {}
     }
   },
-  "bfAttachHint": "Up to {max} photos or videos (videos up to {mb} MB).",
+  "bfAttachHint": "Up to {max} photos.",
   "@bfAttachHint": {
     "placeholders": {
-      "max": {},
-      "mb": {}
+      "max": {}
     }
   },
   "bfVideoBig": "That video is over {mb} MB. Try a shorter clip.",
@@ -2056,7 +2055,7 @@
       "company": {}
     }
   },
-  "bfAttachments": "Photos and videos",
+  "bfAttachments": "Photos",
   "bfCompanyLine": "{company} · VAT {tax}",
   "@bfCompanyLine": {
     "placeholders": {
@@ -2291,7 +2290,7 @@
   "gtkSurveyT": "A site survey, then a proposal",
   "gtkSurveyB": "For one-time work or a monthly or yearly contract. The scope is agreed with you first.",
   "gtkPhotosT": "Photos help",
-  "gtkPhotosB": "Add up to {n} photos or videos of the place or the problem.",
+  "gtkPhotosB": "Add up to {n} photos of the place or the problem.",
   "@gtkPhotosB": {
     "placeholders": {
       "n": {}
@@ -3023,13 +3022,13 @@
   "@bfFreqWish": {"placeholders": {"f": {"type": "String"}}},
   "bfFreqWishNote": "This books one visit. {company} will contact you to arrange the repeat visits.",
   "@bfFreqWishNote": {"placeholders": {"company": {"type": "String"}}},
-  "bfUploading": "Sending photos and videos: {n} of {total} · {pct}%",
+  "bfUploading": "Sending photos: {n} of {total} · {pct}%",
   "@bfUploading": {"placeholders": {"n": {"type": "int"}, "total": {"type": "int"}, "pct": {"type": "int"}}},
   "bfUploadFailed": "Your request was sent, but {n, plural, =1{1 file} other{{n} files}} couldn't be uploaded.",
   "@bfUploadFailed": {"placeholders": {"n": {"type": "int"}}},
   "bfImageBig": "A photo can be up to {mb} MB.",
   "@bfImageBig": {"placeholders": {"mb": {"type": "int"}}},
-  "bfFilesBig": "Photos and videos together can be up to {mb} MB.",
+  "bfFilesBig": "Photos together can be up to {mb} MB.",
   "@bfFilesBig": {"placeholders": {"mb": {"type": "int"}}},
   "quoteIssue": "Issue found",
   "quoteWork": "Work to do",

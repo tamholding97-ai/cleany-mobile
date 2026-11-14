@@ -1010,7 +1010,7 @@ String? lookupString(
   'bf_workers_rec' => l.bfWorkersRec(p['n'] ?? ''),
   'bf_attach_video' => l.bfAttachVideo,
   'bf_attach_count' => l.bfAttachCount(p['n'] ?? '', p['max'] ?? ''),
-  'bf_attach_hint' => l.bfAttachHint(p['max'] ?? '', p['mb'] ?? ''),
+  'bf_attach_hint' => l.bfAttachHint(p['max'] ?? ''),
   'bf_video_big' => l.bfVideoBig(p['mb'] ?? ''),
   'bf_video_label' => l.bfVideoLabel(p['size'] ?? ''),
   'bf_edit' => l.bfEdit,

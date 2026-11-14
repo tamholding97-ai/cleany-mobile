@@ -1876,11 +1876,10 @@
       "max": {}
     }
   },
-  "bfAttachHint": "حتى {max} صور أو مقاطع فيديو (الفيديو حتى {mb} ميغابايت).",
+  "bfAttachHint": "حتى {max} صور.",
   "@bfAttachHint": {
     "placeholders": {
-      "max": {},
-      "mb": {}
+      "max": {}
     }
   },
   "bfVideoBig": "حجم الفيديو أكثر من {mb} ميغابايت، جرّب مقطعًا أقصر.",
@@ -2056,7 +2055,7 @@
       "company": {}
     }
   },
-  "bfAttachments": "الصور ومقاطع الفيديو",
+  "bfAttachments": "الصور",
   "bfCompanyLine": "{company} · الرقم الضريبي {tax}",
   "@bfCompanyLine": {
     "placeholders": {
@@ -2291,7 +2290,7 @@
   "gtkSurveyT": "زيارة للموقع ثم عرض",
   "gtkSurveyB": "لعمل لمرة واحدة أو لعقد شهري أو سنوي، ويُتفق معك على نطاق العمل أولًا.",
   "gtkPhotosT": "الصور تساعد",
-  "gtkPhotosB": "أضف حتى {n} صور أو مقاطع فيديو للمكان أو المشكلة.",
+  "gtkPhotosB": "أضف حتى {n} صور للمكان أو المشكلة.",
   "@gtkPhotosB": {
     "placeholders": {
       "n": {}
@@ -2998,10 +2997,10 @@
   "maintenanceT": "كليني قيد الصيانة",
   "bfFreqWish": "{f}: تؤكده الشركة",
   "bfFreqWishNote": "هذا الطلب لزيارة واحدة. ستتواصل معك {company} لترتيب الزيارات المتكررة.",
-  "bfUploading": "جارٍ إرسال الصور والفيديو: {n} من {total} · {pct}٪",
+  "bfUploading": "جارٍ إرسال الصور: {n} من {total} · {pct}٪",
   "bfUploadFailed": "تم إرسال طلبك، لكن تعذّر رفع {n, plural, =1{ملف واحد} other{{n} ملفات}}.",
   "bfImageBig": "يمكن أن يصل حجم الصورة إلى {mb} ميغابايت.",
-  "bfFilesBig": "يمكن أن يصل حجم الصور والفيديو معًا إلى {mb} ميغابايت.",
+  "bfFilesBig": "يمكن أن يصل حجم الصور معًا إلى {mb} ميغابايت.",
   "quoteIssue": "المشكلة",
   "quoteWork": "الأعمال المطلوبة",
   "quoteMaterials": "المواد",

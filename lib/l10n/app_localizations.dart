@@ -5891,8 +5891,8 @@ abstract class AppLocalizations {
   /// No description provided for @bfAttachHint.
   ///
   /// In en, this message translates to:
-  /// **'Up to {max} photos or videos (videos up to {mb} MB).'**
-  String bfAttachHint(Object max, Object mb);
+  /// **'Up to {max} photos.'**
+  String bfAttachHint(Object max);
 
   /// No description provided for @bfVideoBig.
   ///
@@ -6371,7 +6371,7 @@ abstract class AppLocalizations {
   /// No description provided for @bfAttachments.
   ///
   /// In en, this message translates to:
-  /// **'Photos and videos'**
+  /// **'Photos'**
   String get bfAttachments;
 
   /// No description provided for @bfCompanyLine.
@@ -6881,7 +6881,7 @@ abstract class AppLocalizations {
   /// No description provided for @gtkPhotosB.
   ///
   /// In en, this message translates to:
-  /// **'Add up to {n} photos or videos of the place or the problem.'**
+  /// **'Add up to {n} photos of the place or the problem.'**
   String gtkPhotosB(Object n);
 
   /// No description provided for @gtkTimeT.
@@ -9077,7 +9077,7 @@ abstract class AppLocalizations {
   /// No description provided for @bfUploading.
   ///
   /// In en, this message translates to:
-  /// **'Sending photos and videos: {n} of {total} · {pct}%'**
+  /// **'Sending photos: {n} of {total} · {pct}%'**
   String bfUploading(int n, int total, int pct);
 
   /// No description provided for @bfUploadFailed.
@@ -9095,7 +9095,7 @@ abstract class AppLocalizations {
   /// No description provided for @bfFilesBig.
   ///
   /// In en, this message translates to:
-  /// **'Photos and videos together can be up to {mb} MB.'**
+  /// **'Photos together can be up to {mb} MB.'**
   String bfFilesBig(int mb);
 
   /// No description provided for @quoteIssue.
