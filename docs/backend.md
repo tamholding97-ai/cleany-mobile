@@ -106,6 +106,7 @@ Please confirm this list (C4) and use the same names in both APIs:
 | P1 | **Employee sign-in (partner)** | See section 3. |
 | P2 | **Job photos (partner)** | See section 3. |
 | P6 | **Inspection flow (partner)** | See section 3. |
+| P10 | **Partner order detail schema** | See section 3. |
 
 ---
 
@@ -269,7 +270,15 @@ Already in the API and used: `GET /orders?tab=`, `GET /orders/{id}`, `/accept`, 
 | P7 | **Inspection photos.** `POST /orders/{id}/inspection` takes `issue` and `findings` only. Needed: up to 4 photos, shown to the admin and the customer with the quotation. | P2 |
 | P8 | **Reject reason.** `POST /orders/{id}/unable` should accept an optional `reason` (up to 300 characters) and show it to the customer. | P3 |
 | P9 | **Cash different from the total.** `POST /orders/{id}/payment` `{method: "cash", amount}`: what happens when the amount collected differs from the order total (less or more)? Is it allowed, and how is it recorded for the customer and the company? | P2 |
-| P3 | **Order totals** for the admin: total orders and per tab (`new`, `upcoming`, `active`, `past`), on `GET /orders` or a summary endpoint. | P2 |
+| P3 | **Order totals** for the admin: `GET /orders` returns `counts` per tab; also needed `counts.total`, `counts.completed` and `counts.waiting` for Home. | P2 |
+| P10 | **Order detail schema.** `GET /orders/{id}` has no documented response. Needed: customer name and phone; address (area name EN/AR, zone, street, building, unit); notes (access, parking, special); supplies; alternative day; site visit `{startAt, endAt, staff {id, name}}`; inspection; final quote `{…, subtotal, vat, total, validUntil, status}`; payments; timeline entries; the format of `can`. | P1 |
+| P11 | **Customer's time of day on orders.** `timeWindow {key, from, to}` on order rows and detail (the app shows only the window's name today). | P2 |
+| P12 | **Free times to offer when accepting.** e.g. `GET /orders/{id}/slots?day=` → `[{start, free}]` (or confirm `/team/free` is the way). Today the admin picks a time and the server rejects it after (`TIME_OUTSIDE_WINDOW`, `NO_TEAM_FREE`). | P2 |
+| P13 | **Site-visit times.** Free site-visit times (e.g. `GET /orders/{id}/visit-slots`) and the visit length in the order detail. | P2 |
+| P14 | **Quotation settings before sending.** `vatRate` and `validDays` (on `/me` or a settings endpoint), so the employee's quotation preview shows VAT, total and validity before submit. | P2 |
+| P15 | **Inspection statuses per tab.** Confirm which `GET /orders?tab=` returns `visit_scheduled`, `inspected`, `quote_sent`, `quote_accepted` (the app treats `quote_accepted` as New, waiting to be booked). | P2 |
+| P16 | **Team load.** `jobsToday` per member on `GET /team` (or document `/schedule`). | P3 |
+| P17 | **When Start opens.** `startOpensAt` on the order, so the employee sees when Start becomes available. | P3 |
 | P4 | **Test accounts:** see section 1. | P1 |
 | P5 | **Notifications:** the notice kinds for admins and employees (new order, assigned, cancellation request, quotation accepted / declined…) and their `data` keys, to open the right screen. | P2 |
 

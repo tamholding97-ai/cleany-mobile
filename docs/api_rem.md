@@ -275,6 +275,14 @@ Checked against the spec (identical to the live `/api/openapi.json`) and live pu
 | P8 | Reject reason (P3) | Optional `reason` on `/unable`, shown to the customer. | Admin reject. |
 | P9 | Cash amount (P2) | Rules when the cash collected differs from the order total. | Employee end job. |
 | P3 | **Order totals** (P2) | Counts for the admin's dashboard: total orders and per tab (`new`, `upcoming`, `active`, `past`), from `GET /orders` or a summary endpoint. | "Total number of orders". |
+| P10 | Order detail schema (P1) | Document `GET /orders/{id}` (customer, address, notes, visit, inspection, quote totals, payments, timeline, `can`). | Admin order page reads guessed names today. |
+| P11 | Time of day on orders (P2) | `timeWindow {key, from, to}`. | Accept sheet. |
+| P12 | Free times to accept (P2) | `GET /orders/{id}/slots?day=`. | Accept sheet. |
+| P13 | Site-visit times (P2) | `GET /orders/{id}/visit-slots`, visit length. | Site-visit sheet. |
+| P14 | Quotation settings (P2) | `vatRate`, `validDays`. | Employee quotation preview. |
+| P15 | Inspection statuses per tab (P2) | Which tab returns each inspection status. | Admin tabs. |
+| P16 | Team load (P3) | `jobsToday` on `/team`. | Team list. |
+| P17 | Start window (P3) | `startOpensAt` on the order. | Employee job. |
 | P4 | **Test accounts** (P1) | A company owner login, team members (with employee logins once P1 exists), and orders in several statuses, including an inspection service. | Needed to test the partner flows live. |
 | P5 | **Push notifications** (P2) | The list of notice kinds for admins and employees (new order, assigned, cancellation request, quotation accepted/declined…), with their `data` keys for opening the right screen. | Notifications screen and deep links. |
 
