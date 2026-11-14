@@ -172,6 +172,7 @@ class ApiBookingRepository implements BookingRepository {
     _payments = const [];
     _receiptAsked.clear();
     _counts = null;
+    _detailErrors.clear();
   }
 
   Future<ApiResult<T>> _guard<T>(
@@ -394,12 +395,31 @@ class ApiBookingRepository implements BookingRepository {
     }());
   }
 
+  /// The last failed read of a booking that isn't known (see
+  /// [detailError]).
+  final _detailErrors = <String, AppException>{};
+
+  @override
+  AppException? detailError(String id) =>
+      _byId.containsKey(id) ? null : _detailErrors[id];
+
+  @override
+  Future<void> reload(String id) {
+    _checkOwner();
+    if (_customerId() == null) return Future.value();
+    _policies.remove(id);
+    // Retrying: the skeleton while it's read, not the old error.
+    if (_detailErrors.remove(id) != null) _changed();
+    return _loadDetail(id);
+  }
+
   Future<void> _loadDetail(String id) async {
     final owner = _owner;
     _detailAt[id] = _now;
     try {
       final d = await _remote.detail(id);
       if (owner != _owner) return;
+      _detailErrors.remove(id);
       final before = _byId[id];
       final beforeStatus = before?.status;
       final beforeTab = before == null ? null : tabOf(before);
@@ -420,8 +440,11 @@ class ApiBookingRepository implements BookingRepository {
         _bookings = i >= 0 ? ([...list]..[i] = b) : [b, ...list];
       }
       _changed();
-    } on AppException {
+    } on AppException catch (e) {
       _detailAt.remove(id);
+      if (owner != _owner) return;
+      _detailErrors[id] = _recode(e);
+      _changed();
     }
   }
 
@@ -486,8 +509,12 @@ class ApiBookingRepository implements BookingRepository {
     if (_customerId() == null) return null;
     final b = _byId[id];
     final at = _detailAt[id];
-    // The detail is read again at most every 20 seconds while it's shown.
-    if (at == null || _now - at > 20000) unawaited(_loadDetail(id));
+    // The detail is read again at most every 20 seconds while it's shown;
+    // after a failure only Retry or pull to refresh read it again.
+    if ((at == null && !_detailErrors.containsKey(id)) ||
+        (at != null && _now - at > 20000)) {
+      unawaited(_loadDetail(id));
+    }
     if (b != null &&
         upcomingStatuses.contains(b.status) &&
         !_policies.containsKey(id)) {
@@ -1986,7 +2013,6 @@ BookingPayload formFromAnswers(
   };
 }
 
-
 /// A file of the form as the upload's `files` part. The type is the
 /// file's own: photos come from the picker as JPEG (an iPhone's HEIC is
 /// converted when the picker resizes), videos as they are.
@@ -2000,9 +2026,10 @@ Future<MultipartFile> uploadPart(BookingAttachment a) {
     'mp4' || 'm4v' => DioMediaType('video', 'mp4'),
     'mov' => DioMediaType('video', 'quicktime'),
     'webm' => DioMediaType('video', 'webm'),
-    _ => a.kind == 'video'
-        ? DioMediaType('video', 'mp4')
-        : DioMediaType('image', 'jpeg'),
+    _ =>
+      a.kind == 'video'
+          ? DioMediaType('video', 'mp4')
+          : DioMediaType('image', 'jpeg'),
   };
   final name = a.name.isNotEmpty ? a.name : path.split('/').last;
   return MultipartFile.fromFile(path, filename: name, contentType: type);

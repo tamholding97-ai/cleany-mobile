@@ -196,6 +196,12 @@ class SampleBookingRepository implements BookingRepository {
   Booking? peek(String id) => get(id);
 
   @override
+  Future<void> reload(String id) async {}
+
+  @override
+  AppException? detailError(String id) => null;
+
+  @override
   Map<String, int>? get tabCounts {
     final out = {'upcoming': 0, 'active': 0, 'past': 0};
     for (final b in list()) {

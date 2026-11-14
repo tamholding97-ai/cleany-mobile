@@ -1,4 +1,5 @@
 import '../../../../core/network/api_result.dart';
+import '../../../../core/network/network_exception.dart';
 import '../../../../core/network/paged.dart';
 import '../entities/booking_entities.dart';
 import '../kit/booking_kit.dart';
@@ -57,6 +58,14 @@ abstract class BookingRepository {
   /// Booking [id] as last read, without reading it again (a list's row
   /// shows the freshest copy this way).
   Booking? peek(String id);
+
+  /// Reads one booking again now (pull to refresh on its page), past any
+  /// cache.
+  Future<void> reload(String id);
+
+  /// Why the last read of [id] failed, when it isn't known at all (offline,
+  /// a server error): the page shows it with Retry instead of "not found".
+  AppException? detailError(String id);
 
   /// How many bookings each tab has (`upcoming`, `active`, `past`), for
   /// the tab badges: the server's `counts`; null until a page is read.

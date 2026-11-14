@@ -868,6 +868,65 @@ void main() {
     expect(expiredQuote.expired, isTrue);
   });
 
+  test(
+    'a detail that fails offline is an error to retry, not not-found',
+    () async {
+      var calls = 0;
+      when(() => remote.detail('z1')).thenAnswer((_) async {
+        calls++;
+        if (calls == 1) throw const NoInternetException();
+        return {
+          'booking': {'id': 'z1', 'ref': 'CLN-9', 'status': 'received'},
+        };
+      });
+      when(() => remote.policy(any())).thenAnswer((_) async => {});
+      when(() => remote.page(page: any(named: 'page'))).thenAnswer(
+        (_) async => const Paged(items: [], total: 0, page: 1, hasMore: false),
+      );
+      when(() => remote.payments(page: any(named: 'page'))).thenAnswer(
+        (_) async => const Paged(items: [], total: 0, page: 1, hasMore: false),
+      );
+      expect(repo.get('z1'), isNull);
+      await _settle();
+      expect(repo.detailError('z1'), isA<NoInternetException>());
+      // No read on every rebuild after a failure: only Retry reads again.
+      repo.get('z1');
+      await _settle();
+      expect(calls, 1);
+      await repo.reload('z1');
+      expect(calls, 2);
+      expect(repo.detailError('z1'), isNull);
+      expect(repo.get('z1')?.ref, 'CLN-9');
+    },
+  );
+
+  test('pull to refresh reads the detail again at once', () async {
+    var calls = 0;
+    when(() => remote.detail('r1')).thenAnswer((_) async {
+      calls++;
+      return {
+        'booking': {
+          'id': 'r1',
+          'ref': 'CLN-1',
+          'status': calls == 1 ? 'confirmed' : 'assigned',
+        },
+      };
+    });
+    when(() => remote.policy(any())).thenAnswer((_) async => {});
+    when(() => remote.page(page: any(named: 'page'))).thenAnswer(
+      (_) async => const Paged(items: [], total: 0, page: 1, hasMore: false),
+    );
+    when(() => remote.payments(page: any(named: 'page'))).thenAnswer(
+      (_) async => const Paged(items: [], total: 0, page: 1, hasMore: false),
+    );
+    repo.get('r1');
+    await _settle();
+    expect(repo.get('r1')?.status, 'confirmed');
+    await repo.reload('r1');
+    expect(calls, 2);
+    expect(repo.get('r1')?.status, 'assigned');
+  });
+
   test('a failed tab page is an error, not an empty tab', () async {
     when(
       () => remote.page(

@@ -13,6 +13,7 @@ import '../../../../core/theme/custom_text_styles.dart';
 import '../../../../core/theme/design_tokens.dart';
 import '../../../../core/utils/i18n.dart';
 import '../../../../core/utils/safe_launch.dart';
+import '../../../../core/widgets/app_error.dart';
 import '../../../../core/widgets/buttons.dart';
 import '../../../../core/widgets/controls.dart';
 import '../../../../core/widgets/fields.dart';
@@ -52,6 +53,21 @@ class BookingDetailPage extends ConsumerWidget {
     final data = ref.watch(bookingDataProvider);
     final b = data?.repo.get(id);
     final l = context.l10n;
+    final failed = b == null ? data?.repo.detailError(id) : null;
+    // Offline or a server error: the error with Retry, not "not found".
+    if (data != null && failed != null && failed.errorCode != 'not_found') {
+      return Screen(
+        children: [
+          const AppNavBar(),
+          AppScroll(
+            onRefresh: () => data.repo.reload(id),
+            children: [
+              AppError(error: failed, onRetry: () => data.repo.reload(id)),
+            ],
+          ),
+        ],
+      );
+    }
     if (data == null || (b == null && data.repo.reading(id))) {
       return const BookingDetailSkeleton();
     }
@@ -688,10 +704,11 @@ class _Detail extends ConsumerWidget {
             ),
           ),
           AppScroll(
+            // This booking is read again at once, past its cache.
             onRefresh: () => pullRefresh(
               context,
               [supportStoreProvider.future],
-              also: [() => refreshBookings(context)],
+              also: [() => repo.reload(b.id), () => refreshBookings(context)],
             ),
             children: [
               Pad(
