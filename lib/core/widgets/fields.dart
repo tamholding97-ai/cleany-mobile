@@ -523,8 +523,10 @@ class PasswordInput extends StatefulWidget {
     this.placeholder,
     this.autofillHints = const [AutofillHints.password],
     this.textInputAction,
+    this.focusNode,
   });
 
+  final FocusNode? focusNode;
   final TextEditingController? controller;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
@@ -544,6 +546,7 @@ class _PasswordInputState extends State<PasswordInput> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     return AppTextInput(
+      focusNode: widget.focusNode,
       controller: widget.controller,
       icon: AppIcon.lock,
       obscureText: !_show,

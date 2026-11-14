@@ -231,13 +231,16 @@ class CssBox extends StatelessWidget {
       content = Align(alignment: alignment!, child: content);
     }
     if (padding != null) content = Padding(padding: padding!, child: content);
-    final hasInset = shadows.any((s) => s.inset);
-    if (hasInset) {
-      content = CustomPaint(
-        painter: CssShadowPainter(shadows, radius, insetOnly: true),
-        child: content,
-      );
-    }
+    // The same widgets whatever the shadows (both painters always there,
+    // painting nothing when there's none of their kind): a box whose
+    // shadows change (an input's focus ring gains an outer one) must never
+    // rebuild its child from scratch. When it did, the TextField inside was
+    // disposed and made again on focus: its keyboard connection closed (the
+    // keyboard hid) and the new, focused one had none (typing went nowhere).
+    content = CustomPaint(
+      painter: CssShadowPainter(shadows, radius, insetOnly: true),
+      child: content,
+    );
     content = DecoratedBox(
       decoration: BoxDecoration(
         color: color,
@@ -248,12 +251,10 @@ class CssBox extends StatelessWidget {
       child: content,
     );
     if (clip) content = ClipRRect(borderRadius: radius, child: content);
-    if (shadows.any((s) => !s.inset)) {
-      content = CustomPaint(
-        painter: CssShadowPainter(shadows, radius, outerOnly: true),
-        child: content,
-      );
-    }
+    content = CustomPaint(
+      painter: CssShadowPainter(shadows, radius, outerOnly: true),
+      child: content,
+    );
     if (width != null || height != null || constraints != null) {
       content = ConstrainedBox(
         constraints: (constraints ?? const BoxConstraints()).enforce(
