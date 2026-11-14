@@ -21,6 +21,9 @@ import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../../auth/presentation/viewmodels/current_user_viewmodel.dart';
 import '../widgets/contact_change_sheet.dart';
 import '../widgets/profile_parts.dart';
+import '../widgets/pending_email.dart';
+import '../../../../core/widgets/pills.dart';
+import '../providers/account_providers.dart';
 
 /// The prototype's `Personal`.
 class PersonalPage extends ConsumerStatefulWidget {
@@ -109,6 +112,7 @@ class _PersonalPageState extends ConsumerState<PersonalPage> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final user = ref.watch(currentUserProvider).value;
+    final unverified = ref.watch(unverifiedEmailProvider).value;
     if (!_filled && user != null) {
       _filled = true;
       _name.text = user.name;
@@ -178,9 +182,18 @@ class _PersonalPageState extends ConsumerState<PersonalPage> {
                       ),
                     ),
                 ],
-                // No email yet (signed up with the mobile and the email
-                // step wasn't finished): add one, with its own code.
-                if ((user?.email ?? '').trim().isEmpty && api)
+                // The sign-up email, still to confirm: the code went to it
+                // (backend.md C7).
+                if ((user?.email ?? '').trim().isEmpty &&
+                    api &&
+                    unverified != null)
+                  Field(
+                    label: l.email,
+                    hint: l.emailVerifyHint,
+                    child: _UnverifiedEmail(email: unverified),
+                  )
+                // No email yet: add one, with its own code.
+                else if ((user?.email ?? '').trim().isEmpty && api)
                   Field(
                     label: l.email,
                     hint: l.emailAddProfileHint,
@@ -287,6 +300,111 @@ class _VerifiedPhone extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// The sign-up email not confirmed yet: shown with "Not verified", the
+/// code to enter, and the code to send again.
+class _UnverifiedEmail extends ConsumerStatefulWidget {
+  const _UnverifiedEmail({required this.email});
+
+  final String email;
+
+  @override
+  ConsumerState<_UnverifiedEmail> createState() => _UnverifiedEmailState();
+}
+
+class _UnverifiedEmailState extends ConsumerState<_UnverifiedEmail> {
+  bool _sending = false;
+
+  Future<void> _sendAgain() async {
+    final l = context.l10n;
+    setState(() => _sending = true);
+    final r = await ref
+        .read(accountStoreProvider.notifier)
+        .requestContactChange(email: true, value: widget.email);
+    if (!mounted) return;
+    setState(() => _sending = false);
+    r.when(
+      success: (sent) => AppToast.show(l.emailSentAgain(sent.destination)),
+      error: (e) => AppToast.show(
+        localizedAppMessage(context, e.message),
+        icon: AppIcon.warning,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final type = context.type;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 10,
+      children: [
+        CssBox(
+          height: 54,
+          color: CustomColors.card,
+          radius: const BorderRadius.all(Radius.circular(15)),
+          shadows: const [CssShadow.line(CustomColors.line2)],
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Row(
+            spacing: 10,
+            children: [
+              const Ic(AppIcon.mail, size: 20, color: CustomColors.ink3),
+              Expanded(
+                child: Text(
+                  widget.email,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textDirection: TextDirection.ltr,
+                  textAlign: context.isRtl ? TextAlign.right : TextAlign.left,
+                  style: type
+                      .bodyFont(size: 16, height: type.baseHeight)
+                      .copyWith(color: CustomColors.ink),
+                ),
+              ),
+              AppPill(
+                label: l.emailNotVerified,
+                background: CustomColors.warnSoft,
+                foreground: CustomColors.warn,
+              ),
+            ],
+          ),
+        ),
+        Row(
+          spacing: 10,
+          children: [
+            Expanded(
+              child: AppButton(
+                block: true,
+                size: ButtonSize.sm,
+                variant: ButtonVariant.ink,
+                label: l.emailEnterCode,
+                onPressed: _sending
+                    ? null
+                    : () => showContactChangeSheet(
+                        context,
+                        email: true,
+                        initial: widget.email,
+                        sendNow: false,
+                      ),
+              ),
+            ),
+            Expanded(
+              child: AppButton(
+                block: true,
+                size: ButtonSize.sm,
+                variant: ButtonVariant.soft,
+                loading: _sending,
+                label: l.emailSendAgain,
+                onPressed: _sendAgain,
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

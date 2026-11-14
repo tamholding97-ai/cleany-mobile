@@ -5248,4 +5248,22 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errCodeExpired =>
       'That code has expired. Tap Resend code for a new one.';
+
+  @override
+  String get emailNotVerified => 'Not verified';
+
+  @override
+  String get emailVerifyHint =>
+      'We sent a code to this email. Enter it to confirm your email, or send a new one.';
+
+  @override
+  String get emailEnterCode => 'Enter code';
+
+  @override
+  String get emailSendAgain => 'Send email again';
+
+  @override
+  String emailSentAgain(String email) {
+    return 'We\'ve sent a new code to $email.';
+  }
 }

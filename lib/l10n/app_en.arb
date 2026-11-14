@@ -3004,5 +3004,11 @@
       "n": {}
     }
   },
-  "errCodeExpired": "That code has expired. Tap Resend code for a new one."
+  "errCodeExpired": "That code has expired. Tap Resend code for a new one.",
+  "emailNotVerified": "Not verified",
+  "emailVerifyHint": "We sent a code to this email. Enter it to confirm your email, or send a new one.",
+  "emailEnterCode": "Enter code",
+  "emailSendAgain": "Send email again",
+  "emailSentAgain": "We've sent a new code to {email}.",
+  "@emailSentAgain": {"placeholders": {"email": {"type": "String"}}}
 }

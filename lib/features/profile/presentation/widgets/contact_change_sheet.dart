@@ -23,12 +23,17 @@ Future<bool> showContactChangeSheet(
   BuildContext context, {
   required bool email,
   String? initial,
+  bool sendNow = true,
 }) async =>
     await showSheet<bool>(
       context,
       label: email ? context.l10n.changeEmailT : context.l10n.changePhoneT,
-      builder: (ctx, close) =>
-          _ContactChange(email: email, initial: initial, close: close),
+      builder: (ctx, close) => _ContactChange(
+        email: email,
+        initial: initial,
+        sendNow: sendNow,
+        close: close,
+      ),
     ) ??
     false;
 
@@ -36,11 +41,16 @@ class _ContactChange extends ConsumerStatefulWidget {
   const _ContactChange({
     required this.email,
     required this.initial,
+    required this.sendNow,
     required this.close,
   });
 
   final bool email;
   final String? initial;
+
+  /// False when the code was already sent ([initial] is where): the sheet
+  /// opens on the code, with "Resend" there.
+  final bool sendNow;
   final void Function([bool? result]) close;
 
   @override
@@ -60,7 +70,11 @@ class _ContactChangeState extends ConsumerState<_ContactChange> {
   void initState() {
     super.initState();
     if ((widget.initial ?? '').isNotEmpty) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _send());
+      if (widget.sendNow) {
+        WidgetsBinding.instance.addPostFrameCallback((_) => _send());
+      } else {
+        _sentTo = widget.initial;
+      }
     }
   }
 

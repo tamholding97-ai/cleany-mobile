@@ -80,7 +80,8 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
       _fe = const {};
     });
     // The API signs up with one contact: the mobile first (its code by
-    // SMS), then the email with its own code (`VerifyEmailStepPage`).
+    // SMS); the email gets its own code right after, confirmed later from
+    // Personal details (`PendingEmailSender`, backend.md C7).
     ref.read(pendingEmailProvider.notifier).keep(_email.text);
     final legal = await _legalShown();
     if (!mounted) return;

@@ -8989,6 +8989,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'That code has expired. Tap Resend code for a new one.'**
   String get errCodeExpired;
+
+  /// No description provided for @emailNotVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Not verified'**
+  String get emailNotVerified;
+
+  /// No description provided for @emailVerifyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a code to this email. Enter it to confirm your email, or send a new one.'**
+  String get emailVerifyHint;
+
+  /// No description provided for @emailEnterCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter code'**
+  String get emailEnterCode;
+
+  /// No description provided for @emailSendAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Send email again'**
+  String get emailSendAgain;
+
+  /// No description provided for @emailSentAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ve sent a new code to {email}.'**
+  String emailSentAgain(String email);
 }
 
 class _AppLocalizationsDelegate

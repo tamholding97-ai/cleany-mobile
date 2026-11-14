@@ -5248,4 +5248,22 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get errCodeExpired =>
       'انتهت صلاحية الرمز. اضغط «إعادة إرسال الرمز» للحصول على رمز جديد.';
+
+  @override
+  String get emailNotVerified => 'غير مؤكد';
+
+  @override
+  String get emailVerifyHint =>
+      'أرسلنا رمزًا إلى هذا البريد. أدخله لتأكيد بريدك، أو اطلب رمزًا جديدًا.';
+
+  @override
+  String get emailEnterCode => 'إدخال الرمز';
+
+  @override
+  String get emailSendAgain => 'إرسال البريد مجددًا';
+
+  @override
+  String emailSentAgain(String email) {
+    return 'أرسلنا رمزًا جديدًا إلى $email.';
+  }
 }
