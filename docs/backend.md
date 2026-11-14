@@ -93,7 +93,7 @@ Please confirm this list (C4) and use the same names in both APIs:
 |---|---|---|
 | C2 | **Customer test account** | One email + password, ideally with bookings in several statuses (upcoming, active, completed, cancelled, with a quotation). Every signed-in flow is only checked against the spec until then. |
 | P4 | **Partner test accounts** | A company owner login, team members (with employee logins once P1 below exists) and orders in several statuses, including an inspection service. |
-| C7 | **Sign-up with email and mobile** | `POST /auth/register` should accept both (today "exactly one of"). The app adds the mobile after the account exists, so a mobile already in use only shows up after an email-only account was created. |
+| C7 | **Sign-up with email and mobile** | `POST /auth/register` should accept both (today "exactly one of"). The app's order is: Create account → mobile code → email code → Home. Today the server creates the account at the **mobile** code (`/auth/register/verify`) and the email is added after (`/profile/email` → `/verify`), so an account exists before its email is verified (the app keeps the member on the email step). Needed: register with both, send both codes, and create the account only once **both** are verified. |
 | C80 | **`POST /bookings`: answers with no field** | The app collects these and they are lost today: `propertyType` (apartment, villa, office, commercial, other), `frequency` (once, daily, weekly, monthly), `equipment` (cleany, customer), `started`, `urgency`, `problemLocation`, `requiredServices[]`, `contract`, `facilityType`, `totalArea`, `floors`, `facilityUnits`, `units`, `taxNumber`, and the terms version accepted. Please add them and document the full body. |
 | C81 | **Recurring bookings** | The form asks how often (weekly etc.) and shows "repeats weekly", but the API has no recurrence. How should repeats be created? |
 | C82 | **Address on a booking** | `POST /bookings` `address` needs `lat`, `lng`, `buildingName` (separate from `building`), `floor`, `propertyType`. Today the saved pin is lost on the booking. |
@@ -238,6 +238,9 @@ Please confirm this list (C4) and use the same names in both APIs:
 | C30, C99 | Real schemas instead of `{type: object}` with an example only: almost every new POST/PATCH body (cart, `/shop/quote`, orders, addresses, review, support messages) and 38 GET responses. | P2 |
 | C99 | Mark Bearer on the booking routes that need it (`/bookings/{id}`, `/policy`, `/receipt`, `/visit/*`, `/quote/*`, `/reschedule`, `/cancel-request`, `/review`): the spec shows no security there. | P3 |
 | B2 | A list of error `code` values per endpoint (the apps translate each into English and Arabic). | P2 |
+| C100 | `GET /catalog` `booking.vatRate` | Document the unit: a fraction (`0.05`) or a percent (`5`)? The app reads ≤ 1 as a fraction. | P3 |
+| C101 | `GET /catalog` `booking.leadMinutes`, `booking.daysAhead` | Mark them required in the schema; without them the app can't tell how soon or how far ahead a visit can be booked. | P3 |
+| C102 | `GET /shop/orders/{id}` `delivery` | The delivery window's `from` / `to` on the order itself (today the app looks the times up in `/shop/delivery`). | P3 |
 
 ---
 

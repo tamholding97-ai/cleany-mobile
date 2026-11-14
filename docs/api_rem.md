@@ -212,6 +212,9 @@ Checked against the spec (identical to the live `/api/openapi.json`) and live pu
 | # | Gap | P |
 |---|---|---|
 | C99 | 38 GET responses are `data: {type: object}` with only an example (extends C30 from request bodies to responses). Several booking routes (`/bookings/{id}`, `/policy`, `/receipt`, `/visit/*`, `/quote/*`, `/reschedule`, `/cancel-request`, `/review`) have no `security` in the spec but need Bearer. A 401 reply has no `data` key; a 200 failure has `data: null`. | P2 |
+| C100 | `GET /catalog` `booking.vatRate`: unit not documented (fraction or percent). | P3 |
+| C101 | `GET /catalog` `booking.leadMinutes` / `daysAhead`: not marked required. | P3 |
+| C102 | `GET /shop/orders/{id}`: no delivery window `from`/`to` on the order. | P3 |
 
 ### 1.9 Additions to earlier items (found in the 14 Nov audit)
 
