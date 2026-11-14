@@ -3014,5 +3014,7 @@
   "confirmEmailT": "Confirm your email",
   "emailConfirmed": "Email confirmed",
   "emailResendWait": "We've just sent it. You can send it again in {s} seconds.",
-  "@emailResendWait": {"placeholders": {"s": {"type": "int"}}}
+  "@emailResendWait": {"placeholders": {"s": {"type": "int"}}},
+  "bfNoTeam": "No team free then",
+  "maintenanceT": "Cleany is under maintenance"
 }

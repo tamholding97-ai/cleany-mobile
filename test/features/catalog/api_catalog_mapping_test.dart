@@ -71,7 +71,7 @@ void main() {
           'maxTypes': 3,
           'maxTypeHours': 6,
           'maxVisitHours': 9,
-          'vatRate': 0.05,
+          'vatRate': 5,
         },
         'discounts': {
           'firstBooking': {'pct': 12},
@@ -116,10 +116,11 @@ void main() {
     expect(none.policy.vatPct, isNull);
   });
 
-  test('vatRate: a fraction or a percent, both in percent', () {
+  test('vatRate is a percent, as sent (5 = 5 %, 0.5 = 0.5 %)', () {
     expect(vatPctOf(0), 0);
-    expect(vatPctOf(0.05), 5);
     expect(vatPctOf(5), 5);
+    expect(vatPctOf(0.5), 0.5);
+    expect(vatPctOf(1), 1);
     expect(vatPctOf(null), isNull);
   });
 

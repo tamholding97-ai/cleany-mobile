@@ -5277,4 +5277,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String emailResendWait(int s) {
     return 'We\'ve just sent it. You can send it again in $s seconds.';
   }
+
+  @override
+  String get bfNoTeam => 'No team free then';
+
+  @override
+  String get maintenanceT => 'Cleany is under maintenance';
 }

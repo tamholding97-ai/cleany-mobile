@@ -5277,4 +5277,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String emailResendWait(int s) {
     return 'أرسلناه للتو. يمكنك إرساله مجددًا بعد $s ثانية.';
   }
+
+  @override
+  String get bfNoTeam => 'لا يوجد فريق متاح حينها';
+
+  @override
+  String get maintenanceT => 'كليني قيد الصيانة';
 }

@@ -196,6 +196,33 @@ void main() {
       );
     });
 
+    test(
+      'a request starting during a refresh waits and sends the new token',
+      () async {
+        var refreshes = 0;
+        adapter.script = (o) {
+          if (o.path == '/auth/refresh') {
+            refreshes++;
+            return (200, tokens);
+          }
+          return o.headers['Authorization'] == 'Bearer token-2'
+              ? (200, '{"success":true,"data":{}}')
+              : (401, expiredBody);
+        };
+
+        // `/a` expires and starts the refresh; `/b` starts while it runs.
+        final a = dio.get<dynamic>('/a');
+        await Future<void>.delayed(Duration.zero);
+        await Future<void>.delayed(Duration.zero);
+        final b = dio.get<dynamic>('/b');
+        await Future.wait([a, b]);
+
+        expect(refreshes, 1);
+        final sentB = adapter.requests.where((o) => o.path == '/b').toList();
+        expect(sentB.first.headers['Authorization'], 'Bearer token-2');
+      },
+    );
+
     test('a refresh answering 401 ends the session', () async {
       adapter.script = (o) => o.path == '/auth/refresh'
           ? (401, '{"success":false,"code":"REFRESH_TOKEN_EXPIRED"}')

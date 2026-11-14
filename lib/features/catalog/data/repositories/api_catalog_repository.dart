@@ -592,14 +592,9 @@ void useServerBookingRules(Catalog c) => BK.useServerRules(
   vatPct: c.policy.vatPct,
 );
 
-/// `booking.vatRate` in percent. The spec doesn't say whether it is a
-/// fraction (0.05) or a percent (5): a value up to 1 is read as a fraction
-/// (api_rem: document `vatRate`'s unit).
-num? vatPctOf(Object? v) {
-  final r = _num(v);
-  if (r == null) return null;
-  return r <= 1 ? (r * 100 * 100).round() / 100 : r;
-}
+/// `booking.vatRate`: a **percent** (`5` = 5 %, `0` today; guide §2
+/// "Values"). Never read as a fraction.
+num? vatPctOf(Object? v) => _num(v);
 
 /// `booking.closedDays`: `[{day, name}]` (or plain dates) → the dates.
 List<String> closedDaysOf(Object? v) => [

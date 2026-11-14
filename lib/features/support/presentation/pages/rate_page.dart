@@ -233,7 +233,7 @@ class _RatePageState extends ConsumerState<RatePage> {
                       child: AppTextArea(
                         controller: _comment,
                         rows: 4,
-                        maxLength: 600,
+                        maxLength: 1000,
                         placeholder: l.writeReviewPh,
                       ),
                     ),

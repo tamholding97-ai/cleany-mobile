@@ -268,6 +268,10 @@ class WindowCards extends StatelessWidget {
         ? l.bfClosed
         : w.reason == 'past'
         ? l.bfSoon
+        // Not enough people trained for these services work then, even
+        // with no other visits (`no_team`): another time or company.
+        : w.reason == 'no_team'
+        ? l.bfNoTeam
         : l.bfFull;
   }
 

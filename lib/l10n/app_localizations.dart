@@ -9037,6 +9037,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'We\'ve just sent it. You can send it again in {s} seconds.'**
   String emailResendWait(int s);
+
+  /// No description provided for @bfNoTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'No team free then'**
+  String get bfNoTeam;
+
+  /// No description provided for @maintenanceT.
+  ///
+  /// In en, this message translates to:
+  /// **'Cleany is under maintenance'**
+  String get maintenanceT;
 }
 
 class _AppLocalizationsDelegate

@@ -13,7 +13,10 @@ enum _Refresh { renewed, ended, failed }
 ///
 /// - a 401 `TOKEN_EXPIRED` refreshes once (`POST /auth/refresh`, which
 ///   answers a new access **and** refresh token) and retries the request
-///   once; requests failing together share one refresh;
+///   once; requests failing together share one refresh, and a request
+///   starting while a refresh runs waits for it and goes with the new
+///   token (never two refreshes in parallel: the second would count as a
+///   reused refresh token and end the session everywhere);
 /// - the session ends only when the refresh itself answers 401
 ///   (`REFRESH_TOKEN_*`, a blocked account), or a signed-in request answers
 ///   401 with another code (`TOKEN_INVALID`, `ACCOUNT_SUSPENDED`...): the
@@ -47,6 +50,9 @@ class AuthInterceptor extends Interceptor {
     // The member's token only ever goes to the Cleany API (its own host)
     // — never to another site an absolute URL might point at.
     if (options.extra['skipAuth'] != true && _isApi(options)) {
+      // Queued behind a refresh in flight (the refresh itself is skipAuth).
+      final refreshing = _refreshing;
+      if (refreshing != null) await refreshing;
       final token = await _secureStorage.getAccessToken();
       if (token != null) options.headers['Authorization'] = _bearer(token);
     }

@@ -8,6 +8,7 @@ import '../../core/network/dio_client.dart';
 import '../../core/network/interceptors/app_headers_interceptor.dart';
 import '../../core/network/interceptors/auth_interceptor.dart';
 import '../../core/network/interceptors/logging_interceptor.dart';
+import '../../core/network/interceptors/server_notice_interceptor.dart';
 import '../../core/services/location_permission_service.dart';
 import '../../core/services/push_notification_service.dart';
 import '../../core/services/screen_loader_service.dart';
@@ -21,6 +22,7 @@ import '../../core/utils/app_logger.dart';
 import '../../core/utils/connectivity_service.dart';
 import 'auth_session_provider.dart';
 import 'locale_provider.dart';
+import 'server_notice_provider.dart';
 
 /// Dependency graph for the app's infrastructure:
 ///
@@ -123,6 +125,11 @@ final dioClientProvider = Provider<DioClient>((ref) {
       storageManager: ref.watch(storageManagerProvider),
       onSessionExpired: () =>
           ref.read(authSessionProvider.notifier).handleSessionExpired(),
+    ),
+    // MAINTENANCE / APP_UPDATE_REQUIRED on any call: the shell shows them.
+    ServerNoticeInterceptor(
+      (code, message) =>
+          ref.read(serverNoticeProvider.notifier).report(code, message),
     ),
     // Last, so it logs the request exactly as sent (Authorization
     // included) — see AppLoggingInterceptor.
