@@ -58,6 +58,10 @@ abstract class BookingRepository {
   /// shows the freshest copy this way).
   Booking? peek(String id);
 
+  /// How many bookings each tab has (`upcoming`, `active`, `past`), for
+  /// the tab badges: the server's `counts`; null until a page is read.
+  Map<String, int>? get tabCounts;
+
   /// One page of the customer's payments, newest first.
   Future<ApiResult<Paged<Payment>>> paymentsPage({
     int page = 1,

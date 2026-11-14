@@ -45,10 +45,11 @@ class _BookingsPageState extends ConsumerState<BookingsPage> {
     final signedIn = ref.watch(authSessionProvider).value ?? false;
     final data = ref.watch(bookingDataProvider);
     final known = ref.watch(visitorKnownProvider);
-    final tabs = {
-      if (signedIn)
-        for (final k in _tabs) k: ref.watch(bookingsTabProvider(k)),
-    };
+    // Only the open tab is read (`GET /bookings?tab=`); the badges are the
+    // server's `counts`, which every page brings.
+    final counts = data?.repo.tabCounts;
+    final cur = _tab ?? ((counts?['active'] ?? 0) > 0 ? 'active' : 'upcoming');
+    final tabs = {if (signedIn) cur: ref.watch(bookingsTabProvider(cur))};
     final l = context.l10n;
     return ScrolledBuilder(
       threshold: 40,
@@ -71,7 +72,8 @@ class _BookingsPageState extends ConsumerState<BookingsPage> {
               children: [
                 NowTicker(
                   every: const Duration(minutes: 1),
-                  builder: (context) => _body(context, data, tabs),
+                  builder: (context) =>
+                      _body(context, data, cur, tabs[cur], counts),
                 ),
               ],
             ),
@@ -159,19 +161,19 @@ class _BookingsPageState extends ConsumerState<BookingsPage> {
     );
   }
 
-  static const _tabs = ['upcoming', 'active', 'past'];
-
-  /// Each tab is its own paged list (`GET /bookings?tab=`): page 1 of all
-  /// three for the counts, the next page as the open one scrolls down.
+  /// Each tab is its own paged list (`GET /bookings?tab=`): the open one,
+  /// its next page as it scrolls down; the badges are the server's
+  /// [counts] per tab.
   Widget _body(
     BuildContext context,
     BookingData data,
-    Map<String, AsyncValue<PaginatedState<Booking>>> tabs,
+    String cur,
+    AsyncValue<PaginatedState<Booking>>? async,
+    Map<String, int>? counts,
   ) {
     final l = context.l10n;
     // Not read yet: a skeleton, not "no bookings".
-    if (tabs.length < _tabs.length ||
-        tabs.values.any((t) => !t.hasValue && !t.hasError)) {
+    if (async == null || (!async.hasValue && !async.hasError)) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -181,18 +183,10 @@ class _BookingsPageState extends ConsumerState<BookingsPage> {
       );
     }
     int? count(String k) {
-      final s = tabs[k]!.value;
-      if (s == null) return null;
-      final n = s.total > s.items.length ? s.total : s.items.length;
-      return n == 0 ? null : n;
+      final n = counts?[k];
+      return n == null || n == 0 ? null : n;
     }
 
-    final cur =
-        _tab ??
-        ((tabs['active']!.value?.items.isNotEmpty ?? false)
-            ? 'active'
-            : 'upcoming');
-    final async = tabs[cur]!;
     final page = async.value;
     // The freshest copy of each row (its detail may have come in since).
     final list = [

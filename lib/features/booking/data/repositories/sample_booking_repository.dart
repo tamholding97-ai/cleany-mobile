@@ -195,6 +195,16 @@ class SampleBookingRepository implements BookingRepository {
   @override
   Booking? peek(String id) => get(id);
 
+  @override
+  Map<String, int>? get tabCounts {
+    final out = {'upcoming': 0, 'active': 0, 'past': 0};
+    for (final b in list()) {
+      final t = tabOf(b);
+      out[t] = (out[t] ?? 0) + 1;
+    }
+    return out;
+  }
+
   /// Every payment of the customer's bookings, as one page.
   @override
   Future<ApiResult<Paged<Payment>>> paymentsPage({

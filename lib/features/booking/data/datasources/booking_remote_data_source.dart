@@ -7,6 +7,20 @@ import '../../../../core/network/paged.dart';
 
 typedef Json = Map<String, dynamic>;
 
+/// A page of `GET /bookings` with the server's `counts` per tab
+/// (`{upcoming, active, past}`) for the tab badges.
+class BookingsPaged extends Paged<Json> {
+  const BookingsPaged({
+    required super.items,
+    required super.total,
+    required super.page,
+    required super.hasMore,
+    this.counts = const {},
+  });
+
+  final Map<String, int> counts;
+}
+
 /// The booking form's server side (`/estimate`, `/availability`,
 /// `POST /bookings`) and the customer's bookings (`/bookings/...`). Raw
 /// JSON: `ApiBookingRepository` maps it onto the app's entities.
@@ -64,17 +78,57 @@ class BookingRemoteDataSource {
     int pageSize = 50,
     String? tab,
     String? sort,
-  }) => _dioClient.unwrapPaged(
-    () => _dioClient.get(
-      ApiEndpoints.bookings,
-      queryParameters: {
-        'page': page,
-        'pageSize': pageSize,
-        'tab': ?tab,
-        'sort': ?sort,
+  }) async {
+    Map<String, dynamic>? body;
+    final rows = await _dioClient.unwrapPaged(() async {
+      final r = await _dioClient.get(
+        ApiEndpoints.bookings,
+        queryParameters: {
+          'page': page,
+          'pageSize': pageSize,
+          'tab': ?tab,
+          'sort': ?sort,
+        },
+      );
+      if (r.data is Map<String, dynamic>) body = r.data as Map<String, dynamic>;
+      return r;
+    }, item: (json) => json);
+    final data = body?['data'];
+    final raw = data is Map ? data['counts'] : null;
+    return BookingsPaged(
+      items: rows.items,
+      total: rows.total,
+      page: rows.page,
+      hasMore: rows.hasMore,
+      counts: {
+        if (raw is Map)
+          for (final e in raw.entries)
+            '${e.key}': ?int.tryParse('${e.value}'),
       },
+    );
+  }
+
+  /// Uploads one or more photos and videos to a booking just sent
+  /// (`multipart/form-data`, field `files`): answers the booking's
+  /// `files[]`. [onProgress] gets the bytes sent and the total.
+  Future<List<Json>> uploadFiles(
+    String id,
+    List<MultipartFile> files, {
+    void Function(int sent, int total)? onProgress,
+  }) => _dioClient.unwrap(
+    () => _dioClient.post(
+      ApiEndpoints.bookingFiles(id),
+      data: FormData.fromMap({'files': files}),
+      onSendProgress: onProgress,
     ),
-    item: (json) => json,
+    fromJson: (json) => [
+      for (final f in switch (json) {
+        final List<dynamic> l => l,
+        final Map<dynamic, dynamic> m => (m['files'] as List?) ?? const [],
+        _ => const [],
+      })
+        if (f is Map) f.cast<String, dynamic>(),
+    ],
   );
 
   /// `booking`, `quotes`, `siteVisit`, `can`...

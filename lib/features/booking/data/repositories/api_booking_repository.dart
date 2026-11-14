@@ -28,13 +28,18 @@ String? _str(Object? v) {
 int? _ms(Object? iso) =>
     DateTime.tryParse('${iso ?? ''}')?.millisecondsSinceEpoch;
 
-/// The API's booking statuses in the app's vocabulary (`booking_engine`'s
-/// `upcomingStatuses` / `pastStatuses`). The API doesn't list them all, so
-/// anything unknown reads as a request just received.
+/// The API's booking statuses (guide §6, one list for both apps) in the
+/// app's vocabulary (`booking_engine`'s `upcomingStatuses` /
+/// `pastStatuses`). The site-visit steps (`visit_approval`,
+/// `visit_approved`, `visit_scheduled`, `inspected`) all read as the
+/// company working on the quotation; anything unknown reads as a request
+/// just received.
 String appStatus(String? s) => switch (s) {
   'received' || 'new' || 'requested' => 'received',
   'reviewing' ||
   'under_review' ||
+  'visit_approval' ||
+  'inspected' ||
   'visit_approved' ||
   'visit_scheduled' ||
   'visit_done' ||
@@ -168,6 +173,7 @@ class ApiBookingRepository implements BookingRepository {
     _reviews.clear();
     _payments = const [];
     _receiptAsked.clear();
+    _counts = null;
   }
 
   Future<ApiResult<T>> _guard<T>(
@@ -208,6 +214,9 @@ class ApiBookingRepository implements BookingRepository {
       for (var page = 1; page <= 20; page++) {
         final p = await _remote.page(page: page);
         items.addAll(p.items);
+        if (p is BookingsPaged && p.counts.isNotEmpty && owner == _owner) {
+          _counts = p.counts;
+        }
         if (!p.hasMore) break;
       }
       if (owner != _owner) return;
@@ -216,10 +225,12 @@ class ApiBookingRepository implements BookingRepository {
       _loadedAt = _now;
       _changed();
       unawaited(_loadPayments());
-      // The rows don't say which services: read each booking once.
+      // The rows carry the services, times, team size and address; only a
+      // visit done and not rated yet is read in full, for the server's
+      // `can.review` (Home's "rate your visit").
       await Future.wait([
         for (final b in list)
-          if (!_detailAt.containsKey(b.id)) _loadDetail(b.id),
+          if (_needsDetail(b)) _loadDetail(b.id),
       ]);
     } on AppException {
       // Tried: not again on every read (the next minute will).
@@ -229,15 +240,40 @@ class ApiBookingRepository implements BookingRepository {
     }
   }
 
+  bool _needsDetail(Booking b) =>
+      !_detailAt.containsKey(b.id) &&
+      b.status == 'completed' &&
+      b.reviewId == null;
+
+  /// The server's counts per tab (`GET /bookings` `counts`), from the
+  /// last page read.
+  Map<String, int>? _counts;
+
+  @override
+  Map<String, int>? get tabCounts {
+    _checkOwner();
+    return _counts;
+  }
+
   /// A row of `GET /bookings`, kept in [_byId]. A detail already read
-  /// knows more than the row: only its status is taken.
-  Booking _row(Map<String, dynamic> j) {
+  /// knows more than the row: only its status (and the row's flags) is
+  /// taken. [tab]: the server's tab it was listed under.
+  Booking _row(Map<String, dynamic> j, {String? tab}) {
     final id = '${j['id']}';
     final known = _byId[id];
-    final b = known != null && _detailAt.containsKey(id) ? known : _fromJson(j);
+    final Booking b;
     if (known != null && _detailAt.containsKey(id)) {
-      b.status = appStatus(_str(j['status']));
+      b = known;
+      final status = appStatus(_str(j['status']));
+      if (status != b.status) b.serverTab = null;
+      b.status = status;
+      if (j['reviewed'] == true) b.reviewId ??= 'reviewed';
+      b.cancelRequest =
+          cancelRequestFromJson(j['cancelRequest']) ?? b.cancelRequest;
+    } else {
+      b = _fromJson(j, known);
     }
+    if (tab != null) b.serverTab = tab;
     _byId[id] = b;
     return b;
   }
@@ -274,9 +310,10 @@ class ApiBookingRepository implements BookingRepository {
           hasMore: false,
         );
       }
-      final rows = [for (final j in p.items) _row(j)];
+      if (p is BookingsPaged && p.counts.isNotEmpty) _counts = p.counts;
+      final rows = [for (final j in p.items) _row(j, tab: tab)];
       for (final b in rows) {
-        if (!_detailAt.containsKey(b.id)) unawaited(_loadDetail(b.id));
+        if (_needsDetail(b)) unawaited(_loadDetail(b.id));
       }
       _changed();
       return Paged(
@@ -369,6 +406,9 @@ class ApiBookingRepository implements BookingRepository {
       final beforeStatus = before?.status;
       final beforeTab = before == null ? null : tabOf(before);
       final b = _fromDetail(d, before);
+      if (before != null && before.status == b.status) {
+        b.serverTab = before.serverTab;
+      }
       // Moved to another tab (the visit started, finished, was cancelled).
       if (beforeStatus != null &&
           beforeStatus != b.status &&
@@ -480,24 +520,40 @@ class ApiBookingRepository implements BookingRepository {
   @override
   Booking? bookingOfPayment(Payment p) => _byId[p.bookingId];
 
+  /// What is still owed (`due`): paid to the team, as no card gateway is
+  /// there yet (the detail shows it without an online payment).
   @override
-  Payment? dueFor(Booking b) => null;
+  Payment? dueFor(Booking b) {
+    final d = b.due;
+    if (d == null || d.amount <= 0) return null;
+    return Payment(
+      id: 'due-${b.id}',
+      bookingId: b.id,
+      userId: _owner ?? '',
+      method: _payMethod(b.money?.paymentMethod ?? b.payMethod),
+      amount: d.amount,
+      status: 'due',
+      createdAt: b.createdAt,
+    );
+  }
 
   @override
   BookingReview? reviewOf(Booking b) => _reviews[b.id];
 
   @override
-  List<TeamMember> teamOf(Booking b) => [
-    for (final id in b.staff)
-      TeamMember(
-        id: id,
-        providerId: b.providerId,
-        name: Bilingual(id, id),
-        short: Bilingual(id.split(' ').first, id.split(' ').first),
-        shift: const [],
-        tone: id.hashCode.abs() % 6,
-      ),
-  ];
+  List<TeamMember> teamOf(Booking b) => b.team.isNotEmpty
+      ? b.team
+      : [
+          for (final id in b.staff)
+            TeamMember(
+              id: id,
+              providerId: b.providerId,
+              name: Bilingual(id, id),
+              short: Bilingual(id.split(' ').first, id.split(' ').first),
+              shift: const [],
+              tone: id.hashCode.abs() % 6,
+            ),
+        ];
 
   @override
   bool appTeam(Booking b) => false;
@@ -568,8 +624,10 @@ class ApiBookingRepository implements BookingRepository {
     );
   }
 
+  /// The server decides the tab (guide §6): the one it was listed under,
+  /// until its status moves; the app's own rule only before that.
   @override
-  String tabOf(Booking b) => bookingTab(b, _now);
+  String tabOf(Booking b) => b.serverTab ?? bookingTab(b, _now);
 
   // ------------------------------------------------------ the form
   String? _companyParam(String providerId) =>
@@ -1011,16 +1069,21 @@ class ApiBookingRepository implements BookingRepository {
   );
 
   // ------------------------------------------------------ mapping
+  /// The company: `company { id, kind: cleany · partner, nameEn, nameAr }`
+  /// (an object since 14 November; a plain name before).
   String _providerOf(Object? company, Object? companyId) {
     final c = _map(company);
     final id = _str(companyId) ?? _str(c['id']);
     if (c['kind'] == 'cleany') return 'cleany';
     if (id != null && _catalog.companies.any((x) => x.id == id)) return id;
-    final name = _str(c['name']) ?? (company is String ? company : null);
-    if (name != null) {
-      for (final x in _catalog.companies) {
-        if (x.name.en == name || x.name.ar == name) return x.id;
-      }
+    final names = {
+      ?_str(c['name']),
+      ?_str(c['nameEn']),
+      ?_str(c['nameAr']),
+      if (company is String) company,
+    };
+    for (final x in _catalog.companies) {
+      if (names.contains(x.name.en) || names.contains(x.name.ar)) return x.id;
     }
     return id ?? 'cleany';
   }
@@ -1040,24 +1103,44 @@ class ApiBookingRepository implements BookingRepository {
       t is Map ? '${t['key'] ?? t['typeKey'] ?? t['k']}' : '$t',
   ];
 
-  /// A row of `GET /bookings`, or a detail's `booking`.
+  /// A row of `GET /bookings`, or a detail's `booking` (with the detail's
+  /// `company`, `lines` and `files` folded in by [_fromDetail]).
   Booking _fromJson(Map<String, dynamic> j, [Booking? was]) {
     final category =
         _str(j['categoryKey']) ??
         _str(_map(j['category'])['key']) ??
         _str(j['category']) ??
         was?.category;
-    final types = _types(j['types']).isNotEmpty
-        ? _types(j['types'])
+    final rawTypes = [
+      ..._types(j['types']),
+      if (_list(j['types']).isEmpty) ..._types(j['services']),
+      if (_list(j['types']).isEmpty && _list(j['services']).isEmpty)
+        ..._types(j['lines']),
+    ];
+    final types = rawTypes.isNotEmpty
+        ? rawTypes
         : was?.types ?? const <String>[];
     final fam = category == null ? 'cleaning' : BK.family(category);
     final date = _str(j['preferredDate']) ?? was?.when?.date;
     final window = _str(j['timeWindow']) ?? was?.when?.window;
     final startAt = _ms(j['startAt']);
-    final workers = (_num(j['workers']) ?? _num(j['teamSize']) ?? 1).round();
+    final answers = _map(j['answers']);
+    final workers =
+        (_num(j['workers']) ??
+                _num(j['teamSize']) ??
+                (answers['workers'] is num ? _num(answers['workers']) : null) ??
+                was?.cleaners ??
+                1)
+            .round();
+    final lineRows = [for (final l in _list(j['lines'])) _map(l)];
+    final lineHours = lineRows.fold<double>(
+      0,
+      (s, l) => s + (_num(l['hours']) ?? 0),
+    );
     final hours =
         _num(j['hours']) ??
         _num(_map(j['duration'])['value']) ??
+        (lineHours > 0 ? lineHours : null) ??
         was?.hours ??
         techVisitHours.toDouble();
     final start = startAt ?? _windowStart(date, window);
@@ -1070,28 +1153,57 @@ class ApiBookingRepository implements BookingRepository {
     final contact = _map(j['contact']);
     final status = appStatus(_str(j['status']));
     final n = types.isEmpty ? 1 : types.length;
+    final files = [
+      for (final f in _list(j['files'])) ?remoteFileFromJson(_map(f)),
+    ];
+    final materials = _str(answers['materials']) ?? _str(j['materials']);
     final b = Booking(
       id: '${j['id'] ?? was?.id}',
       ref: _str(j['ref']) ?? was?.ref ?? '',
       providerId: providerId,
       companyName:
+          _str(j['companyName']) ??
           _str(_map(j['company'])['name']) ??
           (j['company'] is String ? j['company'] as String : null) ??
           was?.companyName,
       userId: _owner,
       source: 'form',
-      // The API sends no form answers back (api_rem C3): keep the ones
-      // this device sent.
-      form: was?.form,
-      attachments: was?.attachments ?? const [],
+      // Every answer of the form comes back (`booking.answers`): the
+      // Answers card reads them as the form's own.
+      form: answers.isNotEmpty
+          ? formFromAnswers(j, answers, category: category, types: types)
+          : was?.form,
+      attachments: files.isNotEmpty
+          ? [
+              for (final f in files)
+                BookingAttachment(
+                  kind: f.kind,
+                  name: f.name,
+                  size: f.sizeBytes,
+                ),
+            ]
+          : was?.attachments ?? const [],
       family: fam,
       category: category,
       types: types,
       serviceId: types.isEmpty ? 'tech' : kitSvcOf(types.first),
-      lines: [
-        for (final k in types)
-          BookingLine(serviceId: kitSvcOf(k), kitType: k, hours: hours / n),
-      ],
+      lines: lineRows.isNotEmpty
+          ? [
+              for (final l in lineRows)
+                BookingLine(
+                  serviceId: kitSvcOf('${l['typeKey'] ?? ''}'),
+                  kitType: _str(l['typeKey']),
+                  hours: _num(l['hours']) ?? hours / lineRows.length,
+                ),
+            ]
+          : [
+              for (final k in types)
+                BookingLine(
+                  serviceId: kitSvcOf(k),
+                  kitType: k,
+                  hours: hours / n,
+                ),
+            ],
       hours: hours,
       cleaners: workers,
       start: start,
@@ -1112,13 +1224,23 @@ class ApiBookingRepository implements BookingRepository {
           ? was.address
           : SavedAddress(
               kind: 'other',
-              area: areaToApp(_str(addr['area'])) ?? '${addr['area'] ?? ''}',
+              propertyType:
+                  _str(addr['propertyType']) ??
+                  _str(answers['propertyType']) ??
+                  'apartment',
+              area: () {
+                final key = _areaKey(addr['area']) ?? _areaKey(j['area']);
+                return areaToApp(key) ?? key ?? '';
+              }(),
               zone: '${addr['zone'] ?? ''}',
               street: '${addr['street'] ?? ''}',
               building: '${addr['building'] ?? ''}',
-              buildingName: '${addr['building'] ?? ''}',
+              buildingName: '${addr['buildingName'] ?? ''}',
               unit: '${addr['unit'] ?? ''}',
+              floor: '${addr['floor'] ?? ''}',
               map: '${addr['mapLink'] ?? ''}',
+              lat: _num(addr['lat']),
+              lng: _num(addr['lng']),
             ),
       notes: BookingNotes(
         access: '${addr['notes'] ?? was?.notes.access ?? ''}',
@@ -1130,10 +1252,12 @@ class ApiBookingRepository implements BookingRepository {
           : BookingCustomer(
               name: '${contact['name'] ?? ''}',
               type: '${contact['type'] ?? 'individual'}',
-              company: '${contact['company'] ?? ''}',
+              company: '${contact['business'] ?? contact['company'] ?? ''}',
               email: '${contact['email'] ?? ''}',
+              taxNumber:
+                  '${contact['vat'] ?? answers['taxNumber'] ?? j['taxNumber'] ?? ''}',
             ),
-      supplies: fam == 'cleaning' && j['materials'] != 'customer',
+      supplies: fam == 'cleaning' && materials != 'customer',
       pricing: pricing,
       price: total == null
           ? was?.price
@@ -1143,15 +1267,21 @@ class ApiBookingRepository implements BookingRepository {
               lines: const [],
               hours: hours,
               cleaners: workers,
-              subtotal: total,
+              subtotal: _num(money['subtotal']) ?? total,
+              tax: _num(money['vat']) ?? 0,
               total: total,
             ),
-      payMethod: _str(j['payment']) ?? was?.payMethod ?? 'cash',
+      payMethod:
+          _str(money['paymentMethod']) ??
+          _str(j['payment']) ??
+          was?.payMethod ??
+          'cash',
       status: status,
       history: [
-        for (final h in _list(j['timeline'] ?? j['history']))
-          if (_ms(_map(h)['at']) case final at?)
-            HistoryEntry(appStatus(_str(_map(h)['status'])), at),
+        for (final h in _list(j['events'] ?? j['timeline'] ?? j['history']))
+          if (_ms(_map(h)['createdAt'] ?? _map(h)['at']) case final at?)
+            if (_str(_map(h)['status']) case final st?)
+              HistoryEntry(appStatus(st), at, note: _str(_map(h)['note'])),
       ],
       staff: [
         for (final t in _list(j['team']))
@@ -1163,6 +1293,23 @@ class ApiBookingRepository implements BookingRepository {
     if (b.history.isEmpty) {
       b.history.addAll(was?.history ?? [HistoryEntry(status, b.createdAt)]);
     }
+    b
+      ..arrivedAt = _ms(j['arrivedAt']) ?? was?.arrivedAt
+      ..startedAt = _ms(j['startedAt']) ?? was?.startedAt
+      ..completedAt = _ms(j['completedAt']) ?? was?.completedAt
+      ..onWayAt = _ms(j['onTheWayAt']) ?? was?.onWayAt
+      ..timeConfirmedAt = _ms(j['timeConfirmedAt']) ?? was?.timeConfirmedAt
+      ..cancelledAt = _ms(j['cancelledAt']) ?? was?.cancelledAt
+      ..rescheduled = (_num(j['rescheduled']) ?? was?.rescheduled ?? 0).round()
+      ..cancelReason = _str(j['cancelReason']) ?? was?.cancelReason
+      ..cancelRequest =
+          cancelRequestFromJson(j['cancelRequest'] ?? j['cancellation']) ??
+          was?.cancelRequest
+      ..files = files.isNotEmpty ? files : was?.files ?? const []
+      ..money = money.isNotEmpty ? bookingMoneyFromJson(money) : was?.money
+      ..reviewId = j['reviewed'] == true
+          ? (was?.reviewId ?? 'reviewed')
+          : was?.reviewId;
     if (was != null) {
       b
         ..quote = was.quote
@@ -1170,29 +1317,89 @@ class ApiBookingRepository implements BookingRepository {
         ..siteVisit = was.siteVisit
         ..canApproveVisit = was.canApproveVisit
         ..canDeclineVisit = was.canDeclineVisit
-        ..canReview = was.canReview;
+        ..canReview = was.canReview
+        ..canAcceptQuote = was.canAcceptQuote
+        ..canDeclineQuote = was.canDeclineQuote
+        ..finishPhotos = was.finishPhotos
+        ..due = was.due
+        ..events = was.events
+        ..team = was.team
+        ..reviewUntil = was.reviewUntil;
     }
     return b;
   }
 
-  /// `GET /bookings/{id}`: `booking`, `quotes`, `siteVisit`, `can`.
+  /// `GET /bookings/{id}`: `booking`, `lines`, `company`, `team`, `quotes`,
+  /// `siteVisit`, `cancellation`, `files`, `finishPhotos`, `due`, `events`,
+  /// `can`, `review`, `reviewUntil`.
   Booking _fromDetail(Map<String, dynamic> d, Booking? was) {
-    final b = _fromJson({..._map(d['booking'])}, was);
+    final booking = _map(d['booking']);
+    final b = _fromJson({
+      ...booking,
+      if (d['company'] is Map && booking['company'] == null)
+        'company': d['company'],
+      if (d['lines'] is List) 'lines': d['lines'],
+      if (d['files'] is List) 'files': d['files'],
+      if (d['team'] is List) 'team': d['team'],
+      if (d['events'] is List) 'events': d['events'],
+      if (d['cancellation'] != null) 'cancellation': d['cancellation'],
+    }, was);
     final review = reviewFromJson(
-      _map(d['review'] ?? _map(d['booking'])['review']),
+      _map(d['review'] ?? booking['review']),
       b.id,
       now: _now,
     );
-    if (review != null) _reviews[b.id] = review;
+    if (review != null) {
+      _reviews[b.id] = review;
+      b.reviewId = review.id;
+    }
     final quotes = _map(d['quotes']);
     final can = _map(d['can']);
     final initial = _map(quotes['initial']);
     final fin = _map(quotes['final']);
+    final lines = [for (final l in _list(d['lines'])) _map(l)];
     b
       ..canApproveVisit = can['approveVisit'] == true
       ..canDeclineVisit = can['declineVisit'] == true
       // The server's review window, not the app's.
       ..canReview = can['review'] == true
+      ..canAcceptQuote = can.containsKey('acceptFinal')
+          ? can['acceptFinal'] == true
+          : null
+      ..canDeclineQuote = can.containsKey('declineFinal')
+          ? can['declineFinal'] == true
+          : null
+      ..reviewUntil = _ms(d['reviewUntil'])
+      ..due = dueFromJson(d['due'])
+      ..finishPhotos = [
+        for (final f in _list(d['finishPhotos'])) ?remoteFileFromJson(_map(f)),
+      ]
+      ..events = [
+        for (final e in _list(d['events']))
+          if (_ms(_map(e)['createdAt']) case final at?)
+            BookingEvent(
+              kind: '${_map(e)['kind'] ?? 'status'}',
+              status: _str(_map(e)['status']),
+              note: _str(_map(e)['note']),
+              at: at,
+            ),
+      ]
+      ..team = [
+        for (final (i, t) in _list(d['team']).indexed)
+          if (_str(_map(t)['name']) case final name?)
+            TeamMember(
+              id: name,
+              providerId: b.providerId,
+              name: Bilingual(name, _str(_map(t)['nameAr']) ?? name),
+              short: Bilingual(
+                name.split(' ').first,
+                (_str(_map(t)['nameAr']) ?? name).split(' ').first,
+              ),
+              shift: const [],
+              tone: i % 6,
+              jobTitle: _str(_map(t)['jobTitle']),
+            ),
+      ]
       ..initialQuote = initial.isEmpty
           ? null
           : InitialQuote(
@@ -1201,6 +1408,42 @@ class ApiBookingRepository implements BookingRepository {
               max: _num(initial['max']),
               status: '${initial['status'] ?? 'sent'}',
             );
+    // The money as the server breaks it down, with each service's line.
+    final money = b.money;
+    if (money != null && money.total != null) {
+      final d0 = money.discount ?? 0;
+      b.price = BookingPrice(
+        providerId: b.providerId,
+        kind: b.pricing == 'quote' ? 'quote' : 'estimate',
+        lines: [
+          for (final l in lines)
+            PriceLine(
+              serviceId: kitSvcOf('${l['typeKey'] ?? ''}'),
+              kitType: _str(l['typeKey']),
+              hours: _num(l['hours']),
+              rate: _num(l['rate']),
+              billable: _num(l['hours']),
+              subtotal: _num(l['amount']) ?? 0,
+            ),
+        ],
+        hours: b.hours,
+        cleaners: b.cleaners,
+        subtotal: money.subtotal ?? money.total!,
+        discount: d0 > 0
+            ? PriceDiscount(
+                kind: switch (money.discountKind) {
+                  'first' || 'firstBooking' || 'first_booking' => 'first',
+                  'morning' => 'morning',
+                  _ => 'provider',
+                },
+                pct: 0,
+                amount: d0,
+              )
+            : null,
+        tax: money.vat ?? 0,
+        total: money.total!,
+      );
+    }
     final visit = _map(d['siteVisit']);
     b.siteVisit = visit.isEmpty
         ? null
@@ -1210,44 +1453,24 @@ class ApiBookingRepository implements BookingRepository {
             status: '${visit['status'] ?? ''}',
             technician: '${visit['technician'] ?? ''}',
             issue: '${visit['issue'] ?? ''}',
+            findings: '${visit['findings'] ?? ''}',
+            photos: [
+              for (final f in _list(visit['photos']))
+                ?remoteFileFromJson(_map(f)),
+            ],
           );
-    if (fin.isNotEmpty) {
-      final first = b.types.isEmpty ? 'labour' : b.types.first;
-      final materials = [
-        for (final m in _list(fin['materials'])) _num(_map(m)['amount']) ?? 0,
-      ].fold<double>(0, (s, x) => s + x);
-      final amount = _num(fin['amount']) ?? 0;
-      final labour = _num(fin['labour']) ?? amount - materials;
-      final status = switch ('${fin['status']}') {
-        'accepted' || 'approved' => 'accepted',
-        'declined' || 'rejected' => 'declined',
-        _ => 'sent',
-      };
-      b.quote = Quotation(
-        id: '${b.id}-final',
-        lines: [
-          QuoteLine(k: first, amount: labour),
-          if (materials > 0) QuoteLine(k: 'materials', amount: materials),
-        ],
-        amount: amount,
-        status: status,
-        sentAt: b.createdAt,
-        validUntil: _ms(fin['validUntil']) ?? _now + 3 * kDay,
-        note: 'inspection',
+    b.quote = fin.isEmpty ? null : finalQuoteFromJson(fin, b, now: _now);
+    if (b.quote?.status == 'accepted' && money == null) {
+      final amount = b.quote!.amount;
+      b.price = BookingPrice(
+        providerId: b.providerId,
+        kind: 'quote',
+        lines: const [],
+        hours: b.hours,
+        cleaners: b.cleaners,
+        subtotal: amount,
+        total: amount,
       );
-      if (status == 'accepted') {
-        b.price = BookingPrice(
-          providerId: b.providerId,
-          kind: 'quote',
-          lines: const [],
-          hours: b.hours,
-          cleaners: b.cleaners,
-          subtotal: amount,
-          total: amount,
-        );
-      }
-    } else {
-      b.quote = null;
     }
     return b;
   }
@@ -1421,4 +1644,252 @@ List<Payment> paymentsFromJson(
     );
   }
   return out;
+}
+
+/// An area as the API sends it: `{key, nameEn, nameAr}` or the key.
+String? _areaKey(Object? v) => v is Map ? _str(v['key']) : _str(v);
+
+/// A file of `files[]`, `siteVisit.photos` or `finishPhotos`; null
+/// without a `url`.
+RemoteFile? remoteFileFromJson(Map<String, dynamic> f) {
+  final url = _str(f['url']);
+  if (url == null) return null;
+  final mime = '${f['mimeType'] ?? ''}';
+  return RemoteFile(
+    id: '${f['id'] ?? url}',
+    kind: switch (_str(f['kind'])) {
+      final k? => k,
+      _ => mime.startsWith('video') ? 'video' : 'image',
+    },
+    name: '${f['name'] ?? ''}',
+    url: url,
+    mimeType: mime,
+    sizeBytes: (_num(f['sizeBytes']) ?? 0).round(),
+    width: _num(f['width'])?.round(),
+    height: _num(f['height'])?.round(),
+  );
+}
+
+/// The customer's cancellation request: a row's `cancelRequest` or the
+/// detail's `cancellation` (`reason`, `note`, `fee`, `feePct`, `status`,
+/// `createdAt`, `decidedAt`); `fee: 0` means free.
+CancelRequest? cancelRequestFromJson(Object? raw) {
+  if (raw is! Map) return null;
+  final c = raw.cast<String, dynamic>();
+  final fee = _num(c['fee']) ?? 0;
+  return CancelRequest(
+      id: '${c['id'] ?? ''}',
+      reason: '${c['reason'] ?? 'other'}',
+      note: '${c['note'] ?? ''}',
+      at: _ms(c['createdAt']) ?? 0,
+      fee: fee,
+      refund: 0,
+      free: fee == 0,
+    )
+    ..status = switch ('${c['status'] ?? 'pending'}') {
+      'accepted' || 'approved' => 'accepted',
+      'declined' || 'rejected' => 'declined',
+      _ => 'pending',
+    }
+    ..decidedAt = _ms(c['decidedAt'])
+    ..answer = _str(c['answer'] ?? c['decisionNote']);
+}
+
+/// `booking.money`.
+BookingMoney bookingMoneyFromJson(Map<String, dynamic> m) => BookingMoney(
+  subtotal: _num(m['subtotal']),
+  discountKind: _str(m['discountKind']),
+  discount: _num(m['discount']),
+  vat: _num(m['vat']),
+  total: _num(m['total']),
+  paymentMethod: _str(m['paymentMethod']),
+  paymentStatus: _str(m['paymentStatus']),
+  collected: _num(m['collected']),
+  balance: _num(m['balance']),
+);
+
+/// `due { amount, reason: outstanding · late_fee, expiresAt }`, or null.
+BookingDue? dueFromJson(Object? raw) {
+  if (raw is! Map) return null;
+  final amount = _num(raw['amount']);
+  if (amount == null || amount <= 0) return null;
+  return BookingDue(
+    amount: amount,
+    reason: '${raw['reason'] ?? 'outstanding'}',
+    expiresAt: _ms(raw['expiresAt']),
+  );
+}
+
+List<QuoteItem> _quoteItems(Object? raw) => [
+  for (final x in _list(raw))
+    if (x is Map)
+      () {
+        final qty = _num(x['qty']) ?? 1;
+        final price = _num(x['price']) ?? 0;
+        return QuoteItem(
+          name: '${x['name'] ?? ''}',
+          qty: qty == qty.roundToDouble() ? qty.round() : qty,
+          price: price,
+          amount: _num(x['amount']) ?? price * qty,
+        );
+      }()
+    else if (_str(x) case final name?)
+      QuoteItem(name: name, qty: 1, price: 0, amount: 0),
+];
+
+/// `quotes.final`: the issue, the work, materials (qty × price), parts,
+/// labour, duration, the amount (VAT in it), until when, `expired`,
+/// `status`, `sentAt`, `decidedAt`, `declineReason`.
+Quotation finalQuoteFromJson(
+  Map<String, dynamic> fin,
+  Booking b, {
+  required int now,
+}) {
+  final materials = _quoteItems(fin['materials']);
+  final parts = _quoteItems(fin['parts']);
+  final partsSum = fin['parts'] is num
+      ? _num(fin['parts'])!
+      : parts.fold<double>(0, (s, x) => s + x.amount);
+  final materialsSum = materials.fold<double>(0, (s, x) => s + x.amount);
+  final amount = _num(fin['amount']) ?? 0;
+  final labour = _num(fin['labour']);
+  final net = materialsSum + partsSum + (labour ?? 0);
+  final vat =
+      _num(fin['vat']) ??
+      (labour != null && amount - net > 0.005 ? round2(amount - net) : null);
+  final first = b.types.isEmpty ? 'labour' : b.types.first;
+  final status = switch ('${fin['status']}') {
+    'accepted' || 'approved' => 'accepted',
+    'declined' || 'rejected' => 'declined',
+    _ => 'sent',
+  };
+  final duration = _map(fin['duration']);
+  return Quotation(
+      id: '${b.id}-final',
+      lines: [
+        QuoteLine(k: first, amount: labour ?? amount - materialsSum - partsSum),
+        if (materialsSum > 0) QuoteLine(k: 'materials', amount: materialsSum),
+        if (partsSum > 0) QuoteLine(k: 'parts', amount: partsSum),
+      ],
+      amount: amount,
+      status: status,
+      sentAt: _ms(fin['sentAt']) ?? b.createdAt,
+      // Without a date the server's `expired` alone says it's over.
+      validUntil: _ms(fin['validUntil']) ?? (1 << 52),
+      note: 'inspection',
+    )
+    ..decidedAt = _ms(fin['decidedAt'])
+    ..reason = _str(fin['declineReason'])
+    ..expired = fin['expired'] == true
+    ..detail = QuoteDetail(
+      issue: '${fin['issue'] ?? ''}',
+      work: [
+        for (final w in _list(fin['work']))
+          ?(w is Map ? _str(w['name'] ?? w['text']) : _str(w)),
+      ],
+      materials: materials,
+      parts: parts,
+      labour: labour,
+      durationValue: _num(duration['value']),
+      durationUnit: _str(duration['unit']),
+      vat: vat,
+    );
+}
+
+/// `booking.answers` (every answer of the form, as `POST /bookings` takes
+/// them) back in the form's own shape, so the Answers card and the visit's
+/// texts read them as the form's. [j] is the booking (contact, address,
+/// schedule, instructions).
+BookingPayload formFromAnswers(
+  Map<String, dynamic> j,
+  Map<String, dynamic> a, {
+  String? category,
+  List<String> types = const [],
+}) {
+  Object? v(String camel, [String? snake]) =>
+      a[camel] ?? (snake != null ? a[snake] : null) ?? j[camel];
+  final contact = _map(j['contact']);
+  final addr = _map(j['address']);
+  final hours = _map(a['hours']);
+  final loc = _list(v('problemLocation', 'problem_location'));
+  final schedule = _map(j['schedule']);
+  return {
+    'customer': <String, dynamic>{
+      'type': contact['type'] ?? 'individual',
+      'name': contact['name'] ?? '',
+      'mobile': contact['phone'] ?? '',
+      'email': contact['email'] ?? '',
+      'company': contact['business'] ?? '',
+    },
+    'service': <String, dynamic>{
+      'category': ?category,
+      'types': [...types],
+      'description': ?_str(v('description')),
+      'started': ?_str(v('started')),
+      'urgency': ?_str(v('urgency')),
+      'problem_location': loc.isNotEmpty
+          ? [for (final x in loc) '$x']
+          : [?_str(v('problemLocation', 'problem_location'))],
+      'required_services': [
+        for (final x in _list(v('requiredServices', 'required_services'))) '$x',
+      ],
+      'contract': ?_str(v('contract')),
+    },
+    'property': <String, dynamic>{
+      'property_type':
+          ?_str(v('propertyType', 'property_type')) ??
+          _str(addr['propertyType']),
+      'size': ?_num(v('size')),
+      'rooms': ?_num(v('rooms')),
+      'bathrooms': ?_num(v('bathrooms')),
+      'frequency': ?_str(v('frequency')),
+      'units': ?_num(v('units')),
+      'facility_type': ?_str(v('facilityType', 'facility_type')),
+      'total_area': ?_num(v('totalArea', 'total_area')),
+      'floors': ?_num(v('floors')),
+      'facility_units': ?_num(v('facilityUnits', 'facility_units')),
+    },
+    'location': <String, dynamic>{
+      'area': ?(() {
+        final k = _areaKey(addr['area']);
+        return k == null ? null : areaToApp(k) ?? k;
+      })(),
+      'zone': ?_str(addr['zone']),
+      'street': ?_str(addr['street']),
+      'building_number': ?_str(addr['building']),
+      'building_name': ?_str(addr['buildingName']),
+      'unit': ?_str(addr['unit']),
+      'map': ?_str(addr['mapLink']),
+      'access': ?_str(addr['notes']),
+    },
+    'schedule': <String, dynamic>{
+      'booking_type': schedule['type'] == 'immediate'
+          ? 'immediate'
+          : 'scheduled',
+      'date': ?_str(j['preferredDate']),
+      'window': ?_str(j['timeWindow']),
+      'alt_date': ?_str(j['altDate']),
+      'hours': <String, dynamic>{
+        for (final e in hours.entries)
+          e.key: ?_num(e.value),
+      },
+    },
+    'extras': <String, dynamic>{
+      'instructions': ?_str(j['instructions']),
+      'equipment': ?_str(v('equipment')),
+      'materials': _str(v('materials')) == 'customer' ? 'customer' : 'cleany',
+      'workers': '${v('workers') ?? 'auto'}',
+    },
+    'review': <String, dynamic>{
+      'pricing': v('wantsQuote') == true || j['pricing'] == 'quote'
+          ? 'quote'
+          : 'estimate',
+      'payment': switch (_str(_map(j['money'])['paymentMethod']) ??
+          _str(j['payment'])) {
+        'card_on_site' || 'card' => 'card',
+        _ => 'cash',
+      },
+      'tax_number': ?_str(v('taxNumber', 'tax_number') ?? contact['vat']),
+    },
+  };
 }

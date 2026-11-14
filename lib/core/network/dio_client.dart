@@ -51,6 +51,7 @@ class DioClient {
     Map<String, dynamic>? queryParameters,
     Options? options,
     CancelToken? cancelToken,
+    ProgressCallback? onSendProgress,
   }) => _run(
     () => dio.post(
       path,
@@ -58,6 +59,7 @@ class DioClient {
       queryParameters: queryParameters,
       options: options,
       cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
     ),
   );
 

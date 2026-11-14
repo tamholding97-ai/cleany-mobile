@@ -130,6 +130,9 @@ abstract final class ApiEndpoints {
   /// Bearer: `{rating, tags, comment}`, once, within 30 days.
   static String bookingReview(String id) => '/bookings/$id/review';
   static String bookingReceipt(String id) => '/bookings/$id/receipt';
+
+  /// The request's photos and videos (`multipart/form-data`, `files`).
+  static String bookingFiles(String id) => '/bookings/$id/files';
   static const payments = '/payments';
 
   /// Public: the published reviews, `average`, `count`, `spread`.

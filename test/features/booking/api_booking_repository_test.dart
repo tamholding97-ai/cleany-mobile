@@ -130,7 +130,20 @@ void main() {
             'timeWindow': 'afternoon',
             'startAt': null,
             'total': null,
-            'company': 'Cleany',
+            'company': {
+              'id': 'c0',
+              'kind': 'cleany',
+              'nameEn': 'Cleany',
+              'nameAr': 'كليني',
+            },
+            'companyName': 'Cleany',
+            'services': [
+              {
+                'typeKey': 'leak_repair',
+                'nameEn': 'Leak repair',
+                'nameAr': 'إصلاح التسرب',
+              },
+            ],
           },
         ],
         total: 1,
@@ -172,6 +185,11 @@ void main() {
     );
     expect(repo.list(), isEmpty);
     await _settle();
+    await _settle();
+    // A row says enough for the list: its detail is read when opened.
+    verifyNever(() => remote.detail('b1'));
+    expect(repo.list().single.types, ['leak_repair']);
+    repo.get('b1');
     await _settle();
     final b = repo.list().single;
     expect(b.status, 'quote_sent');
@@ -386,6 +404,118 @@ void main() {
               const Paged(items: [], total: 0, page: 1, hasMore: false),
         );
     expect((await repo.tabPage('past')).dataOrNull!.items, isEmpty);
+  });
+
+  test('the step-1 statuses all have a place', () {
+    expect(appStatus('visit_approval'), 'reviewing');
+    expect(appStatus('visit_scheduled'), 'reviewing');
+    expect(appStatus('inspected'), 'reviewing');
+    expect(appStatus('unable'), 'unable');
+  });
+
+  test(
+    'a row: the company object, services, times, address and counts',
+    () async {
+      when(
+        () => remote.page(page: 1, pageSize: 20, tab: 'past', sort: 'newest'),
+      ).thenAnswer(
+        (_) async => const BookingsPaged(
+          items: [
+            {
+              'id': 'b9',
+              'ref': 'CLN-40002',
+              'status': 'completed',
+              'pricing': 'estimate',
+              'categoryKey': 'deep_cleaning',
+              'preferredDate': '2026-11-10',
+              'timeWindow': 'afternoon',
+              'startAt': '2026-11-10T10:00:00.000Z',
+              'endAt': '2026-11-10T14:00:00.000Z',
+              'arrivedAt': '2026-11-10T10:05:00.000Z',
+              'completedAt': '2026-11-10T13:50:00.000Z',
+              'total': 504,
+              'company': {
+                'id': '5a1d0000-0000-4000-8000-000000000001',
+                'kind': 'partner',
+                'nameEn': 'Sidra Cleaning Services',
+                'nameAr': 'سدرة لخدمات التنظيف',
+              },
+              'companyName': 'Sidra Cleaning Services',
+              'services': [
+                {'typeKey': 'deep_home', 'nameEn': 'Deep cleaning'},
+              ],
+              'hours': 4,
+              'workers': 2,
+              'address': {
+                'area': {'key': 'the_pearl', 'nameEn': 'The Pearl'},
+                'zone': '66',
+                'street': 'Porto Arabia',
+                'building': '9',
+              },
+              'reviewed': true,
+              'cancelRequest': null,
+            },
+          ],
+          total: 1,
+          page: 1,
+          hasMore: false,
+          counts: {'upcoming': 3, 'active': 1, 'past': 4},
+        ),
+      );
+      final b = (await repo.tabPage('past')).dataOrNull!.items.single;
+      expect(b.providerId, '5a1d0000-0000-4000-8000-000000000001');
+      expect(b.companyName, 'Sidra Cleaning Services');
+      expect(b.types, ['deep_home']);
+      expect(b.hours, 4);
+      expect(b.cleaners, 2);
+      expect(b.address.area, 'pearl');
+      expect(b.address.zone, '66');
+      expect(
+        b.arrivedAt,
+        DateTime.utc(2026, 11, 10, 10, 5).millisecondsSinceEpoch,
+      );
+      expect(b.completedAt, isNotNull);
+      expect(b.end, DateTime.utc(2026, 11, 10, 14).millisecondsSinceEpoch);
+      // Rated already: no prompt, and no detail read for it.
+      expect(b.reviewId, isNotNull);
+      verifyNever(() => remote.detail(any()));
+      // The server's tab and counts.
+      expect(repo.tabOf(b), 'past');
+      expect(repo.tabCounts, {'upcoming': 3, 'active': 1, 'past': 4});
+    },
+  );
+
+  test('a row with a cancellation request waiting', () async {
+    when(
+      () => remote.page(page: 1, pageSize: 20, tab: 'upcoming', sort: 'date'),
+    ).thenAnswer(
+      (_) async => const Paged(
+        items: [
+          {
+            'id': 'b8',
+            'ref': 'CLN-1',
+            'status': 'confirmed',
+            'categoryKey': 'deep_cleaning',
+            'preferredDate': '2026-11-16',
+            'timeWindow': 'morning',
+            'company': {'id': 'x', 'kind': 'partner', 'nameEn': 'X'},
+            'cancelRequest': {
+              'reason': 'plans',
+              'fee': 0,
+              'status': 'pending',
+              'createdAt': '2026-11-11T08:00:00.000Z',
+            },
+          },
+        ],
+        total: 1,
+        page: 1,
+        hasMore: false,
+      ),
+    );
+    final b = (await repo.tabPage('upcoming')).dataOrNull!.items.single;
+    expect(b.cancelRequest?.status, 'pending');
+    expect(b.cancelRequest?.reason, 'plans');
+    expect(b.cancelRequest?.free, isTrue);
   });
 
   test('a failed tab page is an error, not an empty tab', () async {

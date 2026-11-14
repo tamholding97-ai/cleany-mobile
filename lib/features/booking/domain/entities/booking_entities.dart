@@ -16,6 +16,7 @@ class TeamMember {
     this.fri,
     required this.tone,
     this.skills,
+    this.jobTitle,
   });
 
   final String id, providerId;
@@ -26,6 +27,9 @@ class TeamMember {
 
   /// Technicians' skills; null means the company's hourly services.
   final List<String>? skills;
+
+  /// The API's `team[].jobTitle` ("Technician"), in the app's language.
+  final String? jobTitle;
 }
 
 class BookingLine {
@@ -152,6 +156,121 @@ class Quotation {
   final String note;
   int? decidedAt;
   String? reason;
+
+  /// The API's quotation in full (`quotes.final`); null with the sample.
+  QuoteDetail? detail;
+
+  /// Its 3 days are over (`quotes.final.expired`): no Accept any more.
+  bool expired = false;
+}
+
+/// A material or part on a quotation: `qty` × `price` = `amount`.
+class QuoteItem {
+  const QuoteItem({
+    required this.name,
+    required this.qty,
+    required this.price,
+    required this.amount,
+  });
+
+  final String name;
+  final num qty;
+  final double price, amount;
+}
+
+/// What the final quotation says (`quotes.final`): the issue found, the
+/// work to do, the materials and parts, the labour and how long it takes.
+class QuoteDetail {
+  const QuoteDetail({
+    this.issue = '',
+    this.work = const [],
+    this.materials = const [],
+    this.parts = const [],
+    this.labour,
+    this.durationValue,
+    this.durationUnit,
+    this.vat,
+  });
+
+  final String issue;
+  final List<String> work;
+  final List<QuoteItem> materials, parts;
+  final double? labour;
+
+  /// `duration: { value, unit: hours · days }`.
+  final num? durationValue;
+  final String? durationUnit;
+
+  /// The VAT in the amount, when there is any.
+  final double? vat;
+}
+
+/// A photo or video the server keeps (`files[]`, `siteVisit.photos`,
+/// `finishPhotos`). Private: [url] is loaded with the member's token.
+class RemoteFile {
+  const RemoteFile({
+    required this.id,
+    required this.kind,
+    required this.name,
+    required this.url,
+    this.mimeType = '',
+    this.sizeBytes = 0,
+    this.width,
+    this.height,
+  });
+
+  /// `image` or `video`.
+  final String kind;
+  final String id, name, url, mimeType;
+  final int sizeBytes;
+  final int? width, height;
+}
+
+/// What is still owed on a booking (`due`): `outstanding` after the visit
+/// (also when the team collected less), or a late cancellation's
+/// `late_fee`.
+class BookingDue {
+  const BookingDue({
+    required this.amount,
+    required this.reason,
+    this.expiresAt,
+  });
+
+  final double amount;
+  final String reason;
+  final int? expiresAt;
+}
+
+/// The money as the API breaks it down (`booking.money`).
+class BookingMoney {
+  const BookingMoney({
+    this.subtotal,
+    this.discountKind,
+    this.discount,
+    this.vat,
+    this.total,
+    this.paymentMethod,
+    this.paymentStatus,
+    this.collected,
+    this.balance,
+  });
+
+  final double? subtotal, discount, vat, total, collected, balance;
+  final String? discountKind, paymentMethod, paymentStatus;
+}
+
+/// A booking's timeline entry (`events[]`).
+class BookingEvent {
+  const BookingEvent({
+    required this.kind,
+    this.status,
+    this.note,
+    required this.at,
+  });
+
+  final String kind;
+  final String? status, note;
+  final int at;
 }
 
 class CancelRequest {
@@ -447,10 +566,16 @@ class SiteVisit {
     required this.status,
     this.technician = '',
     this.issue = '',
+    this.findings = '',
+    this.photos = const [],
   });
 
   final DateTime? start, end;
   final String status, technician, issue;
+
+  /// The inspection's notes and photos (`findings`, `photos`).
+  final String findings;
+  final List<RemoteFile> photos;
 }
 
 /// One of the customer's bookings.
@@ -557,6 +682,25 @@ class Booking {
   /// From the API: whether the visit can still be rated (`can.review`);
   /// null with the sample (its own 21-day window).
   bool? canReview;
+
+  /// From the API (null or empty with the sample): the photos and videos
+  /// sent with the request, the team's photos of the finished work, what
+  /// is still owed, the money's breakdown, the timeline, the team with
+  /// their job titles, until when it can be rated, the company's reason
+  /// when it couldn't do it, and `can.acceptFinal` / `declineFinal`.
+  List<RemoteFile> files = const [];
+  List<RemoteFile> finishPhotos = const [];
+  BookingDue? due;
+  BookingMoney? money;
+  List<BookingEvent> events = const [];
+  List<TeamMember> team = const [];
+  int? reviewUntil;
+  String? cancelReason;
+  int? timeConfirmedAt, cancelledAt;
+  bool? canAcceptQuote, canDeclineQuote;
+
+  /// The server's tab for it (`GET /bookings?tab=`), when listed there.
+  String? serverTab;
 
   bool get isForm => source == 'form';
 
