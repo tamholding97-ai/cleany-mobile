@@ -271,6 +271,7 @@ Checked against the spec (identical to the live `/api/openapi.json`) and live pu
 | P7 | Inspection photos (P2) | Up to 4 photos on `POST /orders/{id}/inspection`, shown with the quotation. | Employee inspection form. |
 | P8 | Reject reason (P3) | Optional `reason` on `/unable`, shown to the customer. | Admin reject. |
 | P9 | Cash amount (P2) | Rules when the cash collected differs from the order total. | Employee end job. |
+| P18 | **Cleany Shop orders** (P1) | No Shop endpoints in the partner API. Admin: list/detail/accept/reject/assign; employee: picked, on the way, delivered with photos and cash/card. | Shop delivery flow in the partner app (decided 15 Nov). |
 | P3 | **Order totals** (P2) | Counts for the admin's dashboard: total orders and per tab (`new`, `upcoming`, `active`, `past`), from `GET /orders` or a summary endpoint. | "Total number of orders". |
 | P10 | Order detail schema (P1) | Document `GET /orders/{id}` (customer, address, notes, visit, inspection, quote totals, payments, timeline, `can`). | Admin order page reads guessed names today. |
 | P11 | Time of day on orders (P2) | `timeWindow {key, from, to}`. | Accept sheet. |

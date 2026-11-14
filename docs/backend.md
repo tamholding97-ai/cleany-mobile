@@ -59,7 +59,26 @@ There is **no initial estimate** and **no step where the customer approves the v
 | 10 | — | — | **Rejected:** the request closes | — | `quote_declined` (past) |
 | 11 | — | — | **Accepted:** it continues exactly like a normal service, from step 3 of 0.1: the admin accepts at a time and assigns (the employee who inspected is suggested), the employee does Start → End with photos → cash collected, the customer rates | as in 0.1 (**change**: `accept` from `quote_accepted`, P6) | `confirmed` → `assigned` → `in_progress` → `completed` |
 
-### 0.3 Other paths
+### 0.3 Cleany Shop order (delivered by the team)
+
+A customer's Cleany Shop order is handled in the partner app too. Payment is **cash** or **card** (card machine) on delivery; an order already paid online (when online payment exists, C6) is delivered with nothing to collect.
+
+| # | Who | App | Action | Endpoint | Status after (customer API name) |
+|---|---|---|---|---|---|
+| 1 | Customer | Customer | Checks out: items, address, delivery day and time (or "with my next visit"), cash or card | `POST /shop/orders` | `placed` |
+| 2 | Admin | Partner | Sees the new Shop order (push notice + Orders → Shop → New) | `GET /shop-orders?tab=new` (**new**, P18) | — |
+| 3 | Admin | Partner | **Accepts** it, or **rejects** it with a reason (the customer is told; anything paid is refunded) | `POST /shop-orders/{id}/accept`, `/reject {reason?}` (**new**, P18) | `confirmed` / `cancelled` |
+| 4 | Admin | Partner | **Assigns** an employee to deliver it | `GET /shop-orders/{id}/candidates`, `POST /shop-orders/{id}/assign {staffId}` (**new**, P18) | `confirmed` (assigned) |
+| 5 | Employee | Partner | Sees the delivery under My jobs → Active | `GET /my/jobs` (**new**, P1) — Shop deliveries included | — |
+| 6 | Employee | Partner | **Picked up** the items from the store | `POST /shop-orders/{id}/picked` (**new**, P18) | `packed` |
+| 7 | Employee | Partner | **On the way** (the customer is told, and Track shows it) | `POST /shop-orders/{id}/on-the-way` (**new**, P18) | `out_for_delivery` |
+| 8 | Employee | Partner | **Delivered**: up to 4 photos of the delivery, and the payment collected: **cash** (amount) or **card** (card machine) | `POST /shop-orders/{id}/delivered {photos[], payment {method: cash \| card, amount}}` (**new**, P18) | `delivered` |
+| 9 | Customer | Customer | Sees "Delivered", the receipt and Buy again | `GET /shop/orders/{id}`, receipt (C95) | — |
+| 10 | Admin | Partner | The order moves to Shop → History | `GET /shop-orders?tab=past` (**new**, P18) | — |
+
+"With my next visit": the order is delivered by the team of the customer's next visit; it then appears on that visit's job for the assigned employee, who marks it delivered with the visit (please confirm how the backend links them).
+
+### 0.4 Other paths
 
 | Path | Who | Endpoint | Status after |
 |---|---|---|---|
@@ -68,7 +87,7 @@ There is **no initial estimate** and **no step where the customer approves the v
 | The company can't do it (before it starts) | Admin | `POST /orders/{id}/unable` | `unable` |
 | The quotation expires (3 days, no answer) | — | — | closed (please confirm the status name) |
 
-### 0.4 Status names, one list for both apps
+### 0.5 Status names, one list for both apps
 
 Please confirm this list (C4) and use the same names in both APIs:
 
@@ -84,6 +103,9 @@ Please confirm this list (C4) and use the same names in both APIs:
 | Admin: History | `completed`, `cancelled`, `quote_declined`, `unable` |
 | Employee: Active | their own jobs in `visit_scheduled`, `assigned`, `in_progress` |
 | Employee: Past | their own jobs in `inspected`/`quote_sent` (done visits), `completed` |
+| Shop order (customer + partner) | `placed` → `confirmed` (accepted, assigned) → `packed` (picked up) → `out_for_delivery` → `delivered`; or `cancelled` (rejected or cancelled) |
+| Admin: Shop New / Current / History | `placed` · `confirmed`, `packed`, `out_for_delivery` · `delivered`, `cancelled` |
+| Employee: Shop delivery | Active while `confirmed` / `packed` / `out_for_delivery`; Past once `delivered` |
 
 ---
 
@@ -106,6 +128,7 @@ Please confirm this list (C4) and use the same names in both APIs:
 | P1 | **Employee sign-in (partner)** | See section 3. |
 | P2 | **Job photos (partner)** | See section 3. |
 | P6 | **Inspection flow (partner)** | See section 3. |
+| P18 | **Cleany Shop orders (partner)** | See 0.3 and section 3: the partner API has no Shop endpoints. |
 | P10 | **Partner order detail schema** | See section 3. |
 
 ---
@@ -247,7 +270,7 @@ Please confirm this list (C4) and use the same names in both APIs:
 
 The partner app only handles orders. It does **not** register companies, has **no wallet** and doesn't create or edit services. Two roles:
 
-- **Admin** (owner or manager): current orders, order history, total orders, accept an order, assign employees, notifications.
+- **Admin** (owner or manager): current orders, order history, total orders, accept or reject an order, assign employees, notifications — for service bookings and for **Cleany Shop orders** (0.3).
 - **Admin** also sees the team list and picks employees when assigning.
 - **Employee:** signs in with email and password (like the admin); their own assigned jobs (active and past); **Start** and **End** a job (no "on the way" / "arrived" steps); up to 4 optional photos at the end; the cash collected; notifications.
 
@@ -268,6 +291,7 @@ Already in the API and used: `GET /orders?tab=`, `GET /orders/{id}`, `/accept`, 
 | P7 | **Inspection photos.** `POST /orders/{id}/inspection` takes `issue` and `findings` only. Needed: up to 4 photos, shown to the admin and the customer with the quotation. | P2 |
 | P8 | **Reject reason.** `POST /orders/{id}/unable` should accept an optional `reason` (up to 300 characters) and show it to the customer. | P3 |
 | P9 | **Cash different from the total.** `POST /orders/{id}/payment` `{method: "cash", amount}`: what happens when the amount collected differs from the order total (less or more)? Is it allowed, and how is it recorded for the customer and the company? | P2 |
+| P18 | **Cleany Shop orders in the partner API.** The partner API has no Shop endpoints. Needed, for the admin: `GET /shop-orders?tab=new\|current\|past` with counts, `GET /shop-orders/{id}` (customer, phone, address, items with photos and quantities, total, payment method, delivery day and window or "with next visit", timeline), `POST /shop-orders/{id}/accept`, `/reject {reason?}`, `GET /shop-orders/{id}/candidates`, `POST /shop-orders/{id}/assign {staffId}`; for the employee (with the employee login, P1): the delivery in `GET /my/jobs`, `POST /shop-orders/{id}/picked`, `/on-the-way`, `/delivered {photos[] (0–4), payment {method: cash\|card, amount}}`. The customer API's statuses (`placed → packed → out_for_delivery → delivered`, `cancelled`) and `/shop/orders/{id}/track` (driver name, ETA) should follow these steps. | P1 |
 | P3 | **Order totals** for the admin: `GET /orders` returns `counts` per tab; also needed `counts.total`, `counts.completed` and `counts.waiting` for Home. | P2 |
 | P10 | **Order detail schema.** `GET /orders/{id}` has no documented response. Needed: customer name and phone; address (area name EN/AR, zone, street, building, unit); notes (access, parking, special); supplies; alternative day; site visit `{startAt, endAt, staff {id, name}}`; inspection; final quote `{…, subtotal, vat, total, validUntil, status}`; payments; timeline entries; the format of `can`. | P1 |
 | P11 | **Customer's time of day on orders.** `timeWindow {key, from, to}` on order rows and detail (the app shows only the window's name today). | P2 |
@@ -301,6 +325,10 @@ Already in the API and used: `GET /orders?tab=`, `GET /orders/{id}`, `/accept`, 
 | Both | Past job | — | completed at, cash collected, photos |
 | Both | Notifications | read-all | the notices |
 | Both | Profile | language | name, email, company, sign out |
+| Admin | Shop orders (New / Current / History) | — | customer, items count, total, payment method, delivery day and window |
+| Admin | Shop order detail | accept; reject `reason`; assign `staffId` | customer and phone, address, items (photo, name, qty, price), total, payment method, delivery window, timeline |
+| Employee | Shop delivery | Picked up, On the way, Delivered | customer and phone, address, items checklist, total to collect, payment method |
+| Employee | Delivered | `photos` (0–4), payment `method` (cash or card) and `amount` | the total to collect |
 
 ---
 
