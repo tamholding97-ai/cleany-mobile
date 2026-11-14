@@ -102,8 +102,7 @@ class BookingRemoteDataSource {
       hasMore: rows.hasMore,
       counts: {
         if (raw is Map)
-          for (final e in raw.entries)
-            '${e.key}': ?int.tryParse('${e.value}'),
+          for (final e in raw.entries) '${e.key}': ?int.tryParse('${e.value}'),
       },
     );
   }

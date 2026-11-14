@@ -2,6 +2,9 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../app/providers/api_mode_provider.dart';
+
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_page.dart';
@@ -26,6 +29,7 @@ import '../../../../core/widgets/toast.dart';
 import '../../../auth/presentation/viewmodels/current_user_viewmodel.dart';
 import '../../../catalog/domain/entities/catalog.dart';
 import '../../../catalog/presentation/providers/catalog_providers.dart';
+import '../../../legal/presentation/providers/legal_providers.dart';
 import '../../../legal/presentation/widgets/legal_sheet.dart';
 import '../../domain/entities/booking_entities.dart';
 import '../../domain/kit/booking_areas.dart';
@@ -97,7 +101,41 @@ class _BookReviewPageState extends ConsumerState<BookReviewPage> {
     );
   }
 
+  /// The photos and videos going up after the request is made.
+  ({int index, int count, double progress})? _upload;
+  var _uploadFailed = 0;
+
+  String? _uploadNote(BuildContext context) {
+    final u = _upload;
+    if (!_busy || u == null || u.count == 0) return null;
+    return context.l10n.bfUploading(
+      u.index + 1,
+      u.count,
+      (u.progress.clamp(0, 1) * 100).round(),
+    );
+  }
+
+  void _onUpload(int index, int count, double progress) {
+    if (!mounted) return;
+    if (progress < 0) _uploadFailed++;
+    setState(() => _upload = (index: index, count: count, progress: progress));
+  }
+
+  /// The Terms version this step's consent shows (API mode), sent as
+  /// `termsVersion`; null when it can't be read.
+  Future<int?> _termsVersion() async {
+    if (!ref.read(useApiProvider)) return null;
+    final r = await ref.read(legalRepositoryProvider).document('terms');
+    return r.dataOrNull?.version;
+  }
+
   void _success(String id) {
+    if (_uploadFailed > 0) {
+      AppToast.show(
+        context.l10n.bfUploadFailed(_uploadFailed),
+        icon: AppIcon.warning,
+      );
+    }
     final p = _d.p;
     // The next-free-times pop-up reads these.
     final owner = ref.read(activityOwnerProvider);
@@ -118,6 +156,13 @@ class _BookReviewPageState extends ConsumerState<BookReviewPage> {
     resetUnderHome(context, AppRoutes.bookSentOf(id));
   }
 
+  /// The map pin (`lat,lng`) the form placed, if any.
+  static (double, double)? _pin(Object? map) {
+    final m = RegExp(r'^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$')
+        .firstMatch('${map ?? ''}');
+    return m == null ? null : (double.parse(m[1]!), double.parse(m[2]!));
+  }
+
   /// A new address goes to the account when it has the plate numbers.
   Future<String?> _saveNewAddress() async {
     final d = _d;
@@ -130,11 +175,19 @@ class _BookReviewPageState extends ConsumerState<BookReviewPage> {
           SavedAddress(
             kind: 'other',
             label: '${loc['building_name'] ?? ''}',
-            propertyType: pt == 'villa'
-                ? 'villa'
-                : pt == 'office' || pt == 'commercial'
-                ? 'office'
+            // The five the API takes (the form's own).
+            propertyType:
+                const [
+                  'apartment',
+                  'villa',
+                  'office',
+                  'commercial',
+                  'other',
+                ].contains(pt)
+                ? pt! as String
                 : 'apartment',
+            lat: _pin(loc['map'])?.$1,
+            lng: _pin(loc['map'])?.$2,
             area: areaToApp(loc['area'] as String?) ?? '',
             zone: '${loc['zone'] ?? ''}',
             street: '${loc['street'] ?? ''}',
@@ -208,12 +261,18 @@ class _BookReviewPageState extends ConsumerState<BookReviewPage> {
         x.addrMode = 'saved';
       });
     }
+    final terms = await _termsVersion();
+    if (!mounted) return;
+    _upload = null;
+    _uploadFailed = 0;
     final opts = SubmitOptions(
       providerId: pid,
       addressId: d.addrMode == 'saved' ? d.addressId : null,
       attachments: d.attachments,
       payLater: d.payLater,
       idem: d.idem,
+      termsVersion: terms,
+      onUpload: _onUpload,
     );
     final payload = {...p, 'lang': context.lang};
     if (payNow) {
@@ -256,6 +315,8 @@ class _BookReviewPageState extends ConsumerState<BookReviewPage> {
             attachments: opts.attachments,
             payLater: opts.payLater,
             idem: opts.idem,
+            termsVersion: opts.termsVersion,
+            onUpload: opts.onUpload,
             checkoutId: co.id,
           ),
         );
@@ -305,7 +366,11 @@ class _BookReviewPageState extends ConsumerState<BookReviewPage> {
         ? (BK.get(p, 'pricing') == 'quote' ? 'quote' : 'estimate')
         : 'quote';
     final freq = BK.get(p, 'frequency');
-    final recurring = freq != null && freq != 'once';
+    // Against the API the frequency is the customer's wish: one visit is
+    // booked and the company arranges any repeats (guide C81).
+    final wish = ref.watch(useApiProvider);
+    final repeats = freq != null && freq != 'once';
+    final recurring = repeats && !wish;
     final payment = '${BK.get(p, 'payment') ?? 'cash'}';
     final business = BK.get(p, 'customer_type') == 'business';
     final payNow = pricing == 'estimate' && payment == 'online';
@@ -320,6 +385,7 @@ class _BookReviewPageState extends ConsumerState<BookReviewPage> {
     return FormShell(
       n: 6,
       busy: _busy,
+      busyNote: _uploadNote(context),
       variant: ButtonVariant.gold,
       nextIcon: payNow ? AppIcon.lock : AppIcon.check,
       nextLabel: payNow ? l.bfSendPay : l.bfSend,
@@ -426,7 +492,7 @@ class _BookReviewPageState extends ConsumerState<BookReviewPage> {
                     ? BK.text('quote_big', lang)
                     : BK.text('quote_only', lang),
               ),
-            if (recurring)
+            if (repeats)
               Padding(
                 padding: const EdgeInsets.only(top: 10),
                 child: Text.rich(
@@ -441,9 +507,11 @@ class _BookReviewPageState extends ConsumerState<BookReviewPage> {
                         ),
                       ),
                       TextSpan(
-                        text:
-                            ' ${l.bfRepeats(BK.optLabel('frequency', freq, lang))}'
-                            ' · ${l.bfRecurringNote(fmt.l(co.name))}',
+                        text: wish
+                            ? ' ${l.bfFreqWish(BK.optLabel('frequency', freq, lang))}'
+                                  ' · ${l.bfFreqWishNote(fmt.l(co.name))}'
+                            : ' ${l.bfRepeats(BK.optLabel('frequency', freq, lang))}'
+                                  ' · ${l.bfRecurringNote(fmt.l(co.name))}',
                       ),
                     ],
                   ),

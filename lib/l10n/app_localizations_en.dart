@@ -5283,4 +5283,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get maintenanceT => 'Cleany is under maintenance';
+
+  @override
+  String bfFreqWish(String f) {
+    return '$f: the company will confirm';
+  }
+
+  @override
+  String bfFreqWishNote(String company) {
+    return 'This books one visit. $company will contact you to arrange the repeat visits.';
+  }
+
+  @override
+  String bfUploading(int n, int total, int pct) {
+    return 'Sending photos and videos: $n of $total · $pct%';
+  }
+
+  @override
+  String bfUploadFailed(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n files',
+      one: '1 file',
+    );
+    return 'Your request was sent, but $_temp0 couldn\'t be uploaded.';
+  }
+
+  @override
+  String bfImageBig(int mb) {
+    return 'A photo can be up to $mb MB.';
+  }
+
+  @override
+  String bfFilesBig(int mb) {
+    return 'Photos and videos together can be up to $mb MB.';
+  }
 }

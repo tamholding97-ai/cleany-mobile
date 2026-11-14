@@ -60,7 +60,13 @@ void main() {
       expect(BK.maxTypeHours, 6);
       expect(BK.vatPct, 5);
       expect(BK.materialsRate, isNull);
-      expect(BK.limit('files'), isNull);
+      // The App API's documented upload and text limits (guide §4.3);
+      // nothing of the sample's own (the shortest description).
+      expect(BK.limit('files'), 6);
+      expect(BK.limit('image_mb'), 10);
+      expect(BK.limit('video_mb'), 40);
+      expect(BK.limit('total_mb'), 100);
+      expect(BK.limit('description_min'), isNull);
       expect(BK.hours['days_ahead'], 10);
       expect(BK.opts('window').map((w) => w['k']), ['morning', 'late']);
       // A known window keeps its name; a new one shows its key.

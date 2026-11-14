@@ -432,6 +432,7 @@ class FormShell extends ConsumerWidget {
     this.nextIcon,
     this.busy = false,
     this.variant = ButtonVariant.ink,
+    this.busyNote,
   });
 
   final int n;
@@ -441,6 +442,9 @@ class FormShell extends ConsumerWidget {
   final AppIcon? nextIcon;
   final bool busy;
   final ButtonVariant variant;
+
+  /// Over the last step's button while it works ("Sending photos 2 of 4").
+  final String? busyNote;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -452,7 +456,7 @@ class FormShell extends ConsumerWidget {
     final co = data.catalog.companyById(draft.providerId);
     final step = BK.steps[n - 1];
     final last = n == 6;
-    final button = AppButton(
+    final AppButton action = AppButton(
       variant: variant,
       block: last,
       loading: busy,
@@ -461,6 +465,24 @@ class FormShell extends ConsumerWidget {
       label: nextLabel ?? l.continueLabel,
       onPressed: onNext,
     );
+    final note = busyNote;
+    final Widget button = note == null
+        ? action
+        : Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(
+                  note,
+                  textAlign: TextAlign.center,
+                  style: type.tiny.copyWith(color: CustomColors.ink3),
+                ),
+              ),
+              action,
+            ],
+          );
     return ScrolledBuilder(
       threshold: 8,
       builder: (context, scrolled) => Screen(

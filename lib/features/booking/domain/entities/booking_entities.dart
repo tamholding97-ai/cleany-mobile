@@ -842,9 +842,18 @@ class SubmitOptions {
     this.checkoutId,
     this.payLater,
     this.idem,
+    this.termsVersion,
+    this.onUpload,
   });
 
   final String providerId;
   final String? addressId, checkoutId, payLater, idem;
   final List<BookingAttachment> attachments;
+
+  /// The Terms version shown on the last step (`termsVersion`).
+  final int? termsVersion;
+
+  /// The photos and videos going up after the booking is made: which one
+  /// (from 0) of how many, and how far it is (0..1).
+  final void Function(int index, int count, double progress)? onUpload;
 }

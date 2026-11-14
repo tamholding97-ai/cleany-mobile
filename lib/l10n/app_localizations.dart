@@ -9049,6 +9049,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cleany is under maintenance'**
   String get maintenanceT;
+
+  /// No description provided for @bfFreqWish.
+  ///
+  /// In en, this message translates to:
+  /// **'{f}: the company will confirm'**
+  String bfFreqWish(String f);
+
+  /// No description provided for @bfFreqWishNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This books one visit. {company} will contact you to arrange the repeat visits.'**
+  String bfFreqWishNote(String company);
+
+  /// No description provided for @bfUploading.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending photos and videos: {n} of {total} · {pct}%'**
+  String bfUploading(int n, int total, int pct);
+
+  /// No description provided for @bfUploadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your request was sent, but {n, plural, =1{1 file} other{{n} files}} couldn\'t be uploaded.'**
+  String bfUploadFailed(int n);
+
+  /// No description provided for @bfImageBig.
+  ///
+  /// In en, this message translates to:
+  /// **'A photo can be up to {mb} MB.'**
+  String bfImageBig(int mb);
+
+  /// No description provided for @bfFilesBig.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos and videos together can be up to {mb} MB.'**
+  String bfFilesBig(int mb);
 }
 
 class _AppLocalizationsDelegate

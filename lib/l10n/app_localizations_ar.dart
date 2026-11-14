@@ -5283,4 +5283,40 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get maintenanceT => 'كليني قيد الصيانة';
+
+  @override
+  String bfFreqWish(String f) {
+    return '$f: تؤكده الشركة';
+  }
+
+  @override
+  String bfFreqWishNote(String company) {
+    return 'هذا الطلب لزيارة واحدة. ستتواصل معك $company لترتيب الزيارات المتكررة.';
+  }
+
+  @override
+  String bfUploading(int n, int total, int pct) {
+    return 'جارٍ إرسال الصور والفيديو: $n من $total · $pct٪';
+  }
+
+  @override
+  String bfUploadFailed(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n ملفات',
+      one: 'ملف واحد',
+    );
+    return 'تم إرسال طلبك، لكن تعذّر رفع $_temp0.';
+  }
+
+  @override
+  String bfImageBig(int mb) {
+    return 'يمكن أن يصل حجم الصورة إلى $mb ميغابايت.';
+  }
+
+  @override
+  String bfFilesBig(int mb) {
+    return 'يمكن أن يصل حجم الصور والفيديو معًا إلى $mb ميغابايت.';
+  }
 }

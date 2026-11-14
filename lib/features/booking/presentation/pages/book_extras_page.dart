@@ -3,8 +3,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../app/providers/app_providers.dart';
-
 import 'package:image_picker/image_picker.dart';
 
 import '../../../../app/router/app_page.dart';
@@ -46,22 +44,49 @@ class _AttachPickerState extends State<AttachPicker> {
   final _picker = ImagePicker();
   var _busy = false;
 
-  // Uploads are only asked for with the sample (no upload in the API).
   int get _limit => BK.limit('files') ?? 0;
   int get _left => _limit - widget.value.length;
+  int get _used => widget.value.fold(0, (s, a) => s + a.size);
 
+  /// Room left in the total (`total_mb`), or null without a limit.
+  bool _fits(int size) {
+    final total = BK.limit('total_mb');
+    if (total == null || _used + size <= total * _mb) return true;
+    AppToast.show(context.l10n.bfFilesBig(total), icon: AppIcon.warning);
+    return false;
+  }
+
+  /// Photos come from the picker resized and as JPEG (an iPhone's HEIC
+  /// is converted), the type the server reads.
   Future<void> _images(Future<List<XFile>> Function() pick) async {
     setState(() => _busy = true);
     try {
       final files = await pick();
       if (!mounted || files.isEmpty) return;
-      widget.onChanged(
-        [
-          ...widget.value,
-          for (final f in files.take(_left))
-            BookingAttachment(kind: 'image', name: f.name, path: f.path),
-        ].take(_limit).toList(),
-      );
+      final limitMb = BK.limit('image_mb');
+      final added = <BookingAttachment>[];
+      for (final f in files.take(_left)) {
+        final size = await f.length();
+        if (!mounted) return;
+        if (limitMb != null && size > limitMb * _mb) {
+          AppToast.show(
+            context.l10n.bfImageBig(limitMb),
+            icon: AppIcon.warning,
+          );
+          continue;
+        }
+        if (!_fits(size + added.fold<int>(0, (s, a) => s + a.size))) break;
+        added.add(
+          BookingAttachment(
+            kind: 'image',
+            name: f.name,
+            path: f.path,
+            size: size,
+          ),
+        );
+      }
+      if (added.isEmpty) return;
+      widget.onChanged([...widget.value, ...added].take(_limit).toList());
     } catch (_) {
       // Permission refused or the picker closed: nothing to add.
     } finally {
@@ -110,6 +135,7 @@ class _AttachPickerState extends State<AttachPicker> {
         AppToast.show(l.bfVideoBig(limit), icon: AppIcon.warning);
         return;
       }
+      if (!_fits(size)) return;
       widget.onChanged(
         [
           ...widget.value,
@@ -379,10 +405,9 @@ class _BookExtrasPageState extends ConsumerState<BookExtrasPage>
     String fl(String k, [String? part]) =>
         BK.fieldLabel(k, lang, fam, BK.get(p, 'property_type'), part);
     final fields = BK.fields('extras', p);
-    // No upload in the API yet: photos and videos aren't asked for there.
-    final uploads = ref.watch(appConfigProvider).useSampleData;
-    bool has(String k) =>
-        (k != 'attachments' || uploads) && fields.any((f) => f.k == k);
+    // Photos and videos go up right after the request
+    // (`POST /bookings/{id}/files`).
+    bool has(String k) => fields.any((f) => f.k == k);
     KitEstimate? auto;
     if (fam == 'cleaning') {
       final copy = clonePayload(p);

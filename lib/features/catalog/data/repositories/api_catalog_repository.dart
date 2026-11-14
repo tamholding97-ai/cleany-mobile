@@ -594,7 +594,11 @@ void useServerBookingRules(Catalog c) => BK.useServerRules(
 
 /// `booking.vatRate`: a **percent** (`5` = 5 %, `0` today; guide §2
 /// "Values"). Never read as a fraction.
-num? vatPctOf(Object? v) => _num(v);
+num? vatPctOf(Object? v) {
+  final r = _num(v);
+  // 5, not 5.0, in "VAT (5%)".
+  return r != null && r == r.roundToDouble() ? r.round() : r;
+}
 
 /// `booking.closedDays`: `[{day, name}]` (or plain dates) → the dates.
 List<String> closedDaysOf(Object? v) => [

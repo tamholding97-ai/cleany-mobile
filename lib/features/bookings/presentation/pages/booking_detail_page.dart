@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../app/providers/api_mode_provider.dart';
+
 import '../../../../app/router/app_page.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../core/extensions/context_extensions.dart';
@@ -110,7 +112,11 @@ class _Detail extends ConsumerWidget {
     final quoted = b.pricing == 'quote';
     final tech = b.isForm && b.family != 'cleaning';
     final freq = b.isForm ? BK.get(b.form, 'frequency') : null;
-    final recurring = freq != null && freq != 'once';
+    // The API keeps the frequency as the customer's wish (one visit is
+    // booked; the company arranges repeats): never shown as booked ones.
+    final wish = ref.watch(useApiProvider);
+    final repeats = freq != null && freq != 'once';
+    final recurring = repeats && !wish;
     final confirming =
         tentative &&
         (b.status == 'quote_accepted' ||
@@ -401,8 +407,8 @@ class _Detail extends ConsumerWidget {
                     ? fmt.techLabel(b.cleaners)
                     : fmt.cleanersLabel(b.cleaners)) +
                 (b.supplies ? '$sep${l.withSupplies}' : '') +
-                (recurring
-                    ? '$sep${l.bfRepeats(BK.optLabel('frequency', freq, lang))}'
+                (repeats
+                    ? '$sep${wish ? l.bfFreqWish(BK.optLabel('frequency', freq, lang)) : l.bfRepeats(BK.optLabel('frequency', freq, lang))}'
                     : ''),
           ),
           AppRow(
@@ -464,8 +470,11 @@ class _Detail extends ConsumerWidget {
       if (b.isForm && b.form != null) AnswersCard(b: b),
       if (b.isForm && b.attachments.isNotEmpty)
         _Attachments(list: b.attachments),
-      if (recurring && active)
-        Note(icon: AppIcon.repeat, text: l.bfRecurringNote(company)),
+      if (repeats && active)
+        Note(
+          icon: AppIcon.repeat,
+          text: wish ? l.bfFreqWishNote(company) : l.bfRecurringNote(company),
+        ),
       if (b.status == 'completed') _Checklist(b: b, skipped: skipped),
       if (p != null)
         _PaymentCard(

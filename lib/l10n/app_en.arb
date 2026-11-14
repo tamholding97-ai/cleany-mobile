@@ -3016,5 +3016,17 @@
   "emailResendWait": "We've just sent it. You can send it again in {s} seconds.",
   "@emailResendWait": {"placeholders": {"s": {"type": "int"}}},
   "bfNoTeam": "No team free then",
-  "maintenanceT": "Cleany is under maintenance"
+  "maintenanceT": "Cleany is under maintenance",
+  "bfFreqWish": "{f}: the company will confirm",
+  "@bfFreqWish": {"placeholders": {"f": {"type": "String"}}},
+  "bfFreqWishNote": "This books one visit. {company} will contact you to arrange the repeat visits.",
+  "@bfFreqWishNote": {"placeholders": {"company": {"type": "String"}}},
+  "bfUploading": "Sending photos and videos: {n} of {total} · {pct}%",
+  "@bfUploading": {"placeholders": {"n": {"type": "int"}, "total": {"type": "int"}, "pct": {"type": "int"}}},
+  "bfUploadFailed": "Your request was sent, but {n, plural, =1{1 file} other{{n} files}} couldn't be uploaded.",
+  "@bfUploadFailed": {"placeholders": {"n": {"type": "int"}}},
+  "bfImageBig": "A photo can be up to {mb} MB.",
+  "@bfImageBig": {"placeholders": {"mb": {"type": "int"}}},
+  "bfFilesBig": "Photos and videos together can be up to {mb} MB.",
+  "@bfFilesBig": {"placeholders": {"mb": {"type": "int"}}}
 }

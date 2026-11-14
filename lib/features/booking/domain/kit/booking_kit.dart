@@ -75,8 +75,8 @@ abstract final class BK {
   /// Puts the server's booking rules (`GET /catalog` `booking`) over the
   /// kit's demo values. What the server has no field for is left out, not
   /// the demo's number: the materials rate (each company has its own),
-  /// the upload and text limits (api_rem C79), the shortest description
-  /// and the smallest area. The time-of-day names stay the kit's
+  /// the shortest description and the smallest area. The upload and text
+  /// limits are the App API's documented ones (guide §4.2, §4.3). The time-of-day names stay the kit's
   /// (api_rem C68).
   static void useServerRules({
     required Map<String, List<String>> days,
@@ -116,7 +116,19 @@ abstract final class BK {
           'to': w.to,
         },
     ];
-    k['limits'] = <String, dynamic>{};
+    // The App API's own limits (`POST /bookings` lengths and
+    // `POST /bookings/{id}/files`, guide §4.3); the shortest description
+    // and the smallest area aren't the server's, so they're left out.
+    k['limits'] = <String, dynamic>{
+      'files': 6,
+      'image_mb': 10,
+      'video_mb': 40,
+      'total_mb': 100,
+      'description': 2000,
+      'instructions': 1000,
+      'image_types': <dynamic>['jpg', 'jpeg', 'png', 'webp'],
+      'video_types': <dynamic>['mp4', 'mov', 'm4v', 'webm'],
+    };
     _kit = k;
   }
 
@@ -219,7 +231,7 @@ abstract final class BK {
   static num? get materialsRate => estimateRules['materials_per_hour'] as num?;
 
   /// A limit of the form's uploads and texts (`files`, `description`...);
-  /// null against the API (api_rem C79).
+  /// against the API, the API's documented ones (null where it has none).
   static int? limit(String k) => limits[k] as int?;
 
   /// Days with no visits.

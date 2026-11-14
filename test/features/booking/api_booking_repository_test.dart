@@ -87,6 +87,108 @@ void main() {
     expect(body['payment'], 'card_on_site');
     expect(body['idempotencyKey'], 'idem_1');
     expect(body['materials'], 'company');
+    expect(body['propertyType'], 'apartment');
+    expect((body['address'] as Map)['propertyType'], 'apartment');
+    expect((body['contact'] as Map).containsKey('company'), isFalse);
+  });
+
+  test('every answer goes as its own field, not in the instructions', () {
+    final p = form()
+      ..['service'] = {
+        'category': 'plumbing',
+        'types': ['leak_repair'],
+        'description': 'Water under the sink',
+        'started': 'days',
+        'urgency': 'soon',
+        'problem_location': ['kitchen'],
+        'required_services': <String>[],
+      }
+      ..['property'] = {'property_type': 'villa', 'frequency': 'weekly'}
+      ..['extras'] = {
+        'instructions': 'Ring twice',
+        'equipment': 'customer',
+        'materials': 'cleany',
+        'workers': '2',
+      }
+      ..['customer'] = {
+        'type': 'business',
+        'name': 'Mona',
+        'mobile': '55123456',
+        'company': 'Doha Towers LLC',
+      }
+      ..['location'] = {
+        'area': 'the_pearl',
+        'zone': '66',
+        'street': '360',
+        'building_number': '9',
+        'building_name': 'Tower 9',
+        'unit': '1204',
+        'map': '25.37012,51.55130',
+      }
+      ..['review'] = {
+        'payment': 'cash',
+        'pricing': 'quote',
+        'tax_number': '300123',
+      };
+    final body = repo.submitBody(
+      p,
+      const SubmitOptions(idem: 'k', termsVersion: 3),
+    );
+    expect(body['description'], 'Water under the sink');
+    expect(body['started'], 'days');
+    expect(body['urgency'], 'soon');
+    expect(body['problemLocation'], 'kitchen');
+    expect(body.containsKey('requiredServices'), isFalse);
+    expect(body['propertyType'], 'villa');
+    expect(body['frequency'], 'weekly');
+    expect(body['equipment'], 'customer');
+    expect(body['workers'], 2);
+    expect(body['wantsQuote'], isTrue);
+    expect(body['instructions'], 'Ring twice');
+    expect(body['taxNumber'], '300123');
+    expect(body['termsVersion'], 3);
+    expect(body['contact'], {
+      'type': 'business',
+      'name': 'Mona',
+      'phone': '+974 5512 3456',
+      'business': 'Doha Towers LLC',
+      'vat': '300123',
+    });
+    final address = body['address'] as Map;
+    expect(address['buildingName'], 'Tower 9');
+    expect(address['building'], '9');
+    expect(address['lat'], 25.37012);
+    expect(address['lng'], 51.5513);
+    expect(address['propertyType'], 'villa');
+  });
+
+  test('a saved address goes as addressId; facility numbers as numbers', () {
+    final p = form()
+      ..['service'] = {
+        'category': 'facility_management',
+        'types': ['fm_full'],
+        'required_services': ['cleaning', 'hvac'],
+        'contract': 'yearly',
+        'problem_location': <String>[],
+      }
+      ..['property'] = {
+        'facility_type': 'compound',
+        'total_area': '12000',
+        'floors': '4',
+        'facility_units': '80',
+      };
+    final body = repo.submitBody(
+      p,
+      const SubmitOptions(addressId: 'a1', idem: 'k'),
+    );
+    expect(body['addressId'], 'a1');
+    expect(body.containsKey('address'), isFalse);
+    expect(body['requiredServices'], ['cleaning', 'hvac']);
+    expect(body['contract'], 'yearly');
+    expect(body['facilityType'], 'compound');
+    expect(body['totalArea'], 12000);
+    expect(body['floors'], 4);
+    expect(body['facilityUnits'], 80);
   });
 
   test('a price comes from POST /estimate once it lands', () async {

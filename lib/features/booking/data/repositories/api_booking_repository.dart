@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:dio/dio.dart' show DioMediaType, MultipartFile;
+
 import '../../../../core/network/api_result.dart';
 import '../../../../core/network/network_exception.dart';
 import '../../../../core/network/paged.dart';
@@ -947,7 +949,11 @@ class ApiBookingRepository implements BookingRepository {
     await _loadDetail(id);
   });
 
-  /// `POST /bookings`'s body for the form's answers.
+  /// `POST /bookings`'s body for the form's answers (guide §4.2): the
+  /// estimate's inputs, `schedule`, `contact` (`business`, `vat`), the
+  /// address with its pin, building name, floor and property type (or
+  /// `addressId` for a saved one), and every answer of the form as its own
+  /// top-level field. `instructions` is only the customer's notes.
   Map<String, dynamic> submitBody(BookingPayload p, SubmitOptions o) {
     final loc = _map(p['location']);
     final customer = _map(p['customer']);
@@ -955,12 +961,26 @@ class ApiBookingRepository implements BookingRepository {
         BK.family(BK.get(p, 'category')) != 'facility' &&
         BK.get(p, 'booking_type') == 'immediate';
     final pay = BK.get(p, 'payment');
-    // The form's own answers the API has no field for go to the company
-    // as part of the instructions.
-    final extra = [
-      _str(BK.get(p, 'description')),
-      _str(BK.get(p, 'instructions')),
-    ].whereType<String>().join('\n\n');
+    final business = customer['type'] == 'business';
+    final taxNumber = _str(BK.get(p, 'tax_number'))?.trim();
+    final propertyType = _str(BK.get(p, 'property_type'));
+    final pin = _pinOf('${loc['map'] ?? ''}');
+    String? text(String k) {
+      final v = _str(BK.get(p, k))?.trim();
+      return v == null || v.isEmpty ? null : v;
+    }
+
+    num? number(String k) {
+      final v = BK.get(p, k);
+      if (v == null || '$v'.trim().isEmpty) return null;
+      final n = BK.num_(v);
+      return n == n.roundToDouble() ? n.round() : n;
+    }
+
+    final where = [for (final x in _list(BK.get(p, 'problem_location'))) '$x'];
+    final services = [
+      for (final x in _list(BK.get(p, 'required_services'))) '$x',
+    ];
     return {
       ..._estimateBody(p, o.providerId)..remove('wantsQuote'),
       'wantsQuote': BK.pricing(p) == 'quote',
@@ -973,29 +993,71 @@ class ApiBookingRepository implements BookingRepository {
               'altDate': ?_str(BK.get(p, 'alt_date')),
             },
       'contact': {
-        'type': customer['type'] ?? 'individual',
+        'type': business ? 'business' : 'individual',
         'name': '${customer['name'] ?? ''}'.trim(),
         'phone': BK.fmtPhone(customer['mobile']),
-        'email': ?_str(customer['email']),
-        'company': ?_str(customer['company']),
+        'email': ?_str('${customer['email'] ?? ''}'.trim()),
+        if (business) 'business': ?_str('${customer['company'] ?? ''}'.trim()),
+        if (business && taxNumber != null && taxNumber.isNotEmpty)
+          'vat': taxNumber,
       },
-      'address': {
-        'area': loc['area'],
-        'zone': '${loc['zone'] ?? ''}',
-        'street': '${loc['street'] ?? ''}',
-        'building': [
-          _str(loc['building_number']),
-          _str(loc['building_name']),
-        ].whereType<String>().join(', '),
-        'unit': '${loc['unit'] ?? ''}',
-        'mapLink': BK.mapUrl('${loc['map'] ?? ''}'.trim()),
-        'notes': '${BK.get(p, 'access') ?? ''}',
-      },
-      'instructions': extra,
+      if (o.addressId != null)
+        'addressId': o.addressId
+      else
+        'address': {
+          'area': areaToKit('${loc['area'] ?? ''}') ?? loc['area'],
+          'zone': '${loc['zone'] ?? ''}'.trim(),
+          'street': '${loc['street'] ?? ''}'.trim(),
+          'building': '${loc['building_number'] ?? ''}'.trim(),
+          'buildingName': '${loc['building_name'] ?? ''}'.trim(),
+          'unit': '${loc['unit'] ?? ''}'.trim(),
+          'floor': ?_str('${loc['floor'] ?? ''}'.trim()),
+          if (pin != null) ...{'lat': pin.lat, 'lng': pin.lng},
+          'propertyType': ?propertyType,
+          'mapLink': BK.mapUrl('${loc['map'] ?? ''}'.trim()),
+          'notes': '${BK.get(p, 'access') ?? ''}'.trim(),
+        },
+      // A saved address (`addressId`) has no field for this visit's own
+      // access notes: they go to the team with the instructions.
+      'instructions': [
+        ?text('instructions'),
+        if (o.addressId != null) ?text('access'),
+      ].join('\n\n'),
+      // The form's own answers, each as the API names it.
+      'propertyType': ?propertyType,
+      // Kept as the customer's wish: repeat visits aren't booked yet.
+      'frequency': ?text('frequency'),
+      'equipment': ?text('equipment'),
+      'description': ?text('description'),
+      'started': ?text('started'),
+      'urgency': ?text('urgency'),
+      // One place on the API: the one picked, or the whole property.
+      if (where.isNotEmpty)
+        'problemLocation': where.length == 1 ? where.single : 'whole',
+      if (services.isNotEmpty) 'requiredServices': services,
+      'contract': ?text('contract'),
+      'facilityType': ?text('facility_type'),
+      'totalArea': ?number('total_area'),
+      'floors': ?number('floors'),
+      'facilityUnits': ?number('facility_units'),
+      'units': ?number('units'),
+      if (taxNumber != null && taxNumber.isNotEmpty) 'taxNumber': taxNumber,
+      'termsVersion': ?o.termsVersion,
       // Cash, or a card to the team; online comes with the card gateway.
       'payment': pay == 'card' ? 'card_on_site' : 'cash',
       'idempotencyKey': ?o.idem,
     };
+  }
+
+  /// The pin the address map placed (`lat,lng` in the form's `map`), or
+  /// null for a Maps link or nothing.
+  static ({double lat, double lng})? _pinOf(String map) {
+    final m = RegExp(r'^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$')
+        .firstMatch(map);
+    if (m == null) return null;
+    final lat = double.parse(m[1]!), lng = double.parse(m[2]!);
+    if (lat.abs() > 90 || lng.abs() > 180) return null;
+    return (lat: lat, lng: lng);
   }
 
   @override
@@ -1008,9 +1070,44 @@ class ApiBookingRepository implements BookingRepository {
         _bookings = [b, ...?_bookings?.where((x) => x.id != b.id)];
         revision++;
         _changed();
+        // The photos and videos of step 5, right after (guide §4.3).
+        await uploadAttachments(b.id, o.attachments, onUpload: o.onUpload);
         unawaited(_loadDetail(b.id));
         return b.id;
       });
+
+  /// `POST /bookings/{id}/files`, one request per file so each has its
+  /// own progress (a failed file saves nothing of its request).
+  /// [onUpload] gets (index, count, 0..1); a failed file reports -1 and
+  /// the others still go. Answers how many failed.
+  Future<int> uploadAttachments(
+    String id,
+    List<BookingAttachment> files, {
+    void Function(int index, int count, double progress)? onUpload,
+  }) async {
+    final list = [
+      for (final f in files)
+        if (f.path != null) f,
+    ];
+    var failed = 0;
+    for (final (i, f) in list.indexed) {
+      onUpload?.call(i, list.length, 0);
+      try {
+        await _remote.uploadFiles(
+          id,
+          [await uploadPart(f)],
+          onProgress: (sent, total) {
+            if (total > 0) onUpload?.call(i, list.length, sent / total);
+          },
+        );
+        onUpload?.call(i, list.length, 1);
+      } catch (_) {
+        failed++;
+        onUpload?.call(i, list.length, -1);
+      }
+    }
+    return failed;
+  }
 
   Future<ApiResult<void>> _act(
     String id,
@@ -1870,8 +1967,7 @@ BookingPayload formFromAnswers(
       'window': ?_str(j['timeWindow']),
       'alt_date': ?_str(j['altDate']),
       'hours': <String, dynamic>{
-        for (final e in hours.entries)
-          e.key: ?_num(e.value),
+        for (final e in hours.entries) e.key: ?_num(e.value),
       },
     },
     'extras': <String, dynamic>{
@@ -1892,4 +1988,26 @@ BookingPayload formFromAnswers(
       'tax_number': ?_str(v('taxNumber', 'tax_number') ?? contact['vat']),
     },
   };
+}
+
+
+/// A file of the form as the upload's `files` part. The type is the
+/// file's own: photos come from the picker as JPEG (an iPhone's HEIC is
+/// converted when the picker resizes), videos as they are.
+Future<MultipartFile> uploadPart(BookingAttachment a) {
+  final path = a.path!;
+  final ext = path.split('.').last.toLowerCase();
+  final type = switch (ext) {
+    'jpg' || 'jpeg' => DioMediaType('image', 'jpeg'),
+    'png' => DioMediaType('image', 'png'),
+    'webp' => DioMediaType('image', 'webp'),
+    'mp4' || 'm4v' => DioMediaType('video', 'mp4'),
+    'mov' => DioMediaType('video', 'quicktime'),
+    'webm' => DioMediaType('video', 'webm'),
+    _ => a.kind == 'video'
+        ? DioMediaType('video', 'mp4')
+        : DioMediaType('image', 'jpeg'),
+  };
+  final name = a.name.isNotEmpty ? a.name : path.split('/').last;
+  return MultipartFile.fromFile(path, filename: name, contentType: type);
 }
