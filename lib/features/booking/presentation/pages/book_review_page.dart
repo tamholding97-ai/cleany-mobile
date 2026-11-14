@@ -206,10 +206,22 @@ class _BookReviewPageState extends ConsumerState<BookReviewPage> {
     if (x is ValidationException) {
       final p = _d.p;
       final steps = BK.stepKeys();
+      // The server names its own keys ("Size", "Contact.name"): the
+      // form's step that has that field, with the server's reason.
+      final keys = {
+        for (final k in x.fieldErrors.keys) formFieldOfApiKey(k) ?? k,
+      };
       final bad = steps.indexWhere(
-        (k) => BK.fields(k, p).any((f) => x.fieldErrors.containsKey(f.k)),
+        (k) => BK.fields(k, p).any((f) => keys.contains(f.k)),
       );
       if (bad >= 0 && bad < 5) {
+        final why = x.fieldErrors.values.expand((v) => v).firstOrNull;
+        if (why != null) {
+          AppToast.show(
+            localizedAppMessage(context, why),
+            icon: AppIcon.warning,
+          );
+        }
         _edit(bad);
         return;
       }

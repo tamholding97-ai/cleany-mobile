@@ -5213,7 +5213,7 @@ abstract class AppLocalizations {
   /// No description provided for @pmCod.
   ///
   /// In en, this message translates to:
-  /// **'Cash on delivery'**
+  /// **'Cash after the visit'**
   String get pmCod;
 
   /// No description provided for @pmCodB.
@@ -5225,7 +5225,7 @@ abstract class AppLocalizations {
   /// No description provided for @payCod.
   ///
   /// In en, this message translates to:
-  /// **'Cash on delivery'**
+  /// **'Cash after the visit'**
   String get payCod;
 
   /// No description provided for @payCodV.
@@ -5237,7 +5237,7 @@ abstract class AppLocalizations {
   /// No description provided for @payCodHow.
   ///
   /// In en, this message translates to:
-  /// **'Cash on delivery · pay the team when the job is done'**
+  /// **'Cash after the visit · pay the team when the job is done'**
   String get payCodHow;
 
   /// No description provided for @payLaterT.
@@ -5297,7 +5297,7 @@ abstract class AppLocalizations {
   /// No description provided for @plCodHint.
   ///
   /// In en, this message translates to:
-  /// **'Paying in cash? Choose Cash on delivery on the review page.'**
+  /// **'Paying in cash? Choose Cash after the visit on the review page.'**
   String get plCodHint;
 
   /// No description provided for @plHow.
@@ -5953,6 +5953,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tell us a little more (at least {n} characters)'**
   String bfEShort(Object n);
+
+  /// No description provided for @bfETooBig.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {n}'**
+  String bfETooBig(Object n);
+
+  /// No description provided for @bfETooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {n} characters'**
+  String bfETooLong(Object n);
 
   /// No description provided for @bfENumber.
   ///

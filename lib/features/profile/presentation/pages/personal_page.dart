@@ -116,13 +116,20 @@ class _PersonalPageState extends ConsumerState<PersonalPage> {
       error: (e) async {
         setState(() {
           _busy = false;
-          if (e is ValidationException) {
+          if (e is ValidationException && e.fieldErrors.isNotEmpty) {
             _fe = {
               for (final x in e.fieldErrors.entries)
                 x.key: localizedAppMessage(context, x.value.first),
             };
           }
         });
+        // Anything else: the server's reason, not silence (QA r2).
+        if (e is! ValidationException || e.fieldErrors.isEmpty) {
+          AppToast.show(
+            localizedAppMessage(context, e.message),
+            icon: AppIcon.warning,
+          );
+        }
       },
     );
   }

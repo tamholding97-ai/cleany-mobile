@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../../../core/utils/app_message.dart';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -22,6 +25,7 @@ import '../../../../core/widgets/surfaces.dart';
 import '../../../../core/widgets/toast.dart';
 import '../../../catalog/domain/entities/catalog.dart';
 import '../../../catalog/presentation/providers/catalog_providers.dart';
+import '../../domain/kit/booking_areas.dart';
 import '../../domain/kit/booking_kit.dart';
 import '../providers/booking_providers.dart';
 
@@ -75,7 +79,11 @@ mixin StepChecks<T extends ConsumerStatefulWidget> on ConsumerState<T> {
 
   BookingDraft get draft => ref.read(bookingDraftProvider);
 
+  /// The step [check] last looked at.
+  String? _checked;
+
   bool check(String step) {
+    _checked = step;
     final e = BK.validateStep(step, draft.p, ref.read(bookingClockProvider)());
     setState(() => errs = e);
     if (e.isEmpty) return true;
@@ -115,16 +123,27 @@ mixin StepChecks<T extends ConsumerStatefulWidget> on ConsumerState<T> {
 
   /// The worded error for a field, or null. The limits in the words are
   /// the form's rules (the server's in API mode).
-  String? E(String k) => errs[k] == null
-      ? null
-      : context.t('bf_e_${errs[k]}', {
-          'n': switch (errs[k]) {
-            'far' => BK.hours['days_ahead'],
-            'too_many' => BK.maxTypes,
-            'short' => BK.limit('description_min'),
-            _ => null,
-          },
-        });
+  /// A shown error goes as soon as the field is right (QA r2: "Please
+  /// fill this in" stayed); no new one appears before the next check.
+  String? E(String k) {
+    if (errs[k] == null) return null;
+    final step = _checked;
+    final now = step == null
+        ? errs[k]
+        : BK.validateStep(step, draft.p, ref.read(bookingClockProvider)())[k];
+    return now == null ? null : _worded(k, now);
+  }
+
+  String _worded(String k, String code) => context.t('bf_e_$code', {
+    'n': switch (code) {
+      'far' => BK.hours['days_ahead'],
+      'too_many' => BK.maxTypes,
+      'short' => BK.limit('description_min'),
+      'too_big' => BookingLimits.max[k],
+      'too_long' => BookingLimits.length[k],
+      _ => null,
+    },
+  });
 }
 
 /// `.bf-prog`: six bars; the current one has a moving sheen.
@@ -278,6 +297,18 @@ class BarPrice extends StatelessWidget {
       return (
         label: BK.text('est_total', context.lang),
         value: Text('…', style: q),
+      );
+    }
+    // The server couldn't price it: say why (its own words).
+    if (pr.error case final why?) {
+      return (
+        label: BK.text('est_total', context.lang),
+        value: Text(
+          localizedAppMessage(context, why),
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: q.copyWith(color: CustomColors.err, fontSize: 12.5),
+        ),
       );
     }
     return (label: l.bfPrice, value: Text(l.bfQuote, style: q));
@@ -761,8 +792,18 @@ class LblS extends StatelessWidget {
       textBaseline: TextBaseline.alphabetic,
       children: [
         Flexible(
-          child: Text(
-            text,
+          child: Text.rich(
+            TextSpan(
+              text: text,
+              children: [
+                // Required: the red star, as every field label has.
+                if (req)
+                  const TextSpan(
+                    text: ' *',
+                    style: TextStyle(color: CustomColors.err),
+                  ),
+              ],
+            ),
             style: type.bodyFont(
               size: 13,
               weight: 600,

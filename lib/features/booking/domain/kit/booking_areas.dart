@@ -134,6 +134,66 @@ const propertyTypes = <PropertyTypeOption>[
 /// The server's longest saved-address fields (`/addresses`, guide §4.5).
 /// Zone, street and building are the plate's digits: up to 6, the smaller
 /// of the product's 6 and the server's 10 / 60 / 20.
+/// `POST /bookings` in the App API's spec (`docs/api/app-api.openapi.json`):
+/// the most each number may be, and each text's length, by the form's
+/// field key. The server enforces them; no endpoint serves them.
+abstract final class BookingLimits {
+  static const max = <String, num>{
+    'rooms': 50,
+    'bathrooms': 50,
+    'size': 100000,
+    'total_area': 10000000,
+    'floors': 300,
+    'facility_units': 100000,
+    'units': 1000,
+  };
+
+  static const length = <String, int>{
+    'name': 100,
+    'email': 200,
+    'company': 160,
+    'tax_number': 40,
+    'zone': 20,
+    'street': 120,
+    'building_number': 60,
+    'building_name': 100,
+    'unit': 60,
+    'access': 500,
+    'description': 2000,
+    'instructions': 1000,
+  };
+}
+
+/// `POST /bookings`' field (as a VALIDATION_ERROR names it) → the form's.
+String? formFieldOfApiKey(String key) => const {
+  'size': 'size',
+  'rooms': 'rooms',
+  'bathrooms': 'bathrooms',
+  'floors': 'floors',
+  'units': 'units',
+  'facilityUnits': 'facility_units',
+  'totalArea': 'total_area',
+  'description': 'description',
+  'instructions': 'instructions',
+  'taxNumber': 'tax_number',
+  'contact.name': 'name',
+  'contact.phone': 'mobile',
+  'contact.email': 'email',
+  'contact.business': 'company',
+  'contact.vat': 'tax_number',
+  'address.area': 'area',
+  'address.zone': 'zone',
+  'address.street': 'street',
+  'address.building': 'building_number',
+  'address.buildingName': 'building_name',
+  'address.unit': 'unit',
+  'address.notes': 'access',
+  'name': 'name',
+  'email': 'email',
+  'phone': 'mobile',
+  'business': 'company',
+}[key];
+
 /// A saved address's lengths: `POST /addresses` in the App API's spec
 /// (`docs/api/app-api.openapi.json`); the server enforces them. Any text.
 abstract final class AddressLimits {

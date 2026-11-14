@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../../core/utils/qatar_phone.dart';
 
@@ -16,6 +17,7 @@ import '../../../../core/widgets/fields.dart';
 import '../../../../core/widgets/icons.dart';
 import '../../../../core/widgets/screen.dart';
 import '../../../auth/presentation/viewmodels/current_user_viewmodel.dart';
+import '../../domain/kit/booking_areas.dart';
 import '../../domain/kit/booking_kit.dart';
 import '../providers/booking_providers.dart';
 import '../widgets/form_parts.dart';
@@ -164,6 +166,11 @@ class _BookCustomerPageState extends ConsumerState<BookCustomerPage>
                       icon: AppIcon.user,
                       value: '${c['name'] ?? ''}',
                       onChanged: (v) => d.setP('name', v),
+                      formatters: [
+                        LengthLimitingTextInputFormatter(
+                          BookingLimits.length['name'],
+                        ),
+                      ],
                       autofillHints: const [AutofillHints.name],
                       placeholder: fl('name', 'ph'),
                       error: E('name') != null,
@@ -202,6 +209,11 @@ class _BookCustomerPageState extends ConsumerState<BookCustomerPage>
                       keyboardType: TextInputType.emailAddress,
                       value: '${c['email'] ?? ''}',
                       onChanged: (v) => d.setP('email', v),
+                      formatters: [
+                        LengthLimitingTextInputFormatter(
+                          BookingLimits.length['email'],
+                        ),
+                      ],
                       autofillHints: const [AutofillHints.email],
                       placeholder: fl('email', 'ph'),
                       error: E('email') != null,
@@ -254,6 +266,11 @@ class _BookCustomerPageState extends ConsumerState<BookCustomerPage>
                         icon: AppIcon.buildings,
                         value: '${c['company'] ?? ''}',
                         onChanged: (v) => d.setP('company', v),
+                        formatters: [
+                          LengthLimitingTextInputFormatter(
+                            BookingLimits.length['company'],
+                          ),
+                        ],
                         placeholder: fl('company', 'ph'),
                         error: E('company') != null,
                       ),

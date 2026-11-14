@@ -22,6 +22,12 @@ List<dynamic> _list(Object? v) => v is List ? v : const [];
 
 double? _num(Object? v) => v is num ? v.toDouble() : double.tryParse('$v');
 
+/// A count or size as it reads: `1`, not `1.0` (`2.5` stays).
+num? _count(Object? v) {
+  final d = _num(v);
+  return d == null ? null : (d == d.roundToDouble() ? d.toInt() : d);
+}
+
 String? _str(Object? v) {
   final s = v?.toString();
   return s == null || s.isEmpty || s == 'null' ? null : s;
@@ -84,6 +90,12 @@ AppException _recode(AppException e, {String? action}) {
   final c = appErrorCode(code, action: action);
   return switch (e) {
     BadRequestException() => BadRequestException(e.message, errorCode: c),
+    // The fields the server named ("Size: …") stay with it.
+    ValidationException() => ValidationException(
+      e.message,
+      fieldErrors: e.fieldErrors,
+      errorCode: c,
+    ),
     UnauthorizedException() => UnauthorizedException(e.message, c),
     TooManyRequestsException() => TooManyRequestsException(e.message, c),
     ServerException() => ServerException(e.message, e.statusCode, c),
@@ -762,13 +774,18 @@ class ApiBookingRepository implements BookingRepository {
         final e = await _remote.estimate(body);
         _estimates[key] = e;
         _changed();
-      } on AppException {
-        // Keep the kit's estimate; ask again next time.
-        _estimates.remove(key);
+      } on AppException catch (e) {
+        // Not "•••" for ever: the reason shows, and an answer that
+        // changes asks again (another body, another key).
+        _estimateErrors[key] = e.message;
+        _changed();
       }
     }());
     return null;
   }
+
+  /// Why `POST /estimate` failed, per body (the server's message).
+  final _estimateErrors = <String, String>{};
 
   @override
   FormPrice price(
@@ -783,7 +800,12 @@ class ApiBookingRepository implements BookingRepository {
       return FormPrice(pricing: 'quote', reason: est.quote);
     }
     final pricing = BK.pricing(p);
-    final e = _estimate(_estimateBody(p, providerId, day: day, window: window));
+    final body = _estimateBody(p, providerId, day: day, window: window);
+    final e = _estimate(body);
+    final failed = _estimateErrors[jsonEncode([_owner, body])];
+    if (e == null && failed != null && pricing == 'estimate') {
+      return FormPrice(pricing: pricing, error: failed);
+    }
     if (e != null && e['pricing'] == 'quote') {
       return FormPrice(pricing: 'quote', reason: _str(e['quote']) ?? 'chosen');
     }
@@ -1069,12 +1091,19 @@ class ApiBookingRepository implements BookingRepository {
       // Kept as the customer's wish: repeat visits aren't booked yet.
       'frequency': ?text('frequency'),
       'equipment': ?text('equipment'),
-      'description': ?text('description'),
+      // Several places: the API takes one (C103), so the first goes there
+      // and every place the customer picked is written in the description,
+      // never folded into "whole".
+      'description': ?(where.length > 1
+          ? [
+              ?text('description'),
+              '${BK.fieldLabel('problem_location', 'en', 'maintenance')}: '
+                  '${[for (final x in where) BK.optLabel('problem_location', x, 'en')].join(', ')}',
+            ].join('\n\n')
+          : text('description')),
       'started': ?text('started'),
       'urgency': ?text('urgency'),
-      // One place on the API: the one picked, or the whole property.
-      if (where.isNotEmpty)
-        'problemLocation': where.length == 1 ? where.single : 'whole',
+      if (where.isNotEmpty) 'problemLocation': where.first,
       if (services.isNotEmpty) 'requiredServices': services,
       'contract': ?text('contract'),
       'facilityType': ?text('facility_type'),
@@ -1267,11 +1296,11 @@ class ApiBookingRepository implements BookingRepository {
   /// A window's start on a day, Qatar time.
   int _windowStart(String? day, String? window) {
     if (day == null) return _now;
-    String from = '08:00';
-    for (final w in _catalog.windows) {
-      if (w.k == window) from = w.from;
-    }
-    return BK.dayTs(day, BK.mins(from));
+    // The window's own start; unknown: the day's first window (the
+    // server's), else the day itself. Only for ordering.
+    final ws = _catalog.windows;
+    final w = ws.where((x) => x.k == window).firstOrNull ?? ws.firstOrNull;
+    return BK.dayTs(day, w == null ? 0 : BK.mins(w.from));
   }
 
   List<String> _types(Object? raw) => [
@@ -1401,13 +1430,17 @@ class ApiBookingRepository implements BookingRepository {
           ? null
           : BookingWhen(
               date: date,
-              window: window ?? 'morning',
+              // Not said: none (no window of the app's own).
+              window: window ?? '',
               alt: _str(j['altDate']),
             ),
       address: addr.isEmpty && was != null
           ? was.address
           : SavedAddress(
-              kind: 'other',
+              // The API's kind and label; none: the address is named by
+              // its building or type (not "Other").
+              kind: _str(addr['kind']) ?? '',
+              label: _str(addr['label']) ?? '',
               propertyType:
                   _str(addr['propertyType']) ??
                   _str(answers['propertyType']) ??
@@ -1462,12 +1495,14 @@ class ApiBookingRepository implements BookingRepository {
           was?.payMethod ??
           'cash',
       status: status,
+      // Oldest first, whatever order the API sends (newest first today):
+      // the timeline's last step is the latest event.
       history: [
         for (final h in _list(j['events'] ?? j['timeline'] ?? j['history']))
           if (_ms(_map(h)['createdAt'] ?? _map(h)['at']) case final at?)
             if (_str(_map(h)['status']) case final st?)
               HistoryEntry(appStatus(st), at, note: _str(_map(h)['note'])),
-      ],
+      ]..sort((a, b) => a.at.compareTo(b.at)),
       staff: [
         for (final t in _list(j['team']))
           ?(t is Map ? _str(t['name']) : _str(t)),
@@ -1594,7 +1629,7 @@ class ApiBookingRepository implements BookingRepository {
               amount: _num(initial['amount']) ?? 0,
               min: _num(initial['min']),
               max: _num(initial['max']),
-              status: '${initial['status'] ?? 'sent'}',
+              status: '${initial['status'] ?? ''}',
             );
     // The team's checklist: each service's `state` (done · skipped · todo)
     // and `skipReason` (older answers: `done`).
@@ -1721,7 +1756,7 @@ class ApiBookingRepository implements BookingRepository {
       timeSet: false,
       when: b.when,
       address: SavedAddress(
-        kind: 'other',
+        kind: '',
         label: '${loc['building_name'] ?? ''}',
         propertyType: '${BK.get(p, 'property_type') ?? ''}',
         area: areaToApp(area) ?? area,
@@ -1954,8 +1989,10 @@ Quotation finalQuoteFromJson(
 }) {
   final materials = _quoteItems(fin['materials']);
   final parts = _quoteItems(fin['parts']);
+  // `parts` as a number is the materials' total when they're listed
+  // (live: 145 next to materials 120 + 25), not something more (C106).
   final partsSum = fin['parts'] is num
-      ? _num(fin['parts'])!
+      ? (materials.isNotEmpty ? 0.0 : _num(fin['parts'])!)
       : parts.fold<double>(0, (s, x) => s + x.amount);
   final materialsSum = materials.fold<double>(0, (s, x) => s + x.amount);
   final amount = _num(fin['amount']) ?? 0;
@@ -2048,15 +2085,15 @@ BookingPayload formFromAnswers(
       'property_type':
           ?_str(v('propertyType', 'property_type')) ??
           _str(addr['propertyType']),
-      'size': ?_num(v('size')),
-      'rooms': ?_num(v('rooms')),
-      'bathrooms': ?_num(v('bathrooms')),
+      'size': ?_count(v('size')),
+      'rooms': ?_count(v('rooms')),
+      'bathrooms': ?_count(v('bathrooms')),
       'frequency': ?_str(v('frequency')),
-      'units': ?_num(v('units')),
+      'units': ?_count(v('units')),
       'facility_type': ?_str(v('facilityType', 'facility_type')),
-      'total_area': ?_num(v('totalArea', 'total_area')),
-      'floors': ?_num(v('floors')),
-      'facility_units': ?_num(v('facilityUnits', 'facility_units')),
+      'total_area': ?_count(v('totalArea', 'total_area')),
+      'floors': ?_count(v('floors')),
+      'facility_units': ?_count(v('facilityUnits', 'facility_units')),
     },
     'location': <String, dynamic>{
       'area': ?(() {

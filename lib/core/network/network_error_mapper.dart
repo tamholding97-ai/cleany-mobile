@@ -38,6 +38,14 @@ abstract final class NetworkErrorMapper {
     Map<String, List<String>>? fieldErrors,
   }) {
     switch (statusCode) {
+      // The App API's VALIDATION_ERROR is a 400 whose message names the
+      // field: "Size: Number must be less than or equal to 100000".
+      case 400 when errorCode == 'VALIDATION_ERROR':
+        return ValidationException(
+          message ?? 'Validation failed',
+          fieldErrors: fieldErrors ?? fieldErrorsFromMessage(message),
+          errorCode: errorCode,
+        );
       case 400:
         return BadRequestException(
           message ?? 'Bad request',
@@ -111,5 +119,32 @@ abstract final class NetworkErrorMapper {
       return _messagesFromFieldValue(message);
     }
     return value == null ? const [] : [value.toString()];
+  }
+
+  /// `"<Field>: <reason>"` (one per line or `;`) → `{field: [reason]}`,
+  /// the field as the API's key (`Building name` → `buildingName`,
+  /// `Contact.name` → `contact.name`). Empty when the message names none.
+  static Map<String, List<String>> fieldErrorsFromMessage(String? message) {
+    final out = <String, List<String>>{};
+    for (final part in (message ?? '').split(RegExp(r'[\n;]'))) {
+      final m = RegExp(r'^\s*([A-Za-z][A-Za-z .]{0,60}?)\s*:\s*(.+)$')
+          .firstMatch(part);
+      if (m == null) continue;
+      final key = m[1]!
+          .split('.')
+          .map((seg) {
+            final words = seg.trim().split(RegExp(r'\s+'));
+            return [
+              words.first.toLowerCase(),
+              for (final w in words.skip(1))
+                w.isEmpty
+                    ? ''
+                    : w[0].toUpperCase() + w.substring(1).toLowerCase(),
+            ].join();
+          })
+          .join('.');
+      (out[key] ??= []).add(m[2]!.trim());
+    }
+    return out;
   }
 }

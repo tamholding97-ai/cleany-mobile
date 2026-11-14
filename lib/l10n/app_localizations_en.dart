@@ -2957,13 +2957,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pmLaterB => 'Card to the team, or a link after';
 
   @override
-  String get pmCod => 'Cash on delivery';
+  String get pmCod => 'Cash after the visit';
 
   @override
   String get pmCodB => 'Cash to the team when done';
 
   @override
-  String get payCod => 'Cash on delivery';
+  String get payCod => 'Cash after the visit';
 
   @override
   String payCodV(Object v) {
@@ -2972,7 +2972,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get payCodHow =>
-      'Cash on delivery · pay the team when the job is done';
+      'Cash after the visit · pay the team when the job is done';
 
   @override
   String get payLaterT => 'Pay after the service';
@@ -3006,7 +3006,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get plCodHint =>
-      'Paying in cash? Choose Cash on delivery on the review page.';
+      'Paying in cash? Choose Cash after the visit on the review page.';
 
   @override
   String get plHow => 'How it works';
@@ -3400,6 +3400,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String bfEShort(Object n) {
     return 'Tell us a little more (at least $n characters)';
+  }
+
+  @override
+  String bfETooBig(Object n) {
+    return 'Up to $n';
+  }
+
+  @override
+  String bfETooLong(Object n) {
+    return 'Up to $n characters';
   }
 
   @override

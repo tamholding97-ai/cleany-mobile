@@ -178,6 +178,15 @@ void main() {
     expect(body['wantsQuote'], isTrue);
     expect(body['instructions'], 'Ring twice');
     expect(body['taxNumber'], '300123');
+
+    // Several places (QA r2): the first in problemLocation, all of them in
+    // the description; never folded into "whole".
+    (p['service'] as Map)['problem_location'] = ['kitchen', 'bathroom'];
+    final two = repo.submitBody(p, const SubmitOptions(idem: 'k2'));
+    expect(two['problemLocation'], 'kitchen');
+    expect(two['description'], startsWith('Water under the sink'));
+    expect(two['description'], contains('Kitchen'));
+    expect(two['description'], contains('Bathroom'));
     expect(body['termsVersion'], 3);
     expect(body['contact'], {
       'type': 'business',
@@ -938,6 +947,29 @@ void main() {
       now: now,
     );
     expect(expiredQuote.expired, isTrue);
+
+    // The live quotation (CLN-40008): 195 + 145 = 340, VAT 17 = 357.
+    final live = finalQuoteFromJson(
+      {
+        'amount': 357,
+        'materials': [
+          {'name': 'R410A gas (1 kg)', 'qty': 1, 'price': 120, 'amount': 120},
+          {'name': 'Drain cleaner', 'qty': 1, 'price': 25, 'amount': 25},
+        ],
+        // The materials' total as a number, not more parts (C106).
+        'parts': 145,
+        'labour': 195,
+        'duration': {'value': 2, 'unit': 'hours'},
+        'validUntil': '2026-11-17T14:52:17.529Z',
+        'status': 'sent',
+        'basis': 'site_visit',
+      },
+      b,
+      now: now,
+    );
+    expect(live.amount, 357);
+    expect(live.detail!.vat, 17);
+    expect(live.lines.map((l) => l.amount).fold<double>(0, (a, b) => a + b), 340);
   });
 
   test(

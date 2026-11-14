@@ -444,7 +444,7 @@ class _BookPropertyPageState extends ConsumerState<BookPropertyPage>
         child: BoundInput(
           ltr: true,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          formatters: [numeric, LengthLimitingTextInputFormatter(7)],
+          formatters: [numeric, LengthLimitingTextInputFormatter(_digits(k))],
           value: s(k),
           onChanged: (x) => d.setP(k, x),
           error: E(k) != null,
@@ -459,7 +459,7 @@ class _BookPropertyPageState extends ConsumerState<BookPropertyPage>
         _BfStepper(
           value: numOr(v(k), 0).toInt(),
           min: 0,
-          max: 20,
+          max: (BookingLimits.max[k] ?? 50).toInt(),
           onChanged: (n) => d.setP(k, n),
         ),
       ],
@@ -482,7 +482,7 @@ class _BookPropertyPageState extends ConsumerState<BookPropertyPage>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    LblS(fl('property_type')),
+                    LblS(fl('property_type'), req: req('property_type')),
                     Gaps.y8,
                     CellGrid(
                       columns: 3,
@@ -508,7 +508,7 @@ class _BookPropertyPageState extends ConsumerState<BookPropertyPage>
               Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  LblS(fl('facility_type')),
+                  LblS(fl('facility_type'), req: req('facility_type')),
                   Gaps.y8,
                   OptChips(
                     list: 'facility_type',
@@ -536,7 +536,10 @@ class _BookPropertyPageState extends ConsumerState<BookPropertyPage>
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
-                    formatters: [numeric, LengthLimitingTextInputFormatter(7)],
+                    formatters: [
+                      numeric,
+                      LengthLimitingTextInputFormatter(_digits(sized)),
+                    ],
                     value: s(sized),
                     onChanged: (x) => d.setP(sized, x),
                     placeholder: fl(sized, 'ph'),
@@ -581,7 +584,7 @@ class _BookPropertyPageState extends ConsumerState<BookPropertyPage>
                   AppStepper(
                     value: numOr(v('units'), 1).toInt(),
                     min: 1,
-                    max: 60,
+                    max: (BookingLimits.max['units'] ?? 1000).toInt(),
                     onChanged: (n) => d.setP('units', n),
                     label: '${numOr(v('units'), 1).toInt()}',
                   ),
@@ -600,7 +603,7 @@ class _BookPropertyPageState extends ConsumerState<BookPropertyPage>
               Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  LblS(fl('frequency')),
+                  LblS(fl('frequency'), req: req('frequency')),
                   Gaps.y8,
                   OptChips(
                     list: 'frequency',
@@ -720,7 +723,7 @@ class _BookPropertyPageState extends ConsumerState<BookPropertyPage>
                   child: BoundInput(
                     value: s('street'),
                     onChanged: (x) => d.setP('street', x),
-                    formatters: [LengthLimitingTextInputFormatter(80)],
+                    formatters: [_upTo('street')],
                     placeholder: fl('street', 'ph'),
                     error: E('street') != null,
                   ),
@@ -777,7 +780,7 @@ class _BookPropertyPageState extends ConsumerState<BookPropertyPage>
                 child: BoundInput(
                   value: s('building_name'),
                   onChanged: (x) => d.setP('building_name', x),
-                  formatters: [LengthLimitingTextInputFormatter(120)],
+                  formatters: [_upTo('building_name')],
                   placeholder: fl('building_name', 'ph'),
                 ),
               ),
@@ -788,7 +791,7 @@ class _BookPropertyPageState extends ConsumerState<BookPropertyPage>
                 child: BoundInput(
                   value: s('unit'),
                   onChanged: (x) => d.setP('unit', x),
-                  formatters: [LengthLimitingTextInputFormatter(60)],
+                  formatters: [_upTo('unit')],
                   placeholder: fl('unit', 'ph'),
                 ),
               ),
@@ -896,3 +899,10 @@ class _SavedLines extends StatelessWidget {
     );
   }
 }
+
+/// A field's length (`POST /bookings`), as an input formatter.
+TextInputFormatter _upTo(String k) =>
+    LengthLimitingTextInputFormatter(BookingLimits.length[k]);
+
+/// Room for a number up to the spec's most, with two decimals.
+int _digits(String k) => '${BookingLimits.max[k] ?? 9999999}'.length + 3;

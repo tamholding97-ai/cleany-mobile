@@ -103,16 +103,22 @@ String statusText(
 String addrLabel(BuildContext context, SavedAddress a) {
   if (a.label.isNotEmpty) return a.label;
   final l = context.l10n;
-  return a.kind == 'work'
-      ? l.addrWork
-      : a.kind == 'other'
-      ? l.addrOther
-      : l.addrHome;
+  return switch (a.kind) {
+    'work' => l.addrWork,
+    'other' => l.addrOther,
+    'home' => l.addrHome,
+    // A visit's own address (no kind): its building, else its type.
+    _ =>
+      a.buildingName.isNotEmpty
+          ? a.buildingName
+          : BK.optLabel('property_type', a.propertyType, context.lang),
+  };
 }
 
+/// The building and the area's name (the form's areas: the server's).
 String addrLine(BuildContext context, SavedAddress a) => [
   if (a.buildingName.isNotEmpty) iso(a.buildingName),
-  context.fmt.l(serviceAreaById(a.area)?.name),
+  BK.optLabel('areas', areaToKit(a.area) ?? a.area, context.lang),
 ].where((x) => x.isNotEmpty).join(context.l10n.listSep);
 
 String teamNames(BuildContext context, BookingData data, Booking b) {

@@ -1029,6 +1029,8 @@ String? lookupString(
   'bf_e_email' => l.bfEEmail,
   'bf_e_short' => l.bfEShort(p['n'] ?? ''),
   'bf_e_number' => l.bfENumber,
+  'bf_e_too_big' => l.bfETooBig(p['n'] ?? ''),
+  'bf_e_too_long' => l.bfETooLong(p['n'] ?? ''),
   'bf_e_past' => l.bfEPast,
   'bf_e_far' => l.bfEFar(p['n'] ?? ''),
   'bf_e_closed' => l.bfEClosed,

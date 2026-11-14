@@ -851,9 +851,14 @@ class FormPrice {
     this.reason,
     this.price,
     this.pending = false,
+    this.error,
   });
 
   final String pricing;
+
+  /// The server couldn't price it (`POST /estimate` failed, say a
+  /// VALIDATION_ERROR): its reason, instead of waiting forever.
+  final String? error;
   final String? reason;
   final BookingPrice? price;
 

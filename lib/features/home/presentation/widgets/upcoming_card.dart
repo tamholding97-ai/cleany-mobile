@@ -51,7 +51,7 @@ class UpcomingCard extends StatelessWidget {
         ? context.relDay(KitWindows.dayNoon(visit.date!))
         : context.relDay(visit.start);
     final time = tentative
-        ? windows.text(visit.date!, visit.window ?? 'morning', fmt.isAr)
+        ? windows.text(visit.date!, visit.window ?? '', fmt.isAr)
         : fmt.timeRange(visit.start, visit.end);
     final hasTeam = visit.team.isNotEmpty;
     final statusKey = visit.status == 'received' && visit.quotePricing

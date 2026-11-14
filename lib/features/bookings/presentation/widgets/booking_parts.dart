@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+
+import '../../../../app/providers/api_mode_provider.dart';
+import '../../../../core/utils/app_message.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/providers/payment_methods_provider.dart';
@@ -81,7 +85,7 @@ class BookingTimeline extends StatelessWidget {
 
     if (b.status == 'cancelled' || b.status == 'unable') {
       final last = b.history.last;
-      final reason = cancelReasons
+      final reason = reasonsOf(context, 'cancelReasons', cancelReasons)
           .where((r) => r.id == b.cancel?.reason)
           .map((r) => context.fmt.l(r.name))
           .firstOrNull;
@@ -547,7 +551,7 @@ class CancelRequestCard extends StatelessWidget {
     final l = context.l10n;
     final fmt = context.fmt;
     final reason =
-        cancelReasons
+        reasonsOf(context, 'cancelReasons', cancelReasons)
             .where((x) => x.id == r.reason)
             .map((x) => fmt.l(x.name))
             .firstOrNull ??
@@ -1081,12 +1085,16 @@ class _DeclineQuoteSheet extends StatefulWidget {
 }
 
 class _DeclineQuoteSheetState extends State<_DeclineQuoteSheet> {
-  static const _why = [
-    'bf_qd_price',
-    'bf_qd_time',
-    'bf_qd_other_co',
-    'bf_qd_not_needed',
-  ];
+  /// The server's decline reasons (`values.declineReasons`); the
+  /// sample's in sample mode.
+  List<ReasonOption> _why(BuildContext context) =>
+      reasonsOf(context, 'declineReasons', [
+        for (final k in const ['price', 'time', 'other_co', 'not_needed'])
+          ReasonOption(
+            k,
+            Bilingual(context.t('bf_qd_$k'), context.t('bf_qd_$k')),
+          ),
+      ]);
   var _text = '';
   String? _pick;
   var _busy = false;
@@ -1094,8 +1102,9 @@ class _DeclineQuoteSheetState extends State<_DeclineQuoteSheet> {
   Future<void> _go() async {
     final l = context.l10n;
     setState(() => _busy = true);
+    final picked = _why(context).where((x) => x.id == _pick).firstOrNull;
     final reason = [
-      if (_pick != null) context.t(_pick!),
+      if (picked != null) context.fmt.l(picked.name),
       if (_text.trim().isNotEmpty) _text.trim(),
     ].join(' · ');
     final r = await widget.send(reason);
@@ -1123,11 +1132,12 @@ class _DeclineQuoteSheetState extends State<_DeclineQuoteSheet> {
             Text(l.bfQuoteDeclineB, style: context.smallMuted),
             ChipsRow(
               children: [
-                for (final k in _why)
+                for (final r in _why(context))
                   AppChip(
-                    on: _pick == k,
-                    label: context.t(k),
-                    onTap: () => setState(() => _pick = _pick == k ? null : k),
+                    on: _pick == r.id,
+                    label: context.fmt.l(r.name),
+                    onTap: () =>
+                        setState(() => _pick = _pick == r.id ? null : r.id),
                   ),
               ],
             ),
@@ -1137,7 +1147,8 @@ class _DeclineQuoteSheetState extends State<_DeclineQuoteSheet> {
               child: AppTextArea(
                 onChanged: (v) => _text = v,
                 rows: 2,
-                maxLength: 300,
+                // `reason` takes 500 (the spec), with the chosen reason.
+                maxLength: 440,
               ),
             ),
             AppButton(
@@ -1341,7 +1352,10 @@ class _CancelRequestSheetState extends State<CancelRequestSheet> {
             ? l.errAlreadyRequested
             : e.errorCode == 'cleany_no_cancel'
             ? l.cleanyNoCancelNote
-            : l.errCannotCancel,
+            : e.errorCode == 'cannot_cancel'
+            ? l.errCannotCancel
+            // Anything else (offline, too late…): the server's own reason.
+            : localizedAppMessage(context, e.message),
       ),
     );
   }
@@ -1428,17 +1442,41 @@ class _CancelRequestSheetState extends State<CancelRequestSheet> {
               children: [
                 Padding(
                   padding: const EdgeInsets.only(bottom: 10),
-                  child: BkLabelRow(left: Text(l.cancelWhy)),
-                ),
-                ChipsRow(
-                  children: [
-                    for (final r in cancelReasons)
-                      AppChip(
-                        on: _reason == r.id,
-                        label: fmt.l(r.name),
-                        onTap: () => setState(() => _reason = r.id),
+                  // Required: the red star.
+                  child: BkLabelRow(
+                    left: Text.rich(
+                      TextSpan(
+                        text: l.cancelWhy,
+                        children: const [
+                          TextSpan(
+                            text: ' *',
+                            style: TextStyle(color: CustomColors.err),
+                          ),
+                        ],
                       ),
-                  ],
+                    ),
+                  ),
+                ),
+                // The server's reasons (`values.cancelReasons`), as soon as
+                // the config is in.
+                Consumer(
+                  builder: (context, ref, _) {
+                    ref.watch(dashboardConfigProvider);
+                    return ChipsRow(
+                      children: [
+                        for (final r in reasonsOf(
+                          context,
+                          'cancelReasons',
+                          cancelReasons,
+                        ))
+                          AppChip(
+                            on: _reason == r.id,
+                            label: fmt.l(r.name),
+                            onTap: () => setState(() => _reason = r.id),
+                          ),
+                      ],
+                    );
+                  },
                 ),
               ],
             ),
@@ -1681,4 +1719,25 @@ class _NowTickerState extends State<NowTicker> {
     stream: _ticks,
     builder: (context, _) => widget.builder(context),
   );
+}
+
+/// One of `/app/config`'s `values` lists as reasons (`{key, name}`); the
+/// sample's own [sample] in sample mode.
+List<ReasonOption> reasonsOf(
+  BuildContext context,
+  String list,
+  List<ReasonOption> sample,
+) {
+  final c = ProviderScope.containerOf(context, listen: false);
+  if (!c.read(useApiProvider)) return sample;
+  return [
+    for (final x
+        in c.read(dashboardConfigProvider).value?.valuesOf(list) ??
+            const <Map<String, dynamic>>[])
+      if (x['key'] case final String key)
+        ReasonOption(
+          key,
+          Bilingual('${x['name'] ?? key}', '${x['name'] ?? key}'),
+        ),
+  ];
 }

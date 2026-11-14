@@ -2977,13 +2977,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pmLaterB => 'بالبطاقة للفريق أو برابط بعد الخدمة';
 
   @override
-  String get pmCod => 'الدفع عند الاستلام';
+  String get pmCod => 'نقدًا بعد الزيارة';
 
   @override
   String get pmCodB => 'نقدًا للفريق عند الانتهاء';
 
   @override
-  String get payCod => 'الدفع نقدًا عند الاستلام';
+  String get payCod => 'نقدًا بعد الزيارة';
 
   @override
   String payCodV(Object v) {
@@ -2991,7 +2991,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get payCodHow => 'الدفع عند الاستلام · نقدًا للفريق عند انتهاء العمل';
+  String get payCodHow => 'نقدًا بعد الزيارة · ادفع للفريق عند انتهاء العمل';
 
   @override
   String get payLaterT => 'ادفع بعد الخدمة';
@@ -3025,7 +3025,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get plCodHint =>
-      'تريد الدفع نقدًا؟ اختر الدفع عند الاستلام في صفحة المراجعة.';
+      'تدفع نقدًا؟ اختر «نقدًا بعد الزيارة» في صفحة المراجعة.';
 
   @override
   String get plHow => 'كيف يعمل';
@@ -3420,6 +3420,16 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String bfEShort(Object n) {
     return 'أخبرنا بالمزيد قليلًا (على الأقل $n أحرف)';
+  }
+
+  @override
+  String bfETooBig(Object n) {
+    return 'حتى $n';
+  }
+
+  @override
+  String bfETooLong(Object n) {
+    return 'حتى $n حرفًا';
   }
 
   @override

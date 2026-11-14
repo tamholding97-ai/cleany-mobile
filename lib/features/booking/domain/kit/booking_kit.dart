@@ -2,6 +2,7 @@
 // Which fields each kind of service asks for, the checks, the time-of-day
 // windows and the price estimate. The same rules as cleany.qa/book.
 import '../../../../core/utils/qatar_phone.dart';
+import 'booking_areas.dart';
 import 'booking_kit_data.dart';
 
 /// A booking-form answer sheet: the same JSON the website posts.
@@ -1005,6 +1006,12 @@ abstract final class BK {
                   ? 0
                   : 1))) {
         err[k] = 'number';
+      } else if (BookingLimits.max[k] case final most? when num_(v) > most) {
+        // The spec's most (`POST /bookings`): under the field, not at Send.
+        err[k] = 'too_big';
+      } else if (BookingLimits.length[k] case final most?
+          when '$v'.trim().length > most) {
+        err[k] = 'too_long';
       } else if (k == 'map' && !mapOk(v)) {
         err[k] = 'map';
       } else if (k == 'types' &&

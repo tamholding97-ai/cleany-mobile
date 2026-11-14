@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../../../core/network/network_exception.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/providers/api_mode_provider.dart';
@@ -28,6 +31,7 @@ class SecurityPage extends ConsumerStatefulWidget {
 class _SecurityPageState extends ConsumerState<SecurityPage> {
   final _cur = TextEditingController();
   final _next = TextEditingController();
+  String? _curErr, _nextErr;
   String? _err;
   bool _busy = false;
 
@@ -69,13 +73,19 @@ class _SecurityPageState extends ConsumerState<SecurityPage> {
       },
       // The API's own message (in the app's language) says which rule
       // the new password misses.
-      error: (e) => setState(
-        () => _err = e.errorCode == 'bad_password'
-            ? l.errBadPassword
-            : ref.read(useApiProvider)
-            ? localizedAppMessage(context, e.message)
-            : l.errPassword,
-      ),
+      // Under the field it's about: a wrong current password, or the
+      // rule the new one misses (WEAK_PASSWORD, in the API's words).
+      error: (e) => setState(() {
+        if (e.errorCode == 'bad_password') {
+          _curErr = l.errBadPassword;
+        } else if (e is ValidationException && e.errorCode == 'password') {
+          _nextErr = ref.read(useApiProvider)
+              ? localizedAppMessage(context, e.message)
+              : l.errPassword;
+        } else {
+          _err = localizedAppMessage(context, e.message);
+        }
+      }),
     );
   }
 
@@ -106,19 +116,23 @@ class _SecurityPageState extends ConsumerState<SecurityPage> {
                       Field(
                         label: l.currentPassword,
                         required: true,
+                        error: _curErr,
                         child: PasswordInput(
                           controller: _cur,
-                          onChanged: (_) => setState(() {}),
+                          error: _curErr != null,
+                          onChanged: (_) => setState(() => _curErr = null),
                         ),
                       ),
                       Field(
                         label: l.newPassword,
                         required: true,
                         hint: api ? l.pwRulesHint : l.passwordHint,
+                        error: _nextErr,
                         child: PasswordInput(
                           controller: _next,
+                          error: _nextErr != null,
                           autofillHints: const [AutofillHints.newPassword],
-                          onChanged: (_) => setState(() {}),
+                          onChanged: (_) => setState(() => _nextErr = null),
                         ),
                       ),
                       if (_err != null) FormError(message: _err),

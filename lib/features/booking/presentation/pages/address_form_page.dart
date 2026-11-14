@@ -133,7 +133,13 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
             };
           });
         } else {
-          AppToast.show(l.errGeneric, icon: AppIcon.warning);
+          // TOO_MANY_ADDRESSES, an area not served…: the server's words.
+          AppToast.show(
+            e.message.isEmpty
+                ? l.errGeneric
+                : localizedAppMessage(context, e.message),
+            icon: AppIcon.warning,
+          );
         }
       },
     );
