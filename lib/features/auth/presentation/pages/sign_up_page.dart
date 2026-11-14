@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import '../../../../core/services/notification_prompt.dart';
 import '../../../../core/utils/qatar_phone.dart';
 
 import 'package:flutter/material.dart';
@@ -32,6 +33,16 @@ class SignUpPage extends ConsumerStatefulWidget {
 }
 
 class _SignUpPageState extends ConsumerState<SignUpPage> {
+  @override
+  void initState() {
+    super.initState();
+    // Straight here without Welcome: the notification question still comes
+    // once per install.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(ref.read(notificationPromptProvider).maybeAsk());
+    });
+  }
+
   final _name = TextEditingController();
   final _phone = TextEditingController();
   final _email = TextEditingController();

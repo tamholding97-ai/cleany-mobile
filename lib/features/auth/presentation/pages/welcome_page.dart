@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import '../../../../core/services/notification_prompt.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -68,6 +70,8 @@ class _WelcomePageState extends ConsumerState<WelcomePage>
     // Shown after the splash (signing out): nothing else will start it.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && !_hold) _bar.forward();
+      // Once per install, after the Welcome screen shows.
+      if (mounted) unawaited(ref.read(notificationPromptProvider).maybeAsk());
     });
   }
 

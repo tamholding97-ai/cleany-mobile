@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import '../../../../core/services/notification_prompt.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -24,6 +26,16 @@ class SignInPage extends ConsumerStatefulWidget {
 }
 
 class _SignInPageState extends ConsumerState<SignInPage> {
+  @override
+  void initState() {
+    super.initState();
+    // Straight here without Welcome: the notification question still comes
+    // once per install.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(ref.read(notificationPromptProvider).maybeAsk());
+    });
+  }
+
   final _identifier = TextEditingController();
   final _password = TextEditingController();
   String? _idError, _pwError;
