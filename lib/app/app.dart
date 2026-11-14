@@ -60,10 +60,12 @@ class App extends ConsumerWidget {
               // Toasts and banners go in a layer over everything.
               child: AppOverlayLayer(
                 // A tap outside a field closes the keyboard: each field does
-                // it itself (`onTapOutside`, `core/widgets/fields.dart`). An
-                // app-wide tap handler here took part in every tap, the
-                // field's own included, and closed the keyboard the first tap
-                // had just opened.
+                // it itself, when the finger lifts (`onTapUpOutside`,
+                // `core/widgets/fields.dart`). An app-wide tap handler here
+                // took part in every tap, the field's own included, and
+                // closed the keyboard the first tap had just opened; the
+                // field-side "raise the keyboard again" and "wake the caret"
+                // workarounds were only covering for it and are gone.
                 child: _FocusAboveKeyboard(
                   child: child ?? const SizedBox.shrink(),
                 ),

@@ -137,7 +137,8 @@ class _OtpInputState extends State<OtpInput>
                 child: TextField(
                   controller: _controller,
                   focusNode: _focus,
-                  onTapOutside: (_) => _focus.unfocus(),
+                  onTapOutside: (_) {},
+                  onTapUpOutside: (_) => _focus.unfocus(),
                   keyboardType: TextInputType.number,
                   autofillHints: const [AutofillHints.oneTimeCode],
                   enableInteractiveSelection: false,

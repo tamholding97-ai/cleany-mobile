@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -176,60 +175,15 @@ class _InputBoxState extends State<_InputBox> {
     }
   }
 
-  void _changed() {
-    setState(() {});
+  void _changed() => setState(() {});
+
+  /// A tap on the box around the text: focus the field, or (focused, the
+  /// keyboard closed with Back) bring its keyboard back.
+  void _focusField() {
     if (widget.focusNode.hasFocus) {
-      _raiseKeyboard();
-      _wakeCaret();
-    }
-  }
-
-  /// Flutter 3.50 on Android: the keyboard hides and shows again just after
-  /// a field is focused, and that stops the caret's blink timer; Flutter
-  /// only starts it again when the text or the caret changes, so the field
-  /// shows no caret until something is typed. Once the keyboard has
-  /// settled, setting the same caret again starts the blink.
-  void _wakeCaret() {
-    if (defaultTargetPlatform != TargetPlatform.android) return;
-    for (final ms in const [350, 800]) {
-      Future<void>.delayed(Duration(milliseconds: ms), () {
-        if (!mounted || !widget.focusNode.hasFocus) return;
-        final field = widget.focusNode.context
-            ?.findAncestorStateOfType<EditableTextState>();
-        if (field == null || field.widget.readOnly) return;
-        final text = field.widget.controller;
-        final caret = text.selection;
-        if (!caret.isValid || !caret.isCollapsed) return;
-        text.selection = caret.copyWith(
-          affinity: caret.affinity == TextAffinity.downstream
-              ? TextAffinity.upstream
-              : TextAffinity.downstream,
-        );
-        text.selection = caret;
-      });
-    }
-  }
-
-  /// Flutter 3.50 on Android: the keyboard a first tap asks for is hidden
-  /// again straight away (the field keeps the focus, typing goes nowhere,
-  /// and only a second tap works). Asking again once the field is focused
-  /// brings it back. Harmless when it's already up.
-  void _raiseKeyboard() {
-    if (defaultTargetPlatform != TargetPlatform.android) return;
-    Future<void>.delayed(const Duration(milliseconds: 150), () {
-      if (!mounted || !widget.focusNode.hasFocus) return;
-      // What a second tap does: the field's own keyboard request, which
-      // reconnects it to the keyboard (a bare `TextInput.show` raised a
-      // keyboard that typed nowhere).
       widget.focusNode.context
           ?.findAncestorStateOfType<EditableTextState>()
           ?.requestKeyboard();
-    });
-  }
-
-  void _focusField() {
-    if (widget.focusNode.hasFocus) {
-      _raiseKeyboard();
     } else {
       widget.focusNode.requestFocus();
     }
@@ -454,7 +408,11 @@ class _AppTextInputState extends State<AppTextInput> {
 
   /// A tap anywhere outside the field (the box counts as the field) closes
   /// the keyboard.
-  void _tapOutside(PointerDownEvent _) => _focus.unfocus();
+  /// A tap elsewhere closes the keyboard once the finger lifts: on the way
+  /// down it moved the layout under a button's tap and swallowed it. Other
+  /// fields share the tap group (`groupId`), so moving to one keeps the
+  /// keyboard up.
+  void _tapOutside(PointerUpEvent _) => _focus.unfocus();
 
   @override
   void dispose() {
@@ -527,7 +485,8 @@ class _AppTextInputState extends State<AppTextInput> {
               onTap: widget.onTap,
               maxLength: widget.maxLength,
               enableSuggestions: !widget.obscureText,
-              onTapOutside: _tapOutside,
+              onTapOutside: (_) {},
+              onTapUpOutside: _tapOutside,
               autocorrect: false,
               textDirection: ltr ? TextDirection.ltr : null,
               textAlign: ltr && rtl ? TextAlign.right : TextAlign.start,
@@ -656,7 +615,8 @@ class _AppTextAreaState extends State<AppTextArea> {
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 72),
         child: TextField(
-          onTapOutside: (_) => _focus.unfocus(),
+          onTapOutside: (_) {},
+          onTapUpOutside: (_) => _focus.unfocus(),
           controller: widget.controller,
           focusNode: _focus,
           onChanged: widget.onChanged,
