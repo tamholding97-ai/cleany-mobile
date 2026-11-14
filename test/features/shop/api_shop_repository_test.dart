@@ -344,6 +344,28 @@ void main() {
       verify(() => remote.setQty('p1', 3)).called(1);
     });
 
+    test('after an order the cart starts again from empty', () async {
+      when(() => remote.cart()).thenAnswer((_) async => _cart);
+      when(
+        () => remote.place(any(), idempotencyKey: any(named: 'idempotencyKey')),
+      ).thenAnswer((_) async => _order);
+      when(() => remote.setQty('p1', 1)).thenAnswer((_) async => _cart);
+      await repo.sessionChanged('u1');
+      await repo.cart();
+      final placed = await repo.place(
+        const PlaceOrderRequest(
+          idempotencyKey: 'k1',
+          delivery: VisitChoice(bookingId: 'b1'),
+          payMethod: ShopPay.cash,
+          expectTotal: 0,
+        ),
+      );
+      expect(placed.isError, isFalse);
+      // Shopping again: one of p1 is one, not what the old cart held + 1.
+      await repo.add('p1', 1);
+      verify(() => remote.setQty('p1', 1)).called(1);
+    });
+
     test('API codes become the Shop\'s, the message kept', () async {
       when(() => remote.setQty('p1', 5)).thenThrow(
         const BadRequestException('Only 3 left', errorCode: 'OUT_OF_STOCK'),

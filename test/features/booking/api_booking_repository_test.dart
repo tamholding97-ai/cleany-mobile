@@ -1102,6 +1102,40 @@ void main() {
     expect(b.cancelRequest?.fee, 20);
   });
 
+  test('several services in one visit, then a second booking', () async {
+    var n = 0;
+    final keys = <Object?>[];
+    when(() => remote.create(any())).thenAnswer((inv) async {
+      final body = inv.positionalArguments.first as Map<String, dynamic>;
+      keys.add(body['idempotencyKey']);
+      n++;
+      return {'id': 'new$n', 'ref': 'CLN-5000$n', 'status': 'received'};
+    });
+    when(() => remote.detail(any())).thenThrow(const NoInternetException());
+    final p = form()
+      ..['service'] = {
+        'category': 'residential_cleaning',
+        'types': ['res_regular', 'res_deep'],
+      }
+      ..['schedule'] = {
+        'booking_type': 'scheduled',
+        'date': '2026-11-15',
+        'window': 'morning',
+        'hours': {'res_regular': 2, 'res_deep': 3},
+      };
+    final body = repo.submitBody(p, const SubmitOptions(idem: 'k1'));
+    expect(body['types'], ['res_regular', 'res_deep']);
+    expect(body['hours'], {'res_regular': 2, 'res_deep': 3});
+
+    final first = await repo.submit(p, const SubmitOptions(idem: 'k1'));
+    final second = await repo.submit(form(), const SubmitOptions(idem: 'k2'));
+    expect(first.dataOrNull, 'new1');
+    expect(second.dataOrNull, 'new2');
+    expect(keys, ['k1', 'k2']);
+    expect(repo.peek('new1')?.types, ['res_regular', 'res_deep']);
+    expect(repo.peek('new2'), isNotNull);
+  });
+
   test('a failed tab page is an error, not an empty tab', () async {
     when(
       () => remote.page(

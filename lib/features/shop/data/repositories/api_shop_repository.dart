@@ -648,6 +648,10 @@ class ApiShopRepository implements ShopRepository {
       final id = '${json['id']}';
       final o = shopOrderFromJson(json, slots: _slotTimes);
       _orders[id] = o;
+      // The server empties the cart with the order: so does this copy (a
+      // read started before isn't reused), so the next items start from 0.
+      _cart = ShopCart.empty;
+      _reading = null;
       _emit('shop_placed', o);
       return id;
     });
