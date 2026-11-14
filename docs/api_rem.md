@@ -36,7 +36,7 @@ Updated 12 Nov 2026 after the Swagger update (56 → 94 endpoints). The app is c
 | C4 | **Booking statuses** (P1) | The list of booking `status` values and of the `reason` values in `/bookings/{id}/policy`. | Open. |
 | C5 | **`POST /bookings` schema** (P1) | A documented body: maintenance/facility answers, building name, floor, tax number; `workers: "auto"`, `wantsQuote`, allowed `materials` values. | Partly: `addressId` is now accepted; the rest is undocumented. |
 | C6 | **Online card payment** (P1) | A card gateway (hosted page + webhook) for paying a booking, a quotation, a payment link, a late fee, and Shop orders. | Partly: `/payments` and receipts exist; the spec still answers `ONLINE_PAYMENT_OFF`. Online payment stays hidden. |
-| C7 | **Sign-up contacts** (P1) | `POST /auth/register` should accept both email and mobile (the form asks for both). | Open (still "exactly one of"). |
+| C7 | **Sign-up contacts** (P1) | Register with mobile **and** email; account created at the mobile code with the email stored unverified; a confirmation email sent automatically; `emailVerified: false` on `GET /profile`; `POST /profile/email/resend`; verify by code or link. | Open (still "exactly one of"). Decided 15 Nov: the email isn't a blocking sign-up step. |
 
 ### 1.3 Still missing
 
@@ -102,7 +102,6 @@ Checked against the spec (identical to the live `/api/openapi.json`) and live pu
 | # | Endpoint | Gap | Fields / params | P |
 |---|---|---|---|---|
 | C49 | `/forgot-password/verify` vs the spec intro | Contradiction: the intro says codes are valid **1 minute** (`expiresInSeconds: 60`), `forgot-password/verify` says **10 minutes**. Which is right for each code (sign-up, sign-in, reset, email/phone change)? | — | P2 |
-| C50 | `/otp/send`, `/register` | Is SMS delivery live? `OTP_DELIVERY_UNAVAILABLE` isn't documented per endpoint. | — | P2 |
 | C51 | `/auth/login`, `/register/verify`, `/otp/verify` | `deviceName` is accepted but never returned anywhere (see C24). | `deviceName` | P3 |
 
 #### App config, version, maintenance
@@ -239,7 +238,6 @@ Checked against the spec (identical to the live `/api/openapi.json`) and live pu
 | C24 | See C56 (sessions, not push devices). |
 | C25 | Also the `quote` reason values (C78). |
 | C27 | Still placeholders on 14 Nov. |
-| C29 | Please make sure customer members can't have 2FA turned on (or turn `/auth/2fa/*` off on app-api); otherwise they can't sign in to the app. |
 | C30 | Responses too (C99). |
 | C33 | Live: all 18 products `photo: null`; `stock.left` is `null` when in stock. |
 | C35 | Values the design uses: `status` `paid`, `refund_pending`, `refunded`, `partially_refunded`, `due`, `collected`, `outstanding`, `void`; `kind` `charge`, `refund`, `fee`. |
@@ -255,7 +253,6 @@ Checked against the spec (identical to the live `/api/openapi.json`) and live pu
 |---|---|---|
 | C26 | Account deletion | Decided 14 Nov: `DELETE /profile` deletes the account straight away, as it does now. No grace period. |
 | C27 | Live content | Terms and privacy texts are still placeholders; the FAQs are empty. |
-| C29 | Two-factor | Decided 14 Nov: not used in the customer app (the 2FA endpoints can stay for other clients). |
 
 ---
 

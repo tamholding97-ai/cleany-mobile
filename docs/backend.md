@@ -93,7 +93,7 @@ Please confirm this list (C4) and use the same names in both APIs:
 |---|---|---|
 | C2 | **Customer test account** | One email + password, ideally with bookings in several statuses (upcoming, active, completed, cancelled, with a quotation). Every signed-in flow is only checked against the spec until then. |
 | P4 | **Partner test accounts** | A company owner login, team members (with employee logins once P1 below exists) and orders in several statuses, including an inspection service. |
-| C7 | **Sign-up with email and mobile** | `POST /auth/register` should accept both (today "exactly one of"). The app's order is: Create account → mobile code → email code → Home. Today the server creates the account at the **mobile** code (`/auth/register/verify`) and the email is added after (`/profile/email` → `/verify`), so an account exists before its email is verified (the app keeps the member on the email step). Needed: register with both, send both codes, and create the account only once **both** are verified. |
+| C7 | **Sign-up with mobile and email (email confirmed later)** | The app's flow: Create account (name, mobile, email, password) → **mobile code** → account created → Home. The email is **not** a blocking step: (1) `POST /auth/register` accepts **both** `phone` and `email` (today "exactly one of"), checks both aren't in use, and sends the mobile code; (2) `POST /auth/register/verify` creates the account with the **mobile verified** and the **email stored unverified**, and sends a **confirmation email** (a link that verifies it, or a 6-digit code, or both); (3) `GET /profile` returns `email` with `emailVerified: false` until it's confirmed; (4) **`POST /profile/email/resend`** sends the confirmation again (the app's "Send email again" button in Profile); (5) `POST /profile/email/verify {code}` (or the link) marks it verified. Booking stays possible before the email is confirmed. |
 | C80 | **`POST /bookings`: answers with no field** | The app collects these and they are lost today: `propertyType` (apartment, villa, office, commercial, other), `frequency` (once, daily, weekly, monthly), `equipment` (cleany, customer), `started`, `urgency`, `problemLocation`, `requiredServices[]`, `contract`, `facilityType`, `totalArea`, `floors`, `facilityUnits`, `units`, `taxNumber`, and the terms version accepted. Please add them and document the full body. |
 | C81 | **Recurring bookings** | The form asks how often (weekly etc.) and shows "repeats weekly", but the API has no recurrence. How should repeats be created? |
 | C82 | **Address on a booking** | `POST /bookings` `address` needs `lat`, `lng`, `buildingName` (separate from `building`), `floor`, `propertyType`. Today the saved pin is lost on the booking. |
@@ -117,8 +117,6 @@ Please confirm this list (C4) and use the same names in both APIs:
 | # | Endpoint | Need | P |
 |---|---|---|---|
 | C49 | spec intro vs `/auth/forgot-password/verify` | The intro says codes last **1 minute**; forgot-password says **10 minutes**. Which is right for each code (sign-up, sign-in, reset, email/phone change)? | P2 |
-| C50 | `/auth/otp/send`, `/auth/register` | Is SMS delivery live? Document `OTP_DELIVERY_UNAVAILABLE` per endpoint. | P2 |
-| C29 | `/auth/2fa/*` | The customer app doesn't use two-factor. Please make sure a customer can't have 2FA turned on (or turn `/auth/2fa/*` off on app-api); otherwise sign-in answers `TWO_FACTOR_REQUIRED` and they're locked out. | P2 |
 | C51 | `/auth/login`, `/register/verify`, `/otp/verify` | `deviceName` is accepted but never returned anywhere (see C56). | P3 |
 
 ### 2.2 App start: version, maintenance, config
@@ -318,6 +316,5 @@ Already in the API and used: `GET /orders?tab=`, `GET /orders/{id}`, `/accept`, 
 
 ## 5. Decided (no action)
 
-- **Two-factor sign-in:** not used in the customer app (only make sure customers can't turn it on, C29).
 - **Account deletion:** `DELETE /profile` deletes straight away, as it does now. No grace period.
 - **Address location:** the map pin is `lat` / `lng`; `mapUrl` isn't used.
