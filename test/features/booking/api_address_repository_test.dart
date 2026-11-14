@@ -51,7 +51,9 @@ void main() {
       unit: '1504',
     );
     final body = savedAddressBody(a);
+    expect(body['kind'], 'work');
     expect(body['label'], 'Work');
+    expect(body['propertyType'], 'office');
     expect(body['area'], 'the_pearl');
     expect(body['building'], '12');
     expect(body['buildingName'], 'Porto Arabia');
@@ -64,6 +66,54 @@ void main() {
     expect(pinned['lat'], 25.3712);
     expect(pinned['lng'], 51.5511);
     expect(pinned.containsKey('mapUrl'), isFalse);
+  });
+
+  test('kind comes from the server, not guessed from the label', () {
+    final a = savedAddressFromJson({
+      ..._home,
+      'kind': 'work',
+      'label': 'Head office',
+      'propertyType': 'commercial',
+      'floor': '3',
+    });
+    expect(a.kind, 'work');
+    expect(a.label, 'Head office');
+    expect(a.propertyType, 'commercial');
+    expect(a.floor, '3');
+    final plain = savedAddressFromJson({..._home, 'kind': 'home'});
+    expect(plain.label, '');
+    // An older row without `kind`: read from the label.
+    expect(savedAddressFromJson({..._home, 'label': 'Work'}).kind, 'work');
+  });
+
+  test('all five property types go as they are', () {
+    for (final t in ['apartment', 'villa', 'office', 'commercial', 'other']) {
+      final body = savedAddressBody(
+        SavedAddress(kind: 'other', propertyType: t, area: 'pearl'),
+      );
+      expect(body['propertyType'], t);
+      expect(
+        savedAddressFromJson({..._home, 'propertyType': t}).propertyType,
+        t,
+      );
+    }
+  });
+
+  test("the body stays within the server's lengths", () {
+    final body = savedAddressBody(
+      SavedAddress(
+        kind: 'other',
+        label: 'L' * 60,
+        area: 'pearl',
+        buildingName: 'B' * 140,
+        unit: 'U' * 50,
+        floor: '12345678901234',
+      ),
+    );
+    expect((body['label'] as String).length, 40);
+    expect((body['buildingName'] as String).length, 100);
+    expect((body['unit'] as String).length, 40);
+    expect((body['floor'] as String).length, 10);
   });
 
   group('the repository', () {
@@ -103,6 +153,42 @@ void main() {
         ),
       );
       expect(r.dataOrNull, 'a2');
+    });
+
+    test('the whole address the server answers goes in the list', () async {
+      repo.list();
+      await _settle();
+      when(() => remote.create(any())).thenAnswer(
+        (_) async => {
+          ..._home,
+          'id': 'a3',
+          'kind': 'work',
+          'label': 'Work',
+          'propertyType': 'office',
+          'floor': '15',
+          'isDefault': true,
+        },
+      );
+      final r = await repo.save(
+        const SavedAddress(
+          kind: 'work',
+          propertyType: 'office',
+          area: 'lusail',
+          zone: '69',
+          street: '301',
+          building: '18',
+          unit: '1802',
+          isDefault: true,
+        ),
+      );
+      expect(r.dataOrNull, 'a3');
+      final list = repo.list();
+      expect(list.first.id, 'a3');
+      expect(list.first.floor, '15');
+      expect(list.first.kind, 'work');
+      // The earlier default stops being it.
+      expect(list.where((a) => a.isDefault).single.id, 'a3');
+      verify(() => remote.list()).called(1);
     });
 
     test('an area Cleany doesn\'t serve', () async {

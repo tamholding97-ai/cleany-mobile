@@ -14,23 +14,33 @@ String? _str(Object? v) {
   return s == null || s.isEmpty || s == 'null' ? null : s;
 }
 
-/// A saved address from `GET /addresses`. The API keeps a free `label`:
-/// `Home` and `Work` are the app's kinds, anything else is "other" with
-/// that name.
+/// The label the app sends for a kind with no name of its own.
+const _kindLabels = {'home': 'Home', 'work': 'Work', 'other': 'Other'};
+
+/// A saved address from `GET /addresses` (and the whole address that
+/// `POST` / `PATCH` answer). `kind` (`home` · `work` · `other`) is the
+/// icon; `label` is free text, shown only when it isn't just the kind's
+/// own name. Rows from before `kind` existed are read from the label.
 SavedAddress savedAddressFromJson(Map<String, dynamic> j, {String? userId}) {
   final area = j['area'];
   final key = area is Map ? '${area['key'] ?? ''}' : '${area ?? ''}';
   final label = '${j['label'] ?? ''}'.trim();
-  final kind = switch (label.toLowerCase()) {
-    'home' || '' => 'home',
-    'work' || 'office' => 'work',
-    _ => 'other',
+  final kind = switch (_str(j['kind'])) {
+    final k? when _kindLabels.containsKey(k) => k,
+    _ => switch (label.toLowerCase()) {
+      'home' || '' => 'home',
+      'work' || 'office' => 'work',
+      _ => 'other',
+    },
   };
+  final own = _kindLabels.values.any(
+    (x) => x.toLowerCase() == label.toLowerCase(),
+  );
   return SavedAddress(
     id: '${j['id']}',
     userId: userId,
     kind: kind,
-    label: kind == 'other' ? label : '',
+    label: own ? '' : label,
     // A townhouse is offered as a villa now.
     propertyType: switch (_str(j['propertyType'])) {
       null => 'apartment',
@@ -50,21 +60,27 @@ SavedAddress savedAddressFromJson(Map<String, dynamic> j, {String? userId}) {
   );
 }
 
-/// `POST` / `PATCH /addresses`' body.
+String _cap(String v, int max) {
+  final t = v.trim();
+  return t.length > max ? t.substring(0, max) : t;
+}
+
+/// `POST` / `PATCH /addresses`' body: `kind` for the icon, a `label`, and
+/// every field within the server's lengths ([AddressLimits]).
 Map<String, dynamic> savedAddressBody(SavedAddress a) => {
-  'label': switch (a.kind) {
-    'work' => 'Work',
-    'other' => a.label.trim().isEmpty ? 'Other' : a.label.trim(),
-    _ => 'Home',
-  },
+  'kind': _kindLabels.containsKey(a.kind) ? a.kind : 'other',
+  'label': _cap(
+    a.label.trim().isEmpty ? _kindLabels[a.kind] ?? 'Other' : a.label,
+    AddressLimits.label,
+  ),
   'area': areaToKit(a.area) ?? a.area,
   'zone': '${int.tryParse(a.zone) ?? a.zone}',
   'street': '${int.tryParse(a.street) ?? a.street}',
   'building': '${int.tryParse(a.building) ?? a.building}',
-  'buildingName': a.buildingName.trim(),
-  'unit': a.unit.trim(),
+  'buildingName': _cap(a.buildingName, AddressLimits.buildingName),
+  'unit': _cap(a.unit, AddressLimits.unit),
   'propertyType': a.propertyType,
-  if (a.floor.trim().isNotEmpty) 'floor': a.floor.trim(),
+  if (a.floor.trim().isNotEmpty) 'floor': _cap(a.floor, AddressLimits.floor),
   if (a.lat != null && a.lng != null) ...{'lat': a.lat, 'lng': a.lng},
   if (a.isDefault) 'isDefault': true,
 };
@@ -80,8 +96,8 @@ String _code(String c) => switch (c) {
 /// what was read last (the form and Home read it synchronously) and reads
 /// again in the background; [changes] fires when it lands.
 ///
-/// The map pin is `lat`/`lng` (no `mapUrl`: the pin is enough). The property
-/// type and floor are sent too; the server may ignore them.
+/// The map pin is `lat`/`lng` (no `mapUrl`: the pin is enough). `POST` and
+/// `PATCH` answer the whole address: the list takes it from there.
 class ApiAddressRepository implements AddressRepository {
   ApiAddressRepository(this._remote, {required this._customerId});
 
@@ -163,16 +179,24 @@ class ApiAddressRepository implements AddressRepository {
     if (_owner == null) return ApiResult.error(sampleError('signed_out'));
     final errors = SampleAddressRepository.validate(a);
     if (errors.isNotEmpty) return ApiResult.error(sampleValidation(errors));
+    final owner = _owner;
     try {
       final body = savedAddressBody(a);
-      final String id;
-      if (a.id != null) {
-        await _remote.update(a.id!, body);
-        id = a.id!;
-      } else {
-        id = '${(await _remote.create(body))['id']}';
+      final reply = a.id != null
+          ? await _remote.update(a.id!, body)
+          : await _remote.create(body);
+      final id = _str(reply['id']) ?? a.id;
+      if (id == null) {
+        await refresh();
+        return const ApiResult.error(UnknownException());
       }
-      await refresh();
+      if (owner == _owner) {
+        _put(
+          reply.length > 2
+              ? savedAddressFromJson(reply, userId: owner)
+              : a.copyWith(id: id, userId: owner),
+        );
+      }
       return ApiResult.success(id);
     } on AppException catch (e) {
       return ApiResult.error(_recode(e));
@@ -188,6 +212,28 @@ class ApiAddressRepository implements AddressRepository {
     } on AppException catch (e) {
       return ApiResult.error(_recode(e));
     }
+  }
+
+  /// The address the server answered, in its place (or first when new);
+  /// a new default turns the earlier one off, as the server does.
+  void _put(SavedAddress saved) {
+    final list = _list ?? const <SavedAddress>[];
+    final next = [
+      for (final x in list)
+        if (x.id != saved.id)
+          saved.isDefault && x.isDefault ? x.copyWith(isDefault: false) : x,
+    ];
+    final i = list.indexWhere((x) => x.id == saved.id);
+    if (i >= 0 && i <= next.length) {
+      next.insert(i, saved);
+    } else {
+      next.add(saved);
+    }
+    _list = [
+      ...next.where((x) => x.isDefault),
+      ...next.where((x) => !x.isDefault),
+    ];
+    _changed();
   }
 
   /// At once on this device, then on the server.

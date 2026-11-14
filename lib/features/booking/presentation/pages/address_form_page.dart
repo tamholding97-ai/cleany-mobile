@@ -164,10 +164,14 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
     final l = context.l10n;
     final type = context.type;
     final fmt = context.fmt;
-    // Zone, street and building: the plate's numbers, up to 6 digits.
+    // Zone, street and building: the plate's numbers, up to 6 digits
+    // (within the server's lengths); the rest stop at the server's.
     final digits6 = [
       FilteringTextInputFormatter.digitsOnly,
-      LengthLimitingTextInputFormatter(6),
+      LengthLimitingTextInputFormatter(AddressLimits.plate),
+    ];
+    List<TextInputFormatter> upTo(int n) => [
+      LengthLimitingTextInputFormatter(n),
     ];
     Widget gapped(List<Widget> c) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -175,7 +179,8 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
         for (var i = 0; i < c.length; i++) ...[if (i > 0) Gaps.y20, c[i]],
       ],
     );
-    final noUnit = _f.propertyType == 'villa';
+    // A unit is asked of an apartment or an office (as the check does).
+    final noUnit = !const ['apartment', 'office'].contains(_f.propertyType);
     return ScrolledBuilder(
       threshold: 8,
       builder: (context, scrolled) => Screen(
@@ -237,6 +242,7 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
                             const SizedBox(height: 7),
                             BoundInput(
                               placeholder: l.labelPh,
+                              formatters: upTo(AddressLimits.label),
                               value: _f.label,
                               onChanged: (v) => _f = _f.copyWith(label: v),
                             ),
@@ -332,6 +338,7 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
                       optional: true,
                       child: BoundInput(
                         placeholder: l.buildingNamePh,
+                        formatters: upTo(AddressLimits.buildingName),
                         value: _f.buildingName,
                         onChanged: (v) => _f = _f.copyWith(buildingName: v),
                       ),
@@ -346,6 +353,7 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
                             error: _fe['unit'],
                             optional: noUnit,
                             child: BoundInput(
+                              formatters: upTo(AddressLimits.unit),
                               value: _f.unit,
                               error: _fe['unit'] != null,
                               onChanged: (v) => _f = _f.copyWith(unit: v),
@@ -359,6 +367,7 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
                             optional: true,
                             child: BoundInput(
                               keyboardType: TextInputType.number,
+                              formatters: upTo(AddressLimits.floor),
                               value: _f.floor,
                               onChanged: (v) => _f = _f.copyWith(floor: v),
                             ),

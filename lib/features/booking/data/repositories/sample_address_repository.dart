@@ -90,6 +90,13 @@ class SampleAddressRepository implements AddressRepository {
         a.unit.trim().isEmpty) {
       errors['unit'] = 'unit';
     }
+    // The server's lengths (the form's inputs already stop there).
+    if (a.buildingName.trim().length > AddressLimits.buildingName) {
+      errors['buildingName'] = 'buildingName';
+    }
+    if (a.unit.trim().length > AddressLimits.unit) errors['unit'] = 'unit';
+    if (a.floor.trim().length > AddressLimits.floor) errors['floor'] = 'floor';
+    if (a.label.trim().length > AddressLimits.label) errors['label'] = 'label';
     return errors;
   }
 

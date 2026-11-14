@@ -120,12 +120,28 @@ class PropertyTypeOption {
   final Bilingual name;
 }
 
-/// `PROPERTY_TYPES`. No townhouse: it's booked as a villa.
+/// `PROPERTY_TYPES`: the five a saved address takes (`POST /addresses`
+/// `propertyType`, the same as the booking form). No townhouse: it's
+/// booked as a villa.
 const propertyTypes = <PropertyTypeOption>[
   PropertyTypeOption('apartment', Bilingual('Apartment', 'شقة'), 'apartment'),
   PropertyTypeOption('villa', Bilingual('Villa', 'فيلا'), 'villa'),
   PropertyTypeOption('office', Bilingual('Office', 'مكتب'), 'office'),
+  PropertyTypeOption('commercial', Bilingual('Commercial', 'تجاري'), 'store'),
+  PropertyTypeOption('other', Bilingual('Other', 'أخرى'), 'dots'),
 ];
+
+/// The server's longest saved-address fields (`/addresses`, guide §4.5).
+/// Zone, street and building are the plate's digits: up to 6, the smaller
+/// of the product's 6 and the server's 10 / 60 / 20.
+abstract final class AddressLimits {
+  static const plate = 6;
+  static const buildingName = 100;
+  static const unit = 40;
+  static const floor = 10;
+  static const label = 40;
+  static const accessNotes = 500;
+}
 
 /// `ACCESS_CHIPS`.
 const accessChips = <Bilingual>[
