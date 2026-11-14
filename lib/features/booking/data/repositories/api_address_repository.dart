@@ -43,7 +43,8 @@ SavedAddress savedAddressFromJson(Map<String, dynamic> j, {String? userId}) {
     label: own ? '' : label,
     // A townhouse is offered as a villa now.
     propertyType: switch (_str(j['propertyType'])) {
-      null => 'apartment',
+      // Not said: none of the app's own (the form asks for one).
+      null => '',
       'townhouse' => 'villa',
       final t => t,
     },

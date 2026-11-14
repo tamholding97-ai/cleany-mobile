@@ -9385,6 +9385,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Shown to the team on every visit to this address.'**
   String get addrAccessNotesHint;
+
+  /// No description provided for @bfTeamBringsIt.
+  ///
+  /// In en, this message translates to:
+  /// **'The team brings it'**
+  String get bfTeamBringsIt;
+
+  /// No description provided for @bfTeamBringsThem.
+  ///
+  /// In en, this message translates to:
+  /// **'The team brings them'**
+  String get bfTeamBringsThem;
 }
 
 class _AppLocalizationsDelegate

@@ -357,7 +357,7 @@ class _BookPropertyPageState extends ConsumerState<BookPropertyPage>
             a.accessNotes.trim().isNotEmpty)
           'access': a.accessNotes.trim(),
       };
-      if (BK.get(p, 'property_type') == null) {
+      if (BK.get(p, 'property_type') == null && a.propertyType.isNotEmpty) {
         BK.set(
           p,
           'property_type',

@@ -570,10 +570,20 @@ Map<String, List<AnswerRow>> answerRows(
     ],
     'extras': [
       AnswerRow(fl('instructions'), str(BK.get(p, 'instructions'))),
-      AnswerRow(fl('equipment'), opt('provider', BK.get(p, 'equipment'))),
+      // "The team brings it": right for Cleany and a partner company.
+      AnswerRow(
+        fl('equipment'),
+        BK.get(p, 'equipment') == 'cleany'
+            ? l.bfTeamBringsIt
+            : opt('provider', BK.get(p, 'equipment')),
+      ),
       AnswerRow(
         fl('materials'),
-        fam == 'cleaning' ? opt('materials', BK.get(p, 'materials')) : null,
+        fam != 'cleaning'
+            ? null
+            : BK.get(p, 'materials') == 'cleany'
+            ? l.bfTeamBringsThem
+            : opt('materials', BK.get(p, 'materials')),
       ),
       AnswerRow(
         fl('workers'),

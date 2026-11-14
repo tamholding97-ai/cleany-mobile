@@ -220,39 +220,49 @@ void main() {
   });
 
   test('the list and a quoted booking\'s detail', () async {
-    when(() => remote.page(page: any(named: 'page'))).thenAnswer(
-      (_) async => const Paged(
-        items: [
-          {
-            'id': 'b1',
-            'ref': 'CLN-40004',
-            'status': 'quote_sent',
-            'pricing': 'quote',
-            'categoryKey': 'plumbing',
-            'preferredDate': '2026-11-16',
-            'timeWindow': 'afternoon',
-            'startAt': null,
-            'total': null,
-            'company': {
-              'id': 'c0',
-              'kind': 'cleany',
-              'nameEn': 'Cleany',
-              'nameAr': 'كليني',
-            },
-            'companyName': 'Cleany',
-            'services': [
-              {
-                'typeKey': 'leak_repair',
-                'nameEn': 'Leak repair',
-                'nameAr': 'إصلاح التسرب',
-              },
-            ],
-          },
-        ],
-        total: 1,
-        page: 1,
-        hasMore: false,
+    when(
+      () => remote.page(
+        page: any(named: 'page'),
+        pageSize: any(named: 'pageSize'),
+        tab: any(named: 'tab'),
+        sort: any(named: 'sort'),
       ),
+    ).thenAnswer(
+      // Page 1 of each tab: the request is in Upcoming only.
+      (inv) async => inv.namedArguments[#tab] != 'upcoming'
+          ? const Paged(items: [], total: 0, page: 1, hasMore: false)
+          : const Paged(
+              items: [
+                {
+                  'id': 'b1',
+                  'ref': 'CLN-40004',
+                  'status': 'quote_sent',
+                  'pricing': 'quote',
+                  'categoryKey': 'plumbing',
+                  'preferredDate': '2026-11-16',
+                  'timeWindow': 'afternoon',
+                  'startAt': null,
+                  'total': null,
+                  'company': {
+                    'id': 'c0',
+                    'kind': 'cleany',
+                    'nameEn': 'Cleany',
+                    'nameAr': 'كليني',
+                  },
+                  'companyName': 'Cleany',
+                  'services': [
+                    {
+                      'typeKey': 'leak_repair',
+                      'nameEn': 'Leak repair',
+                      'nameAr': 'إصلاح التسرب',
+                    },
+                  ],
+                },
+              ],
+              total: 1,
+              page: 1,
+              hasMore: false,
+            ),
     );
     when(() => remote.detail('b1')).thenAnswer(
       (_) async => {
@@ -291,6 +301,15 @@ void main() {
     await _settle();
     // A row says enough for the list: its detail is read when opened.
     verifyNever(() => remote.detail('b1'));
+    // Page 1 of each tab, never every page.
+    verifyNever(
+      () => remote.page(
+        page: 2,
+        pageSize: any(named: 'pageSize'),
+        tab: any(named: 'tab'),
+        sort: any(named: 'sort'),
+      ),
+    );
     expect(repo.list().single.types, ['leak_repair']);
     repo.get('b1');
     await _settle();
@@ -750,7 +769,14 @@ void main() {
       },
     );
     when(() => remote.policy(any())).thenAnswer((_) async => {});
-    when(() => remote.page(page: any(named: 'page'))).thenAnswer(
+    when(
+      () => remote.page(
+        page: any(named: 'page'),
+        pageSize: any(named: 'pageSize'),
+        tab: any(named: 'tab'),
+        sort: any(named: 'sort'),
+      ),
+    ).thenAnswer(
       (_) async => const Paged(items: [], total: 0, page: 1, hasMore: false),
     );
     when(() => remote.payments(page: any(named: 'page'))).thenAnswer(
@@ -837,7 +863,14 @@ void main() {
     when(() => remote.detail('q1'))
         .thenAnswer((_) async => detail(expired: false));
     when(() => remote.policy(any())).thenAnswer((_) async => {});
-    when(() => remote.page(page: any(named: 'page'))).thenAnswer(
+    when(
+      () => remote.page(
+        page: any(named: 'page'),
+        pageSize: any(named: 'pageSize'),
+        tab: any(named: 'tab'),
+        sort: any(named: 'sort'),
+      ),
+    ).thenAnswer(
       (_) async => const Paged(items: [], total: 0, page: 1, hasMore: false),
     );
     when(() => remote.payments(page: any(named: 'page'))).thenAnswer(
@@ -888,7 +921,14 @@ void main() {
         };
       });
       when(() => remote.policy(any())).thenAnswer((_) async => {});
-      when(() => remote.page(page: any(named: 'page'))).thenAnswer(
+      when(
+        () => remote.page(
+          page: any(named: 'page'),
+          pageSize: any(named: 'pageSize'),
+          tab: any(named: 'tab'),
+          sort: any(named: 'sort'),
+        ),
+      ).thenAnswer(
         (_) async => const Paged(items: [], total: 0, page: 1, hasMore: false),
       );
       when(() => remote.payments(page: any(named: 'page'))).thenAnswer(
@@ -921,7 +961,14 @@ void main() {
       };
     });
     when(() => remote.policy(any())).thenAnswer((_) async => {});
-    when(() => remote.page(page: any(named: 'page'))).thenAnswer(
+    when(
+      () => remote.page(
+        page: any(named: 'page'),
+        pageSize: any(named: 'pageSize'),
+        tab: any(named: 'tab'),
+        sort: any(named: 'sort'),
+      ),
+    ).thenAnswer(
       (_) async => const Paged(items: [], total: 0, page: 1, hasMore: false),
     );
     when(() => remote.payments(page: any(named: 'page'))).thenAnswer(
@@ -1026,7 +1073,14 @@ void main() {
       },
     );
     when(() => remote.policy(any())).thenAnswer((_) async => {});
-    when(() => remote.page(page: any(named: 'page'))).thenAnswer(
+    when(
+      () => remote.page(
+        page: any(named: 'page'),
+        pageSize: any(named: 'pageSize'),
+        tab: any(named: 'tab'),
+        sort: any(named: 'sort'),
+      ),
+    ).thenAnswer(
       (_) async => const Paged(items: [], total: 0, page: 1, hasMore: false),
     );
     when(() => remote.payments(page: any(named: 'page'))).thenAnswer(

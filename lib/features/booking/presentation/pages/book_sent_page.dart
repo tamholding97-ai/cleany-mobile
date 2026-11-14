@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../app/providers/refresh_actions.dart';
 import '../../../../app/router/app_page.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../core/extensions/context_extensions.dart';
+import '../../../../core/riverpod/pull_refresh.dart';
 import '../../../../core/theme/css_paint.dart';
 import '../../../../core/theme/custom_colors.dart';
 import '../../../../core/theme/design_tokens.dart';
@@ -142,6 +144,16 @@ class BookSentPage extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               AppScroll(
+                // The request just sent, read again (the company may have
+                // answered already).
+                onRefresh: () => pullRefresh(
+                  context,
+                  const [],
+                  also: [
+                    () => data.repo.reload(id),
+                    () => refreshBookings(context),
+                  ],
+                ),
                 children: [
                   Padding(
                     padding: EdgeInsets.fromLTRB(

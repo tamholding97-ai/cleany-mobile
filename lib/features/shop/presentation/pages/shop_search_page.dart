@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../app/providers/refresh_actions.dart';
+
 import '../../../../app/router/app_page.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../core/extensions/context_extensions.dart';
@@ -62,6 +64,7 @@ class _ShopSearchPageState extends ConsumerState<ShopSearchPage> {
         children: [
           AppNavBar(title: l.spSearchT, titleAlways: true),
           AppScroll(
+            onRefresh: () => refreshShop(context),
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(kGutter, 6, kGutter, 0),

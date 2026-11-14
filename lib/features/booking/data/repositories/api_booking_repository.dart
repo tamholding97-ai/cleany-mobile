@@ -206,31 +206,40 @@ class ApiBookingRepository implements BookingRepository {
     return _loading ??= _load().whenComplete(() => _loading = null);
   }
 
+  /// What Home and the prompts read: page 1 of each tab (`GET /bookings
+  /// ?tab=`, in parallel, newest past first), never every page; the
+  /// Bookings tab reads its further pages itself ([tabPage]).
   Future<void> _load() async {
     final owner = _owner;
     try {
-      final items = <Map<String, dynamic>>[];
-      for (var page = 1; page <= 20; page++) {
-        final p = await _remote.page(page: page);
-        items.addAll(p.items);
-        if (p is BookingsPaged && p.counts.isNotEmpty && owner == _owner) {
-          _counts = p.counts;
-        }
-        if (!p.hasMore) break;
-      }
+      final pages = await Future.wait([
+        for (final tab in const ['active', 'upcoming', 'past'])
+          _remote.page(
+            page: 1,
+            pageSize: 20,
+            tab: tab,
+            sort: tab == 'past' ? 'newest' : 'date',
+          ),
+      ]);
       if (owner != _owner) return;
-      final list = [for (final j in items) _row(j)];
+      for (final p in pages) {
+        if (p is BookingsPaged && p.counts.isNotEmpty) _counts = p.counts;
+      }
+      const tabs = ['active', 'upcoming', 'past'];
+      final list = [
+        for (final (i, p) in pages.indexed)
+          for (final j in p.items) _row(j, tab: tabs[i]),
+      ];
       _bookings = list;
       _loadedAt = _now;
       _changed();
       unawaited(_loadPayments());
-      // The rows carry the services, times, team size and address; only a
-      // visit done and not rated yet is read in full, for the server's
-      // `can.review` (Home's "rate your visit").
-      await Future.wait([
-        for (final b in list)
-          if (_needsDetail(b)) _loadDetail(b.id),
-      ]);
+      // The rows carry the services, times, team size and address. Only the
+      // newest visit done and not rated is read in full, for the server's
+      // `can.review` (Home's "rate your visit" shows that one).
+      final rate = list.where(_needsDetail).toList()
+        ..sort((x, y) => y.start.compareTo(x.start));
+      if (rate.isNotEmpty) await _loadDetail(rate.first.id);
     } on AppException {
       // Tried: not again on every read (the next minute will).
       _loadedAt = _now;
@@ -1403,7 +1412,8 @@ class ApiBookingRepository implements BookingRepository {
               propertyType:
                   _str(addr['propertyType']) ??
                   _str(answers['propertyType']) ??
-                  'apartment',
+                  // Not said: no type of the app's own.
+                  '',
               area: () {
                 final key = _areaKey(addr['area']) ?? _areaKey(j['area']);
                 return areaToApp(key) ?? key ?? '';
@@ -1714,7 +1724,7 @@ class ApiBookingRepository implements BookingRepository {
       address: SavedAddress(
         kind: 'other',
         label: '${loc['building_name'] ?? ''}',
-        propertyType: '${BK.get(p, 'property_type') ?? 'apartment'}',
+        propertyType: '${BK.get(p, 'property_type') ?? ''}',
         area: areaToApp(area) ?? area,
         zone: '${loc['zone'] ?? ''}',
         street: '${loc['street'] ?? ''}',

@@ -3049,5 +3049,7 @@
   "photoUnreadable": "تعذّرت قراءة صيغة هذه الصورة. اختر صورة أخرى.",
   "mbN": "{n} ميغابايت",
   "addrAccessNotes": "ملاحظات الوصول",
-  "addrAccessNotesHint": "تظهر للفريق في كل زيارة لهذا العنوان."
+  "addrAccessNotesHint": "تظهر للفريق في كل زيارة لهذا العنوان.",
+  "bfTeamBringsIt": "يحضرها الفريق",
+  "bfTeamBringsThem": "يحضرها الفريق"
 }

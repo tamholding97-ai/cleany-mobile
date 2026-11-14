@@ -16,6 +16,7 @@ import '../../../../core/widgets/fields.dart';
 import '../../../../core/widgets/icons.dart';
 import '../../../../core/widgets/press_scale.dart';
 import '../../../../core/widgets/toast.dart';
+import '../../../catalog/domain/entities/catalog.dart';
 import '../../domain/entities/booking_entities.dart';
 import '../../domain/kit/booking_areas.dart';
 import '../../domain/kit/booking_kit.dart';
@@ -423,6 +424,7 @@ class _BookExtrasPageState extends ConsumerState<BookExtrasPage>
       auto = BK.estimate(copy);
     }
     final instructions = '${BK.get(p, 'instructions') ?? ''}';
+    final cleany = Catalog.isCleany(d.providerId);
     final workers = '${BK.get(p, 'workers') ?? 'auto'}';
     return FormShell(
       n: 5,
@@ -480,7 +482,10 @@ class _BookExtrasPageState extends ConsumerState<BookExtrasPage>
                       on: BK.get(p, 'equipment') == o['k'],
                       onTap: () => d.setP('equipment', o['k']),
                       icon: o['k'] == 'cleany' ? AppIcon.toolbox : AppIcon.home,
-                      title: BK.L(o, lang),
+                      // A partner company's team brings it, not Cleany.
+                      title: o['k'] == 'cleany' && !cleany
+                          ? l.bfTeamBringsIt
+                          : BK.L(o, lang),
                     ),
                 ],
               ),
@@ -499,7 +504,9 @@ class _BookExtrasPageState extends ConsumerState<BookExtrasPage>
                       on: BK.get(p, 'materials') == o['k'],
                       onTap: () => d.setP('materials', o['k']),
                       icon: o['k'] == 'cleany' ? AppIcon.spray : AppIcon.home,
-                      title: BK.L(o, lang),
+                      title: o['k'] == 'cleany' && !cleany
+                          ? l.bfTeamBringsThem
+                          : BK.L(o, lang),
                       // The company's own price (the API's), else the
                       // kit's demo rate; neither: no price line.
                       sub: o['k'] == 'cleany'

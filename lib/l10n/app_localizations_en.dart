@@ -5522,4 +5522,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get addrAccessNotesHint =>
       'Shown to the team on every visit to this address.';
+
+  @override
+  String get bfTeamBringsIt => 'The team brings it';
+
+  @override
+  String get bfTeamBringsThem => 'The team brings them';
 }

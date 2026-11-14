@@ -3096,5 +3096,7 @@
   "mbN": "{n} MB",
   "@mbN": {"placeholders": {"n": {"type": "String"}}},
   "addrAccessNotes": "Access notes",
-  "addrAccessNotesHint": "Shown to the team on every visit to this address."
+  "addrAccessNotesHint": "Shown to the team on every visit to this address.",
+  "bfTeamBringsIt": "The team brings it",
+  "bfTeamBringsThem": "The team brings them"
 }
