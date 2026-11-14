@@ -1,10 +1,12 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/router/app_page.dart';
 import '../../../../app/router/app_routes.dart';
+import '../../../../core/widgets/buttons.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/css_paint.dart';
 import '../../../../core/theme/custom_colors.dart';
@@ -162,7 +164,34 @@ class _BookSchedulePageState extends ConsumerState<BookSchedulePage>
                     if (s['alt_date'] == x) s['alt_date'] = null;
                   }),
                 ),
-              if (cleaning)
+              // Every day: no team for these services (not booked up).
+              // Other companies may do them (guide §4.1).
+              if (days.isNotEmpty &&
+                  days.every((x) => !x.any) &&
+                  days.any((x) => x.noTeam))
+                Padding(
+                  padding: const EdgeInsets.only(top: 10),
+                  child: Note(
+                    icon: AppIcon.info,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(context.l10n.bfNoTeamDays),
+                        LinkButton(
+                          label: context.l10n.bfOtherCompanies,
+                          onPressed: () {
+                            final cat = BK.get(d.p, 'category');
+                            if (cat is String) {
+                              context.pushTo(AppRoutes.kitCategoryOf(cat));
+                            }
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              // The server's morning offer: its own percentage and days.
+              if (cleaning && data.catalog.policy.hasMorningOffer)
                 Padding(
                   padding: const EdgeInsets.only(top: 4),
                   child: Row(
@@ -171,7 +200,13 @@ class _BookSchedulePageState extends ConsumerState<BookSchedulePage>
                       Gaps.x6,
                       Flexible(
                         child: Text(
-                          l.bfMorningOffer(10),
+                          l.bfMorningOffer(
+                            data.catalog.policy.morningPct!,
+                            weekdaysText(
+                              data.catalog.policy.morningDays,
+                              context.lang,
+                            ),
+                          ),
                           style: context.type.tiny.copyWith(
                             color: CustomColors.ink3,
                           ),
@@ -195,6 +230,7 @@ class _BookSchedulePageState extends ConsumerState<BookSchedulePage>
                 wins: wins,
                 value: window,
                 promo: cleaning,
+                promoPct: data.catalog.policy.morningPct,
                 onPick: (k) => d.setP('window', k),
               ),
               ErrLine(E('window')),
@@ -379,4 +415,12 @@ class DashedBorderPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant DashedBorderPainter old) => old.radius != radius;
+}
+
+/// "Sun, Mon, Tue, Wed" (0 = Sunday), in the app's language.
+String weekdaysText(List<int> days, String lang) {
+  final f = DateFormat.E(lang);
+  // 2026-11-15 is a Sunday.
+  return [for (final d in days) f.format(DateTime(2026, 11, 15 + d))]
+      .join(lang == 'ar' ? '، ' : ', ');
 }

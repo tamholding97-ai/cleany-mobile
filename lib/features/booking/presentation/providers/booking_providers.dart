@@ -156,8 +156,13 @@ class BookingDraft extends ChangeNotifier {
     this.payLater = payLater;
     this.rebookOf = rebookOf;
     idem = 'idem_${DateTime.now().microsecondsSinceEpoch}';
+    touched = false;
     _changed();
   }
+
+  /// The customer changed an answer (not the form's own filling in):
+  /// leaving asks first.
+  bool touched = false;
 
   /// `patch`: change the answers on a copy.
   void patch(void Function(BookingPayload p) fn) {
@@ -167,7 +172,10 @@ class BookingDraft extends ChangeNotifier {
     _changed();
   }
 
-  void setP(String k, Object? v) => patch((x) => BK.set(x, k, v));
+  void setP(String k, Object? v) {
+    touched = true;
+    patch((x) => BK.set(x, k, v));
+  }
 
   void update(void Function(BookingDraft d) fn) {
     fn(this);

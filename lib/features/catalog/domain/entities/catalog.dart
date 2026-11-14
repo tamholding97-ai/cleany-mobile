@@ -301,7 +301,11 @@ class KitMaps {
     this.comboTypes = const [],
     this.looks = const {},
     this.typeIcons = const {},
+    this.searchAlso = const {},
   });
+
+  /// Extra search words per category (the sample's `ALSO`).
+  final Map<String, String> searchAlso;
 
   /// Hourly service id → the form's category and type (`SVC_KIT`).
   final Map<String, (String, String)> serviceKits;

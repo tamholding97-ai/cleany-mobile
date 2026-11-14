@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../app/providers/api_mode_provider.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/custom_colors.dart';
 import '../../../../core/theme/design_tokens.dart';
@@ -11,17 +12,37 @@ import '../../../../core/widgets/buttons.dart';
 import '../../../../core/widgets/media.dart';
 import '../../../../core/widgets/sheets.dart';
 import '../../../../core/widgets/skeletons.dart';
+import '../../domain/entities/legal_document.dart';
 import '../providers/legal_providers.dart';
 
-/// The Terms of use ([kind] `terms`) or the Privacy policy (`privacy`),
-/// on the website in the phone's browser, in the app's language
-/// (`https://cleany.qa/{en|ar}/{terms|privacy}`). The API's text is still a
-/// placeholder and has no web address (api_rem C27, C57); the in-app
-/// [LegalDocumentView] stays for the accept-the-new-version sheet.
+/// The Terms of use ([kind] `terms`) or the Privacy policy (`privacy`):
+/// the page the API names (`GET /legal/{kind}` `url`) in the phone's
+/// browser; without one, the API's own text in a sheet. Sample mode: the
+/// prototype's website page.
 void showLegalDocument(BuildContext context, String kind) {
-  final lang = context.isRtl ? 'ar' : 'en';
-  final page = kind == 'privacy' ? 'privacy' : 'terms';
-  unawaited(safeLaunch('https://cleany.qa/$lang/$page'));
+  final c = ProviderScope.containerOf(context, listen: false);
+  if (!c.read(useApiProvider)) {
+    final lang = context.isRtl ? 'ar' : 'en';
+    final page = kind == 'privacy' ? 'privacy' : 'terms';
+    unawaited(safeLaunch('https://cleany.qa/$lang/$page'));
+    return;
+  }
+  unawaited(() async {
+    final doc = await c
+        .read(legalDocumentProvider(kind).future)
+        .then<LegalDocument?>((d) => d)
+        .catchError((Object _) => null);
+    if (doc?.url case final url?) {
+      await safeLaunch(url);
+      return;
+    }
+    if (!context.mounted) return;
+    await showSheet<void>(
+      context,
+      builder: (ctx, close) =>
+          LegalDocumentView(kind: kind, onClose: () => close()),
+    );
+  }());
 }
 
 /// One document's sheet content: its title and paragraphs.

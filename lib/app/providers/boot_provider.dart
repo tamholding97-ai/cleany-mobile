@@ -18,8 +18,8 @@ final bootProvider = NotifierProvider<BootController, BootPhase>(
 );
 
 /// The Shop tab follows the dashboard's `shop.enabled` (`GET /app/config`
-/// against the API); on until it's known, and when the config can't be
-/// read.
+/// against the API): hidden until the server says so, and when the
+/// config can't be read (nothing guessed).
 final shopEnabledProvider = Provider<bool>(
-  (ref) => ref.watch(dashboardConfigProvider).value?.shop.enabled ?? true,
+  (ref) => ref.watch(dashboardConfigProvider).value?.shop.enabled ?? false,
 );

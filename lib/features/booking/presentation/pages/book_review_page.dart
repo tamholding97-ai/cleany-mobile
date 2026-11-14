@@ -632,7 +632,22 @@ class _BookReviewPageState extends ConsumerState<BookReviewPage> {
         Note(
           icon: cleany ? AppIcon.calendar : AppIcon.calCheck,
           tone: NoteTone.ok,
-          text: cleany ? l.policyCleany(24) : l.coChangesPartner(24, 50),
+          // The server's hours and fee (`booking.policy`); without them
+          // the words that don't name any.
+          text: () {
+            final pol = data.catalog.policy;
+            if (cleany) {
+              return pol.rescheduleMinHours != null
+                  ? l.policyCleany(pol.rescheduleMinHours!)
+                  : l.coChangesCleanyNoHours;
+            }
+            return pol.freeCancelHours != null && pol.lateCancelFeePct != null
+                ? l.coChangesPartner(
+                    pol.freeCancelHours!,
+                    pol.lateCancelFeePct!,
+                  )
+                : l.coChangesPartnerNoHours;
+          }(),
         ),
         _Consent(
           text: BK.fieldLabel('consent', lang, fam),

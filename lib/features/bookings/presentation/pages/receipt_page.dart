@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../../../app/providers/api_mode_provider.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
@@ -255,13 +258,24 @@ class ReceiptPage extends ConsumerWidget {
                           ),
                           Padding(
                             padding: const EdgeInsets.only(top: 14),
-                            child: _Foot(
-                              via: b.providerId != 'cleany',
-                              lines: [
-                                fmt.l(supportAddress),
-                                '$supportPhone · $supportEmail',
-                              ],
-                            ),
+                            // The receipt's own seller (the API's); the
+                            // sample's office in sample mode.
+                            child: ref.watch(useApiProvider)
+                                ? _Foot(
+                                    via: false,
+                                    seller: p.sellerName == null
+                                        ? null
+                                        : fmt.l(p.sellerName),
+                                    lines: [?p.sellerAddress, ?p.sellerPhone],
+                                  )
+                                : _Foot(
+                                    via: b.providerId != 'cleany',
+                                    seller: 'Cleany Facility Services W.L.L.',
+                                    lines: [
+                                      fmt.l(supportAddress),
+                                      '$supportPhone · $supportEmail',
+                                    ],
+                                  ),
                           ),
                         ],
                       ),
@@ -279,9 +293,10 @@ class ReceiptPage extends ConsumerWidget {
 }
 
 class _Foot extends StatelessWidget {
-  const _Foot({required this.via, required this.lines});
+  const _Foot({required this.via, required this.seller, required this.lines});
 
   final bool via;
+  final String? seller;
   final List<String> lines;
 
   @override
@@ -298,20 +313,16 @@ class _Foot extends StatelessWidget {
           Text(context.l10n.bookedVia, textAlign: TextAlign.center, style: s),
           const SizedBox(height: 2),
         ],
-        Text(
-          'Cleany Facility Services W.L.L.',
-          textAlign: TextAlign.center,
-          style: s.weight(700).copyWith(color: CustomColors.ink2),
-        ),
-        const SizedBox(height: 2),
-        Text(lines[0], textAlign: TextAlign.center, style: s),
-        const SizedBox(height: 2),
-        Text(
-          lines[1],
-          textAlign: TextAlign.center,
-          textDirection: TextDirection.ltr,
-          style: s,
-        ),
+        if (seller != null)
+          Text(
+            seller!,
+            textAlign: TextAlign.center,
+            style: s.weight(700).copyWith(color: CustomColors.ink2),
+          ),
+        for (final line in lines) ...[
+          const SizedBox(height: 2),
+          Text(line, textAlign: TextAlign.center, style: s),
+        ],
       ],
     );
   }

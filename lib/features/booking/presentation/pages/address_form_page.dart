@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+
+import '../../../catalog/presentation/providers/catalog_providers.dart';
+import '../../../../app/providers/api_mode_provider.dart';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -183,6 +187,17 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
     final fmt = context.fmt;
     // Every field stops at the server's length (`POST /addresses`); the
     // plate's zone, street and building are any text, as the API takes.
+    // The server's address kinds and their names; the sample's own.
+    final config = ref.watch(dashboardConfigProvider).value;
+    final kinds = [
+      if (ref.watch(useApiProvider))
+        for (final v in config?.valuesOf('addressKinds') ?? const [])
+          if (v['key'] case final String k)
+            (k, '${v['name'] ?? k}')
+          else
+            for (final k in const ['home', 'work', 'other'])
+              (k, context.t('addr_$k')),
+    ];
     List<TextInputFormatter> upTo(int n) => [
       LengthLimitingTextInputFormatter(n),
     ];
@@ -238,7 +253,8 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
                         children: [
                           ChipsRow(
                             children: [
-                              for (final k in const ['home', 'work', 'other'])
+                              // The server's kinds (`values.addressKinds`).
+                              for (final (k, name) in kinds)
                                 AppChip(
                                   on: _f.kind == k,
                                   icon: k == 'home'
@@ -246,7 +262,7 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
                                       : k == 'work'
                                       ? AppIcon.briefcase
                                       : AppIcon.pin,
-                                  label: context.t('addr_$k'),
+                                  label: name,
                                   onTap: () =>
                                       setState(() => _f = _f.copyWith(kind: k)),
                                 ),
@@ -266,23 +282,37 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
                     ),
                     Field(
                       label: l.propertyType,
-                      required: true,
+                      // Optional on `POST /addresses`.
+                      required: !BK.serverRules,
                       error: _fe['propertyType'],
                       child: CellGrid(
                         columns: 3,
                         gap: 8,
                         children: [
-                          for (final p in propertyTypes)
-                            PTypeCell(
-                              hPad: 4,
-                              icon:
-                                  AppIcon.fromName(p.icon) ?? AppIcon.apartment,
-                              label: fmt.l(p.name),
-                              on: _f.propertyType == p.id,
-                              onTap: () => setState(
-                                () => _f = _f.copyWith(propertyType: p.id),
+                          // The form's property types (the server's), each
+                          // with its drawing.
+                          for (final o in BK.opts('property_type'))
+                            if (PropertyTypeOption(
+                                  '${o['k']}',
+                                  Bilingual(BK.L(o, 'en'), BK.L(o, 'ar')),
+                                  propertyTypes
+                                          .where((x) => x.id == o['k'])
+                                          .firstOrNull
+                                          ?.icon ??
+                                      'dots',
+                                )
+                                case final p)
+                              PTypeCell(
+                                hPad: 4,
+                                icon:
+                                    AppIcon.fromName(p.icon) ??
+                                    AppIcon.apartment,
+                                label: fmt.l(p.name),
+                                on: _f.propertyType == p.id,
+                                onTap: () => setState(
+                                  () => _f = _f.copyWith(propertyType: p.id),
+                                ),
                               ),
-                            ),
                         ],
                       ),
                     ),

@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../../../app/providers/app_info_provider.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/providers/locale_provider.dart';
@@ -120,7 +123,14 @@ class AppFoot extends StatelessWidget {
         children: [
           const Logo(height: 26),
           gap,
-          Text(l.versionLine, style: style, textAlign: TextAlign.center),
+          // The installed build's own version (not a number in the text).
+          Consumer(
+            builder: (context, ref, _) => Text(
+              l.versionLine(ref.watch(appInfoProvider).value?.version ?? ''),
+              style: style,
+              textAlign: TextAlign.center,
+            ),
+          ),
           gap,
           Text(l.groupLine, style: style, textAlign: TextAlign.center),
           gap,

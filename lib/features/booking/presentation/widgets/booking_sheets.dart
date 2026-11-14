@@ -166,11 +166,22 @@ class GoodToKnowSheet extends StatelessWidget {
                 ),
               ],
             ),
-            Note(
-              icon: AppIcon.bulb,
-              tone: NoteTone.gold,
-              text: context.t('gtk_tip_$category'),
-            ),
+            // The category's own tips (the API's); none: no note.
+            if (catalog.kitCat(category)?.tips case final tips?)
+              if (tips.isNotEmpty)
+                Note(
+                  icon: AppIcon.bulb,
+                  tone: NoteTone.gold,
+                  text: tips.join('\n'),
+                )
+              else
+                const SizedBox.shrink()
+            else
+              Note(
+                icon: AppIcon.bulb,
+                tone: NoteTone.gold,
+                text: context.t('gtk_tip_$category'),
+              ),
             Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

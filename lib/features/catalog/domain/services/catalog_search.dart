@@ -69,25 +69,6 @@ class _Entry<T> {
   final List<String> name, text;
 }
 
-/// Extra words people type that the names don't contain (`ALSO`).
-const _also = {
-  'ac_maintenance': 'aircon air conditioner conditioning cooling تكييف مكيف',
-  'plumbing': 'plumber pipe leak tap toilet drain سباك سباكه تسريب',
-  'electrical_maintenance': 'electrician power light socket كهربائي كهرباء',
-  'pest_control':
-      'pest insects cockroach termite rat mosquito حشرات صراصير فئران رش',
-  'deep_cleaning': 'deep sofa carpet mattress upholstery كنب سجاد مراتب عميق',
-  'residential_cleaning': 'home house maid apartment villa منزل بيت شقه فيلا',
-  'office_cleaning': 'office workplace مكتب مكاتب',
-  'commercial_cleaning':
-      'shop restaurant building facade glass محل مطعم مبنى واجهات زجاج',
-  'facility_management': 'facility fm contract maintenance مرافق عقد',
-  'general_repairs':
-      'repair handyman carpentry paint door tile اصلاح نجاره دهان باب بلاط',
-  'other_services':
-      'car wash babysitting hospitality غسيل سيارات رعايه اطفال ضيافه',
-};
-
 /// `search()`: pure, so the rules are tested without the UI. Matches in
 /// English and Arabic whatever the app's language.
 class CatalogSearch {
@@ -95,7 +76,8 @@ class CatalogSearch {
     final cleany = catalog.coTypes('cleany').toSet();
     final partners = catalog.partners;
     for (final c in catalog.kitCategories) {
-      final also = _also[c.k] ?? '';
+      // The API's own search words; the sample's in sample mode.
+      final also = [...c.keywords, ?catalog.maps.searchAlso[c.k]].join(' ');
       _cats.add(
         _Entry(
           c.k,
@@ -159,7 +141,12 @@ class CatalogSearch {
   String _typeText(String k) {
     final x = catalog.typeOf(k);
     if (x == null) return '';
-    return '${x.type.name.en} ${x.type.name.ar} ${_also[x.cat.k] ?? ''}';
+    return [
+      x.type.name.en,
+      x.type.name.ar,
+      ...x.cat.keywords,
+      ?catalog.maps.searchAlso[x.cat.k],
+    ].join(' ');
   }
 
   /// Every word must start one of the entry's words; words in the name

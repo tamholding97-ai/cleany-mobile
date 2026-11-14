@@ -30,7 +30,15 @@ class KitCategory {
     required this.desc,
     required this.types,
     this.look,
+    this.tips,
+    this.keywords = const [],
   });
+
+  /// Search words (the API's `keywords`, both languages).
+  final List<String> keywords;
+
+  /// "Good to know" (the API's `tips`); null: the sample's own wording.
+  final List<String>? tips;
 
   final String k, family;
   final Bilingual name, desc;

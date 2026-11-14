@@ -552,6 +552,11 @@ class Payment {
   String status;
   PaymentCard? card;
   String? txn, receiptNo, paidVia, collectedBy;
+
+  /// The receipt's seller (`GET /bookings/{id}/receipt` `company`): its
+  /// name, address and phone; null until read, or not sent.
+  Bilingual? sellerName;
+  String? sellerAddress, sellerPhone;
   int? paidAt, collectedAt;
   double fee = 0;
   final refunds = <Refund>[];
@@ -827,10 +832,19 @@ class WindowInfo {
 }
 
 class DayInfo {
-  const DayInfo({required this.day, required this.any, required this.promo});
+  const DayInfo({
+    required this.day,
+    required this.any,
+    required this.promo,
+    this.noTeam = false,
+  });
 
   final String day;
   final bool any, promo;
+
+  /// Nothing open because no team can do these services then (`no_team`),
+  /// not because it's booked up.
+  final bool noTeam;
 }
 
 class EarliestWindowInfo {

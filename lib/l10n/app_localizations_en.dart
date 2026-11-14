@@ -1928,7 +1928,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteAccount => 'Delete account';
 
   @override
-  String get versionLine => 'Cleany app · version 1.7';
+  String versionLine(Object v) {
+    return 'Cleany app · version $v';
+  }
 
   @override
   String get groupLine => 'Part of TAM Holding Group';
@@ -3278,6 +3280,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bfOpen => 'Available';
 
   @override
+  String get bfNoTeamShort => 'No team';
+
+  @override
+  String get bfNoTeamDays =>
+      'No team is free for these services on these days. Another company may have times.';
+
+  @override
+  String get bfOtherCompanies => 'See other companies';
+
+  @override
+  String get bfDiscardT => 'Discard your answers?';
+
+  @override
+  String get bfDiscardB =>
+      'You’ll leave the booking form and what you entered won’t be kept.';
+
+  @override
+  String get bfDiscard => 'Discard';
+
+  @override
+  String get bfKeepEditing => 'Keep editing';
+
+  @override
   String get bfFull => 'Full';
 
   @override
@@ -3305,8 +3330,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bfAltNone => 'None';
 
   @override
-  String bfMorningOffer(Object pct) {
-    return '−$pct% Sun–Wed mornings';
+  String bfMorningOffer(Object pct, Object days) {
+    return '−$pct% $days mornings';
   }
 
   @override

@@ -145,8 +145,11 @@ ShopProduct shopProductFromJson(Map<String, dynamic> j) {
     name: _bi(name),
     size: _bi(j['size']),
     price: _num(j['price']),
-    // The API only counts what's left when it's low.
-    left: state == StockState.out ? 0 : _int(stock['left']) ?? 999,
+    // What's left (`stock.left` when low, `stock.count`); not counted: no
+    // cap of the app's own.
+    left: state == StockState.out
+        ? 0
+        : _int(stock['left']) ?? _int(stock['count']) ?? 1 << 30,
     state: state,
     rating: 0,
     reviews: 0,

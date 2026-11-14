@@ -3473,8 +3473,8 @@ abstract class AppLocalizations {
   /// No description provided for @versionLine.
   ///
   /// In en, this message translates to:
-  /// **'Cleany app · version 1.7'**
-  String get versionLine;
+  /// **'Cleany app · version {v}'**
+  String versionLine(Object v);
 
   /// No description provided for @groupLine.
   ///
@@ -5750,6 +5750,48 @@ abstract class AppLocalizations {
   /// **'Available'**
   String get bfOpen;
 
+  /// No description provided for @bfNoTeamShort.
+  ///
+  /// In en, this message translates to:
+  /// **'No team'**
+  String get bfNoTeamShort;
+
+  /// No description provided for @bfNoTeamDays.
+  ///
+  /// In en, this message translates to:
+  /// **'No team is free for these services on these days. Another company may have times.'**
+  String get bfNoTeamDays;
+
+  /// No description provided for @bfOtherCompanies.
+  ///
+  /// In en, this message translates to:
+  /// **'See other companies'**
+  String get bfOtherCompanies;
+
+  /// No description provided for @bfDiscardT.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard your answers?'**
+  String get bfDiscardT;
+
+  /// No description provided for @bfDiscardB.
+  ///
+  /// In en, this message translates to:
+  /// **'You’ll leave the booking form and what you entered won’t be kept.'**
+  String get bfDiscardB;
+
+  /// No description provided for @bfDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get bfDiscard;
+
+  /// No description provided for @bfKeepEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get bfKeepEditing;
+
   /// No description provided for @bfFull.
   ///
   /// In en, this message translates to:
@@ -5801,8 +5843,8 @@ abstract class AppLocalizations {
   /// No description provided for @bfMorningOffer.
   ///
   /// In en, this message translates to:
-  /// **'−{pct}% Sun–Wed mornings'**
-  String bfMorningOffer(Object pct);
+  /// **'−{pct}% {days} mornings'**
+  String bfMorningOffer(Object pct, Object days);
 
   /// No description provided for @bfHoursEach.
   ///

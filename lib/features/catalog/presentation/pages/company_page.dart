@@ -325,7 +325,10 @@ class _CoHead extends StatelessWidget {
                 runSpacing: 6,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  Rating(value: stats.rating, count: stats.reviews),
+                  // No reviews yet: no empty rating (it left a gap before
+                  // "In Qatar since", QA r2).
+                  if (stats.reviews > 0)
+                    Rating(value: stats.rating, count: stats.reviews),
                   Text(
                     p.since != 0 ? '${l.coSince} ${p.since}' : l.coGroup,
                     style: type.small.copyWith(color: CustomColors.ink3),

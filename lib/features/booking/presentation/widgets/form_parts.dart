@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/widgets/sheets.dart';
 import '../../../../core/utils/app_message.dart';
 
 import 'package:flutter/services.dart';
@@ -479,6 +480,33 @@ class FormShell extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final screen = _screen(context, ref);
+    if (n != 1) return screen;
+    // Leaving the form from its first step with answers given: ask first
+    // (QA r2). Going back between steps keeps everything.
+    final draft = ref.watch(bookingDraftProvider);
+    return PopScope(
+      canPop: !draft.touched,
+      onPopInvokedWithResult: (didPop, _) async {
+        if (didPop) return;
+        final l = context.l10n;
+        final leave = await showConfirm(
+          context,
+          title: l.bfDiscardT,
+          message: l.bfDiscardB,
+          confirmLabel: l.bfDiscard,
+          cancelLabel: l.bfKeepEditing,
+          destructive: true,
+        );
+        if (!leave || !context.mounted) return;
+        draft.touched = false;
+        Navigator.of(context).pop();
+      },
+      child: screen,
+    );
+  }
+
+  Widget _screen(BuildContext context, WidgetRef ref) {
     final data = ref.watch(bookingDataProvider);
     final draft = ref.watch(bookingDraftProvider);
     if (data == null) return FormShellSkeleton(n: n);

@@ -199,7 +199,10 @@ class _Day extends StatelessWidget {
                 child: Center(
                   child: !info.any
                       ? Text(
-                          context.l10n.bfFull,
+                          // No team for these services, not booked up.
+                          info.noTeam
+                              ? context.l10n.bfNoTeamShort
+                              : context.l10n.bfFull,
                           maxLines: 1,
                           style: type.bodyFont(
                             size: 10,
@@ -253,12 +256,16 @@ class WindowCards extends StatelessWidget {
     required this.value,
     required this.onPick,
     this.promo = true,
+    this.promoPct,
   });
 
   final List<WindowInfo> wins;
   final String? value;
   final ValueChanged<String> onPick;
   final bool promo;
+
+  /// The quiet-morning discount (`discounts.morning.pct`); null: no badge.
+  final int? promoPct;
 
   String _status(BuildContext context, WindowInfo w) {
     final l = context.l10n;
@@ -386,7 +393,7 @@ class WindowCards extends StatelessWidget {
                   ),
                 ],
               ),
-              if (promo && w.ok && w.promo)
+              if (promo && w.ok && w.promo && promoPct != null)
                 PositionedDirectional(
                   top: -3,
                   end: -2,
@@ -397,7 +404,7 @@ class WindowCards extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 6),
                     alignment: Alignment.center,
                     child: Text(
-                      '−10%',
+                      '−$promoPct%',
                       textDirection: TextDirection.ltr,
                       style: type.bodyFont(
                         size: 10.5,

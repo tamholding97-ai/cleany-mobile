@@ -1013,7 +1013,8 @@
   "contactCleany": "تواصل مع كليني",
   "gLegal": "الشؤون القانونية",
   "deleteAccount": "حذف الحساب",
-  "versionLine": "تطبيق كليني · الإصدار 1.7",
+  "versionLine": "تطبيق كليني · الإصدار {v}",
+  "@versionLine": {"placeholders": {"v": {}}},
   "groupLine": "إحدى شركات مجموعة تم القابضة",
   "madeBy": "تصميم وتطوير",
   "demoTools": "أدوات العرض التجريبي",
@@ -1830,6 +1831,13 @@
   "bfAccessChips": "تعليمات شائعة",
   "bfWhenT": "التاريخ والفترة",
   "bfOpen": "متاح",
+  "bfNoTeamShort": "لا فريق",
+  "bfNoTeamDays": "لا يوجد فريق متاح لهذه الخدمات في هذه الأيام. قد تتوفر مواعيد لدى شركة أخرى.",
+  "bfOtherCompanies": "شركات أخرى",
+  "bfDiscardT": "تجاهل إجاباتك؟",
+  "bfDiscardB": "ستغادر نموذج الحجز ولن نحتفظ بما أدخلته.",
+  "bfDiscard": "تجاهل",
+  "bfKeepEditing": "متابعة التعديل",
   "bfFull": "مكتمل",
   "bfClosed": "مغلق",
   "bfSoon": "قريب جدًا",
@@ -1843,10 +1851,11 @@
   "bfAltAdd": "أضف تاريخًا بديلًا",
   "bfAltRemove": "إزالة التاريخ البديل",
   "bfAltNone": "لا يوجد",
-  "bfMorningOffer": "−{pct}% صباح الأحد إلى الأربعاء",
+  "bfMorningOffer": "−{pct}% صباح {days}",
   "@bfMorningOffer": {
     "placeholders": {
-      "pct": {}
+      "pct": {},
+      "days": {}
     }
   },
   "bfHoursEach": "ساعات كل خدمة",

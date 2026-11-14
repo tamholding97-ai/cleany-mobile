@@ -340,6 +340,12 @@ Catalog buildCatalog({
         name: _bi(c['name']),
         desc: _bi(c['description']),
         look: _lookOf(c),
+        tips: [for (final t in _list(c['tips'])) ?_str(t)],
+        keywords: [
+          for (final t in _list(c['keywords'])) ?_str(t),
+          ?_str(c['nameEn']),
+          ?_str(c['nameAr']),
+        ],
         types: [
           if (i < detail.length)
             for (final t in _list(detail[i]['types']))

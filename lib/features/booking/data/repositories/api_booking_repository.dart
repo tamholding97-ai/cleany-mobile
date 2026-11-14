@@ -406,10 +406,19 @@ class ApiBookingRepository implements BookingRepository {
         final r = await _remote.receipt(p.bookingId);
         if (owner != _owner) return;
         final number = _str(r['number']);
-        if (number != null && number != p.receiptNo) {
-          p.receiptNo = number;
-          _changed();
-        }
+        final co = _map(r['company']);
+        p
+          ..sellerName =
+              _str(co['nameEn']) != null || _str(co['nameAr']) != null
+              ? Bilingual(
+                  _str(co['nameEn']) ?? _str(co['nameAr'])!,
+                  _str(co['nameAr']) ?? _str(co['nameEn'])!,
+                )
+              : null
+          ..sellerAddress = _str(co['address'])
+          ..sellerPhone = _str(co['phone']);
+        if (number != null) p.receiptNo = number;
+        _changed();
       } on AppException {
         // Not yet (`NO_RECEIPT_YET`): the booking's ref stands in.
       }
@@ -708,9 +717,12 @@ class ApiBookingRepository implements BookingRepository {
     };
   }
 
+  /// A team the customer chose (up to the server's `maxWorkers`), else
+  /// `auto`.
   static Object _workers(BookingPayload p) {
-    final w = '${BK.get(p, 'workers') ?? 'auto'}';
-    return RegExp(r'^[1-9]$').hasMatch(w) ? int.parse(w) : 'auto';
+    final w = int.tryParse('${BK.get(p, 'workers') ?? ''}');
+    final most = BK.maxWorkers;
+    return w != null && w >= 1 && (most == null || w <= most) ? w : 'auto';
   }
 
   BookingPrice _priceOf(Map<String, dynamic> e, String providerId) {
@@ -923,6 +935,13 @@ class ApiBookingRepository implements BookingRepository {
           day: day,
           any: ws.any((w) => w.ok),
           promo: ws.any((w) => w.ok && w.promo),
+          noTeam:
+              ws.isNotEmpty &&
+              !ws.any((w) => w.ok) &&
+              ws
+                  .where((w) => w.reason != 'past' && w.reason != 'closed')
+                  .every((w) => w.reason == 'no_team') &&
+              ws.any((w) => w.reason == 'no_team'),
         );
       }(),
   ];

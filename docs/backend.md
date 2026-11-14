@@ -180,31 +180,24 @@ Please confirm this list (C4) and use the same names in both APIs:
 
 | # | Endpoint | Need | P |
 |---|---|---|---|
-| C22 | `GET /support` | `phone`, `whatsapp`, `address`, opening `hours`, FAQ categories. Live `faqs: []`. | P2 |
+| C117 | `GET /support` `contact` | The fields are there now, but `phone`, `whatsapp`, `address` and `hours` are null live, so Contact Support offers email only; `faqs` and `faqCategories` are empty. Please fill them in the dashboard. | P2 |
 | C27 | `/legal/{kind}`, FAQ | Terms and privacy are still the placeholder text ("Replace this text…") in English and Arabic; there are no FAQs. **Needed before release.** | P1 (release) |
-| C57 | `GET /legal/{kind}` | A public web `url` for the privacy policy (the stores need one) and a `changes` summary when the member must accept again. List `LEGAL_NOT_FOUND`. | P3 |
 | C63 | `GET /support-requests` | Rows need `createdAt`, `updatedAt`, `lastMessage`. | P2 |
 | C64, C11 | `GET /support-requests/{id}` | Document `id, type, description, contactPhone, createdAt, updatedAt, booking {id, ref, startAt, serviceName}, photos[{id, url}]`, the `from` values, the "status" message shape, an agent name, and a `resolution` (`reclean`, `refund`, …). | P2 |
-| C34, C65 | support types and limits | A list of request types with names (en/ar) and icons, including "late arrival" and "quality"; the real `status` values; limits for `description`, reply `body` and `POST /feedback` `message`; photos on a reply; a signed or thumbnail URL for photos. | P3 |
 
 ### 2.6 Home, catalogue, companies, search
 
+Served now and used by the app (15 Nov): `include=types,providers`, `families`, `featured`, window names, `booking.estimate`, `booking.policy`, the first booking's `categories`, each type's `summary` / `included` / `excluded` / `teamSize` / `defaultHours` / `estimate`, `record=false`, companies' rating, reviews, jobs, response time, badges, languages, listing, promo and cover position, Cleany's own company page, category `keywords` and `tips` (C9, C18, C19, C38–C42, C66–C75 closed).
+
 | # | Endpoint | Need | P |
 |---|---|---|---|
-| C37 | photos | `photo` is null for every service, form type, shop product, company logo and cover (category photos are live now). Please upload them and add `photo` to types. | P2 |
-| C66 | (new) | Home's featured services: `GET /home/featured`, or a `featured` flag on types. | P2 |
-| C68, C41 | `/catalog` | Labels for `family` (`cleaning`, `maintenance`, `repair`, `facility`, `other`); names for the time-of-day windows (only `k`, `from`, `to` today). | P2 |
-| C19, C40 | `/catalog/{key}` | Per service: `summary`, `included[]`, `excluded[]`, recommended team, audience (home / business), default hours (`description` is empty for every type). | P2 |
-| C69 | `/catalog/{key}` | The estimate inputs per type: `rate`, `minHours`, `base`, per `room`, per `bath`, per `sqm`, the auto-team table and rounding. They're built into the app today. | P2 |
-| C70 | `/catalog` | A list of Cleany's services per category (today only `regular`, `move`, `postfinish`, `deep`, `office` can show), and the quoted-service tiles and extra services. | P2 |
-| C39, C71 | `/catalog` | Booking rules: `rescheduleMinHours` (24), `freeCancelHours` (24), `lateCancelFeePct` (50), `maxTeamSize` (the app says 3, the form offers 1–5), site-visit length (2 h), the confirmation note, and the "Good to know" tips per category. | P2 |
-| C67 | `/catalog` or `/profile` | First-booking offer: `firstBookingEligible`, `pct`, and which category it's for. | P3 |
-| C72 | `/catalog/{key}`, `/companies/{id}` | Opening these adds them to "recently viewed". The app loads all categories and companies at start, so everything ends up there. Please add `record=false` (as `/search` has). | P2 |
-| C73, C9 | `/catalog`, `/companies` | Start-up takes 1 + 11 + 2 × companies calls. Please allow `include=types,providers` on `/catalog`, and add `about`, `website`, `materialsPerHour`, `rating`, `reviewsCount`, `jobsDone` to `/companies` rows. | P2 |
-| C18, C42, C74 | `/companies` | `badges[]`, `languages`, `responseMinutes`, `jobsDone`, `promo`, `featured`, listing `level`, `coverPosition`; `logo` is null live. Partner rows in `/catalog/{key}` need `areas`. | P2 |
-| C38 | `/companies/{id}` | Cleany's own company: `/companies/{id}` answers `COMPANY_NOT_FOUND` for Cleany. Needed: `about`, cover, logo, badges, areas, languages, and reviews for Cleany's own team. | P2 |
-| C9, C91 | reviews | The list of review tags with labels. The spec example sends text ("On time"); the app sends ids (`punctual`, `thorough`, `friendly`, `respectful`, `value`, `missed`, `late`). Please use ids. Also `items[].id` on `/companies/{id}/reviews`. | P2 |
-| C75 | `/catalog`, search | Search keywords/synonyms per category, and names in both languages. | P3 |
+| C37 | photos | `photo` is null for every form type and Cleany service (18/18 shop products, company logos and covers too). The app shows no picture rather than one of its own. Please upload them. | P2 |
+| C108 | `/catalog` `families` | A line under each family's name (and an icon/photo) for the Categories page; today the group shows only its name. | P3 |
+| C109 | `/catalog` types | `summary`, `included[]`, `excluded[]` are empty on every live type, and `teamSize` is null: the service pages show none. Please fill them in the dashboard. | P2 |
+| C110 | `/catalog` `booking.policy.confirmationNote` | `null` live, so the "the company confirms within…" line is hidden. | P3 |
+| C116 | `/areas` | Every area has `bounds` and `boundary` null, so the app still finds the area of a map pin with its own 12 boxes. Please fill them (or the app uses `/areas/lookup`). | P2 |
+| C118 | `/companies/{id}` (Cleany) | Cleany's own company has no `partnerSince`, `badges` or `about`: its page shows none of them (the app's own "In-house team" text is gone). | P3 |
+| C123 | (question) | Home's brand line ("Cleany Facility Services W.L.L. · Part of TAM Holding Group") and the welcome claims are app text today. Should the dashboard own them (`/app/config`)? | P3 |
 
 ### 2.7 Availability and estimate
 
@@ -219,10 +212,13 @@ Please confirm this list (C4) and use the same names in both APIs:
 | # | Endpoint | Need | P |
 |---|---|---|---|
 | C80–C82 | `POST /bookings` | See section 1. | P1 |
-| C79 | (new) `GET /booking/form` | The booking form definition (steps, fields per family, required rules, options in en/ar, limits). It's built into the app today, so a new category can't be booked without an app update. | P2 |
+| C111 | `/booking/form` `options` | Suggestions for **access instructions** (step 3: "Call me on arrival", "Key with the concierge"…) and the cleaning **requests** (step 5): the app had them built in; with the API only the free text shows now. Please add them as option lists with names. | P3 |
+| C112 | `/booking/form` `common.location` | Please drop `map` ("Google Maps location", "Use my current location"): the owner removed it; the place is the address's pin (`lat`/`lng`), and `mapLink` isn't sent any more. | P3 |
+| C113 | `/booking/form` `limits` | The lengths and maxima of `POST /bookings` and `POST /addresses` are only in the spec (size 100000, floors 300, units 1000, name 100, email 200, business 160, street 120, address zone 10 / street 60 / building 20…), so the app copies them. Please serve them per field. Also: the cancellation `note` has no limit in the spec (the app allows 300). | P3 |
+| C124 | `/booking/form` steps | `workers` is in the extras step, after the schedule, so `/availability` is asked with the auto team. If the customer's own team size should decide the free times, please put `workers` before `schedule`. | P3 |
 | C5, C83 | `POST /bookings` | Document every field, and these values: `contact.type` (individual / business), `contact.company`, `payment` (`cash`, `card_on_site`, `pay_link`, later `online`), `schedule.type`, `workers` (incl. `"auto"`), `wantsQuote`, `materials`. | P2 |
 | C10 | (new) | Booking photos and videos: upload with a booking request. Limits: 6 files, 10 MB per image, 40 MB per video, 100 MB total, the file types. | P2 |
-| C103 | `POST /bookings` `problemLocation` | The repair form lets the customer pick **several** places; the field takes one value, so the app sends `whole`. Please accept an array. | P2 |
+| C103 | `POST /bookings` `problemLocation` | The repair form lets the customer pick **several** places; the field takes one value, so the app sends the first and writes all of them in `description`. Please accept an array. | P2 |
 | C104 | `POST /bookings` with `addressId` | The customer's notes for **this** visit (gate code, parking) have no field when a saved address is used, so they go in `instructions`. Please allow `address.notes` next to `addressId`. | P2 |
 | C105 | `GET /bookings/{id}` | The spec's example doesn't list the keys of `booking.answers`, `booking.money` and `lines[]`. Please type them in full (the app reads camelCase). | P2 |
 
@@ -238,7 +234,9 @@ Please confirm this list (C4) and use the same names in both APIs:
 | C107 | `cancellation` | The company's answer to a cancellation request: a `decisionNote` (or similar) to show the customer why it was declined. | P3 |
 | C89 | `GET /bookings/{id}/policy` | `cancel.refund`, `cancel.lateFeePct`, `reschedule.minHours`, `freeCancelHours` up front, and the `reason` values. | P2 |
 | C90 | cancel / decline | Accept and document the cancellation `reason` values the app sends (`plans`, `mistake`, `time`, `price`, `other`); a `reasonKey` on quote and visit decline (`price`, `time`, `other_co`, `not_needed`). `POST …/visit/decline` replies `quote_declined` (should it be `visit_declined`?) and doesn't list `BOOKING_NOT_FOUND`. | P3 |
-| C91 | `POST /bookings/{id}/review` | Tag ids (see 2.6); `review.status` values; comment limit (the app allows 600); `review.id` and `review.createdAt` on the booking. | P2 |
+| C91 | `POST /bookings/{id}/review` | `review.status` values; comment limit (the app allows 600); `review.id` and `review.createdAt` on the booking. | P2 |
+| C121 | `POST /bookings/{id}/review` `tags` | The app now sends the keys of `/app/config` `values.reviewTags` (`punctual`…): please confirm the POST takes them (the spec's example shows text). | P3 |
+| C114 | `lines[].skipReason` | A key or free text? The app shows it as sent. If it's a key, please add the names to `/app/config` `values`. | P3 |
 
 ### 2.10 Payments and receipts
 
@@ -246,6 +244,8 @@ Please confirm this list (C4) and use the same names in both APIs:
 |---|---|---|---|
 | C6, C92 | payment | See section 1. | P1 |
 | C35, C93 | `GET /payments` | The `status` values (the design uses `paid`, `refund_pending`, `refunded`, `partially_refunded`, `due`, `collected`, `outstanding`, `void`) and `kind` values (`charge`, `refund`, `fee`). Per row: a booking summary (`types`, `company`, `startAt`), `receiptNo` / `hasReceipt`, `refundOf`, `card {brand, last4}`, `txn`, `collectedBy`, `collectedAt`, `paidAt`. Are Shop payments in this list? | P2 |
+| C119 | `GET /bookings/{id}/receipt` `company` | The receipt's footer now shows the receipt's own seller (name, address, phone) and nothing of the app's. Please make sure Cleany's own visits send Cleany's name, address and phone there too. | P3 |
+| C120 | `/app/config` `values.paymentMethods` | `card_on_site` is `available: true` live, but the owner decided cash only, so the app follows its own switch. Please set the others to `available: false`; the app will then follow the server. | P3 |
 | C94 | `GET /bookings/{id}/receipt` | `card`, `txn`, `collectedBy`, `refunds[]`, the visit `startAt` / `endAt`, the company's address, phone and VAT number. A signed link for `?format=html`, so a receipt can be opened or shared outside the app. | P3 |
 
 ### 2.11 Shop
@@ -257,7 +257,8 @@ Please confirm this list (C4) and use the same names in both APIs:
 | C32 | `GET /shop/orders` | Rows need their items (or a summary). | P2 |
 | C33 | products | `photo` (null on all 18 live), `rating`, a "used by our team" flag, stock count (`stock.left` is null when in stock), the shop category on order items. | P2 |
 | C31 | `/shop/delivery` | The `visit` option needs `endAt` and the address. Document `why` (`friday`, `closed`, `past`, `full`). | P3 |
-| C97 | `GET /shop` | Per category: `icon`, `tint`, `photo`, `order`; names in both languages. | P3 |
+| C97 | `GET /shop` | Per category: `photo` (null on all 6); the app now uses each category's own `tint`. | P3 |
+| C122 | `/shop/delivery` | When orders close before each delivery time ("two hours before" is app text today): a `cutoffMinutes` or `closesAt` per window. | P3 |
 | C98 | Shop misc | `GET /shop/cart` without `X-Device-Id` answers `CART_NEEDS_DEVICE` (documented only on POST); is `reason` required on `POST /shop/orders/{id}/cancel`; the `skipped` shape of buy-again; driver position or a map link on `/track`; error codes for `/shop/quote`, buy-again, `PRODUCT_NOT_FOUND`, `SHOP_ORDER_NOT_FOUND`. | P3 |
 
 ### 2.12 The spec in general

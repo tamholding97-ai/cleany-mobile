@@ -1013,7 +1013,8 @@
   "contactCleany": "Contact Cleany",
   "gLegal": "Legal",
   "deleteAccount": "Delete account",
-  "versionLine": "Cleany app · version 1.7",
+  "versionLine": "Cleany app · version {v}",
+  "@versionLine": {"placeholders": {"v": {}}},
   "groupLine": "Part of TAM Holding Group",
   "madeBy": "Made by",
   "demoTools": "Demo tools",
@@ -1830,6 +1831,13 @@
   "bfAccessChips": "Common instructions",
   "bfWhenT": "Date and time of day",
   "bfOpen": "Available",
+  "bfNoTeamShort": "No team",
+  "bfNoTeamDays": "No team is free for these services on these days. Another company may have times.",
+  "bfOtherCompanies": "See other companies",
+  "bfDiscardT": "Discard your answers?",
+  "bfDiscardB": "You’ll leave the booking form and what you entered won’t be kept.",
+  "bfDiscard": "Discard",
+  "bfKeepEditing": "Keep editing",
   "bfFull": "Full",
   "bfClosed": "Closed",
   "bfSoon": "Too soon",
@@ -1843,10 +1851,11 @@
   "bfAltAdd": "Add an alternative date",
   "bfAltRemove": "Remove the alternative date",
   "bfAltNone": "None",
-  "bfMorningOffer": "−{pct}% Sun–Wed mornings",
+  "bfMorningOffer": "−{pct}% {days} mornings",
   "@bfMorningOffer": {
     "placeholders": {
-      "pct": {}
+      "pct": {},
+      "days": {}
     }
   },
   "bfHoursEach": "Hours for each service",

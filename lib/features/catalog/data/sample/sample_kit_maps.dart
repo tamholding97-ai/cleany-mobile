@@ -14,6 +14,7 @@ const sampleKitMaps = KitMaps(
   comboTypes: [('deep', 'office', 'off_deep')],
   looks: sampleCatLook,
   typeIcons: sampleTypeIcons,
+  searchAlso: sampleSearchAlso,
 );
 
 const sampleSvcTypes = <String, List<String>>{
@@ -199,4 +200,23 @@ const sampleTypeIcons = <String, String>{
   'ot_parking': 'parking',
   'ot_landscaping': 'plant',
   'ot_other': 'dots',
+};
+
+/// Extra words people type that the names don't contain (`ALSO`).
+const sampleSearchAlso = <String, String>{
+  'ac_maintenance': 'aircon air conditioner conditioning cooling تكييف مكيف',
+  'plumbing': 'plumber pipe leak tap toilet drain سباك سباكه تسريب',
+  'electrical_maintenance': 'electrician power light socket كهربائي كهرباء',
+  'pest_control':
+      'pest insects cockroach termite rat mosquito حشرات صراصير فئران رش',
+  'deep_cleaning': 'deep sofa carpet mattress upholstery كنب سجاد مراتب عميق',
+  'residential_cleaning': 'home house maid apartment villa منزل بيت شقه فيلا',
+  'office_cleaning': 'office workplace مكتب مكاتب',
+  'commercial_cleaning':
+      'shop restaurant building facade glass محل مطعم مبنى واجهات زجاج',
+  'facility_management': 'facility fm contract maintenance مرافق عقد',
+  'general_repairs':
+      'repair handyman carpentry paint door tile اصلاح نجاره دهان باب بلاط',
+  'other_services':
+      'car wash babysitting hospitality غسيل سيارات رعايه اطفال ضيافه',
 };

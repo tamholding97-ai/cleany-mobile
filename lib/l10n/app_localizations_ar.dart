@@ -1954,7 +1954,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get deleteAccount => 'حذف الحساب';
 
   @override
-  String get versionLine => 'تطبيق كليني · الإصدار 1.7';
+  String versionLine(Object v) {
+    return 'تطبيق كليني · الإصدار $v';
+  }
 
   @override
   String get groupLine => 'إحدى شركات مجموعة تم القابضة';
@@ -3298,6 +3300,28 @@ class AppLocalizationsAr extends AppLocalizations {
   String get bfOpen => 'متاح';
 
   @override
+  String get bfNoTeamShort => 'لا فريق';
+
+  @override
+  String get bfNoTeamDays =>
+      'لا يوجد فريق متاح لهذه الخدمات في هذه الأيام. قد تتوفر مواعيد لدى شركة أخرى.';
+
+  @override
+  String get bfOtherCompanies => 'شركات أخرى';
+
+  @override
+  String get bfDiscardT => 'تجاهل إجاباتك؟';
+
+  @override
+  String get bfDiscardB => 'ستغادر نموذج الحجز ولن نحتفظ بما أدخلته.';
+
+  @override
+  String get bfDiscard => 'تجاهل';
+
+  @override
+  String get bfKeepEditing => 'متابعة التعديل';
+
+  @override
   String get bfFull => 'مكتمل';
 
   @override
@@ -3325,8 +3349,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get bfAltNone => 'لا يوجد';
 
   @override
-  String bfMorningOffer(Object pct) {
-    return '−$pct% صباح الأحد إلى الأربعاء';
+  String bfMorningOffer(Object pct, Object days) {
+    return '−$pct% صباح $days';
   }
 
   @override

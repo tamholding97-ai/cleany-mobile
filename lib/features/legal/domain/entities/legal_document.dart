@@ -8,7 +8,11 @@ class LegalDocument {
     required this.body,
     this.requiresAcceptance = false,
     this.publishedAt,
+    this.url,
   });
+
+  /// The page on the website (`url`; the stores' privacy policy link).
+  final String? url;
 
   /// `terms` or `privacy`.
   final String kind;
@@ -30,5 +34,6 @@ class LegalDocument {
     body: json['body']?.toString() ?? '',
     requiresAcceptance: json['requiresAcceptance'] == true,
     publishedAt: DateTime.tryParse('${json['publishedAt']}'),
+    url: '${json['url'] ?? ''}'.startsWith('http') ? '${json['url']}' : null,
   );
 }

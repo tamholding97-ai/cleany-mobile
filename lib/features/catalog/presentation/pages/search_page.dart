@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import '../../../../app/providers/api_mode_provider.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -172,6 +174,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                     ...?server?.trending,
                     ...?server?.popular,
                   }.take(8).toList(),
+                  samplePopular: !ref.watch(useApiProvider),
                   onPick: _set,
                   onCat: _openCat,
                 )
@@ -226,6 +229,7 @@ class _Browse extends ConsumerWidget {
     required this.config,
     required this.recents,
     this.popular = const [],
+    this.samplePopular = false,
     required this.onPick,
     required this.onCat,
   });
@@ -236,6 +240,9 @@ class _Browse extends ConsumerWidget {
 
   /// The server's trending and popular searches; empty: the app's own.
   final List<String> popular;
+
+  /// The prototype's suggestions when there are none (sample mode only).
+  final bool samplePopular;
   final ValueChanged<String> onPick;
   final ValueChanged<String> onCat;
 
@@ -300,7 +307,7 @@ class _Browse extends ConsumerWidget {
                         icon: AppIcon.pulse,
                         onTap: () => onPick(x),
                       )
-                  else
+                  else if (samplePopular)
                     for (final (en, arabic) in popularSearches)
                       AppChip(
                         label: ar ? arabic : en,
