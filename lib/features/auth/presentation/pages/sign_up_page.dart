@@ -19,7 +19,6 @@ import '../../../../core/widgets/buttons.dart';
 import '../../../../core/widgets/fields.dart';
 import '../../../../core/widgets/icons.dart';
 import '../../../legal/presentation/widgets/legal_sheet.dart';
-import '../../../profile/presentation/widgets/pending_email.dart';
 import '../viewmodels/sign_up_viewmodel.dart';
 import '../widgets/auth_layout.dart';
 import '../widgets/identifier_field.dart';
@@ -79,10 +78,9 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
       _err = null;
       _fe = const {};
     });
-    // The API signs up with one contact: the mobile first (its code by
-    // SMS); the email gets its own code right after, confirmed later from
-    // Personal details (`PendingEmailSender`, backend.md C7).
-    ref.read(pendingEmailProvider.notifier).keep(_email.text);
+    // Both go to `POST /auth/register`: the code by SMS to the mobile; the
+    // server emails the email's confirmation after the account exists
+    // (Profile → Personal details shows it until it's confirmed).
     final legal = await _legalShown();
     if (!mounted) return;
     await ref
@@ -104,7 +102,6 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
           },
           onFailure: (e) {
             if (!mounted) return;
-            ref.read(pendingEmailProvider.notifier).clear();
             setState(() {
               if (e is ValidationException) {
                 _fe = {

@@ -40,9 +40,11 @@ class AuthRemoteDataSource {
     fromJson: _session,
   );
 
-  /// Sign up, step 1: sends a code; no account exists yet.
-  /// [acceptedLegal]: the Terms / Privacy versions the sign-up screen
-  /// showed, so the new member isn't asked to accept them again.
+  /// Sign up, step 1: sends a code; no account exists yet. [identifier]
+  /// carries the mobile **and** the email (the one exception to "exactly
+  /// one"): the code goes to the mobile by SMS, the email is confirmed
+  /// later. [acceptedLegal]: the Terms / Privacy versions the sign-up
+  /// screen showed, so the new member isn't asked to accept them again.
   Future<void> register({
     required String name,
     required AuthIdentifier identifier,

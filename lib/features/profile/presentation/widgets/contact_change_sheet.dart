@@ -37,16 +37,38 @@ Future<bool> showContactChangeSheet(
     ) ??
     false;
 
+/// The account's email given at sign-up, not confirmed yet: the 6-digit
+/// code from the confirmation email (`POST /profile/email/verify { code }`),
+/// and "Resend" sends that email again (`POST /profile/email/resend`).
+/// Answers true once it's confirmed.
+Future<bool> showEmailConfirmSheet(BuildContext context, String email) async =>
+    await showSheet<bool>(
+      context,
+      label: context.l10n.confirmEmailT,
+      builder: (ctx, close) => _ContactChange(
+        email: true,
+        initial: email,
+        sendNow: false,
+        accountEmail: true,
+        close: close,
+      ),
+    ) ??
+    false;
+
 class _ContactChange extends ConsumerStatefulWidget {
   const _ContactChange({
     required this.email,
     required this.initial,
     required this.sendNow,
     required this.close,
+    this.accountEmail = false,
   });
 
   final bool email;
   final String? initial;
+
+  /// The sign-up email already on the account ([showEmailConfirmSheet]).
+  final bool accountEmail;
 
   /// False when the code was already sent ([initial] is where): the sheet
   /// opens on the code, with "Resend" there.
@@ -95,6 +117,8 @@ class _ContactChangeState extends ConsumerState<_ContactChange> {
   }
 
   Future<void> _send() async {
+    if (_busy) return;
+    if (widget.accountEmail) return _resendAccountEmail();
     if (_value.text.trim().isEmpty) return;
     setState(() {
       _busy = true;
@@ -113,7 +137,9 @@ class _ContactChangeState extends ConsumerState<_ContactChange> {
     });
   }
 
-  Future<void> _confirm(String code) async {
+  /// "Resend" for the sign-up email: a new confirmation email, or how long
+  /// to wait when asked again within a minute.
+  Future<void> _resendAccountEmail() async {
     final l = context.l10n;
     setState(() {
       _busy = true;
@@ -121,15 +147,46 @@ class _ContactChangeState extends ConsumerState<_ContactChange> {
     });
     final r = await ref
         .read(accountStoreProvider.notifier)
-        .confirmContactChange(
-          email: widget.email,
-          value: _value.text,
-          code: code,
-        );
+        .resendEmailConfirmation();
+    if (!mounted) return;
+    setState(() => _busy = false);
+    r.when(
+      success: (sent) => AppToast.show(
+        sent.sent
+            ? l.emailSentAgain(
+                sent.destination.isEmpty ? _value.text : sent.destination,
+              )
+            : l.emailResendWait(sent.resendAfterSeconds),
+      ),
+      error: (e) => setState(() => _err = _message(e)),
+    );
+  }
+
+  Future<void> _confirm(String code) async {
+    if (_busy) return;
+    final l = context.l10n;
+    setState(() {
+      _busy = true;
+      _err = null;
+    });
+    final store = ref.read(accountStoreProvider.notifier);
+    final r = widget.accountEmail
+        ? await store.confirmAccountEmail(code)
+        : await store.confirmContactChange(
+            email: widget.email,
+            value: _value.text,
+            code: code,
+          );
     if (!mounted) return;
     r.when(
       success: (_) {
-        AppToast.show(widget.email ? l.emailUpdated : l.phoneUpdated);
+        AppToast.show(
+          widget.accountEmail
+              ? l.emailConfirmed
+              : widget.email
+              ? l.emailUpdated
+              : l.phoneUpdated,
+        );
         widget.close(true);
       },
       error: (e) => setState(() {
@@ -150,7 +207,9 @@ class _ContactChangeState extends ConsumerState<_ContactChange> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SheetHead(
-          title: widget.email
+          title: widget.accountEmail
+              ? l.confirmEmailT
+              : widget.email
               ? ((ref.watch(currentUserProvider).value?.email ?? '').isEmpty
                     ? l.emailAdd
                     : l.changeEmailT)

@@ -106,4 +106,12 @@ class SampleAccountRepository implements AccountRepository {
     required String value,
     required String code,
   }) async => _unsupported();
+
+  @override
+  Future<ApiResult<ContactCodeSent>> resendEmailConfirmation() async =>
+      _unsupported();
+
+  @override
+  Future<ApiResult<UserEntity>> confirmAccountEmail(String code) async =>
+      _unsupported();
 }

@@ -9019,6 +9019,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'We\'ve sent a new code to {email}.'**
   String emailSentAgain(String email);
+
+  /// No description provided for @confirmEmailT.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your email'**
+  String get confirmEmailT;
+
+  /// No description provided for @emailConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Email confirmed'**
+  String get emailConfirmed;
+
+  /// No description provided for @emailResendWait.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ve just sent it. You can send it again in {s} seconds.'**
+  String emailResendWait(int s);
 }
 
 class _AppLocalizationsDelegate

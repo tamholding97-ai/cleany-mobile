@@ -12,7 +12,6 @@ import '../../features/auth/presentation/viewmodels/sign_up_viewmodel.dart';
 import '../../features/booking/presentation/providers/booking_providers.dart';
 import '../../features/catalog/presentation/providers/catalog_providers.dart';
 import '../../features/profile/presentation/providers/account_providers.dart';
-import '../../features/profile/presentation/widgets/pending_email.dart';
 import '../../features/shop/presentation/providers/shop_providers.dart';
 import '../../features/support/presentation/providers/support_providers.dart';
 import '../../features/updates/presentation/providers/inbox_providers.dart';
@@ -89,9 +88,6 @@ final Set<ProviderBase<Object?>> _appProviders = {
 final Set<ProviderBase<Object?>> _signInProviders = {
   currentUserProvider,
   signUpViewModelProvider,
-  // The email typed at sign-up, verified right after the sign-in that the
-  // mobile's code makes: reset at that sign-in, the step was skipped.
-  pendingEmailProvider,
 };
 
 /// When the session ends — logout, or the server rejecting the token —

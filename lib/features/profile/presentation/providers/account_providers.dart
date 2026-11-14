@@ -22,7 +22,6 @@ import '../../data/repositories/api_account_repository.dart';
 import '../../data/repositories/booking_saved_addresses.dart';
 import '../../data/repositories/sample_account_repository.dart';
 import '../../data/sample/sample_account_seed.dart';
-import '../widgets/pending_email.dart';
 import '../../domain/entities/account_entities.dart';
 import '../../domain/repositories/account_repository.dart';
 
@@ -239,13 +238,21 @@ class AccountStore extends AsyncNotifier<AccountData?> {
       code: code,
     );
     if (r.isSuccess) {
-      // A sign-up email confirmed: it's the account's now.
-      final id = ref.read(currentUserProvider).value?.id;
-      if (email && id != null && id.isNotEmpty) {
-        await UnverifiedEmailStore.remove(ref.read(hiveServiceProvider), id);
-      }
       await ref.read(currentUserProvider.notifier).refreshQuietly();
-      ref.invalidate(unverifiedEmailProvider);
+    }
+    return r;
+  }
+
+  /// The sign-up email's confirmation again (`POST /profile/email/resend`).
+  Future<ApiResult<ContactCodeSent>> resendEmailConfirmation() =>
+      _repo.resendEmailConfirmation();
+
+  /// The sign-up email's code: on success the profile everyone shows is
+  /// fetched again (`emailVerified: true`).
+  Future<ApiResult<UserEntity>> confirmAccountEmail(String code) async {
+    final r = await _repo.confirmAccountEmail(code);
+    if (r.isSuccess) {
+      await ref.read(currentUserProvider.notifier).refreshQuietly();
     }
     return r;
   }

@@ -6,7 +6,6 @@ import '../../core/extensions/context_extensions.dart';
 import '../../core/widgets/bars.dart';
 import '../../core/widgets/icons.dart';
 import '../../features/legal/presentation/widgets/legal_pending_gate.dart';
-import '../../features/profile/presentation/widgets/pending_email.dart';
 import '../providers/auth_session_provider.dart';
 import '../providers/boot_provider.dart';
 import '../providers/guest_session_provider.dart';
@@ -28,9 +27,7 @@ class AppFrame extends ConsumerWidget {
     children: [
       // An unsupported app version, then Terms / Privacy versions still to
       // accept, come first (API mode).
-      AppUpdateGate(
-        child: LegalPendingGate(child: PendingEmailSender(child: child)),
-      ),
+      AppUpdateGate(child: LegalPendingGate(child: child)),
       PositionedDirectional(start: 0, end: 0, bottom: 0, child: _Tabs()),
     ],
   );

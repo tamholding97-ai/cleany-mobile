@@ -25,12 +25,20 @@ class AuthRepositoryImpl implements AuthRepository {
   final StorageManager _storageManager;
   final SecureStorageService _secureStorage;
 
-  /// A sign-up waiting for its code: who, and what to resend with.
-  ({String name, AuthIdentifier id, String password, LegalAccepted? legal})?
+  /// A sign-up waiting for its code: what to resend with ([body]: the
+  /// mobile and the email together) and where the code went ([codeTo]).
+  ({
+    String name,
+    AuthIdentifier body,
+    AuthIdentifier codeTo,
+    String password,
+    LegalAccepted? legal,
+  })?
   _pending;
 
-  /// Sign-up sends its code to the mobile when there is one (the sign-up
-  /// screen asks for both, the API takes one); the email is verified next.
+  /// Sign-up sends the mobile and the email together; the code goes to the
+  /// mobile by SMS, and the server emails the email's own confirmation
+  /// (confirmed later from Profile, never blocking).
   @override
   bool get sendsCodesBySms => true;
 
@@ -62,6 +70,10 @@ class AuthRepositoryImpl implements AuthRepository {
   /// Sends the code; the member returned is not verified, so the code
   /// screen opens (`SignUpViewModel`). [fcmToken] and [profilePhotoPath]
   /// aren't part of the API's sign-up: the device registers after sign-in.
+  ///
+  /// `POST /auth/register` takes the mobile **and** the email together
+  /// (guide §3.1): the code goes to the mobile by SMS; a number or an email
+  /// already in use is a field error before any account exists.
   @override
   Future<ApiResult<UserEntity>> createAccount({
     required String name,
@@ -72,19 +84,26 @@ class AuthRepositoryImpl implements AuthRepository {
     String? profilePhotoPath,
     LegalAccepted? acceptedLegal,
   }) => _guard(() async {
-    // The mobile first: its code goes by SMS, and a number already in use
-    // is caught before any account exists. The email is added after.
-    final id = phone.trim().isNotEmpty
-        ? identifierOf(phone)
-        : identifierOf(email);
+    final mobile = phone.trim().isEmpty ? null : identifierOf(phone).phone;
+    final mail = email.trim().isEmpty ? null : email.trim();
+    final AuthIdentifier body = (email: mail, phone: mobile);
+    final AuthIdentifier codeTo = mobile != null
+        ? (email: null, phone: mobile)
+        : (email: mail, phone: null);
     await _remoteDataSource.register(
       name: name,
-      identifier: id,
+      identifier: body,
       password: password,
       acceptedLegal: acceptedLegal,
     );
-    _pending = (name: name, id: id, password: password, legal: acceptedLegal);
-    return UserEntity(id: '', name: name, email: email.trim(), phone: id.phone);
+    _pending = (
+      name: name,
+      body: body,
+      codeTo: codeTo,
+      password: password,
+      legal: acceptedLegal,
+    );
+    return UserEntity(id: '', name: name, email: mail ?? '', phone: mobile);
   }, context: _Ctx.register);
 
   /// The sign-up's code when one is waiting for [identifier], otherwise a
@@ -96,9 +115,9 @@ class AuthRepositoryImpl implements AuthRepository {
   }) => _guard(() async {
     final id = identifierOf(identifier);
     final pending = _pending;
-    if (pending != null && _same(pending.id, id)) {
+    if (pending != null && _same(pending.codeTo, id)) {
       final session = await _remoteDataSource.verifyRegistration(
-        identifier: pending.id,
+        identifier: pending.codeTo,
         code: otp.trim(),
       );
       _pending = null;
@@ -116,10 +135,10 @@ class AuthRepositoryImpl implements AuthRepository {
       _guard(() async {
         final id = identifierOf(identifier);
         final pending = _pending;
-        if (pending != null && _same(pending.id, id)) {
+        if (pending != null && _same(pending.codeTo, id)) {
           await _remoteDataSource.register(
             name: pending.name,
-            identifier: pending.id,
+            identifier: pending.body,
             password: pending.password,
             acceptedLegal: pending.legal,
           );

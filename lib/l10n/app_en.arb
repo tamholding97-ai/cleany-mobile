@@ -3010,5 +3010,9 @@
   "emailEnterCode": "Enter code",
   "emailSendAgain": "Send email again",
   "emailSentAgain": "We've sent a new code to {email}.",
-  "@emailSentAgain": {"placeholders": {"email": {"type": "String"}}}
+  "@emailSentAgain": {"placeholders": {"email": {"type": "String"}}},
+  "confirmEmailT": "Confirm your email",
+  "emailConfirmed": "Email confirmed",
+  "emailResendWait": "We've just sent it. You can send it again in {s} seconds.",
+  "@emailResendWait": {"placeholders": {"s": {"type": "int"}}}
 }

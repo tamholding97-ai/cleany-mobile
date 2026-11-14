@@ -105,6 +105,29 @@ class AccountRemoteDataSource {
     },
   );
 
+  /// `POST /profile/email/resend`: the sign-up email's confirmation again.
+  /// Asked within a minute, nothing goes (`emailSent: false`) and
+  /// `resendAfterSeconds` says how long to wait.
+  Future<ContactCodeSent> resendEmailConfirmation() => _dioClient.unwrap(
+    () => _dioClient.post(ApiEndpoints.profileEmailResend),
+    fromJson: (json) {
+      final m = json as Map;
+      return ContactCodeSent(
+        destination: m['destination']?.toString() ?? '',
+        resendAfterSeconds: int.tryParse('${m['resendAfterSeconds']}') ?? 60,
+        sent: m['emailSent'] != false,
+      );
+    },
+  );
+
+  /// `POST /profile/email/verify { code }`: the code in the sign-up email
+  /// (24 hours). Answers the profile with `emailVerified: true`.
+  Future<UserModel> confirmAccountEmail(String code) => _dioClient.unwrap(
+    () =>
+        _dioClient.post(ApiEndpoints.profileEmailVerify, data: {'code': code}),
+    fromJson: (json) => UserModel.fromJson(json as Map<String, dynamic>),
+  );
+
   /// `POST /profile/email/verify` or `/profile/phone/verify`.
   Future<UserModel> confirmContactChange({
     required bool email,

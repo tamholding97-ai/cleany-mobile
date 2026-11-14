@@ -23,7 +23,6 @@ import 'package:cleany/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:cleany/features/profile/presentation/widgets/pending_email.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
@@ -165,36 +164,6 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     expect(c.read(bootProvider), BootPhase.done);
   });
-
-  test(
-    'the sign-up email to verify survives the sign-in, not a sign-out',
-    () async {
-      final c = ProviderContainer(
-        observers: [LoadedProviders.instance],
-        overrides: [
-          sampleConfigOverride,
-          hiveServiceProvider.overrideWithValue(MemoryHiveService()),
-          authSessionProvider.overrideWith(_NoSession.new),
-        ],
-      );
-      addTearDown(c.dispose);
-      c.read(sessionResetProvider);
-      await c.read(authSessionProvider.future);
-      c.read(pendingEmailProvider.notifier).keep('noor@example.com');
-
-      // The mobile's code signs the new member in.
-      c.read(authSessionProvider.notifier).markLoggedIn();
-      await Future<void>.delayed(Duration.zero);
-      expect(c.read(pendingEmailProvider), 'noor@example.com');
-
-      // Signing out forgets it.
-      await c
-          .read(authSessionProvider.notifier)
-          .markLoggedOut(clearSession: false);
-      await Future<void>.delayed(Duration.zero);
-      expect(c.read(pendingEmailProvider), isNull);
-    },
-  );
 
   test('who is here is unknown until the session and profile arrive', () async {
     final session = Completer<bool>();

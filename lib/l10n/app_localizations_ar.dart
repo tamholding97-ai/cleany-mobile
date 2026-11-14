@@ -5266,4 +5266,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String emailSentAgain(String email) {
     return 'أرسلنا رمزًا جديدًا إلى $email.';
   }
+
+  @override
+  String get confirmEmailT => 'أكّد بريدك الإلكتروني';
+
+  @override
+  String get emailConfirmed => 'تم تأكيد البريد الإلكتروني';
+
+  @override
+  String emailResendWait(int s) {
+    return 'أرسلناه للتو. يمكنك إرساله مجددًا بعد $s ثانية.';
+  }
 }

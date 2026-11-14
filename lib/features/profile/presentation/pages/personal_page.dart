@@ -21,7 +21,6 @@ import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../../auth/presentation/viewmodels/current_user_viewmodel.dart';
 import '../widgets/contact_change_sheet.dart';
 import '../widgets/profile_parts.dart';
-import '../widgets/pending_email.dart';
 import '../../../../core/widgets/pills.dart';
 import '../providers/account_providers.dart';
 
@@ -112,7 +111,6 @@ class _PersonalPageState extends ConsumerState<PersonalPage> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final user = ref.watch(currentUserProvider).value;
-    final unverified = ref.watch(unverifiedEmailProvider).value;
     if (!_filled && user != null) {
       _filled = true;
       _name.text = user.name;
@@ -122,8 +120,8 @@ class _PersonalPageState extends ConsumerState<PersonalPage> {
     final api = ref.watch(useApiProvider);
     // Verified contacts are locked: they can't be changed in the app.
     final phoneLocked = phone.isNotEmpty && (user?.isPhoneVerified ?? false);
-    final emailLocked =
-        (user?.email ?? '').isNotEmpty && (user?.isEmailVerified ?? false);
+    final email = (user?.email ?? '').trim();
+    final emailLocked = email.isNotEmpty && (user?.isEmailVerified ?? false);
     return Screen(
       children: [
         AppNavBar(title: l.personalDetails, titleAlways: true),
@@ -182,18 +180,16 @@ class _PersonalPageState extends ConsumerState<PersonalPage> {
                       ),
                     ),
                 ],
-                // The sign-up email, still to confirm: the code went to it
-                // (backend.md C7).
-                if ((user?.email ?? '').trim().isEmpty &&
-                    api &&
-                    unverified != null)
+                // The sign-up email, still to confirm (`emailVerified`
+                // false): the server emailed a button and a code to it.
+                if (email.isNotEmpty && api && !emailLocked)
                   Field(
                     label: l.email,
                     hint: l.emailVerifyHint,
-                    child: _UnverifiedEmail(email: unverified),
+                    child: _UnverifiedEmail(email: email),
                   )
                 // No email yet: add one, with its own code.
-                else if ((user?.email ?? '').trim().isEmpty && api)
+                else if (email.isEmpty && api)
                   Field(
                     label: l.email,
                     hint: l.emailAddProfileHint,
@@ -318,16 +314,25 @@ class _UnverifiedEmail extends ConsumerStatefulWidget {
 class _UnverifiedEmailState extends ConsumerState<_UnverifiedEmail> {
   bool _sending = false;
 
+  /// `POST /profile/email/resend`: a new email with the button and the
+  /// code; asked again within a minute, nothing goes and the wait is shown.
   Future<void> _sendAgain() async {
+    if (_sending) return;
     final l = context.l10n;
     setState(() => _sending = true);
     final r = await ref
         .read(accountStoreProvider.notifier)
-        .requestContactChange(email: true, value: widget.email);
+        .resendEmailConfirmation();
     if (!mounted) return;
     setState(() => _sending = false);
     r.when(
-      success: (sent) => AppToast.show(l.emailSentAgain(sent.destination)),
+      success: (sent) => AppToast.show(
+        sent.sent
+            ? l.emailSentAgain(
+                sent.destination.isEmpty ? widget.email : sent.destination,
+              )
+            : l.emailResendWait(sent.resendAfterSeconds),
+      ),
       error: (e) => AppToast.show(
         localizedAppMessage(context, e.message),
         icon: AppIcon.warning,
@@ -384,12 +389,7 @@ class _UnverifiedEmailState extends ConsumerState<_UnverifiedEmail> {
                 label: l.emailEnterCode,
                 onPressed: _sending
                     ? null
-                    : () => showContactChangeSheet(
-                        context,
-                        email: true,
-                        initial: widget.email,
-                        sendNow: false,
-                      ),
+                    : () => showEmailConfirmSheet(context, widget.email),
               ),
             ),
             Expanded(

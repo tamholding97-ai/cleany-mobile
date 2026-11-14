@@ -74,7 +74,12 @@ class ContactCodeSent {
   const ContactCodeSent({
     required this.destination,
     this.resendAfterSeconds = 60,
+    this.sent = true,
   });
+
+  /// False when asked again too soon: nothing went, wait
+  /// [resendAfterSeconds] (`POST /profile/email/resend`'s `emailSent`).
+  final bool sent;
 
   /// Masked, for "code sent to …".
   final String destination;

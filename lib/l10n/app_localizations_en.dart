@@ -5266,4 +5266,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String emailSentAgain(String email) {
     return 'We\'ve sent a new code to $email.';
   }
+
+  @override
+  String get confirmEmailT => 'Confirm your email';
+
+  @override
+  String get emailConfirmed => 'Email confirmed';
+
+  @override
+  String emailResendWait(int s) {
+    return 'We\'ve just sent it. You can send it again in $s seconds.';
+  }
 }

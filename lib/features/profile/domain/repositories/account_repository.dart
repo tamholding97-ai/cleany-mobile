@@ -44,6 +44,15 @@ abstract interface class AccountRepository {
     required String value,
     required String code,
   });
+
+  /// The account's email not confirmed yet (given at sign-up): a new
+  /// confirmation email (`POST /profile/email/resend`). Within a minute
+  /// nothing is sent ([ContactCodeSent.sent] false).
+  Future<ApiResult<ContactCodeSent>> resendEmailConfirmation();
+
+  /// That email's 6-digit code (`POST /profile/email/verify { code }`):
+  /// answers the member with the email confirmed.
+  Future<ApiResult<UserEntity>> confirmAccountEmail(String code);
 }
 
 /// The saved addresses, as this feature shows them.

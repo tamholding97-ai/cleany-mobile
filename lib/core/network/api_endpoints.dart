@@ -17,7 +17,6 @@ abstract final class ApiEndpoints {
   static const google = '/auth/google';
   static const apple = '/auth/apple';
 
-
   /// Body `refreshToken`: new tokens; the old refresh token stops working.
   static const refresh = '/auth/refresh';
 
@@ -87,6 +86,9 @@ abstract final class ApiEndpoints {
   static const profilePhoneVerify = '/profile/phone/verify';
   static const profileEmail = '/profile/email';
   static const profileEmailVerify = '/profile/email/verify';
+
+  /// The sign-up email's confirmation again (a new code and button).
+  static const profileEmailResend = '/profile/email/resend';
 
   /// `terms` or `privacy`; public.
   static String legal(String kind) => '/legal/$kind';

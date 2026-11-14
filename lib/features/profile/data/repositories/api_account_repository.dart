@@ -38,6 +38,8 @@ class ApiAccountRepository implements AccountRepository {
       'EMAIL_ALREADY_EXISTS' => 'email_taken',
       'PHONE_ALREADY_EXISTS' => 'phone_taken',
       'CONTACT_UNCHANGED' => 'unchanged',
+      'EMAIL_ALREADY_CONFIRMED' => 'already_confirmed',
+      'NO_EMAIL' => 'no_email',
       'TOO_MANY_ATTEMPTS' || 'TOO_MANY_REQUESTS' => 'too_many',
       _ => null,
     };
@@ -130,6 +132,18 @@ class ApiAccountRepository implements AccountRepository {
     await _storage.saveProfile(user.toJson());
     return user;
   });
+
+  @override
+  Future<ApiResult<ContactCodeSent>> resendEmailConfirmation() =>
+      _guard(_remote.resendEmailConfirmation);
+
+  @override
+  Future<ApiResult<UserEntity>> confirmAccountEmail(String code) =>
+      _guard(() async {
+        final user = await _remote.confirmAccountEmail(code.trim());
+        await _storage.saveProfile(user.toJson());
+        return user;
+      });
 }
 
 /// A Qatar mobile as the API takes it (`+974 5512 3456`), whatever the

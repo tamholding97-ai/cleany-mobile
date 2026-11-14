@@ -22,7 +22,10 @@ const _member = UserModel(
 const AuthSession _session = (token: 'tok', refreshToken: 'ref', user: _member);
 const AuthIdentifier _email = (email: 'a@b.qa', phone: null);
 
-/// Sign-up goes to the mobile first (the email is verified after).
+/// Sign-up sends the mobile and the email together (guide §3.1)...
+const AuthIdentifier _signUpBoth = (email: 'a@b.qa', phone: '+974 5512 3456');
+
+/// ...and the code goes to the mobile, by SMS.
 const AuthIdentifier _signUpPhone = (email: null, phone: '+974 5512 3456');
 
 void main() {
@@ -103,23 +106,26 @@ void main() {
     expect(e.message, 'Invalid');
   });
 
-  test('sign up sends the code to the mobile and stores no session', () async {
-    await create();
-    verify(
-      () => remote.register(
-        name: 'A',
-        identifier: _signUpPhone,
-        password: 'Secret123!',
-      ),
-    ).called(1);
-    verifyNever(
-      () => storage.saveSession(
-        accessToken: any(named: 'accessToken'),
-        refreshToken: any(named: 'refreshToken'),
-        userId: any(named: 'userId'),
-      ),
-    );
-  });
+  test(
+    'sign up sends the mobile and the email together, stores no session',
+    () async {
+      await create();
+      verify(
+        () => remote.register(
+          name: 'A',
+          identifier: _signUpBoth,
+          password: 'Secret123!',
+        ),
+      ).called(1);
+      verifyNever(
+        () => storage.saveSession(
+          accessToken: any(named: 'accessToken'),
+          refreshToken: any(named: 'refreshToken'),
+          userId: any(named: 'userId'),
+        ),
+      );
+    },
+  );
 
   test('sign up sends the Terms / Privacy versions it showed', () async {
     await repo.createAccount(
@@ -133,7 +139,7 @@ void main() {
     verify(
       () => remote.register(
         name: 'A',
-        identifier: _signUpPhone,
+        identifier: _signUpBoth,
         password: 'Secret123!',
         acceptedLegal: (terms: 2, privacy: 3),
       ),
@@ -189,7 +195,7 @@ void main() {
     verify(
       () => remote.register(
         name: 'A',
-        identifier: _signUpPhone,
+        identifier: _signUpBoth,
         password: 'Secret123!',
       ),
     ).called(2);
