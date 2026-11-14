@@ -7,6 +7,7 @@ import 'package:cleany/features/booking/data/datasources/booking_remote_data_sou
 import 'package:cleany/features/booking/data/repositories/api_booking_repository.dart';
 import 'package:cleany/features/booking/domain/entities/booking_entities.dart';
 import 'package:cleany/features/booking/domain/kit/booking_kit.dart';
+import 'package:cleany/features/booking/domain/services/booking_engine.dart';
 import 'package:cleany/features/catalog/data/repositories/api_catalog_repository.dart';
 import 'package:cleany/features/catalog/domain/entities/catalog.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -932,6 +933,36 @@ void main() {
     await repo.reload('r1');
     expect(calls, 2);
     expect(repo.get('r1')?.status, 'assigned');
+  });
+
+  test('with a saved address the notes stay within 1000; counts are whole', () {
+    BK.useServerRules(
+      days: const {},
+      leadMinutes: 120,
+      daysAhead: 30,
+      windows: const [],
+    );
+    addTearDown(BK.useSampleRules);
+    final p = form()
+      ..['extras'] = {'instructions': 'a' * 900, 'materials': 'cleany'}
+      ..['location'] = {'area': 'the_pearl', 'access': 'b' * 300}
+      ..['property'] = {
+        'facility_type': 'compound',
+        'floors': '4.6',
+        'units': '12',
+        'facility_units': '80.2',
+      };
+    expect(visitNotesTooLong(p, savedAddress: true), isTrue);
+    expect(visitNotesTooLong(p, savedAddress: false), isFalse);
+    final body = repo.submitBody(
+      p,
+      const SubmitOptions(addressId: 'a1', idem: 'k'),
+    );
+    expect((body['instructions'] as String).length, 1000);
+    expect(body['floors'], isA<int>());
+    expect(body['floors'], 5);
+    expect(body['units'], 12);
+    expect(body['facilityUnits'], 80);
   });
 
   test('a failed tab page is an error, not an empty tab', () async {

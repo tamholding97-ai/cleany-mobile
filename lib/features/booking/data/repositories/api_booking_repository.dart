@@ -1000,6 +1000,9 @@ class ApiBookingRepository implements BookingRepository {
       return n == n.roundToDouble() ? n.round() : n;
     }
 
+    // Counts the API takes as integers.
+    int? whole(String k) => number(k)?.round();
+
     final where = [for (final x in _list(BK.get(p, 'problem_location'))) '$x'];
     final services = [
       for (final x in _list(BK.get(p, 'required_services'))) '$x',
@@ -1041,11 +1044,15 @@ class ApiBookingRepository implements BookingRepository {
           'notes': '${BK.get(p, 'access') ?? ''}'.trim(),
         },
       // A saved address (`addressId`) has no field for this visit's own
-      // access notes: they go to the team with the instructions.
-      'instructions': [
-        ?text('instructions'),
-        if (o.addressId != null) ?text('access'),
-      ].join('\n\n'),
+      // access notes: they go to the team with the instructions, within
+      // the server's 1000 (the review step stops longer notes first).
+      'instructions': () {
+        final notes = visitNotes(p, savedAddress: o.addressId != null);
+        final max = BK.limit('instructions');
+        return max != null && notes.length > max
+            ? notes.substring(0, max)
+            : notes;
+      }(),
       // The form's own answers, each as the API names it.
       'propertyType': ?propertyType,
       // Kept as the customer's wish: repeat visits aren't booked yet.
@@ -1061,9 +1068,9 @@ class ApiBookingRepository implements BookingRepository {
       'contract': ?text('contract'),
       'facilityType': ?text('facility_type'),
       'totalArea': ?number('total_area'),
-      'floors': ?number('floors'),
-      'facilityUnits': ?number('facility_units'),
-      'units': ?number('units'),
+      'floors': ?whole('floors'),
+      'facilityUnits': ?whole('facility_units'),
+      'units': ?whole('units'),
       if (taxNumber != null && taxNumber.isNotEmpty) 'taxNumber': taxNumber,
       'termsVersion': ?o.termsVersion,
       // Cash, or a card to the team; online comes with the card gateway.

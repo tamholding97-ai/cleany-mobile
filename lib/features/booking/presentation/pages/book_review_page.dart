@@ -35,6 +35,7 @@ import '../../domain/entities/booking_entities.dart';
 import '../../domain/kit/booking_areas.dart';
 import '../../domain/kit/booking_kit.dart';
 import '../../domain/repositories/booking_repository.dart';
+import '../../domain/services/booking_engine.dart' show visitNotesTooLong;
 import '../providers/booking_providers.dart';
 import '../widgets/booking_sheets.dart';
 import '../widgets/form_parts.dart';
@@ -250,6 +251,14 @@ class _BookReviewPageState extends ConsumerState<BookReviewPage> {
       } else {
         _edit(firstBad);
       }
+      return;
+    }
+    // With a saved address the access notes travel with the instructions:
+    // together they must fit the server's limit.
+    final saved = d.addrMode == 'saved' || (d.addrMode == 'new' && d.saveAddr);
+    if (visitNotesTooLong(p, savedAddress: saved)) {
+      Haptics.tap();
+      setState(() => _err = l.bfNotesTooLong(BK.limit('instructions') ?? 0));
       return;
     }
     setState(() => _busy = true);

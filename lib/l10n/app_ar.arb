@@ -3034,5 +3034,6 @@
   "tlNowVisit": "ستحجز {company} زيارة معاينة مجانية",
   "tlNowInspected": "تُعدّ {company} عرض السعر",
   "siteVisitT": "زيارة المعاينة",
-  "siteVisitTech": "الفني: {name}"
+  "siteVisitTech": "الفني: {name}",
+  "bfNotesTooLong": "يمكن أن تصل تعليماتك وملاحظات الوصول معًا إلى {n} حرف. يرجى اختصارها."
 }

@@ -891,3 +891,21 @@ void ensureDay(BookingDb db, String day, int now) {
     }
   }
 }
+
+/// The notes the team gets with a request (`instructions`): the
+/// customer's own, and with a saved address (no field there for this
+/// visit's access notes) the access notes after them.
+String visitNotes(BookingPayload p, {required bool savedAddress}) {
+  String text(String k) => '${BK.get(p, k) ?? ''}'.trim();
+  return [
+    text('instructions'),
+    if (savedAddress) text('access'),
+  ].where((x) => x.isNotEmpty).join('\n\n');
+}
+
+/// Whether [visitNotes] is longer than the server takes (`instructions`,
+/// 1000 characters with the API); false without a limit.
+bool visitNotesTooLong(BookingPayload p, {required bool savedAddress}) {
+  final max = BK.limit('instructions');
+  return max != null && visitNotes(p, savedAddress: savedAddress).length > max;
+}

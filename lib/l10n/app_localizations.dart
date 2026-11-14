@@ -9295,6 +9295,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Technician: {name}'**
   String siteVisitTech(String name);
+
+  /// No description provided for @bfNotesTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Your instructions and access notes together can be up to {n} characters. Please shorten them.'**
+  String bfNotesTooLong(int n);
 }
 
 class _AppLocalizationsDelegate

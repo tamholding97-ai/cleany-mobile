@@ -5462,4 +5462,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String siteVisitTech(String name) {
     return 'الفني: $name';
   }
+
+  @override
+  String bfNotesTooLong(int n) {
+    return 'يمكن أن تصل تعليماتك وملاحظات الوصول معًا إلى $n حرف. يرجى اختصارها.';
+  }
 }

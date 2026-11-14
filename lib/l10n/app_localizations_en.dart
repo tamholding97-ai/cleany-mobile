@@ -5460,4 +5460,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String siteVisitTech(String name) {
     return 'Technician: $name';
   }
+
+  @override
+  String bfNotesTooLong(int n) {
+    return 'Your instructions and access notes together can be up to $n characters. Please shorten them.';
+  }
 }

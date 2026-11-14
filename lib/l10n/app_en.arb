@@ -3078,5 +3078,7 @@
   "@tlNowInspected": {"placeholders": {"company": {"type": "String"}}},
   "siteVisitT": "Site visit",
   "siteVisitTech": "Technician: {name}",
-  "@siteVisitTech": {"placeholders": {"name": {"type": "String"}}}
+  "@siteVisitTech": {"placeholders": {"name": {"type": "String"}}},
+  "bfNotesTooLong": "Your instructions and access notes together can be up to {n} characters. Please shorten them.",
+  "@bfNotesTooLong": {"placeholders": {"n": {"type": "int"}}}
 }
