@@ -505,6 +505,15 @@ class _Detail extends ConsumerWidget {
       ),
       // API bookings carry no form answers yet (api_rem C3).
       if (b.isForm && b.form != null) AnswersCard(b: b),
+      // Files that didn't go up after the request: why, and Send again
+      // while the work hasn't started.
+      if (repo.failedUploads(b.id).isNotEmpty)
+        FailedUploadsCard(
+          failed: repo.failedUploads(b.id),
+          canRetry:
+              upcomingStatuses.contains(b.status) && b.status != 'in_progress',
+          retry: (onUpload) => repo.retryUploads(b.id, onUpload: onUpload),
+        ),
       // The request's photos and videos: the server's (private) once
       // they're up, this device's until then.
       if (b.files.isNotEmpty)

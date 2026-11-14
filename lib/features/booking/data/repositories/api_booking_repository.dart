@@ -1106,11 +1106,40 @@ class ApiBookingRepository implements BookingRepository {
         return b.id;
       });
 
+  /// The files of each booking that didn't go up, until sent again.
+  final _failedUploads = <String, List<FailedUpload>>{};
+
+  @override
+  List<FailedUpload> failedUploads(String id) => _failedUploads[id] ?? const [];
+
+  @override
+  Future<ApiResult<int>> retryUploads(
+    String id, {
+    void Function(int index, int count, double progress)? onUpload,
+  }) => _guard(() async {
+    final files = [
+      for (final f in failedUploads(id))
+        if (f.retryable) f.file,
+    ];
+    final keep = [
+      for (final f in failedUploads(id))
+        if (!f.retryable) f,
+    ];
+    final failed = await uploadAttachments(id, files, onUpload: onUpload);
+    _failedUploads[id] = [...keep, ...failed];
+    if (_failedUploads[id]!.isEmpty) _failedUploads.remove(id);
+    _detailAt.remove(id);
+    _changed();
+    await _loadDetail(id);
+    return failed.length;
+  });
+
   /// `POST /bookings/{id}/files`, one request per file so each has its
   /// own progress (a failed file saves nothing of its request).
   /// [onUpload] gets (index, count, 0..1); a failed file reports -1 and
-  /// the others still go. Answers how many failed.
-  Future<int> uploadAttachments(
+  /// the others still go. Answers the files that failed, each with the
+  /// server's reason, and keeps them for [retryUploads].
+  Future<List<FailedUpload>> uploadAttachments(
     String id,
     List<BookingAttachment> files, {
     void Function(int index, int count, double progress)? onUpload,
@@ -1119,7 +1148,7 @@ class ApiBookingRepository implements BookingRepository {
       for (final f in files)
         if (f.path != null) f,
     ];
-    var failed = 0;
+    final failed = <FailedUpload>[];
     for (final (i, f) in list.indexed) {
       onUpload?.call(i, list.length, 0);
       try {
@@ -1131,10 +1160,18 @@ class ApiBookingRepository implements BookingRepository {
           },
         );
         onUpload?.call(i, list.length, 1);
+      } on AppException catch (e) {
+        failed.add(FailedUpload(file: f, reason: uploadReason(e.errorCode)));
+        onUpload?.call(i, list.length, -1);
       } catch (_) {
-        failed++;
+        failed.add(FailedUpload(file: f, reason: 'failed'));
         onUpload?.call(i, list.length, -1);
       }
+    }
+    if (failed.isNotEmpty) {
+      _failedUploads[id] = failed;
+    } else {
+      _failedUploads.remove(id);
     }
     return failed;
   }
@@ -2029,9 +2066,8 @@ BookingPayload formFromAnswers(
   };
 }
 
-/// A file of the form as the upload's `files` part. The type is the
-/// file's own: photos come from the picker as JPEG (an iPhone's HEIC is
-/// converted when the picker resizes), videos as they are.
+/// A file of the form as the upload's `files` part, typed by its
+/// extension (the picker turns an iPhone's HEIC into PNG first).
 Future<MultipartFile> uploadPart(BookingAttachment a) {
   final path = a.path!;
   final ext = path.split('.').last.toLowerCase();
@@ -2042,10 +2078,8 @@ Future<MultipartFile> uploadPart(BookingAttachment a) {
     'mp4' || 'm4v' => DioMediaType('video', 'mp4'),
     'mov' => DioMediaType('video', 'quicktime'),
     'webm' => DioMediaType('video', 'webm'),
-    _ =>
-      a.kind == 'video'
-          ? DioMediaType('video', 'mp4')
-          : DioMediaType('image', 'jpeg'),
+    // Unknown: no type of ours; the server reads it from the content.
+    _ => null,
   };
   final name = a.name.isNotEmpty ? a.name : path.split('/').last;
   return MultipartFile.fromFile(path, filename: name, contentType: type);
@@ -2066,3 +2100,14 @@ Bilingual? _lineName(Booking? was, String k) {
   }
   return null;
 }
+
+/// `POST /bookings/{id}/files`' codes as the reasons the app words.
+String uploadReason(String? code) => switch (code) {
+  'TOO_MANY_FILES' => 'too_many',
+  'FILE_TOO_LARGE' => 'photo_too_large',
+  'VIDEO_TOO_LARGE' => 'video_too_large',
+  'FILES_TOO_LARGE' => 'total_too_large',
+  'MEDIA_NOT_ALLOWED' => 'not_allowed',
+  'FILES_CLOSED' => 'closed',
+  _ => 'failed',
+};

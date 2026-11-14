@@ -199,6 +199,15 @@ class SampleBookingRepository implements BookingRepository {
   Future<void> reload(String id) async {}
 
   @override
+  List<FailedUpload> failedUploads(String id) => const [];
+
+  @override
+  Future<ApiResult<int>> retryUploads(
+    String id, {
+    void Function(int index, int count, double progress)? onUpload,
+  }) async => const ApiResult.success(0);
+
+  @override
   AppException? detailError(String id) => null;
 
   @override

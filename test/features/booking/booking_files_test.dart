@@ -70,7 +70,7 @@ void main() {
       await file('leak.jpg', 'image'),
       await file('drip.mov', 'video'),
     ], onUpload: (i, n, p) => progress.add((i, n, p)));
-    expect(failed, 0);
+    expect(failed, isEmpty);
     expect(sent, hasLength(2));
     expect(sent.first.files.single.key, 'files');
     expect(sent.first.files.single.value.filename, 'leak.jpg');
@@ -99,9 +99,55 @@ void main() {
       await file('a.jpg', 'image'),
       await file('b.jpg', 'image'),
     ], onUpload: (_, _, p) => progress.add(p));
-    expect(failed, 1);
+    expect(failed.single.reason, 'not_allowed');
+    expect(failed.single.retryable, isFalse);
     expect(adapter.callsTo('/bookings/b1/files'), 2);
     expect(progress, contains(-1.0));
+  });
+
+  test("the server's codes become reasons", () {
+    expect(uploadReason('TOO_MANY_FILES'), 'too_many');
+    expect(uploadReason('FILE_TOO_LARGE'), 'photo_too_large');
+    expect(uploadReason('VIDEO_TOO_LARGE'), 'video_too_large');
+    expect(uploadReason('FILES_TOO_LARGE'), 'total_too_large');
+    expect(uploadReason('MEDIA_NOT_ALLOWED'), 'not_allowed');
+    expect(uploadReason('FILES_CLOSED'), 'closed');
+    expect(uploadReason(null), 'failed');
+  });
+
+  test('a file that failed offline is kept, and Send again sends it', () async {
+    adapter
+      ..on('/bookings/b1/files', (o, n) {
+        if (n == 1) {
+          throw DioException.connectionError(
+            requestOptions: o,
+            reason: 'offline',
+          );
+        }
+        sent.add(o.data as FormData);
+        return ok({'files': []});
+      })
+      ..on(
+        '/bookings/b1',
+        (o, n) => ok({
+          'booking': {'id': 'b1', 'ref': 'CLN-1', 'status': 'received'},
+        }),
+      );
+    final r = repo();
+    final first = await r.uploadAttachments('b1', [
+      await file('a.jpg', 'image'),
+    ]);
+    expect(first.single.reason, 'failed');
+    expect(r.failedUploads('b1'), hasLength(1));
+    final again = await r.retryUploads('b1');
+    expect(again.dataOrNull, 0);
+    expect(sent, hasLength(1));
+    expect(r.failedUploads('b1'), isEmpty);
+  });
+
+  test('an unknown type is never labelled JPEG', () async {
+    final part = await uploadPart(await file('scan.heic', 'image'));
+    expect(part.contentType?.mimeType, isNot('image/jpeg'));
   });
 
   test('files on the booking are read with their private url', () {

@@ -5465,4 +5465,54 @@ class AppLocalizationsEn extends AppLocalizations {
   String bfNotesTooLong(int n) {
     return 'Your instructions and access notes together can be up to $n characters. Please shorten them.';
   }
+
+  @override
+  String get upErrTooMany =>
+      'This request already has as many files as it can take.';
+
+  @override
+  String get upErrPhotoBig => 'This photo is too large.';
+
+  @override
+  String get upErrVideoBig => 'This video is too large.';
+
+  @override
+  String get upErrTotalBig => 'The files together are too large.';
+
+  @override
+  String get upErrType =>
+      'This kind of file can\'t be sent. Use a JPG, PNG or WebP photo, or an MP4, MOV, M4V or WebM video.';
+
+  @override
+  String get upErrClosed => 'Files can\'t be added once the work has started.';
+
+  @override
+  String get upErrFailed =>
+      'It couldn\'t be sent. Check your connection and try again.';
+
+  @override
+  String upFailedT(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n files weren\'t sent',
+      one: '1 file wasn\'t sent',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get upRetry => 'Send again';
+
+  @override
+  String get upSent => 'Files sent';
+
+  @override
+  String get photoUnreadable =>
+      'This photo\'s format can\'t be read. Choose another photo.';
+
+  @override
+  String mbN(String n) {
+    return '$n MB';
+  }
 }

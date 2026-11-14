@@ -131,6 +131,7 @@ class _BookReviewPageState extends ConsumerState<BookReviewPage> {
   }
 
   void _success(String id) {
+    // The booking's page lists what didn't go up, why, and Send again.
     if (_uploadFailed > 0) {
       AppToast.show(
         context.l10n.bfUploadFailed(_uploadFailed),

@@ -59,6 +59,17 @@ abstract class BookingRepository {
   /// shows the freshest copy this way).
   Booking? peek(String id);
 
+  /// The request's photos and videos that didn't go up after it was sent
+  /// (empty with the sample).
+  List<FailedUpload> failedUploads(String id);
+
+  /// Sends the retryable [failedUploads] again (allowed until the work
+  /// starts); answers how many still failed.
+  Future<ApiResult<int>> retryUploads(
+    String id, {
+    void Function(int index, int count, double progress)? onUpload,
+  });
+
   /// Reads one booking again now (pull to refresh on its page), past any
   /// cache.
   Future<void> reload(String id);

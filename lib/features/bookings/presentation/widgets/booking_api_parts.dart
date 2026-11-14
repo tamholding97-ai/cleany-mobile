@@ -4,10 +4,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/providers/private_file_provider.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/css_paint.dart';
+import '../../../../core/theme/custom_text_styles.dart';
 import '../../../../core/theme/custom_colors.dart';
 import '../../../../core/theme/design_tokens.dart';
 import '../../../../core/utils/i18n.dart';
+import '../../../../core/network/api_result.dart';
+import '../../../../core/widgets/app_error.dart';
+import '../../../../core/widgets/buttons.dart';
 import '../../../../core/widgets/icons.dart';
+import '../../../../core/widgets/toast.dart';
 import '../../../../core/widgets/photo_picker.dart';
 import '../../../../core/widgets/pills.dart';
 import '../../../../core/widgets/surfaces.dart';
@@ -334,7 +339,9 @@ class RemoteFileGrid extends ConsumerWidget {
                   ),
                   if (v.sizeBytes > 0)
                     Text(
-                      '${(v.sizeBytes / 1048576).toStringAsFixed(1)} MB',
+                      context.l10n.mbN(
+                        (v.sizeBytes / 1048576).toStringAsFixed(1),
+                      ),
                       style: context.tinyMuted,
                     ),
                 ],
@@ -424,6 +431,121 @@ class SiteVisitCard extends StatelessWidget {
           if (v.photos.isNotEmpty) ...[
             Gaps.y12,
             RemoteFileGrid(files: v.photos),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// A failed upload's reason, in the app's language.
+String uploadReasonText(BuildContext context, String reason) {
+  final l = context.l10n;
+  return switch (reason) {
+    'too_many' => l.upErrTooMany,
+    'photo_too_large' => l.upErrPhotoBig,
+    'video_too_large' => l.upErrVideoBig,
+    'total_too_large' => l.upErrTotalBig,
+    'not_allowed' => l.upErrType,
+    'closed' => l.upErrClosed,
+    _ => l.upErrFailed,
+  };
+}
+
+/// The request's photos and videos that didn't go up, each with why, and
+/// "Send again" for those that can (until the work starts).
+class FailedUploadsCard extends StatefulWidget {
+  const FailedUploadsCard({
+    super.key,
+    required this.failed,
+    required this.canRetry,
+    required this.retry,
+  });
+
+  final List<FailedUpload> failed;
+  final bool canRetry;
+  final Future<ApiResult<int>> Function(
+    void Function(int index, int count, double progress) onUpload,
+  )
+  retry;
+
+  @override
+  State<FailedUploadsCard> createState() => _FailedUploadsCardState();
+}
+
+class _FailedUploadsCardState extends State<FailedUploadsCard> {
+  var _busy = false;
+  String? _progress;
+
+  Future<void> _retry() async {
+    if (_busy) return;
+    final l = context.l10n;
+    setState(() => _busy = true);
+    final r = await widget.retry((i, n, p) {
+      if (!mounted || p < 0) return;
+      setState(
+        () =>
+            _progress = l.bfUploading(i + 1, n, (p.clamp(0, 1) * 100).round()),
+      );
+    });
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _progress = null;
+    });
+    r.when(
+      success: (left) => left == 0
+          ? AppToast.show(l.upSent)
+          : AppToast.show(l.upFailedT(left), icon: AppIcon.warning),
+      error: (e) =>
+          AppToast.show(AppError.describe(context, e), icon: AppIcon.warning),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final type = context.type;
+    final retryable = widget.canRetry && widget.failed.any((f) => f.retryable);
+    return CssBox(
+      color: CustomColors.warnSoft,
+      radius: const BorderRadius.all(Radius.circular(20)),
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(l.upFailedT(widget.failed.length), style: context.strong),
+          for (final f in widget.failed)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text.rich(
+                TextSpan(
+                  text: '${f.file.name}: ',
+                  style: type.small
+                      .weight(600)
+                      .copyWith(color: CustomColors.ink),
+                  children: [
+                    TextSpan(
+                      text: uploadReasonText(context, f.reason),
+                      style: type.small.copyWith(color: CustomColors.ink3),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          if (_progress != null)
+            TinyMuted(_progress!, margin: const EdgeInsets.only(top: 8)),
+          if (retryable) ...[
+            Gaps.y10,
+            AppButton(
+              block: true,
+              size: ButtonSize.sm,
+              variant: ButtonVariant.soft,
+              icon: AppIcon.refresh,
+              loading: _busy,
+              label: l.upRetry,
+              onPressed: _retry,
+            ),
           ],
         ],
       ),

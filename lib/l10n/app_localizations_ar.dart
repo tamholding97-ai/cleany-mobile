@@ -5467,4 +5467,53 @@ class AppLocalizationsAr extends AppLocalizations {
   String bfNotesTooLong(int n) {
     return 'يمكن أن تصل تعليماتك وملاحظات الوصول معًا إلى $n حرف. يرجى اختصارها.';
   }
+
+  @override
+  String get upErrTooMany => 'يحتوي هذا الطلب على الحد الأقصى من الملفات.';
+
+  @override
+  String get upErrPhotoBig => 'هذه الصورة كبيرة جدًا.';
+
+  @override
+  String get upErrVideoBig => 'هذا الفيديو كبير جدًا.';
+
+  @override
+  String get upErrTotalBig => 'حجم الملفات معًا كبير جدًا.';
+
+  @override
+  String get upErrType =>
+      'لا يمكن إرسال هذا النوع من الملفات. استخدم صورة JPG أو PNG أو WebP، أو فيديو MP4 أو MOV أو M4V أو WebM.';
+
+  @override
+  String get upErrClosed => 'لا يمكن إضافة ملفات بعد بدء العمل.';
+
+  @override
+  String get upErrFailed => 'تعذّر الإرسال. تحقق من اتصالك وحاول مجددًا.';
+
+  @override
+  String upFailedT(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'لم يُرسل $n ملفًا',
+      few: 'لم تُرسل $n ملفات',
+      two: 'لم يُرسل ملفان',
+      one: 'لم يُرسل ملف واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get upRetry => 'إعادة الإرسال';
+
+  @override
+  String get upSent => 'تم إرسال الملفات';
+
+  @override
+  String get photoUnreadable => 'تعذّرت قراءة صيغة هذه الصورة. اختر صورة أخرى.';
+
+  @override
+  String mbN(String n) {
+    return '$n ميغابايت';
+  }
 }

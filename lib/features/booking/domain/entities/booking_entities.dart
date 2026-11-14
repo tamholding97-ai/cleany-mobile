@@ -264,6 +264,20 @@ class BookingMoney {
   final String? discountKind, paymentMethod, paymentStatus;
 }
 
+/// A photo or video of a request that didn't go up
+/// (`POST /bookings/{id}/files`), with the server's reason: `too_many`,
+/// `photo_too_large`, `video_too_large`, `total_too_large`, `not_allowed`,
+/// `closed` (the work has started) or `failed` (offline, anything else).
+class FailedUpload {
+  const FailedUpload({required this.file, required this.reason});
+
+  final BookingAttachment file;
+  final String reason;
+
+  /// Sending it again can work (not refused for good).
+  bool get retryable => reason == 'failed';
+}
+
 /// A booking's timeline entry (`events[]`).
 class BookingEvent {
   const BookingEvent({

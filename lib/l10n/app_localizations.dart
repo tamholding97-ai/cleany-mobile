@@ -9301,6 +9301,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your instructions and access notes together can be up to {n} characters. Please shorten them.'**
   String bfNotesTooLong(int n);
+
+  /// No description provided for @upErrTooMany.
+  ///
+  /// In en, this message translates to:
+  /// **'This request already has as many files as it can take.'**
+  String get upErrTooMany;
+
+  /// No description provided for @upErrPhotoBig.
+  ///
+  /// In en, this message translates to:
+  /// **'This photo is too large.'**
+  String get upErrPhotoBig;
+
+  /// No description provided for @upErrVideoBig.
+  ///
+  /// In en, this message translates to:
+  /// **'This video is too large.'**
+  String get upErrVideoBig;
+
+  /// No description provided for @upErrTotalBig.
+  ///
+  /// In en, this message translates to:
+  /// **'The files together are too large.'**
+  String get upErrTotalBig;
+
+  /// No description provided for @upErrType.
+  ///
+  /// In en, this message translates to:
+  /// **'This kind of file can\'t be sent. Use a JPG, PNG or WebP photo, or an MP4, MOV, M4V or WebM video.'**
+  String get upErrType;
+
+  /// No description provided for @upErrClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Files can\'t be added once the work has started.'**
+  String get upErrClosed;
+
+  /// No description provided for @upErrFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'It couldn\'t be sent. Check your connection and try again.'**
+  String get upErrFailed;
+
+  /// No description provided for @upFailedT.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 file wasn\'t sent} other{{n} files weren\'t sent}}'**
+  String upFailedT(int n);
+
+  /// No description provided for @upRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Send again'**
+  String get upRetry;
+
+  /// No description provided for @upSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Files sent'**
+  String get upSent;
+
+  /// No description provided for @photoUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'This photo\'s format can\'t be read. Choose another photo.'**
+  String get photoUnreadable;
+
+  /// No description provided for @mbN.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} MB'**
+  String mbN(String n);
 }
 
 class _AppLocalizationsDelegate

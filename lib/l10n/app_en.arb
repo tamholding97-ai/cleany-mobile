@@ -3080,5 +3080,19 @@
   "siteVisitTech": "Technician: {name}",
   "@siteVisitTech": {"placeholders": {"name": {"type": "String"}}},
   "bfNotesTooLong": "Your instructions and access notes together can be up to {n} characters. Please shorten them.",
-  "@bfNotesTooLong": {"placeholders": {"n": {"type": "int"}}}
+  "@bfNotesTooLong": {"placeholders": {"n": {"type": "int"}}},
+  "upErrTooMany": "This request already has as many files as it can take.",
+  "upErrPhotoBig": "This photo is too large.",
+  "upErrVideoBig": "This video is too large.",
+  "upErrTotalBig": "The files together are too large.",
+  "upErrType": "This kind of file can't be sent. Use a JPG, PNG or WebP photo, or an MP4, MOV, M4V or WebM video.",
+  "upErrClosed": "Files can't be added once the work has started.",
+  "upErrFailed": "It couldn't be sent. Check your connection and try again.",
+  "upFailedT": "{n, plural, =1{1 file wasn't sent} other{{n} files weren't sent}}",
+  "@upFailedT": {"placeholders": {"n": {"type": "int"}}},
+  "upRetry": "Send again",
+  "upSent": "Files sent",
+  "photoUnreadable": "This photo's format can't be read. Choose another photo.",
+  "mbN": "{n} MB",
+  "@mbN": {"placeholders": {"n": {"type": "String"}}}
 }

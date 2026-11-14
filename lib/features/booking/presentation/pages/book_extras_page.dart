@@ -21,6 +21,7 @@ import '../../domain/kit/booking_areas.dart';
 import '../../domain/kit/booking_kit.dart';
 import '../providers/booking_providers.dart';
 import '../widgets/form_parts.dart';
+import '../widgets/photo_convert.dart';
 import 'book_schedule_page.dart' show DashedPress;
 
 const _mb = 1048576;
@@ -56,8 +57,8 @@ class _AttachPickerState extends State<AttachPicker> {
     return false;
   }
 
-  /// Photos come from the picker resized and as JPEG (an iPhone's HEIC
-  /// is converted), the type the server reads.
+  /// Photos come from the picker resized; any that isn't a JPG, PNG or
+  /// WebP (an iPhone's HEIC) is turned into PNG before it's kept.
   Future<void> _images(Future<List<XFile>> Function() pick) async {
     setState(() => _busy = true);
     try {
@@ -65,7 +66,14 @@ class _AttachPickerState extends State<AttachPicker> {
       if (!mounted || files.isEmpty) return;
       final limitMb = BK.limit('image_mb');
       final added = <BookingAttachment>[];
-      for (final f in files.take(_left)) {
+      for (final picked in files.take(_left)) {
+        // HEIC / HEIF (an iPhone's) the server can't read: made PNG here.
+        final f = await photoForUpload(picked);
+        if (!mounted) return;
+        if (f == null) {
+          AppToast.show(context.l10n.photoUnreadable, icon: AppIcon.warning);
+          continue;
+        }
         final size = await f.length();
         if (!mounted) return;
         if (limitMb != null && size > limitMb * _mb) {
@@ -79,7 +87,7 @@ class _AttachPickerState extends State<AttachPicker> {
         added.add(
           BookingAttachment(
             kind: 'image',
-            name: f.name,
+            name: f.name.isNotEmpty ? f.name : f.path.split('/').last,
             path: f.path,
             size: size,
           ),
