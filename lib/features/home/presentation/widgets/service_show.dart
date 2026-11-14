@@ -271,7 +271,10 @@ class _Slide extends StatelessWidget {
                   Gaps.y4,
                   Text(
                     x.isCleaning
-                        ? l.fromRate(fmt.money(x.rate ?? 0))
+                        // No price from the API: nothing of the app's own.
+                        ? ((x.rate ?? 0) > 0
+                              ? l.fromRate(fmt.money(x.rate!))
+                              : '')
                         : l.showQuote,
                     style: type.bodyFont(
                       size: 13,

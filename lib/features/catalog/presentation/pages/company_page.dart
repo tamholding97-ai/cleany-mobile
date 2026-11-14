@@ -929,11 +929,13 @@ class _AboutTab extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          fmt.l(p.about),
-          style: type.body.copyWith(color: CustomColors.ink2),
-        ),
-        Gaps.y16,
+        if (fmt.l(p.about).isNotEmpty) ...[
+          Text(
+            fmt.l(p.about),
+            style: type.body.copyWith(color: CustomColors.ink2),
+          ),
+          Gaps.y16,
+        ],
         AppGroup(
           children: [
             AppRow(

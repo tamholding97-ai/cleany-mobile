@@ -167,10 +167,11 @@ class _ServiceDetailPageState extends ConsumerState<ServiceDetailPage> {
                     ),
                     BottomBar(
                       children: [
-                        BottomBarSummary(
-                          label: l.fromLabel,
-                          value: fmt.money(rate * s.minHours),
-                        ),
+                        if (rate > 0)
+                          BottomBarSummary(
+                            label: l.fromLabel,
+                            value: fmt.money(rate * s.minHours),
+                          ),
                         AppButton(
                           label: l.bookService,
                           iconEnd: AppIcon.arrow,
@@ -252,59 +253,64 @@ class _SdBody extends StatelessWidget {
                 style: ty.body.size(15.5).copyWith(color: CustomColors.ink2),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.only(top: 20),
-              child: CssBox(
-                color: CustomColors.card,
-                radius: BorderRadius.circular(22),
-                border: Border.all(color: CustomColors.line),
-                shadows: Shadows.sh1,
-                padding: const EdgeInsets.all(18),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          ll.fromLabel,
-                          style: ty.small.copyWith(color: CustomColors.ink3),
-                        ),
-                        GoldText(
-                          fmt.money(rate),
-                          style: ty.displayFont(
-                            size: 36,
-                            weight: 700,
-                            em: -0.035,
-                            height: 1.05,
-                            color: CustomColors.ink,
+            // The API's price only; without one, nothing of the app's own.
+            if (rate > 0)
+              Padding(
+                padding: const EdgeInsets.only(top: 20),
+                child: CssBox(
+                  color: CustomColors.card,
+                  radius: BorderRadius.circular(22),
+                  border: Border.all(color: CustomColors.line),
+                  shadows: Shadows.sh1,
+                  padding: const EdgeInsets.all(18),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            ll.fromLabel,
+                            style: ty.small.copyWith(color: CustomColors.ink3),
                           ),
-                        ),
-                        Text(
-                          ll.perHourCleaner,
-                          style: ty.small.copyWith(color: CustomColors.ink3),
-                        ),
-                      ],
-                    ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        _Fact(
-                          icon: AppIcon.timer,
-                          text: ll.minHours(s.minHours),
-                        ),
-                        // api_rem C71: no team size in the API yet.
-                        if (policy.maxCleaners case final n?) ...[
-                          Gaps.y6,
-                          _Fact(icon: AppIcon.users, text: ll.cleanersRange(n)),
+                          GoldText(
+                            fmt.money(rate),
+                            style: ty.displayFont(
+                              size: 36,
+                              weight: 700,
+                              em: -0.035,
+                              height: 1.05,
+                              color: CustomColors.ink,
+                            ),
+                          ),
+                          Text(
+                            ll.perHourCleaner,
+                            style: ty.small.copyWith(color: CustomColors.ink3),
+                          ),
                         ],
-                      ],
-                    ),
-                  ],
+                      ),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          _Fact(
+                            icon: AppIcon.timer,
+                            text: ll.minHours(s.minHours),
+                          ),
+                          // api_rem C71: no team size in the API yet.
+                          if (policy.maxCleaners case final n?) ...[
+                            Gaps.y6,
+                            _Fact(
+                              icon: AppIcon.users,
+                              text: ll.cleanersRange(n),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
             Padding(
               padding: const EdgeInsets.only(top: 14),
               child: PressScale(
@@ -397,12 +403,14 @@ class _SdBody extends StatelessWidget {
                 ),
               ),
             ),
-            h2(ll.aboutService),
-            Text(
-              fmt.l(s.desc),
-              style: ty.body.copyWith(color: CustomColors.ink2),
-            ),
-            h2(ll.whatsIncluded),
+            if (fmt.l(s.desc).isNotEmpty) ...[
+              h2(ll.aboutService),
+              Text(
+                fmt.l(s.desc),
+                style: ty.body.copyWith(color: CustomColors.ink2),
+              ),
+            ],
+            if (s.included.isNotEmpty) h2(ll.whatsIncluded),
             for (final (i, x) in s.included.indexed) ...[
               if (i > 0) Gaps.y12,
               _IncRow(
@@ -414,7 +422,7 @@ class _SdBody extends StatelessWidget {
                 color: null,
               ),
             ],
-            h2(ll.notIncluded),
+            if (s.excluded.isNotEmpty) h2(ll.notIncluded),
             for (final (i, x) in s.excluded.indexed) ...[
               if (i > 0) Gaps.y12,
               _IncRow(

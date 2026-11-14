@@ -1,6 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../app/providers/app_providers.dart';
+
 import 'package:flutter/services.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
@@ -536,31 +540,36 @@ class _BookingPaymentSheetState extends State<BookingPaymentSheet> {
               label: l.payAmount(context.fmt.money(widget.total, exact: true)),
               onPressed: _valid ? _pay : null,
             ),
-            Note(
-              icon: AppIcon.sparkle,
-              tone: NoteTone.gold,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(l.demoCard),
-                  Gaps.y8,
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    children: [
-                      AppChip(
-                        label: l.demoCardOk,
-                        onTap: () => _demo('4242424242424242'),
-                      ),
-                      AppChip(
-                        label: l.demoCardDecline,
-                        onTap: () => _demo('4000000000000002'),
-                      ),
-                    ],
-                  ),
-                ],
+            // The sample's test cards: never shown against the API.
+            if (ProviderScope.containerOf(
+              context,
+              listen: false,
+            ).read(appConfigProvider).useSampleData)
+              Note(
+                icon: AppIcon.sparkle,
+                tone: NoteTone.gold,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l.demoCard),
+                    Gaps.y8,
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: [
+                        AppChip(
+                          label: l.demoCardOk,
+                          onTap: () => _demo('4242424242424242'),
+                        ),
+                        AppChip(
+                          label: l.demoCardDecline,
+                          onTap: () => _demo('4000000000000002'),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
-            ),
             Text.rich(
               TextSpan(
                 children: [

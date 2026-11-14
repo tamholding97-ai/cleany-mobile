@@ -374,7 +374,8 @@ Catalog buildCatalog({
             icon: _icon(_map(type)['icon']) ?? s.icon,
             img: photo ?? s.img,
             pos: photo != null ? '50% 50%' : s.pos,
-            rate: cleanyRates[kit.$2] ?? s.rate,
+            // The API's rate only; none: no price shown (0).
+            rate: cleanyRates[kit.$2] ?? 0,
             minHours: minHours ?? s.minHours,
             defaultHours: minHours != null && minHours > s.defaultHours
                 ? minHours
@@ -382,10 +383,11 @@ Catalog buildCatalog({
             recCleaners: s.recCleaners,
             kind: s.kind,
             name: name != null ? _bi(name) : s.name,
-            short: s.short,
-            desc: desc != null ? _bi(desc) : s.desc,
-            included: s.included,
-            excluded: s.excluded,
+            short: name != null ? _bi(name) : s.short,
+            desc: desc != null ? _bi(desc) : const Bilingual('', ''),
+            // No API field for what's included: none shown (C66).
+            included: const [],
+            excluded: const [],
           );
         }(),
   ];
@@ -422,13 +424,14 @@ Catalog buildCatalog({
     // The API has no cover, about, badges or languages for Cleany's own
     // team: the app's.
     color2: base.color2,
-    coverImg: base.coverImg,
-    coverPos: base.coverPos,
+    // No cover from the API for Cleany's own team: none shown.
+    coverImg: null,
+    coverPos: '50% 50%',
     name: cleanyName != null ? _bi(cleanyName) : base.name,
     tagline: cleanyTagline != null && cleanyTagline.isNotEmpty
         ? _bi(cleanyTagline)
         : base.tagline,
-    about: base.about,
+    about: const Bilingual('', ''),
     // No ratings, reviews or completed jobs in the API yet.
     rating: 0,
     reviews: 0,
@@ -437,7 +440,7 @@ Catalog buildCatalog({
     // No response time in the API: none shown.
     response: 0,
     languages: const Bilingual('', ''),
-    badges: base.badges,
+    badges: const ['inhouse'],
     materialsRate: materials['cleany'],
     services: {for (final e in svcKit.entries) e.key: ?cleanyRates[e.value.$2]},
     quotes: [

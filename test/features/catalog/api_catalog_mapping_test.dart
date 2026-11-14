@@ -44,6 +44,12 @@ void main() {
     expect(c.typeRate('cleany', 'pl_leak'), isNull);
     expect(c.catFrom('residential_cleaning'), 40);
     expect(c.serviceById('regular')?.rate, 40);
+    // Nothing of the sample's presented as the API's: no "what's
+    // included" lists, no about text or cover for Cleany's own team.
+    expect(c.serviceById('regular')?.included, isEmpty);
+    expect(c.serviceById('regular')?.excluded, isEmpty);
+    expect(c.cleany.about.en, isEmpty);
+    expect(c.cleany.coverImg, isNull);
     expect(c.windows.map((w) => w.k), ['morning', 'afternoon', 'evening']);
     expect(c.hours.days['fri'], ['13:00', '20:00']);
     expect(c.policy.firstBookingPct, 15);
