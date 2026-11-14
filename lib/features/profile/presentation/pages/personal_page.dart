@@ -39,8 +39,28 @@ class _PersonalPageState extends ConsumerState<PersonalPage> {
   Map<String, String> _fe = const {};
   bool _busy = false;
 
+  /// The email may have been confirmed with the email's button (a page on
+  /// the API): `GET /profile` again when the page opens and each time the
+  /// app comes back to the front.
+  late final AppLifecycleListener _life = AppLifecycleListener(
+    onResume: _reread,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _life;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _reread());
+  }
+
+  Future<void> _reread() async {
+    if (!mounted || !ref.read(useApiProvider)) return;
+    await ref.read(currentUserProvider.notifier).refreshQuietly();
+  }
+
   @override
   void dispose() {
+    _life.dispose();
     _name.dispose();
     _email.dispose();
     super.dispose();
@@ -126,6 +146,8 @@ class _PersonalPageState extends ConsumerState<PersonalPage> {
       children: [
         AppNavBar(title: l.personalDetails, titleAlways: true),
         AppScroll(
+          // Reads the profile again (an email confirmed by its button).
+          onRefresh: _reread,
           children: [
             GapColumn(
               gap: 16,
