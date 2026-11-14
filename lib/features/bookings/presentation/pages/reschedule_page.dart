@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../widgets/booking_parts.dart';
+
 import '../../../../app/router/app_page.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/css_paint.dart';
@@ -201,9 +203,7 @@ class _ReschedulePageState extends ConsumerState<ReschedulePage> {
                     Gaps.y20,
                     Note(
                       icon: AppIcon.info,
-                      text: l.bfReschedNote(
-                        fmt.l(data.catalog.companyById(b.providerId).name),
-                      ),
+                      text: l.bfReschedNote(companyName(context, data, b)),
                     ),
                     if (_err != null) ...[Gaps.y20, FormError(message: _err)],
                   ],

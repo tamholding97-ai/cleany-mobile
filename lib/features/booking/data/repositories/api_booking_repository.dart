@@ -1277,6 +1277,12 @@ class ApiBookingRepository implements BookingRepository {
       for (final f in _list(j['files'])) ?remoteFileFromJson(_map(f)),
     ];
     final materials = _str(answers['materials']) ?? _str(j['materials']);
+    // The services' own names from the API (`services[]`, `lines[]`).
+    final names = <String, Bilingual>{
+      for (final x in [..._list(j['services']), ...lineRows])
+        if (x is Map && _str(x['typeKey']) != null)
+          '${x['typeKey']}': ?_bilingual(x.cast<String, dynamic>()),
+    };
     final b = Booking(
       id: '${j['id'] ?? was?.id}',
       ref: _str(j['ref']) ?? was?.ref ?? '',
@@ -1314,6 +1320,7 @@ class ApiBookingRepository implements BookingRepository {
                   serviceId: kitSvcOf('${l['typeKey'] ?? ''}'),
                   kitType: _str(l['typeKey']),
                   hours: _num(l['hours']) ?? hours / lineRows.length,
+                  name: _bilingual(l) ?? names[_str(l['typeKey'])],
                 ),
             ]
           : [
@@ -1322,6 +1329,7 @@ class ApiBookingRepository implements BookingRepository {
                   serviceId: kitSvcOf(k),
                   kitType: k,
                   hours: hours / n,
+                  name: names[k] ?? _lineName(was, k),
                 ),
             ],
       hours: hours,
@@ -1426,6 +1434,7 @@ class ApiBookingRepository implements BookingRepository {
           cancelRequestFromJson(j['cancelRequest'] ?? j['cancellation']) ??
           was?.cancelRequest
       ..files = files.isNotEmpty ? files : was?.files ?? const []
+      ..companyNames = _bilingual(_map(j['company'])) ?? was?.companyNames
       ..money = money.isNotEmpty ? bookingMoneyFromJson(money) : was?.money
       ..reviewId = j['reviewed'] == true
           ? (was?.reviewId ?? 'reviewed')
@@ -2033,4 +2042,20 @@ Future<MultipartFile> uploadPart(BookingAttachment a) {
   };
   final name = a.name.isNotEmpty ? a.name : path.split('/').last;
   return MultipartFile.fromFile(path, filename: name, contentType: type);
+}
+
+/// `{nameEn, nameAr}` as the app's [Bilingual]; null without a name.
+Bilingual? _bilingual(Map<String, dynamic> m) {
+  final en = _str(m['nameEn']) ?? _str(m['name']);
+  final ar = _str(m['nameAr']);
+  if (en == null && ar == null) return null;
+  return Bilingual(en ?? ar!, ar ?? en!);
+}
+
+/// The name a booking read earlier had for [k].
+Bilingual? _lineName(Booking? was, String k) {
+  for (final l in was?.lines ?? const <BookingLine>[]) {
+    if (l.kitType == k && l.name != null) return l.name;
+  }
+  return null;
 }

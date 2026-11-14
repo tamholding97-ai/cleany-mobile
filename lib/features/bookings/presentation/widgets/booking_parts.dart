@@ -32,12 +32,15 @@ import '../../../catalog/domain/entities/catalog.dart' show svcKit;
 import 'booking_api_parts.dart';
 
 /// The API's own name when the catalogue doesn't list the company (any
-/// more).
+/// more): `company.nameEn` / `nameAr` in the app's language, else the
+/// row's `companyName`.
 String companyName(BuildContext context, BookingData data, Booking b) =>
-    data.catalog.companies.any((c) => c.id == b.providerId) ||
-        b.companyName == null
+    data.catalog.companies.any((c) => c.id == b.providerId)
     ? context.fmt.l(data.catalog.companyById(b.providerId).name)
-    : b.companyName!;
+    : b.companyNames != null
+    ? context.fmt.l(b.companyNames)
+    : b.companyName ??
+          context.fmt.l(data.catalog.companyById(b.providerId).name);
 
 /// `.strong`, `.small.muted`, `.tiny.muted`.
 extension BookingType on BuildContext {

@@ -110,7 +110,7 @@ class _Detail extends ConsumerWidget {
     final now = ref.read(bookingClockProvider)();
     final co = catalog.companyById(b.providerId);
     final cleany = Catalog.isCleany(co.id);
-    final company = fmt.l(co.name);
+    final company = companyName(context, data, b);
     final stats = catalog.statsOf(co.id);
     final p = repo.payment(b);
     final due = repo.dueFor(b);

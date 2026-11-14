@@ -39,8 +39,12 @@ String kitCatName(BuildContext context, Catalog c, String? k) {
   return n != null ? context.fmt.l(n) : BK.L(BK.cat(k), context.lang);
 }
 
+/// The API's own name for the service (in the app's language) when it
+/// sent one, else the catalogue's or the form's.
 String lineName(BuildContext context, Catalog c, BookingLine l) =>
-    l.kitType != null
+    l.name != null
+    ? context.fmt.l(l.name)
+    : l.kitType != null
     ? kitTypeName(context, c, l.kitType)
     : context.fmt.l(c.serviceById(l.serviceId)?.name);
 

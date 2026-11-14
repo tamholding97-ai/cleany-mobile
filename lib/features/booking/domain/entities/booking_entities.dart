@@ -37,11 +37,16 @@ class BookingLine {
     required this.serviceId,
     required this.hours,
     this.kitType,
+    this.name,
   });
 
   final String serviceId;
   final String? kitType;
   final double hours;
+
+  /// The API's own name for the service (`nameEn` / `nameAr`), when it
+  /// sends one.
+  final Bilingual? name;
 }
 
 class PriceLine {
@@ -701,6 +706,10 @@ class Booking {
 
   /// The server's tab for it (`GET /bookings?tab=`), when listed there.
   String? serverTab;
+
+  /// The company's name in both languages (`company.nameEn` / `nameAr`),
+  /// for a company the catalogue doesn't list.
+  Bilingual? companyNames;
 
   bool get isForm => source == 'form';
 

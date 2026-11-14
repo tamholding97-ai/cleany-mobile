@@ -546,7 +546,11 @@ void main() {
               },
               'companyName': 'Sidra Cleaning Services',
               'services': [
-                {'typeKey': 'deep_home', 'nameEn': 'Deep cleaning'},
+                {
+                  'typeKey': 'deep_home',
+                  'nameEn': 'Deep cleaning',
+                  'nameAr': 'التنظيف العميق',
+                },
               ],
               'hours': 4,
               'workers': 2,
@@ -569,6 +573,9 @@ void main() {
       final b = (await repo.tabPage('past')).dataOrNull!.items.single;
       expect(b.providerId, '5a1d0000-0000-4000-8000-000000000001');
       expect(b.companyName, 'Sidra Cleaning Services');
+      // Both languages, for a company or service the catalogue doesn't list.
+      expect(b.companyNames?.ar, 'سدرة لخدمات التنظيف');
+      expect(b.lines.single.name?.en, 'Deep cleaning');
       expect(b.types, ['deep_home']);
       expect(b.hours, 4);
       expect(b.cleaners, 2);
