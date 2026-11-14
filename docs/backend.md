@@ -213,6 +213,7 @@ Served now and used by the app (15 Nov): `include=types,providers`, `families`, 
 |---|---|---|---|
 | C80–C82 | `POST /bookings` | See section 1. | P1 |
 | C111 | `/booking/form` `options` | Suggestions for **access instructions** (step 3: "Call me on arrival", "Key with the concierge"…) and the cleaning **requests** (step 5): the app had them built in; with the API only the free text shows now. Please add them as option lists with names. | P3 |
+| C125 | `/booking/form` attachments | **Photos only** (owner, 15 Nov): customers no longer send videos. Please rename the field "Photos or videos" to "Photos" (EN/AR) and accept only images on `POST /bookings/{id}/files` (drop `video_mb` / `video_types`). | P3 |
 | C112 | `/booking/form` `common.location` | Please drop `map` ("Google Maps location", "Use my current location"): the owner removed it; the place is the address's pin (`lat`/`lng`), and `mapLink` isn't sent any more. | P3 |
 | C113 | `/booking/form` `limits` | The lengths and maxima of `POST /bookings` and `POST /addresses` are only in the spec (size 100000, floors 300, units 1000, name 100, email 200, business 160, street 120, address zone 10 / street 60 / building 20…), so the app copies them. Please serve them per field. Also: the cancellation `note` has no limit in the spec (the app allows 300). | P3 |
 | C124 | `/booking/form` steps | `workers` is in the extras step, after the schedule, so `/availability` is asked with the auto team. If the customer's own team size should decide the free times, please put `workers` before `schedule`. | P3 |
@@ -311,6 +312,23 @@ Already in the API and used: `GET /orders?tab=`, `GET /orders/{id}`, `/accept`, 
 | P17 | **When Start opens.** `startOpensAt` on the order, so the employee sees when Start becomes available. | P3 |
 | P4 | **Test accounts:** see section 1. | P1 |
 | P5 | **Notifications:** the notice kinds for admins and employees (new order, assigned, cancellation request, quotation accepted / declined…) and their `data` keys, to open the right screen. | P2 |
+| P19 | **Field limits in the spec.** No `maxLength` / `minimum` / `maximum` today; the app uses what the live server refused (14 Nov): issue ≤ 1000, findings ≤ 4000, work 1–30 lines of ≤ 300, material name ≤ 120, qty 1–10,000, price and labour 0–1,000,000, duration 1–365 hours or days, unable reason ≤ 500, new password 8–200 with a letter and a number, request ≤ ~12 MB. Put them in the schema (or `GET /limits`), with the employee ID format. | P2 |
+| P20 | **Required dates.** `createdAt` on every order and job row, `doneAt` on done jobs, `preferredDate` on orders. | P3 |
+| P21 | **Icon, currency, time zone.** A service `icon` key on `/services` and orders; confirm money is always QAR and times Qatar time (or send `currency` and the company's time zone). | P3 |
+| P22 | **How far ahead to accept** when `/orders/{id}/slots` lists no days (the app's date picker stops at 365 days). | P3 |
+| P23 | **Cash owed on My jobs rows.** A job ended with cash still owed moves to `tab=past` with no money on the row; the app reads each done job's detail to show "Still to collect". Confirm it belongs in Past, and add `balance` to the `/staff/jobs` rows. | P2 |
+| P24 | **Password rule on the server.** `PUT /staff/me/password` (and `POST /me/password`) accept `abcdefgh`: enforce 8–200 with a letter and a number, answer `WEAK_PASSWORD`. | P2 |
+| P25 | **Whole numbers.** `/final-quote` accepts decimals for `qty` and `duration.value`: should they be whole numbers? (The app sends whole numbers.) | P3 |
+| P26 | **Arabic names.** `jobTitleAr` on `/team`, `/candidates`, `/staff/me`; the admin's `nameAr`. | P3 |
+| P27 | **Notices for removed features.** Admins get notices about wallet transfers and the 15 % order fee; the app has neither: don't send them to partner logins. | P3 |
+| P28 | **`login.employeeId` on `/team`**: document it (the app reads it there). | P3 |
+| P29 | **`can.scheduleVisit` after booking** stays `true` on `visit_scheduled`: set it false (or document it as "change the visit"); and give `/orders` rows the visit time (`visitAt`), today the app uses `startAt`. | P3 |
+| P30 | **Validation messages** on `/final-quote` should name the material row (`materials[1].price`) and come in Arabic with `Accept-Language: ar`. | P3 |
+| P31 | **Max quotation total.** `/final-quote` took a total of 1,000,000,000: set and document a maximum. The app shows the total large on a confirmation sheet before sending. | P2 |
+| P32 | **`can.start` before `startOpensAt`** is true; it should be false until then. | P2 |
+| P33 | **Quotation sums.** `quotes.final` amount 357 vs lines 340 with `vatRate` 0: send `subtotal`, `vat`, `vatRate` and `total` that agree. | P2 |
+| P34 | **Re-seed the demo data:** received orders (cleaning and a quotation service), a `visit_scheduled` order, a job startable today, unread notices for admins and employees. | P2 |
+| P35 | **`GET /me` has two language fields:** keep one (`user.lang`). | P3 |
 
 
 ### 3.1 Partner screens and the data each one sends and shows
