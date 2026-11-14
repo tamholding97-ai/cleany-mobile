@@ -12,7 +12,9 @@ void main() {
     bool upcoming = false,
     bool session = false,
     bool sheet = false,
+    FreeTimesTarget? fallback = const FreeTimesTarget('cat_a', 'type_a'),
   }) => decideNextFreeTimes(
+    fallback: fallback,
     config: config,
     activity: activity,
     now: now,
@@ -29,10 +31,14 @@ void main() {
     expect(decide(open, sheet: true), isNull);
   });
 
-  test('on opening: the default service, once a session', () {
+  test('on opening: the server\'s default service, once a session', () {
     final t = decide(open);
-    expect([t!.category, t.type], ['residential_cleaning', 'res_regular']);
+    expect([t!.category, t.type], ['cat_a', 'type_a']);
     expect(decide(open, session: true), isNull);
+  });
+
+  test('no default from the server: no pop-up for a new visitor', () {
+    expect(decide(open, fallback: null), isNull);
   });
 
   test('waits every_days since the last showing', () {

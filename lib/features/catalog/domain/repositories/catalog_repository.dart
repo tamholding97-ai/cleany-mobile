@@ -25,8 +25,8 @@ abstract class CatalogRepository {
     required String category,
     String? type,
     String providerId = 'cleany',
-    int aheadDays = 3,
-    int max = 4,
+    required int aheadDays,
+    required int max,
   });
 
   /// `earliestWindow` for one of Cleany's services.

@@ -11,6 +11,20 @@ import '../../domain/repositories/catalog_repository.dart';
 import '../../domain/services/kit_windows.dart';
 import '../models/dashboard_config_model.dart';
 import '../sample/sample_catalog_data.dart';
+import '../sample/sample_kit_maps.dart';
+
+/// The prototype's dashboard config (`appConfig.js` defaults): what the
+/// sample shows when a test gives none.
+const sampleDashboardConfig = <String, dynamic>{
+  'next_available': {
+    'enabled': true,
+    'when': 'open',
+    'who': 'no_upcoming',
+    'every_days': 1,
+    'ahead_days': 3,
+  },
+  'shop': {'enabled': true, 'home_banner': true},
+};
 
 /// Packages from `server/company.js`'s `SAMPLE`: every sample partner has
 /// an active account and one running (Enterprise ones are featured).
@@ -49,6 +63,8 @@ Catalog buildSampleCatalog() => Catalog(
   windows: sampleWindows,
   hours: sampleHours,
   confirmNote: sampleConfirmNote,
+  policy: CatalogPolicy.sample,
+  maps: sampleKitMaps,
   listing: [
     _enterprise('lumen', 140),
     _enterprise('saqr', 128),
@@ -146,7 +162,7 @@ class SampleCatalogRepository implements CatalogRepository {
   Future<ApiResult<DashboardConfig>> getDashboardConfig() async {
     await sampleDelay();
     return ApiResult.success(
-      normalizeDashboardConfig(rawConfig, [
+      normalizeDashboardConfig(rawConfig ?? sampleDashboardConfig, [
         for (final c in _catalog.kitCategories) c.k,
       ]),
     );
@@ -199,8 +215,8 @@ class SampleCatalogRepository implements CatalogRepository {
     required String category,
     String? type,
     String providerId = 'cleany',
-    int aheadDays = 3,
-    int max = 4,
+    required int aheadDays,
+    required int max,
   }) async {
     await sampleDelay();
     final c = _catalog.kitCat(category);

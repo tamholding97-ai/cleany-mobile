@@ -47,10 +47,10 @@ class _ServiceDetailPageState extends ConsumerState<ServiceDetailPage> {
     super.dispose();
   }
 
-  void _noteViewed() {
+  void _noteViewed(Catalog catalog) {
     if (_viewed) return;
     _viewed = true;
-    final k = svcKit[widget.id];
+    final k = catalog.serviceKit(widget.id);
     if (k == null) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
@@ -65,7 +65,7 @@ class _ServiceDetailPageState extends ConsumerState<ServiceDetailPage> {
     return CatalogGate(
       skeleton: (_) => CatalogSkeletons.hero(390),
       builder: (context, catalog) {
-        _noteViewed();
+        _noteViewed(catalog);
         final fmt = context.fmt;
         final type = context.type;
         final s = catalog.serviceById(widget.id) ?? catalog.services.first;

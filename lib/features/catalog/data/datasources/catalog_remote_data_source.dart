@@ -20,15 +20,33 @@ class CatalogRemoteDataSource {
 
   static Json _obj(dynamic json) => json as Json;
 
-  /// The categories, `booking` (hours, windows, limits) and `discounts`.
+  /// The categories with their `types` and `providers` (one call),
+  /// `families`, `featured`, `booking` (hours, windows, estimate, policy)
+  /// and `discounts` (guide §4.10).
   Future<Json> catalog() => _dioClient.unwrap(
-    () => _dioClient.get(ApiEndpoints.catalog, options: _public),
+    () => _dioClient.get(
+      ApiEndpoints.catalog,
+      queryParameters: const {'include': 'types,providers'},
+      options: _public,
+    ),
     fromJson: _obj,
   );
 
-  /// `category`, its `types`, and `providers` with their services.
+  /// `category`, its `types`, and `providers` with their services. Loaded
+  /// in the background: not recorded as viewed.
   Future<Json> category(String key) => _dioClient.unwrap(
-    () => _dioClient.get(ApiEndpoints.catalogCategory(key), options: _public),
+    () => _dioClient.get(
+      ApiEndpoints.catalogCategory(key),
+      queryParameters: const {'record': 'false'},
+      options: _public,
+    ),
+    fromJson: _obj,
+  );
+
+  /// The booking form: steps, each family's fields with `required` and
+  /// `when`, `conditions`, labels, options, limits and texts (guide §4.11).
+  Future<Json> bookingForm() => _dioClient.unwrap(
+    () => _dioClient.get(ApiEndpoints.bookingForm, options: _public),
     fromJson: _obj,
   );
 
@@ -55,8 +73,12 @@ class CatalogRemoteDataSource {
   }
 
   /// `company` (with `about`, `website`), `materialsPerHour`, `categories`.
-  Future<Json> company(String id) => _dioClient.unwrap(
-    () => _dioClient.get(ApiEndpoints.company(id), options: _public),
+  Future<Json> company(String id, {bool record = false}) => _dioClient.unwrap(
+    () => _dioClient.get(
+      ApiEndpoints.company(id),
+      queryParameters: record ? null : const {'record': 'false'},
+      options: _public,
+    ),
     fromJson: _obj,
   );
 

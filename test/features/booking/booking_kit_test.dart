@@ -2,6 +2,8 @@ import 'package:cleany/features/booking/domain/kit/booking_kit.dart';
 import 'package:cleany/features/booking/domain/services/booking_engine.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../test_utils/live_api.dart';
+
 BookingPayload cleaning({
   List<String> types = const ['res_regular'],
   String category = 'residential_cleaning',
@@ -31,67 +33,83 @@ BookingPayload cleaning({
 final monMorning = DateTime.utc(2026, 11, 9, 6).millisecondsSinceEpoch;
 
 void main() {
-  group('the server\'s rules (API mode)', () {
+  group('the server\'s form (API mode)', () {
     tearDown(BK.useSampleRules);
 
-    void useServer({int? maxTypes = 2, num? vat = 5}) => BK.useServerRules(
-      days: const {
-        'sat': ['08:00', '20:00'],
-        'sun': ['08:00', '20:00'],
-        'fri': ['14:00', '20:00'],
-      },
-      leadMinutes: 60,
-      daysAhead: 10,
-      closedDays: const ['2026-11-15'],
-      windows: const [
-        (k: 'morning', from: '09:00', to: '12:00'),
-        (k: 'late', from: '18:00', to: '20:00'),
-      ],
-      maxTypes: maxTypes,
-      maxTypeHours: 6,
-      maxVisitHours: 9,
-      vatPct: vat,
-    );
-
-    test('limits, hours and windows replace the kit\'s', () {
-      useServer();
+    test('steps, fields, options, limits and rules are the server\'s', () {
+      useLiveServerKit();
+      final form = liveOf('form');
+      final booking = liveOf('catalog')['booking'] as Map<String, dynamic>;
       expect(BK.serverRules, isTrue);
-      expect(BK.maxTypes, 2);
-      expect(BK.maxTypeHours, 6);
-      expect(BK.vatPct, 5);
+      expect(BK.steps.map((x) => x['k']), [
+        for (final x in form['steps'] as List) (x as Map)['key'],
+      ]);
+      expect(BK.maxTypes, booking['maxTypes']);
+      expect(BK.maxTypeHours, booking['maxTypeHours']);
+      expect(BK.maxWorkers, (booking['estimate'] as Map)['maxWorkers']);
       expect(BK.materialsRate, isNull);
-      // The App API's documented upload and text limits (guide §4.3);
-      // nothing of the sample's own (the shortest description).
-      expect(BK.limit('files'), 6);
-      expect(BK.limit('image_mb'), 10);
-      expect(BK.limit('video_mb'), 40);
-      expect(BK.limit('total_mb'), 100);
+      expect(BK.limit('files'), (form['limits'] as Map)['files']);
+      expect(BK.limit('instructions'), (form['limits'] as Map)['instructions']);
+      // Nothing of the demo kit's own (the shortest description).
       expect(BK.limit('description_min'), isNull);
-      expect(BK.hours['days_ahead'], 10);
-      expect(BK.opts('window').map((w) => w['k']), ['morning', 'late']);
-      // A known window keeps its name; a new one shows its key.
+      expect(BK.hours['days_ahead'], booking['daysAhead']);
+      expect(BK.opts('window').map((w) => w['k']), [
+        'morning',
+        'afternoon',
+        'evening',
+      ]);
+      // The server's names for the windows and options.
       expect(BK.optLabel('window', 'morning', 'en'), 'Morning');
-      expect(BK.optLabel('window', 'late', 'en'), 'late');
-      // A closed day (Sunday 15 Nov) has no window.
-      expect(BK.windowSpan('2026-11-15', 'morning'), isNull);
-      expect(BK.windowSpan('2026-11-14', 'morning'), [540, 720]);
-      expect(BK.lateStart('2026-11-20', 'en'), '2 PM');
-      expect(BK.lateStart('2026-11-14', 'en'), isNull);
+      expect(BK.opts('property_type').map((o) => o['k']), [
+        for (final o in (form['options'] as Map)['property_type'] as List)
+          (o as Map)['key'],
+      ]);
+      expect(BK.fieldLabel('access', 'en', 'cleaning'), 'Access instructions');
+      // A type's estimate rules are the catalogue's.
+      final est = BK.typeOf('res_regular')!.type['est'] as Map;
+      expect(
+        [est['base'], est['room'], est['bath'], est['sqm']],
+        [1, 0.75, 0.5, 45],
+      );
+      expect(est['rate'], 40);
+      // A quoted type has no estimate.
+      expect(BK.typeOf('pl_leak')!.type['est'], isNull);
 
       BK.useSampleRules();
       expect(BK.serverRules, isFalse);
-      expect(BK.maxTypes, 4);
-      expect(BK.limit('files'), 6);
     });
 
-    test('no max from the server: no limit of the app\'s own', () {
-      useServer(maxTypes: null);
-      final p = cleaning(
-        types: const ['res_regular', 'res_move', 'res_postfinish'],
+    test('the server\'s conditions decide which questions apply', () {
+      useLiveServerKit();
+      final p = cleaning();
+      BK.set(p, 'property_type', 'apartment');
+      var keys = BK.fields('property', p).map((f) => f.k).toList();
+      expect(keys, containsAll(['rooms', 'bathrooms']));
+      expect(keys, isNot(contains('size')));
+      // `size` applies to office, commercial and other (the server's
+      // list; the demo kit had no "other").
+      BK.set(p, 'property_type', 'other');
+      keys = BK.fields('property', p).map((f) => f.k).toList();
+      expect(keys, contains('size'));
+      expect(keys, isNot(contains('rooms')));
+      expect(
+        BK.fields('property', p).firstWhere((f) => f.k == 'size').req,
+        isTrue,
       );
-      expect(BK.validateStep('service', p, 0)['types'], isNull);
-      useServer(maxTypes: 2);
-      expect(BK.validateStep('service', p, 0)['types'], 'too_many');
+    });
+
+    test('no Google Maps link field: the address\'s pin is the place', () {
+      useLiveServerKit();
+      final keys = BK.fields('property', cleaning()).map((f) => f.k);
+      expect(keys, isNot(contains('map')));
+      expect(keys, containsAll(['area', 'street', 'access']));
+    });
+
+    test('the team: as many workers as the server allows', () {
+      useLiveServerKit();
+      final p = cleaning(workers: '5');
+      expect(BK.estimate(p).workers, 5);
+      expect(BK.estimate(cleaning(workers: '9')).workers, lessThanOrEqualTo(5));
     });
   });
 

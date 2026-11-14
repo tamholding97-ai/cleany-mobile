@@ -4,9 +4,15 @@ class DashboardConfig {
     required this.categories,
     required this.nextAvailable,
     required this.shop,
+    this.defaultCategory,
+    this.defaultType,
   });
 
   final List<CategorySetting> categories;
+
+  /// `defaults { category, type }`: a new visitor's first choice; null
+  /// when the server didn't say.
+  final String? defaultCategory, defaultType;
   final NextAvailableConfig nextAvailable;
   final ShopConfig shop;
 
@@ -31,7 +37,11 @@ class NextAvailableConfig {
     this.who = 'no_upcoming',
     this.everyDays = 1,
     this.aheadDays = 3,
+    this.max = 4,
   });
+
+  /// Off: the server's config couldn't be read, or left a value out.
+  static const off = NextAvailableConfig(enabled: false);
 
   final bool enabled;
 
@@ -41,6 +51,9 @@ class NextAvailableConfig {
   /// `all` or `no_upcoming`.
   final String who;
   final int everyDays, aheadDays;
+
+  /// How many free times the pop-up shows.
+  final int max;
 }
 
 class ShopConfig {

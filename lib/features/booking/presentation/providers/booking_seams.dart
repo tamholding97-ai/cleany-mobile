@@ -39,9 +39,7 @@ Bilingual _lineName(Catalog c, BookingLine l) {
   Booking b,
 ) {
   final first = b.lines.isEmpty ? null : b.lines.first;
-  final base =
-      c.serviceById(first?.serviceId ?? b.serviceId) ??
-      c.serviceById('regular');
+  final base = c.serviceById(first?.serviceId ?? b.serviceId);
   if (b.category == null) {
     return (img: base?.img, pos: base?.pos, icon: base?.icon, tint: null);
   }

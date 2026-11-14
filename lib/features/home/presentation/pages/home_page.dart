@@ -349,9 +349,12 @@ class _HomePageState extends ConsumerState<HomePage> {
                     padding: const EdgeInsets.only(top: 30),
                     child: _PromoCard(
                       pct: catalog!.policy.firstBookingPct!,
+                      // The offer's own first category (the server's).
                       onBook: () => startBooking(
                         context,
-                        category: 'residential_cleaning',
+                        category: catalog.policy.firstBookingCategories
+                            .where((k) => catalog.kitCat(k) != null)
+                            .firstOrNull,
                       ),
                     ),
                   ),
@@ -386,7 +389,7 @@ class _HomePageState extends ConsumerState<HomePage> {
   }
 
   List<ShowSlide> _slides(Catalog catalog) => [
-    for (final s in catalog.services)
+    for (final s in catalog.homeServices)
       ShowSlide(
         isCleaning: true,
         id: s.id,
@@ -396,7 +399,7 @@ class _HomePageState extends ConsumerState<HomePage> {
         rate: catalog.fromRate(s.id),
       ),
     for (final m in catalog.maintenance)
-      if (m.img != null)
+      if (m.img != null && m.img!.isNotEmpty)
         ShowSlide(
           isCleaning: false,
           id: m.id,

@@ -53,19 +53,18 @@ class Photo extends StatelessWidget {
     child: Stack(
       fit: StackFit.expand,
       children: [
-        src.startsWith('http')
-            ? AppImage(
-                src,
-                width: width,
-                height: height,
-                alignment: photoPos(pos),
-              )
-            : Image.asset(
-                _path,
-                fit: BoxFit.cover,
-                alignment: photoPos(pos),
-                gaplessPlayback: true,
-              ),
+        // No picture (the API has none): the paper background only.
+        if (src.isEmpty)
+          const SizedBox.shrink()
+        else if (src.startsWith('http'))
+          AppImage(src, width: width, height: height, alignment: photoPos(pos))
+        else
+          Image.asset(
+            _path,
+            fit: BoxFit.cover,
+            alignment: photoPos(pos),
+            gaplessPlayback: true,
+          ),
         CustomPaint(
           foregroundPainter: CssShadowPainter(
             const [CssShadow.line(Color(0x0F1E1914))],

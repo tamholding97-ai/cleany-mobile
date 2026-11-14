@@ -184,9 +184,7 @@ class VisitVisual extends StatelessWidget {
     final b = booking;
     final co = catalog.companyById(b.providerId);
     final first = b.lines.isEmpty ? null : b.lines.first;
-    final base =
-        catalog.serviceById(first?.serviceId ?? b.serviceId) ??
-        catalog.serviceById('regular');
+    final base = catalog.serviceById(first?.serviceId ?? b.serviceId);
     String? img = base?.img, pos = base?.pos, icon = base?.icon;
     int? tint;
     if (b.category != null) {

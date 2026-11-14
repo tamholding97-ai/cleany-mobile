@@ -43,6 +43,7 @@ abstract final class ApiEndpoints {
   // ---- catalogue (public) ----
   static const catalog = '/catalog';
   static String catalogCategory(String key) => '/catalog/$key';
+  static const bookingForm = '/booking/form';
   static const companies = '/companies';
   static String company(String id) => '/companies/$id';
 

@@ -9,6 +9,7 @@ import '../../../../core/widgets/app_image.dart';
 import '../../../../core/widgets/icons.dart';
 import '../../../../core/widgets/media.dart';
 import '../../../../core/widgets/press_scale.dart';
+import '../../domain/entities/catalog.dart';
 import '../../domain/entities/catalog_entities.dart';
 import 'catalog_paint.dart';
 
@@ -352,7 +353,7 @@ class CompanyRow extends StatelessWidget {
                         child: Text(fmt.l(company.name), style: type.rowTitle),
                       ),
                       Gaps.x6,
-                      company.badges.contains('inhouse')
+                      Catalog.isCleany(company.id)
                           ? const Sparkle(size: 13)
                           : const Ic(
                               AppIcon.sealFill,

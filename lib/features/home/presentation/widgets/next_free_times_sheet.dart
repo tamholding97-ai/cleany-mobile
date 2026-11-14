@@ -113,10 +113,12 @@ class _NextFreeTimesSheetState extends State<NextFreeTimesSheet> {
                 ],
               ],
             ),
-            Text(
-              fmt.l(catalog.confirmNote),
-              style: type.tiny.copyWith(color: CustomColors.ink3),
-            ),
+            // `booking.policy.confirmationNote`; none: not shown.
+            if (fmt.l(catalog.confirmNote).isNotEmpty)
+              Text(
+                fmt.l(catalog.confirmNote),
+                style: type.tiny.copyWith(color: CustomColors.ink3),
+              ),
             Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

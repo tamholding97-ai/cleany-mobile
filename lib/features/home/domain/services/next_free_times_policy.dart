@@ -20,6 +20,7 @@ FreeTimesTarget? decideNextFreeTimes({
   required bool hasUpcoming,
   required bool shownThisSession,
   required bool sheetOpen,
+  FreeTimesTarget? fallback,
 }) {
   if (!config.enabled || sheetOpen) return null;
   final shownAt = activity.shownAt;
@@ -49,5 +50,6 @@ FreeTimesTarget? decideNextFreeTimes({
       activity.lastBookedType,
     );
   }
-  return const FreeTimesTarget('residential_cleaning', 'res_regular');
+  // A new visitor: the server's `defaults`; none: no pop-up.
+  return fallback;
 }

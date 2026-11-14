@@ -33,7 +33,14 @@ void main() {
   }
 
   test('the Shop tab follows the config', () async {
-    expect(await shopTab({}), isTrue);
+    expect(
+      await shopTab({
+        'shop': {'enabled': true},
+      }),
+      isTrue,
+    );
+    // Nothing said about the Shop: no Shop (nothing guessed).
+    expect(await shopTab({}), isFalse);
     expect(
       await shopTab({
         'shop': {'enabled': false},

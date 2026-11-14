@@ -104,6 +104,7 @@ class Company {
     this.materialsRate,
     this.hoursLabel = '',
     this.areas = const [],
+    this.promoText,
   });
 
   final String id, mark;
@@ -143,6 +144,9 @@ class Company {
   /// 08:00–20:00`) and the areas it serves; empty when it has none.
   final String hoursLabel;
   final List<String> areas;
+
+  /// The company's own offer line (`promo`), as written in the dashboard.
+  final String? promoText;
 
   bool get hasCover => coverImg != null;
 
@@ -246,6 +250,9 @@ class CatalogPolicy {
     this.morningDays = const [],
     this.morningWindow,
     this.closedDays = const [],
+    this.siteVisitMinutes,
+    this.quoteValidDays,
+    this.firstBookingCategories = const [],
   });
 
   /// `CONFIG` in `server/engine.js`.
@@ -281,6 +288,12 @@ class CatalogPolicy {
 
   /// Days with no visits (`2026-12-18`).
   final List<String> closedDays;
+
+  /// `booking.policy.siteVisitMinutes`, `quoteValidDays`.
+  final int? siteVisitMinutes, quoteValidDays;
+
+  /// The categories the first booking's discount is for.
+  final List<String> firstBookingCategories;
 
   bool get hasMorningOffer =>
       (morningPct ?? 0) > 0 && morningDays.isNotEmpty && morningWindow != null;

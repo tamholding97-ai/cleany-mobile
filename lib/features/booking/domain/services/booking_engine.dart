@@ -1,6 +1,7 @@
 // Business rules: `server/engine.js`. Service hours, team capacity, windows,
 // pricing, cancellation requests. Pure functions over the sample database,
 // so the same logic can move to the real backend unchanged.
+import '../../../catalog/data/sample/sample_kit_maps.dart';
 import '../../../catalog/domain/entities/catalog.dart';
 import '../entities/booking_entities.dart';
 import '../kit/booking_kit.dart';
@@ -156,7 +157,9 @@ class BookingDb {
 
 /// The trained service a form type needs.
 String kitSvcOf(String k) {
-  final known = kitSvc[k];
+  // Against the API a line's service is its form type itself.
+  if (BK.serverRules) return k;
+  final known = sampleKitSvc[k];
   if (known != null) return known;
   final fam = BK.typeOf(k)?.cat['family'];
   return fam == 'facility'

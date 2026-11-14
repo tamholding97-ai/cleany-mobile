@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../app/providers/auth_session_provider.dart';
 import '../../../auth/presentation/viewmodels/current_user_viewmodel.dart';
 import '../../../booking/presentation/providers/booking_providers.dart';
 import '../../../catalog/domain/entities/kit_entities.dart';
@@ -30,8 +31,12 @@ class NextFreeTimesController {
       return;
     }
     if (!context.mounted) return;
+    // Not right after signing in: on a later Home open (owner, QA r2).
+    if (ref.read(authSessionProvider.notifier).signedInThisRun) return;
     final activity = ref.read(catalogActivityProvider);
+    final def = config.defaultCategory;
     final target = decideNextFreeTimes(
+      fallback: def == null ? null : FreeTimesTarget(def, config.defaultType),
       config: config.nextAvailable,
       activity: activity,
       now: ref.read(activityClockProvider)(),
@@ -46,6 +51,7 @@ class NextFreeTimesController {
           category: target.category,
           type: target.type,
           aheadDays: config.nextAvailable.aheadDays,
+          max: config.nextAvailable.max,
         );
     _shownThisSession = true;
     final slots = result.dataOrNull ?? const <FreeWindow>[];

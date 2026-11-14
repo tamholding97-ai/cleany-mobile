@@ -31,8 +31,6 @@ class CategoriesPage extends StatelessWidget {
       skeleton: CatalogSkeletons.categories,
       builder: (context, catalog) {
         final fmt = context.fmt;
-        final cl = catalog.groups[0];
-        final mt = catalog.groups[1];
         return ScrolledBuilder(
           threshold: 40,
           builder: (context, scrolled) => Screen(
@@ -42,50 +40,45 @@ class CategoriesPage extends StatelessWidget {
                 onRefresh: () => pullRefresh(context, [catalogProvider.future]),
                 children: [
                   _Title(title: l.cleanyServices, sub: l.cleanyServicesSub),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(kGutter, 18, kGutter, 0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        _GroupHead(
-                          icon: 'broom',
-                          tint: Color(cl.tint),
-                          title: fmt.l(cl.name),
-                          sub: l.catCleaningSub,
-                          onAll: () =>
-                              context.pushTo(AppRoutes.categoryOf('cleaning')),
-                        ),
-                        for (final (i, k) in cl.kit.indexed) ...[
-                          if (i > 0) Gaps.y10,
-                          _CleanCatRow(
-                            catalog: catalog,
-                            k: k,
-                            onBook: () => startBooking(context, category: k),
-                            onOpen: () =>
-                                context.pushTo(AppRoutes.kitCategoryOf(k)),
+                  // Every group the catalogue has (the API's families):
+                  // those booked by the hour as rows, the quoted ones as a
+                  // grid.
+                  for (final (gi, g) in catalog.groups.indexed)
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        kGutter,
+                        gi == 0 ? 18 : 26,
+                        kGutter,
+                        0,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _GroupHead(
+                            icon: g.icon,
+                            tint: Color(g.tint),
+                            title: fmt.l(g.name),
+                            sub: fmt.l(g.sub),
+                            onAll: () =>
+                                context.pushTo(AppRoutes.categoryOf(g.id)),
                           ),
+                          if (g.kit.any((k) => catalog.catFrom(k) != null))
+                            for (final (i, k) in g.kit.indexed) ...[
+                              if (i > 0) Gaps.y10,
+                              _CleanCatRow(
+                                catalog: catalog,
+                                k: k,
+                                onBook: () =>
+                                    startBooking(context, category: k),
+                                onOpen: () =>
+                                    context.pushTo(AppRoutes.kitCategoryOf(k)),
+                              ),
+                            ]
+                          else
+                            _MaintGrid(catalog: catalog, keys: g.kit),
                         ],
-                      ],
+                      ),
                     ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(kGutter, 26, kGutter, 0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        _GroupHead(
-                          icon: 'wrench',
-                          tint: Color(mt.tint),
-                          title: fmt.l(mt.name),
-                          sub: fmt.l(mt.sub),
-                          onAll: () => context.pushTo(
-                            AppRoutes.categoryOf('maintenance'),
-                          ),
-                        ),
-                        _MaintGrid(catalog: catalog, keys: mt.kit),
-                      ],
-                    ),
-                  ),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(kGutter, 22, kGutter, 0),
                     child: CleanyRow(
@@ -158,13 +151,14 @@ class _GroupHead extends StatelessWidget {
               children: [
                 Text(title, style: type.h3),
                 // An inline `.tiny`: its lines keep the parent's line box.
-                Text(
-                  sub,
-                  style: type.tiny.copyWith(
-                    color: CustomColors.ink3,
-                    height: type.baseSize * type.baseHeight / 12,
+                if (sub.isNotEmpty)
+                  Text(
+                    sub,
+                    style: type.tiny.copyWith(
+                      color: CustomColors.ink3,
+                      height: type.baseSize * type.baseHeight / 12,
+                    ),
                   ),
-                ),
               ],
             ),
           ),
@@ -204,7 +198,7 @@ class _CleanCatRow extends StatelessWidget {
       child: Row(
         children: [
           Photo(
-            src: look?.img ?? 'svc-regular',
+            src: look?.img ?? '',
             pos: look?.pos,
             width: 54,
             height: 54,

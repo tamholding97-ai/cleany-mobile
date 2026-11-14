@@ -6,6 +6,8 @@ import 'package:cleany/features/catalog/data/models/dashboard_config_model.dart'
 import 'package:cleany/features/catalog/data/repositories/api_catalog_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../test_utils/live_api.dart';
+
 /// Real replies from app-api.cleany.qa (12 Nov 2026).
 final Map<String, dynamic> _live = jsonDecode(
   File('test/fixtures/api/app_live_2026-11-12.json').readAsStringSync(),
@@ -15,18 +17,23 @@ Map<String, dynamic> _data(String k) =>
     (_live[k] as Map<String, dynamic>)['data'] as Map<String, dynamic>;
 
 void main() {
-  test('GET /app/config drives Home: order, pop-up, Shop', () {
+  test('GET /app/config drives Home: order, pop-up, Shop, defaults', () {
+    final config = liveOf('config');
     final keys = [
-      for (final c in _data('appConfig')['categories'] as List)
-        '${(c as Map)['key']}',
+      for (final c in config['categories'] as List) '${(c as Map)['key']}',
     ];
-    final c = normalizeDashboardConfig(_data('appConfig'), keys);
+    final c = normalizeDashboardConfig(config, keys);
     expect(c.visibleCategories.first, 'residential_cleaning');
     expect(c.visibleCategories, hasLength(11));
     expect(c.nextAvailable.enabled, isTrue);
     expect(c.nextAvailable.who, 'no_upcoming');
     expect(c.nextAvailable.aheadDays, 3);
+    expect(c.nextAvailable.max, 4);
     expect([c.shop.enabled, c.shop.homeBanner], [true, true]);
+    expect(
+      [c.defaultCategory, c.defaultType],
+      ['residential_cleaning', 'res_regular'],
+    );
   });
 
   test('the API\'s camelCase switches and hidden categories', () {
@@ -42,6 +49,7 @@ void main() {
           'who': 'all',
           'everyDays': 7,
           'aheadDays': 14,
+          'max': 4,
         },
         'shop': {'enabled': false, 'homeBanner': false},
       },

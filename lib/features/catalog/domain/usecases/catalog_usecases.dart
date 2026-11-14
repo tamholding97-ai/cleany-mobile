@@ -42,11 +42,13 @@ class GetNextWindowsUseCase {
   Future<ApiResult<List<FreeWindow>>> call({
     required String category,
     String? type,
-    int aheadDays = 3,
+    required int aheadDays,
+    required int max,
   }) => _repository.getNextWindows(
     category: category,
     type: type,
     aheadDays: aheadDays,
+    max: max,
   );
 }
 

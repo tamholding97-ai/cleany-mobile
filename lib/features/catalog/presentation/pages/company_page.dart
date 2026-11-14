@@ -340,7 +340,8 @@ class _CoHead extends StatelessWidget {
                 runSpacing: 6,
                 children: [
                   for (final k in p.badges)
-                    _CoBadge(k: k, badge: catalog.badges[k]!),
+                    if (catalog.badges[k] case final badge?)
+                      _CoBadge(k: k, badge: badge),
                 ],
               ),
             ),
@@ -924,8 +925,17 @@ class _AboutTab extends StatelessWidget {
     final fmt = context.fmt;
     final type = context.type;
     final p = company;
-    final inhouse = p.badges.contains('inhouse');
     final policy = catalog.policy;
+    final apiMode = ProviderScope.containerOf(
+      context,
+      listen: false,
+    ).read(useApiProvider);
+    final inhouse = p.badges.contains('inhouse');
+    final hours = p.hoursLabel.isNotEmpty
+        ? p.hoursLabel
+        : Catalog.isCleany(p.id)
+        ? serviceHoursText(fmt, catalog.hours)
+        : null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -938,15 +948,27 @@ class _AboutTab extends StatelessWidget {
         ],
         AppGroup(
           children: [
-            AppRow(
-              icon: inhouse ? null : AppIcon.sealFill,
-              iconTone: IconTone.gold,
-              title: inhouse
-                  ? fmt.l(catalog.badges['inhouse']!.label)
-                  : l.coCheckedT,
-              sub: inhouse ? l.coInhouseB : l.coCheckedB,
-              child: null,
-            ),
+            // The company's own badges (the API's names); the sample's
+            // wording in sample mode.
+            if (apiMode)
+              for (final k in p.badges)
+                if (catalog.badges[k] case final b?)
+                  AppRow(
+                    icon: AppIcon.sealFill,
+                    iconTone: IconTone.gold,
+                    title: fmt.l(b.label),
+                    child: null,
+                  ),
+            if (!apiMode)
+              AppRow(
+                icon: inhouse ? null : AppIcon.sealFill,
+                iconTone: IconTone.gold,
+                title: inhouse && catalog.badges['inhouse'] != null
+                    ? fmt.l(catalog.badges['inhouse']!.label)
+                    : l.coCheckedT,
+                sub: inhouse ? l.coInhouseB : l.coCheckedB,
+                child: null,
+              ),
             AppRow(
               icon: AppIcon.calSlash,
               title: l.coChangesT,
@@ -965,28 +987,22 @@ class _AboutTab extends StatelessWidget {
                     )
                   : l.coChangesPartnerNoHours,
             ),
-            // A partner's own hours and areas (the API's); Cleany's are
-            // the app's wording.
-            AppRow(
-              icon: AppIcon.clock,
-              title: l.coHours,
-              sub: p.hoursLabel.isNotEmpty
-                  ? p.hoursLabel
-                  : Catalog.isCleany(p.id) &&
-                        ProviderScope.containerOf(
-                          context,
-                          listen: false,
-                        ).read(useApiProvider)
-                  ? serviceHoursText(fmt, catalog.hours) ?? l.coHoursV
-                  : l.coHoursV,
-            ),
-            AppRow(
-              icon: AppIcon.map,
-              title: l.coAreas,
-              sub: p.areas.isNotEmpty
-                  ? p.areas.join(context.isRtl ? '، ' : ', ')
-                  : l.coAreasV,
-            ),
+            // The company's own hours and areas (the API's; Cleany's
+            // hours are the booking hours); none: not shown.
+            if (hours != null || !apiMode)
+              AppRow(
+                icon: AppIcon.clock,
+                title: l.coHours,
+                sub: hours ?? l.coHoursV,
+              ),
+            if (p.areas.isNotEmpty || !apiMode)
+              AppRow(
+                icon: AppIcon.map,
+                title: l.coAreas,
+                sub: p.areas.isNotEmpty
+                    ? p.areas.join(context.isRtl ? '، ' : ', ')
+                    : l.coAreasV,
+              ),
             if (fmt.l(p.languages).isNotEmpty)
               AppRow(
                 icon: AppIcon.translate,

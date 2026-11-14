@@ -4,15 +4,41 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   const known = ['a', 'b', 'c'];
 
-  test('null config gives the defaults', () {
+  test('no config: every category, but no pop-up and no Shop', () {
     final c = normalizeDashboardConfig(null, known);
     expect(c.visibleCategories, known);
+    expect(c.nextAvailable.enabled, isFalse);
+    expect([c.shop.enabled, c.shop.homeBanner], [false, false]);
+    expect(c.defaultCategory, isNull);
+  });
+
+  test('the API: options, max and defaults are the server\'s', () {
+    final c = normalizeDashboardConfig({
+      'nextAvailable': {
+        'enabled': true,
+        'when': 'open',
+        'who': 'all',
+        'everyDays': 3,
+        'aheadDays': 7,
+        'max': 6,
+      },
+      'options': {
+        'everyDays': [1, 3, 7],
+        'aheadDays': [3, 7, 14],
+        'max': [2, 3, 4, 6],
+      },
+      'defaults': {'category': 'b', 'type': 'b_1'},
+    }, known);
     final n = c.nextAvailable;
-    expect(
-      [n.enabled, n.when, n.who, n.everyDays, n.aheadDays],
-      [true, 'open', 'no_upcoming', 1, 3],
-    );
-    expect([c.shop.enabled, c.shop.homeBanner], [true, true]);
+    expect([n.enabled, n.everyDays, n.aheadDays, n.max], [true, 3, 7, 6]);
+    expect([c.defaultCategory, c.defaultType], ['b', 'b_1']);
+  });
+
+  test('a pop-up value left out: no pop-up (nothing guessed)', () {
+    final n = normalizeDashboardConfig({
+      'nextAvailable': {'enabled': true, 'everyDays': 1},
+    }, known).nextAvailable;
+    expect(n.enabled, isFalse);
   });
 
   test(
@@ -42,11 +68,8 @@ void main() {
         'ahead_days': 5,
       },
     }, known).nextAvailable;
-    expect(n.enabled, isTrue); // only false turns it off
-    expect(n.when, 'browse');
-    expect(n.who, 'all');
-    expect(n.everyDays, 7);
-    expect(n.aheadDays, 3);
+    // 5 days ahead isn't one of the choices: no pop-up, not a guess.
+    expect(n.enabled, isFalse);
   });
 
   test('unknown values fall back', () {

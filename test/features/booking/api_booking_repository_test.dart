@@ -11,6 +11,9 @@ import 'package:cleany/features/booking/domain/services/booking_engine.dart';
 import 'package:cleany/features/catalog/data/repositories/api_catalog_repository.dart';
 import 'package:cleany/features/catalog/domain/entities/catalog.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../test_utils/live_api.dart';
+
 import 'package:mocktail/mocktail.dart';
 
 class _Remote extends Mock implements BookingRemoteDataSource {}
@@ -984,12 +987,7 @@ void main() {
   });
 
   test('with a saved address the notes stay within 1000; counts are whole', () {
-    BK.useServerRules(
-      days: const {},
-      leadMinutes: 120,
-      daysAhead: 30,
-      windows: const [],
-    );
+    useLiveServerKit();
     addTearDown(BK.useSampleRules);
     final p = form()
       ..['extras'] = {'instructions': 'a' * 900, 'materials': 'cleany'}

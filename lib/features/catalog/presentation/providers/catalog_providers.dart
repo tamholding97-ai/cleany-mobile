@@ -63,15 +63,15 @@ T _orThrow<T>(dynamic result) =>
     result.when(success: (T data) => data, error: (e) => throw e as Object);
 
 /// A category's photo, icon and tint from the loaded catalogue (the
-/// API's), for a widget with no [Catalog] at hand; the app's own until it
-/// has loaded.
+/// API's), for a widget with no [Catalog] at hand; none until it has
+/// loaded.
 CatLook? catLookOf(BuildContext context, String? k) {
   if (k == null) return null;
   final c = ProviderScope.containerOf(
     context,
     listen: false,
   ).read(catalogProvider).value;
-  return c?.lookOf(k) ?? catLook[k];
+  return c?.lookOf(k);
 }
 
 /// The whole catalogue, loaded once.

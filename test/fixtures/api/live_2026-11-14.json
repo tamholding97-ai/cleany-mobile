@@ -1,0 +1,5114 @@
+{
+ "catalog": {
+  "categories": [
+   {
+    "key": "residential_cleaning",
+    "family": "cleaning",
+    "name": "Residential Cleaning",
+    "nameEn": "Residential Cleaning",
+    "nameAr": "تنظيف المنازل",
+    "description": "Apartments, villas and homes",
+    "icon": "home",
+    "tint": "#b38446",
+    "photo": {
+     "small": "https://api.cleany.qa/media/catalogue/seed/residential_cleaning-small.webp",
+     "medium": "https://api.cleany.qa/media/catalogue/seed/residential_cleaning-medium.webp",
+     "large": "https://api.cleany.qa/media/catalogue/seed/residential_cleaning-large.webp",
+     "width": 1200,
+     "height": 748
+    },
+    "photoPosition": "42% 40%",
+    "pricing": "estimate",
+    "providers": [
+     {
+      "company": {
+       "id": "9c16a72f-e123-42c8-a5ec-02a9e91b0b40",
+       "kind": "cleany",
+       "name": "Cleany",
+       "tagline": "Cleaner spaces. Better living.",
+       "color": "#C9A86A",
+       "logo": null,
+       "areas": [
+        {
+         "key": "lusail",
+         "name": "Lusail"
+        },
+        {
+         "key": "the_pearl",
+         "name": "The Pearl"
+        },
+        {
+         "key": "west_bay",
+         "name": "West Bay"
+        },
+        {
+         "key": "al_waab",
+         "name": "Al Waab"
+        },
+        {
+         "key": "al_sadd",
+         "name": "Al Sadd"
+        },
+        {
+         "key": "msheireb",
+         "name": "Msheireb"
+        },
+        {
+         "key": "al_wakrah",
+         "name": "Al Wakrah"
+        },
+        {
+         "key": "al_rayyan",
+         "name": "Al Rayyan"
+        },
+        {
+         "key": "al_gharrafa",
+         "name": "Al Gharrafa"
+        },
+        {
+         "key": "education_city",
+         "name": "Education City"
+        },
+        {
+         "key": "old_airport",
+         "name": "Old Airport"
+        },
+        {
+         "key": "al_khor",
+         "name": "Al Khor"
+        }
+       ]
+      },
+      "materialsPerHour": 10,
+      "services": [
+       {
+        "id": "b7e40cd9-7b29-41d3-89e7-e90b1ba60341",
+        "typeKey": "res_regular",
+        "name": "Regular home cleaning",
+        "description": "",
+        "priceType": "hourly",
+        "price": 40,
+        "minHours": 2,
+        "photo": null
+       },
+       {
+        "id": "9901b342-f69d-4fbb-a2d9-a9f60df2c452",
+        "typeKey": "res_move",
+        "name": "Move-in / move-out cleaning",
+        "description": "",
+        "priceType": "hourly",
+        "price": 55,
+        "minHours": 4,
+        "photo": null
+       },
+       {
+        "id": "717bb041-96f6-4111-8f06-5ac16dd12c06",
+        "typeKey": "res_postfinish",
+        "name": "After-finishing cleaning",
+        "description": "",
+        "priceType": "hourly",
+        "price": 60,
+        "minHours": 4,
+        "photo": null
+       }
+      ]
+     },
+     {
+      "company": {
+       "id": "5a1d0000-0000-4000-8000-000000000003",
+       "kind": "partner",
+       "name": "Najma Home Services",
+       "tagline": "Friendly home cleaning",
+       "color": "#7A5C9E",
+       "logo": null,
+       "areas": [
+        {
+         "key": "lusail",
+         "name": "Lusail"
+        },
+        {
+         "key": "the_pearl",
+         "name": "The Pearl"
+        }
+       ]
+      },
+      "materialsPerHour": 10,
+      "services": [
+       {
+        "id": "5a1d0000-0000-4000-8003-000000000005",
+        "typeKey": "res_regular",
+        "name": "Regular home cleaning",
+        "description": "",
+        "priceType": "hourly",
+        "price": 35,
+        "minHours": 2,
+        "photo": null
+       }
+      ]
+     },
+     {
+      "company": {
+       "id": "5a1d0000-0000-4000-8000-000000000001",
+       "kind": "partner",
+       "name": "Sidra Cleaning Services",
+       "tagline": "Homes and offices, spotless every week",
+       "color": "#3E7C6B",
+       "logo": null,
+       "areas": [
+        {
+         "key": "lusail",
+         "name": "Lusail"
+        },
+        {
+         "key": "the_pearl",
+         "name": "The Pearl"
+        },
+        {
+         "key": "west_bay",
+         "name": "West Bay"
+        },
+        {
+         "key": "al_sadd",
+         "name": "Al Sadd"
+        }
+       ]
+      },
+      "materialsPerHour": 12,
+      "services": [
+       {
+        "id": "5a1d0000-0000-4000-8003-000000000001",
+        "typeKey": "res_regular",
+        "name": "Regular home cleaning",
+        "description": "Weekly or one-off cleaning of every room, kitchen and bathroom.",
+        "priceType": "hourly",
+        "price": 37,
+        "minHours": 2,
+        "photo": null
+       },
+       {
+        "id": "5a1d0000-0000-4000-8003-000000000003",
+        "typeKey": "res_move",
+        "name": "Move-in / move-out cleaning",
+        "description": "An empty home made ready to hand over or move into.",
+        "priceType": "hourly",
+        "price": 53,
+        "minHours": 4,
+        "photo": null
+       }
+      ]
+     }
+    ],
+    "lowest": {
+     "hourly": 35,
+     "from": null
+    },
+    "tips": [],
+    "keywords": [
+     "home",
+     "house",
+     "apartment",
+     "flat",
+     "villa",
+     "maid",
+     "housekeeping",
+     "cleaner",
+     "منزل",
+     "بيت",
+     "شقة",
+     "فيلا",
+     "خادمة",
+     "عاملة",
+     "تنظيف البيت"
+    ],
+    "types": [
+     {
+      "key": "res_regular",
+      "name": "Regular home cleaning",
+      "description": "",
+      "summary": "",
+      "icon": "broom",
+      "photo": null,
+      "pricing": "estimate",
+      "minHours": 2,
+      "defaultHours": 2,
+      "included": [],
+      "excluded": [],
+      "teamSize": null,
+      "audience": {
+       "key": "home",
+       "name": "Homes"
+      },
+      "featured": true,
+      "estimate": {
+       "minHours": 2,
+       "base": 1,
+       "room": 0.75,
+       "bath": 0.5,
+       "sqm": 45
+      }
+     },
+     {
+      "key": "res_move",
+      "name": "Move-in / move-out cleaning",
+      "description": "",
+      "summary": "",
+      "icon": "package",
+      "photo": null,
+      "pricing": "estimate",
+      "minHours": 4,
+      "defaultHours": 4,
+      "included": [],
+      "excluded": [],
+      "teamSize": null,
+      "audience": {
+       "key": "home",
+       "name": "Homes"
+      },
+      "featured": false,
+      "estimate": {
+       "minHours": 4,
+       "base": 2,
+       "room": 1.25,
+       "bath": 0.75,
+       "sqm": 30
+      }
+     },
+     {
+      "key": "res_postfinish",
+      "name": "After-finishing cleaning",
+      "description": "",
+      "summary": "",
+      "icon": "hardhat",
+      "photo": null,
+      "pricing": "estimate",
+      "minHours": 4,
+      "defaultHours": 4,
+      "included": [],
+      "excluded": [],
+      "teamSize": null,
+      "audience": {
+       "key": "home",
+       "name": "Homes"
+      },
+      "featured": false,
+      "estimate": {
+       "minHours": 4,
+       "base": 3,
+       "room": 1.5,
+       "bath": 1,
+       "sqm": 20
+      }
+     }
+    ]
+   },
+   {
+    "key": "commercial_cleaning",
+    "family": "cleaning",
+    "name": "Commercial Cleaning",
+    "nameEn": "Commercial Cleaning",
+    "nameAr": "التنظيف التجاري",
+    "description": "Shops, restaurants, buildings and facades",
+    "icon": "store",
+    "tint": "#7a6a8e",
+    "photo": {
+     "small": "https://api.cleany.qa/media/catalogue/seed/commercial_cleaning-small.webp",
+     "medium": "https://api.cleany.qa/media/catalogue/seed/commercial_cleaning-medium.webp",
+     "large": "https://api.cleany.qa/media/catalogue/seed/commercial_cleaning-large.webp",
+     "width": 896,
+     "height": 1195
+    },
+    "photoPosition": "50% 35%",
+    "pricing": "estimate",
+    "providers": [
+     {
+      "company": {
+       "id": "9c16a72f-e123-42c8-a5ec-02a9e91b0b40",
+       "kind": "cleany",
+       "name": "Cleany",
+       "tagline": "Cleaner spaces. Better living.",
+       "color": "#C9A86A",
+       "logo": null,
+       "areas": [
+        {
+         "key": "lusail",
+         "name": "Lusail"
+        },
+        {
+         "key": "the_pearl",
+         "name": "The Pearl"
+        },
+        {
+         "key": "west_bay",
+         "name": "West Bay"
+        },
+        {
+         "key": "al_waab",
+         "name": "Al Waab"
+        },
+        {
+         "key": "al_sadd",
+         "name": "Al Sadd"
+        },
+        {
+         "key": "msheireb",
+         "name": "Msheireb"
+        },
+        {
+         "key": "al_wakrah",
+         "name": "Al Wakrah"
+        },
+        {
+         "key": "al_rayyan",
+         "name": "Al Rayyan"
+        },
+        {
+         "key": "al_gharrafa",
+         "name": "Al Gharrafa"
+        },
+        {
+         "key": "education_city",
+         "name": "Education City"
+        },
+        {
+         "key": "old_airport",
+         "name": "Old Airport"
+        },
+        {
+         "key": "al_khor",
+         "name": "Al Khor"
+        }
+       ]
+      },
+      "materialsPerHour": 10,
+      "services": [
+       {
+        "id": "af5f311f-c8fd-4669-92ae-778c56ed44f3",
+        "typeKey": "com_shop",
+        "name": "Shops and showrooms",
+        "description": "",
+        "priceType": "hourly",
+        "price": 45,
+        "minHours": 2,
+        "photo": null
+       },
+       {
+        "id": "485b92cd-281d-4ac8-b7c3-c68fc170bfe5",
+        "typeKey": "com_restaurant",
+        "name": "Restaurants and cafés",
+        "description": "",
+        "priceType": "hourly",
+        "price": 50,
+        "minHours": 3,
+        "photo": null
+       },
+       {
+        "id": "41c564d0-b092-4f1d-b654-487678760ef8",
+        "typeKey": "com_building",
+        "name": "Buildings and common areas",
+        "description": "",
+        "priceType": "hourly",
+        "price": 45,
+        "minHours": 3,
+        "photo": null
+       },
+       {
+        "id": "e531ff75-d46b-4785-b77e-e6f7b245d75e",
+        "typeKey": "com_facade",
+        "name": "Glass facade cleaning",
+        "description": "",
+        "priceType": "quote",
+        "price": null,
+        "minHours": null,
+        "photo": null
+       },
+       {
+        "id": "a8b9af25-e34b-4feb-aeff-0dfc5f36792a",
+        "typeKey": "com_hospital",
+        "name": "Hospital and clinic cleaning and disinfection",
+        "description": "",
+        "priceType": "quote",
+        "price": null,
+        "minHours": null,
+        "photo": null
+       }
+      ]
+     }
+    ],
+    "lowest": {
+     "hourly": 45,
+     "from": null
+    },
+    "tips": [],
+    "keywords": [
+     "shop",
+     "store",
+     "restaurant",
+     "building",
+     "business",
+     "facade",
+     "hospital",
+     "محل",
+     "متجر",
+     "مطعم",
+     "مبنى",
+     "واجهة",
+     "مستشفى"
+    ],
+    "types": [
+     {
+      "key": "com_shop",
+      "name": "Shops and showrooms",
+      "description": "",
+      "summary": "",
+      "icon": "store",
+      "photo": null,
+      "pricing": "estimate",
+      "minHours": 2,
+      "defaultHours": 2,
+      "included": [],
+      "excluded": [],
+      "teamSize": null,
+      "audience": {
+       "key": "business",
+       "name": "Businesses"
+      },
+      "featured": false,
+      "estimate": {
+       "minHours": 2,
+       "base": 1,
+       "room": 0,
+       "bath": 0.5,
+       "sqm": 50
+      }
+     },
+     {
+      "key": "com_restaurant",
+      "name": "Restaurants and cafés",
+      "description": "",
+      "summary": "",
+      "icon": "coffee",
+      "photo": null,
+      "pricing": "estimate",
+      "minHours": 3,
+      "defaultHours": 3,
+      "included": [],
+      "excluded": [],
+      "teamSize": null,
+      "audience": {
+       "key": "business",
+       "name": "Businesses"
+      },
+      "featured": false,
+      "estimate": {
+       "minHours": 3,
+       "base": 1.5,
+       "room": 0,
+       "bath": 0.75,
+       "sqm": 35
+      }
+     },
+     {
+      "key": "com_building",
+      "name": "Buildings and common areas",
+      "description": "",
+      "summary": "",
+      "icon": "buildings",
+      "photo": null,
+      "pricing": "estimate",
+      "minHours": 3,
+      "defaultHours": 3,
+      "included": [],
+      "excluded": [],
+      "teamSize": null,
+      "audience": {
+       "key": "business",
+       "name": "Businesses"
+      },
+      "featured": false,
+      "estimate": {
+       "minHours": 3,
+       "base": 1,
+       "room": 0,
+       "bath": 0.5,
+       "sqm": 60
+      }
+     },
+     {
+      "key": "com_facade",
+      "name": "Glass facade cleaning",
+      "description": "",
+      "summary": "",
+      "icon": "tower",
+      "photo": null,
+      "pricing": "quote",
+      "minHours": null,
+      "defaultHours": null,
+      "included": [],
+      "excluded": [],
+      "teamSize": null,
+      "audience": {
+       "key": "business",
+       "name": "Businesses"
+      },
+      "featured": false,
+      "estimate": null
+     },
+     {
+      "key": "com_hospital",
+      "name": "Hospital and clinic cleaning and disinfection",
+      "description": "",
+      "summary": "",
+      "icon": "shield",
+      "photo": null,
+      "pricing": "quote",
+      "minHours": null,
+      "defaultHours": null,
+      "included": [],
+      "excluded": [],
+      "teamSize": null,
+      "audience": {
+       "key": "business",
+       "name": "Businesses"
+      },
+      "featured": false,
+      "estimate": null
+     }
+    ]
+   },
+   {
+    "key": "deep_cleaning",
+    "family": "cleaning",
+    "name": "Deep Cleaning",
+    "nameEn": "Deep Cleaning",
+    "nameAr": "التنظيف العميق",
+    "description": "Top to bottom, kitchens, bathrooms and upholstery",
+    "icon": "sparkle",
+    "tint": "#a0716e",
+    "photo": {
+     "small": "https://api.cleany.qa/media/catalogue/seed/deep_cleaning-small.webp",
+     "medium": "https://api.cleany.qa/media/catalogue/seed/deep_cleaning-medium.webp",
+     "large": "https://api.cleany.qa/media/catalogue/seed/deep_cleaning-large.webp",
+     "width": 738,
+     "height": 634
+    },
+    "photoPosition": "50% 35%",
+    "pricing": "estimate",
+    "providers": [
+     {
+      "company": {
+       "id": "9c16a72f-e123-42c8-a5ec-02a9e91b0b40",
+       "kind": "cleany",
+       "name": "Cleany",
+       "tagline": "Cleaner spaces. Better living.",
+       "color": "#C9A86A",
+       "logo": null,
+       "areas": [
+        {
+         "key": "lusail",
+         "name": "Lusail"
+        },
+        {
+         "key": "the_pearl",
+         "name": "The Pearl"
+        },
+        {
+         "key": "west_bay",
+         "name": "West Bay"
+        },
+        {
+         "key": "al_waab",
+         "name": "Al Waab"
+        },
+        {
+         "key": "al_sadd",
+         "name": "Al Sadd"
+        },
+        {
+         "key": "msheireb",
+         "name": "Msheireb"
+        },
+        {
+         "key": "al_wakrah",
+         "name": "Al Wakrah"
+        },
+        {
+         "key": "al_rayyan",
+         "name": "Al Rayyan"
+        },
+        {
+         "key": "al_gharrafa",
+         "name": "Al Gharrafa"
+        },
+        {
+         "key": "education_city",
+         "name": "Education City"
+        },
+        {
+         "key": "old_airport",
+         "name": "Old Airport"
+        },
+        {
+         "key": "al_khor",
+         "name": "Al Khor"
+        }
+       ]
+      },
+      "materialsPerHour": 10,
+      "services": [
+       {
+        "id": "392a673f-6b61-4cf1-bb0e-7b559c7944f9",
+        "typeKey": "deep_home",
+        "name": "Full home deep cleaning",
+        "description": "",
+        "priceType": "hourly",
+        "price": 55,
+        "minHours": 3,
+        "photo": null
+       },
+       {
+        "id": "11465402-555a-4e90-9bd2-291577a88351",
+        "typeKey": "deep_kitchen",
+        "name": "Kitchen deep cleaning",
+        "description": "",
+        "priceType": "hourly",
+        "price": 55,
+        "minHours": 3,
+        "photo": null
+       },
+       {
+        "id": "6f991cbf-2275-4f6d-9450-122e9d2b1a48",
+        "typeKey": "deep_bath",
+        "name": "Bathroom deep cleaning",
+        "description": "",
+        "priceType": "hourly",
+        "price": 55,
+        "minHours": 2,
+        "photo": null
+       },
+       {
+        "id": "b7178354-d749-49e4-9ace-21e9e42e103a",
+        "typeKey": "deep_upholstery",
+        "name": "Sofas, carpets and mattresses",
+        "description": "",
+        "priceType": "quote",
+        "price": null,
+        "minHours": null,
+        "photo": null
+       }
+      ]
+     },
+     {
+      "company": {
+       "id": "5a1d0000-0000-4000-8000-000000000003",
+       "kind": "partner",
+       "name": "Najma Home Services",
+       "tagline": "Friendly home cleaning",
+       "color": "#7A5C9E",
+       "logo": null,
+       "areas": [
+        {
+         "key": "lusail",
+         "name": "Lusail"
+        },
+        {
+         "key": "the_pearl",
+         "name": "The Pearl"
+        }
+       ]
+      },
+      "materialsPerHour": 10,
+      "services": [
+       {
+        "id": "5a1d0000-0000-4000-8003-000000000007",
+        "typeKey": "deep_home",
+        "name": "Deep home cleaning",
+        "description": "",
+        "priceType": "hourly",
+        "price": 50,
+        "minHours": 3,
+        "photo": null
+       }
+      ]
+     },
+     {
+      "company": {
+       "id": "5a1d0000-0000-4000-8000-000000000001",
+       "kind": "partner",
+       "name": "Sidra Cleaning Services",
+       "tagline": "Homes and offices, spotless every week",
+       "color": "#3E7C6B",
+       "logo": null,
+       "areas": [
+        {
+         "key": "lusail",
+         "name": "Lusail"
+        },
+        {
+         "key": "the_pearl",
+         "name": "The Pearl"
+        },
+        {
+         "key": "west_bay",
+         "name": "West Bay"
+        },
+        {
+         "key": "al_sadd",
+         "name": "Al Sadd"
+        }
+       ]
+      },
+      "materialsPerHour": 12,
+      "services": [
+       {
+        "id": "5a1d0000-0000-4000-8003-000000000002",
+        "typeKey": "deep_home",
+        "name": "Deep cleaning",
+        "description": "Top-to-bottom cleaning, inside cupboards, appliances and tiles.",
+        "priceType": "hourly",
+        "price": 51,
+        "minHours": 3,
+        "photo": null
+       }
+      ]
+     }
+    ],
+    "lowest": {
+     "hourly": 50,
+     "from": null
+    },
+    "tips": [],
+    "keywords": [
+     "deep",
+     "kitchen",
+     "bathroom",
+     "sofa",
+     "carpet",
+     "upholstery",
+     "mattress",
+     "sanitize",
+     "عميق",
+     "مطبخ",
+     "حمام",
+     "كنب",
+     "سجاد",
+     "مفروشات",
+     "مراتب",
+     "تعقيم"
+    ],
+    "types": [
+     {
+      "key": "deep_home",
+      "name": "Full home deep cleaning",
+      "description": "",
+      "summary": "",
+      "icon": "sparkle",
+      "photo": null,
+      "pricing": "estimate",
+      "minHours": 3,
+      "defaultHours": 3,
+      "included": [],
+      "excluded": [],
+      "teamSize": null,
+      "audience": {
+       "key": "both",
+       "name": "Homes and businesses"
+      },
+      "featured": true,
+      "estimate": {
+       "minHours": 3,
+       "base": 2,
+       "room": 1.25,
+       "bath": 1,
+       "sqm": 30
+      }
+     },
+     {
+      "key": "deep_kitchen",
+      "name": "Kitchen deep cleaning",
+      "description": "",
+      "summary": "",
+      "icon": "kitchen",
+      "photo": null,
+      "pricing": "estimate",
+      "minHours": 3,
+      "defaultHours": 3,
+      "included": [],
+      "excluded": [],
+      "teamSize": null,
+      "audience": {
+       "key": "both",
+       "name": "Homes and businesses"
+      },
+      "featured": false,
+      "estimate": {
+       "minHours": 3,
+       "base": 3,
+       "room": 0,
+       "bath": 0,
+       "sqm": 0
+      }
+     },
+     {
+      "key": "deep_bath",
+      "name": "Bathroom deep cleaning",
+      "description": "",
+      "summary": "",
+      "icon": "bath",
+      "photo": null,
+      "pricing": "estimate",
+      "minHours": 2,
+      "defaultHours": 2,
+      "included": [],
+      "excluded": [],
+      "teamSize": null,
+      "audience": {
+       "key": "both",
+       "name": "Homes and businesses"
+      },
+      "featured": false,
+      "estimate": {
+       "minHours": 2,
+       "base": 0,
+       "room": 0,
+       "bath": 1.5,
+       "sqm": 0
+      }
+     },
+     {
+      "key": "deep_upholstery",
+      "name": "Sofas, carpets and mattresses",
+      "description": "",
+      "summary": "",
+      "icon": "couch",
+      "photo": null,
+      "pricing": "quote",
+      "minHours": null,
+      "defaultHours": null,
+      "included": [],
+      "excluded": [],
+      "teamSize": null,
+      "audience": {
+       "key": "both",
+       "name": "Homes and businesses"
+      },
+      "featured": false,
+      "estimate": null
+     }
+    ]
+   },
+   {
+    "key": "office_cleaning",
+    "family": "cleaning",
+    "name": "Office Cleaning",
+    "nameEn": "Office Cleaning",
+    "nameAr": "تنظيف المكاتب",
+    "description": "Offices and company premises",
+    "icon": "briefcase",
+    "tint": "#5f8e8a",
+    "photo": {
+     "small": "https://api.cleany.qa/media/catalogue/seed/office_cleaning-small.webp",
+     "medium": "https://api.cleany.qa/media/catalogue/seed/office_cleaning-medium.webp",
+     "large": "https://api.cleany.qa/media/catalogue/seed/office_cleaning-large.webp",
+     "width": 750,
+     "height": 1000
+    },
+    "photoPosition": "50% 40%",
+    "pricing": "estimate",
+    "providers": [
+     {
+      "company": {
+       "id": "9c16a72f-e123-42c8-a5ec-02a9e91b0b40",
+       "kind": "cleany",
+       "name": "Cleany",
+       "tagline": "Cleaner spaces. Better living.",
+       "color": "#C9A86A",
+       "logo": null,
+       "areas": [
+        {
+         "key": "lusail",
+         "name": "Lusail"
+        },
+        {
+         "key": "the_pearl",
+         "name": "The Pearl"
+        },
+        {
+         "key": "west_bay",
+         "name": "West Bay"
+        },
+        {
+         "key": "al_waab",
+         "name": "Al Waab"
+        },
+        {
+         "key": "al_sadd",
+         "name": "Al Sadd"
+        },
+        {
+         "key": "msheireb",
+         "name": "Msheireb"
+        },
+        {
+         "key": "al_wakrah",
+         "name": "Al Wakrah"
+        },
+        {
+         "key": "al_rayyan",
+         "name": "Al Rayyan"
+        },
+        {
+         "key": "al_gharrafa",
+         "name": "Al Gharrafa"
+        },
+        {
+         "key": "education_city",
+         "name": "Education City"
+        },
+        {
+         "key": "old_airport",
+         "name": "Old Airport"
+        },
+        {
+         "key": "al_khor",
+         "name": "Al Khor"
+        }
+       ]
+      },
+      "materialsPerHour": 10,
+      "services": [
+       {
+        "id": "5f76f46a-2f26-4863-b8a9-6853dd6fd32b",
+        "typeKey": "off_regular",
+        "name": "Regular office cleaning",
+        "description": "",
+        "priceType": "hourly",
+        "price": 45,
+        "minHours": 2,
+        "photo": null
+       },
+       {
+        "id": "06634653-27da-48d8-b3c4-4318aa1ec14d",
+        "typeKey": "off_deep",
+        "name": "Deep office cleaning",
+        "description": "",
+        "priceType": "hourly",
+        "price": 55,
+        "minHours": 3,
+        "photo": null
+       }
+      ]
+     }
+    ],
+    "lowest": {
+     "hourly": 45,
+     "from": null
+    },
+    "tips": [],
+    "keywords": [
+     "office",
+     "workplace",
+     "company",
+     "desk",
+     "مكتب",
+     "مكاتب",
+     "شركة",
+     "مقر العمل"
+    ],
+    "types": [
+     {
+      "key": "off_regular",
+      "name": "Regular office cleaning",
+      "description": "",
+      "summary": "",
+      "icon": "office",
+      "photo": null,
+      "pricing": "estimate",
+      "minHours": 2,
+      "defaultHours": 2,
+      "included": [],
+      "excluded": [],
+      "teamSize": null,
+      "audience": {
+       "key": "business",
+       "name": "Businesses"
+      },
+      "featured": false,
+      "estimate": {
+       "minHours": 2,
+       "base": 0.5,
+       "room": 0.5,
+       "bath": 0.5,
+       "sqm": 60
+      }
+     },
+     {
+      "key": "off_deep",
+      "name": "Deep office cleaning",
+      "description": "",
+      "summary": "",
+      "icon": "briefcase",
+      "photo": null,
+      "pricing": "estimate",
+      "minHours": 3,
+      "defaultHours": 3,
+      "included": [],
+      "excluded": [],
+      "teamSize": null,
+      "audience": {
+       "key": "business",
+       "name": "Businesses"
+      },
+      "featured": false,
+      "estimate": {
+       "minHours": 3,
+       "base": 1,
+       "room": 1,
+       "bath": 0.75,
+       "sqm": 35
+      }
+     }
+    ]
+   },
+   {
+    "key": "facility_management",
+    "family": "facility",
+    "name": "Facility Management",
+    "nameEn": "Facility Management",
+    "nameAr": "إدارة المرافق",
+    "description": "Buildings, compounds and service contracts",
+    "icon": "buildings",
+    "tint": "#4f6475",
+    "photo": {
+     "small": "https://api.cleany.qa/media/catalogue/seed/facility_management-small.webp",
+     "medium": "https://api.cleany.qa/media/catalogue/seed/facility_management-medium.webp",
+     "large": "https://api.cleany.qa/media/catalogue/seed/facility_management-large.webp",
+     "width": 720,
+     "height": 420
+    },
+    "photoPosition": "55% 35%",
+    "pricing": "quote",
+    "providers": [
+     {
+      "company": {
+       "id": "9c16a72f-e123-42c8-a5ec-02a9e91b0b40",
+       "kind": "cleany",
+       "name": "Cleany",
+       "tagline": "Cleaner spaces. Better living.",
+       "color": "#C9A86A",
+       "logo": null,
+       "areas": [
+        {
+         "key": "lusail",
+         "name": "Lusail"
+        },
+        {
+         "key": "the_pearl",
+         "name": "The Pearl"
+        },
+        {
+         "key": "west_bay",
+         "name": "West Bay"
+        },
+        {
+         "key": "al_waab",
+         "name": "Al Waab"
+        },
+        {
+         "key": "al_sadd",
+         "name": "Al Sadd"
+        },
+        {
+         "key": "msheireb",
+         "name": "Msheireb"
+        },
+        {
+         "key": "al_wakrah",
+         "name": "Al Wakrah"
+        },
+        {
+         "key": "al_rayyan",
+         "name": "Al Rayyan"
+        },
+        {
+         "key": "al_gharrafa",
+         "name": "Al Gharrafa"
+        },
+        {
+         "key": "education_city",
+         "name": "Education City"
+        },
+        {
+         "key": "old_airport",
+         "name": "Old Airport"
+        },
+        {
+         "key": "al_khor",
+         "name": "Al Khor"
+        }
+       ]
+      },
+      "materialsPerHour": 10,
+      "services": [
+       {
+        "id": "932b68ff-911f-49cd-8bb4-3ddd5933c3b3",
+        "typeKey": "fm_integrated",
+        "name": "Integrated facility management",
+        "description": "",
+        "priceType": "quote",
+        "price": null,
+        "minHours": null,
+        "photo": null
+       },
+       {
+        "id": "5cb117d4-130d-4336-a329-df082c6b3e2a",
+        "typeKey": "fm_soft",
+        "name": "Soft services (cleaning, hospitality)",
+        "description": "",
+        "priceType": "quote",
+        "price": null,
+        "minHours": null,
+        "photo": null
+       },
+       {
+        "id": "e3ce2dd6-31ac-4b44-844d-e271cbe324e3",
+        "typeKey": "fm_hard",
+        "name": "Technical maintenance (MEP)",
+        "description": "",
+        "priceType": "quote",
+        "price": null,
+        "minHours": null,
+        "photo": null
+       },
+       {
+        "id": "c3409340-559b-43bf-ad23-cd3742df37c0",
+        "typeKey": "fm_pools",
+        "name": "Pool and facility maintenance",
+        "description": "",
+        "priceType": "quote",
+        "price": null,
+        "minHours": null,
+        "photo": null
+       }
+      ]
+     }
+    ],
+    "lowest": {
+     "hourly": null,
+     "from": null
+    },
+    "tips": [],
+    "keywords": [
+     "facility",
+     "maintenance contract",
+     "pool",
+     "landscaping",
+     "building management",
+     "إدارة المرافق",
+     "عقد صيانة",
+     "مسبح",
+     "حدائق",
+     "إدارة المباني"
+    ],
+    "types": [
+     {
+      "key": "fm_integrated",
+      "name": "Integrated facility management",
+      "description": "",
+      "summary": "",
+      "icon": "buildings",
+      "photo": null,
+      "pricing": "quote",
+      "minHours": null,
+      "defaultHours": null,
+      "included": [],
+      "excluded": [],
+      "teamSize": null,
+      "audience": {
+       "key": "business",
+       "name": "Businesses"
+      },
+      "featured": false,
+      "estimate": null
+     },
+     {
+      "key": "fm_soft",
+      "name": "Soft services (cleaning, hospitality)",
+      "description": "",
+      "summary": "",
+      "icon": "spray",
+      "photo": null,
+      "pricing": "quote",
+      "minHours": null,
+      "defaultHours": null,
+      "included": [],
+      "excluded": [],
+      "teamSize": null,
+      "audience": {
+       "key": "business",
+       "name": "Businesses"
+      },
+      "featured": false,
+      "estimate": null
+     },
+     {
+      "key": "fm_hard",
+      "name": "Technical maintenance (MEP)",
+      "description": "",
+      "summary": "",
+      "icon": "toolbox",
+      "photo": null,
+      "pricing": "quote",
+      "minHours": null,
+      "defaultHours": null,
+      "included": [],
+      "excluded": [],
+      "teamSize": null,
+      "audience": {
+       "key": "business",
+       "name": "Businesses"
+      },
+      "featured": false,
+      "estimate": null
+     },
+     {
+      "key": "fm_pools",
+      "name": "Pool and facility maintenance",
+      "description": "",
+      "summary": "",
+      "icon": "pool",
+      "photo": null,
+      "pricing": "quote",
+      "minHours": null,
+      "defaultHours": null,
+      "included": [],
+      "excluded": [],
+      "teamSize": null,
+      "audience": {
+       "key": "business",
+       "name": "Businesses"
+      },
+      "featured": false,
+      "estimate": null
+     }
+    ]
+   },
+   {
+    "key": "ac_maintenance",
+    "family": "maintenance",
+    "name": "AC Maintenance",
+    "nameEn": "AC Maintenance",
+    "nameAr": "صيانة المكيفات",
+    "description": "Servicing, repairs, gas and installation",
+    "icon": "snowflake",
+    "tint": "#2f7480",
+    "photo": {
+     "small": "https://api.cleany.qa/media/catalogue/seed/ac_maintenance-small.webp",
+     "medium": "https://api.cleany.qa/media/catalogue/seed/ac_maintenance-medium.webp",
+     "large": "https://api.cleany.qa/media/catalogue/seed/ac_maintenance-large.webp",
+     "width": 570,
+     "height": 325
+    },
+    "photoPosition": "50% 40%",
+    "pricing": "quote",
+    "providers": [
+     {
+      "company": {
+       "id": "9c16a72f-e123-42c8-a5ec-02a9e91b0b40",
+       "kind": "cleany",
+       "name": "Cleany",
+       "tagline": "Cleaner spaces. Better living.",
+       "color": "#C9A86A",
+       "logo": null,
+       "areas": [
+        {
+         "key": "lusail",
+         "name": "Lusail"
+        },
+        {
+         "key": "the_pearl",
+         "name": "The Pearl"
+        },
+        {
+         "key": "west_bay",
+         "name": "West Bay"
+        },
+        {
+         "key": "al_waab",
+         "name": "Al Waab"
+        },
+        {
+         "key": "al_sadd",
+         "name": "Al Sadd"
+        },
+        {
+         "key": "msheireb",
+         "name": "Msheireb"
+        },
+        {
+         "key": "al_wakrah",
+         "name": "Al Wakrah"
+        },
+        {
+         "key": "al_rayyan",
+         "name": "Al Rayyan"
+        },
+        {
+         "key": "al_gharrafa",
+         "name": "Al Gharrafa"
+        },
+        {
+         "key": "education_city",
+         "name": "Education City"
+        },
+        {
+         "key": "old_airport",
+         "name": "Old Airport"
+        },
+        {
+         "key": "al_khor",
+         "name": "Al Khor"
+        }
+       ]
+      },
+      "materialsPerHour": 10,
+      "services": [
+       {
+        "id": "6ee68be5-9d44-4ee6-8d10-878f5eecff15",
+        "typeKey": "ac_service",
+        "name": "AC servicing and cleaning",
+        "description": "",
+        "priceType": "quote",
+        "price": null,
+        "minHours": null,
+        "photo": null
+       },
+       {
+        "id": "b95be68c-0eb7-46ce-9303-b6f46b134136",
+        "typeKey": "ac_repair",
+        "name": "AC not cooling / repair",
+        "description": "",
+        "priceType": "quote",
+        "price": null,
+        "minHours": null,
+        "photo": null
+       },
+       {
+        "id": "f6f2fe42-4d11-4265-89e4-779c1191eeb5",
+        "typeKey": "ac_gas",
+        "name": "Gas refill",
+        "description": "",
+        "priceType": "quote",
+        "price": null,
+        "minHours": null,
+        "photo": null
+       },
+       {
+        "id": "b6873908-8ccb-4483-bc01-fe1b253af385",
+        "typeKey": "ac_install",
+        "name": "Installation or relocation",
+        "description": "",
+        "priceType": "quote",
+        "price": null,
+        "minHours": null,
+        "photo": null
+       },
+       {
+        "id": "dc3e06e4-ed24-44f9-8374-c60f1ff1aaa5",
+        "typeKey": "ac_duct",
+        "name": "Duct cleaning",
+        "description": "",
+        "priceType": "quote",
+        "price": null,
+        "minHours": null,
+        "photo": null
+       }
+      ]
+     }
+    ],
+    "lowest": {
+     "hourly": null,
+     "from": null
+    },
+    "tips": [],
+    "keywords": [
+     "ac",
+     "air conditioner",
+     "aircon",
+     "cooling",
+     "gas",
+     "duct",
+     "hvac",
+     "مكيف",
+     "تكييف",
+     "تبريد",
+     "غاز",
+     "دكت",
+     "تنظيف المكيف"
+    ],
+    "types": [
+     {
+      "key": "ac_service",
+      "name": "AC servicing and cleaning",
+      "description": "",
+      "summary": "",
+      "icon": "snowflake",
+      "photo": null,
+      "pricing": "quote",
+      "minHours": null,
+      "defaultHours": null,
+      "included": [],
+      "excluded": [],
+      "teamSize": null,
+      "audience": {
+       "key": "both",
+       "name": "Homes and businesses"
+      },
+      "featured": true,
+      "estimate": null
+     },
+     {
+      "key": "ac_repair",
+      "name": "AC not cooling / repair",
+      "description": "",
+      "summary": "",
+      "icon": "thermo",
+      "photo": null,
+      "pricing": "quote",
+      "minHours": null,
+      "defaultHours": null,
+      "included": [],
+      "excluded": [],
+      "teamSize": null,
+      "audience": {
+       "key": "both",
+       "name": "Homes and businesses"
+      },
+      "featured": false,
+      "estimate": null
+     },
+     {
+      "key": "ac_gas",
+      "name": "Gas refill",
+      "description": "",
+      "summary": "",
+      "icon": "wind",
+      "photo": null,
+      "pricing": "quote",
+      "minHours": null,
+      "defaultHours": null,
+      "included": [],
+      "excluded": [],
+      "teamSize": null,
+      "audience": {
+       "key": "both",
+       "name": "Homes and businesses"
+      },
+      "featured": false,
+      "estimate": null
+     },
+     {
+      "key": "ac_install",
+      "name": "Installation or relocation",
+      "description": "",
+      "summary": "",
+      "icon": "toolbox",
+      "photo": null,
+      "pricing": "quote",
+      "minHours": null,
+      "defaultHours": null,
+      "included": [],
+      "excluded": [],
+      "teamSize": null,
+      "audience": {
+       "key": "both",
+       "name": "Homes and businesses"
+      },
+      "featured": false,
+      "estimate": null
+     },
+     {
+      "key": "ac_duct",
+      "name": "Duct cleaning",
+      "description": "",
+      "summary": "",
+      "icon": "waves",
+      "photo": null,
+      "pricing": "quote",
+      "minHours": null,
+      "defaultHours": null,
+      "included": [],
+      "excluded": [],
+      "teamSize": null,
+      "audience": {
+       "key": "both",
+       "name": "Homes and businesses"
+      },
+      "featured": false,
+      "estimate": null
+     }
+    ]
+   },
+   {
+    "key": "electrical_maintenance",
+    "family": "maintenance",
+    "name": "Electrical Maintenance",
+    "nameEn": "Electrical Maintenance",
+    "nameAr": "الصيانة الكهربائية",
+    "description": "Power, lights, sockets and wiring",
+    "icon": "lightning",
+    "tint": "#b38446",
+    "photo": {
+     "small": "https://api.cleany.qa/media/catalogue/seed/electrical_maintenance-small.webp",
+     "medium": "https://api.cleany.qa/media/catalogue/seed/electrical_maintenance-medium.webp",
+     "large": "https://api.cleany.qa/media/catalogue/seed/electrical_maintenance-large.webp",
+     "width": 343,
+     "height": 398
+    },
+    "photoPosition": "50% 35%",
+    "pricing": "quote",
+    "providers": [
+     {
+      "company": {
+       "id": "9c16a72f-e123-42c8-a5ec-02a9e91b0b40",
+       "kind": "cleany",
+       "name": "Cleany",
+       "tagline": "Cleaner spaces. Better living.",
+       "color": "#C9A86A",
+       "logo": null,
+       "areas": [
+        {
+         "key": "lusail",
+         "name": "Lusail"
+        },
+        {
+         "key": "the_pearl",
+         "name": "The Pearl"
+        },
+        {
+         "key": "west_bay",
+         "name": "West Bay"
+        },
+        {
+         "key": "al_waab",
+         "name": "Al Waab"
+        },
+        {
+         "key": "al_sadd",
+         "name": "Al Sadd"
+        },
+        {
+         "key": "msheireb",
+         "name": "Msheireb"
+        },
+        {
+         "key": "al_wakrah",
+         "name": "Al Wakrah"
+        },
+        {
+         "key": "al_rayyan",
+         "name": "Al Rayyan"
+        },
+        {
+         "key": "al_gharrafa",
+         "name": "Al Gharrafa"
+        },
+        {
+         "key": "education_city",
+         "name": "Education City"
+        },
+        {
+         "key": "old_airport",
+         "name": "Old Airport"
+        },
+        {
+         "key": "al_khor",
+         "name": "Al Khor"
+        }
+       ]
+      },
+      "materialsPerHour": 10,
+      "services": [
+       {
+        "id": "d0ddb3b9-e177-4499-bac0-1bf34883fcd0",
+        "typeKey": "el_power",
+        "name": "Power cut or tripping breaker",
+        "description": "",
+        "priceType": "quote",
+        "price": null,
+        "minHours": null,
+        "photo": null
+       },
+       {
+        "id": "c9832fd2-0867-42fd-ac7b-6511b675b10a",
+        "typeKey": "el_lights",
+        "name": "Lights and fittings",
+        "description": "",
+        "priceType": "quote",
+        "price": null,
+        "minHours": null,
+        "photo": null
+       },
+       {
+        "id": "da99020d-ade8-4a2f-9665-daa8d88540fd",
+        "typeKey": "el_sockets",
+        "name": "Sockets and switches",
+        "description": "",
+        "priceType": "quote",
+        "price": null,
+        "minHours": null,
+        "photo": null
+       },
+       {
+        "id": "37d77b6c-686e-4b45-9e2b-79ca7973b535",
+        "typeKey": "el_wiring",
+        "name": "Wiring and distribution board",
+        "description": "",
+        "priceType": "quote",
+        "price": null,
+        "minHours": null,
+        "photo": null
+       }
+      ]
+     }
+    ],
+    "lowest": {
+     "hourly": null,
+     "from": null
+    },
+    "tips": [],
+    "keywords": [
+     "electrician",
+     "electric",
+     "power",
+     "lights",
+     "socket",
+     "wiring",
+     "كهربائي",
+     "كهرباء",
+     "إضاءة",
+     "أفياش",
+     "مقابس",
+     "أسلاك"
+    ],
+    "types": [
+     {
+      "key": "el_power",
+      "name": "Power cut or tripping breaker",
+      "description": "",
+      "summary": "",
+      "icon": "lightning",
+      "photo": null,
+      "pricing": "quote",
+      "minHours": null,
+      "defaultHours": null,
+      "included": [],
+      "excluded": [],
+      "teamSize": null,
+      "audience": {
+       "key": "both",
+       "name": "Homes and businesses"
+      },
+      "featured": false,
+      "estimate": null
+     },
+     {
+      "key": "el_lights",
+      "name": "Lights and fittings",
+      "description": "",
+      "summary": "",
+      "icon": "bulb",
+      "photo": null,
+      "pricing": "quote",
+      "minHours": null,
+      "defaultHours": null,
+      "included": [],
+      "excluded": [],
+      "teamSize": null,
+      "audience": {
+       "key": "both",
+       "name": "Homes and businesses"
+      },
+      "featured": false,
+      "estimate": null
+     },
+     {
+      "key": "el_sockets",
+      "name": "Sockets and switches",
+      "description": "",
+      "summary": "",
+      "icon": "lightning",
+      "photo": null,
+      "pricing": "quote",
+      "minHours": null,
+      "defaultHours": null,
+      "included": [],
+      "excluded": [],
+      "teamSize": null,
+      "audience": {
+       "key": "both",
+       "name": "Homes and businesses"
+      },
+      "featured": false,
+      "estimate": null
+     },
+     {
+      "key": "el_wiring",
+      "name": "Wiring and distribution board",
+      "description": "",
+      "summary": "",
+      "icon": "toolbox",
+      "photo": null,
+      "pricing": "quote",
+      "minHours": null,
+      "defaultHours": null,
+      "included": [],
+      "excluded": [],
+      "teamSize": null,
+      "audience": {
+       "key": "both",
+       "name": "Homes and businesses"
+      },
+      "featured": false,
+      "estimate": null
+     }
+    ]
+   },
+   {
+    "key": "plumbing",
+    "family": "maintenance",
+    "name": "Plumbing",
+    "nameEn": "Plumbing",
+    "nameAr": "السباكة",
+    "description": "Leaks, blockages, heaters and fixtures",
+    "icon": "drop",
+    "tint": "#34506d",
+    "photo": {
+     "small": "https://api.cleany.qa/media/catalogue/seed/plumbing-small.webp",
+     "medium": "https://api.cleany.qa/media/catalogue/seed/plumbing-medium.webp",
+     "large": "https://api.cleany.qa/media/catalogue/seed/plumbing-large.webp",
+     "width": 528,
+     "height": 446
+    },
+    "photoPosition": "50% 45%",
+    "pricing": "quote",
+    "providers": [
+     {
+      "company": {
+       "id": "9c16a72f-e123-42c8-a5ec-02a9e91b0b40",
+       "kind": "cleany",
+       "name": "Cleany",
+       "tagline": "Cleaner spaces. Better living.",
+       "color": "#C9A86A",
+       "logo": null,
+       "areas": [
+        {
+         "key": "lusail",
+         "name": "Lusail"
+        },
+        {
+         "key": "the_pearl",
+         "name": "The Pearl"
+        },
+        {
+         "key": "west_bay",
+         "name": "West Bay"
+        },
+        {
+         "key": "al_waab",
+         "name": "Al Waab"
+        },
+        {
+         "key": "al_sadd",
+         "name": "Al Sadd"
+        },
+        {
+         "key": "msheireb",
+         "name": "Msheireb"
+        },
+        {
+         "key": "al_wakrah",
+         "name": "Al Wakrah"
+        },
+        {
+         "key": "al_rayyan",
+         "name": "Al Rayyan"
+        },
+        {
+         "key": "al_gharrafa",
+         "name": "Al Gharrafa"
+        },
+        {
+         "key": "education_city",
+         "name": "Education City"
+        },
+        {
+         "key": "old_airport",
+         "name": "Old Airport"
+        },
+        {
+         "key": "al_khor",
+         "name": "Al Khor"
+        }
+       ]
+      },
+      "materialsPerHour": 10,
+      "services": [
+       {
+        "id": "fee136bc-b1d2-47ff-bf72-badda592b963",
+        "typeKey": "pl_leak",
+        "name": "Water leak",
+        "description": "",
+        "priceType": "quote",
+        "price": null,
+        "minHours": null,
+        "photo": null
+       },
+       {
+        "id": "c0f39f61-bd07-461d-9b71-8ebd596445d9",
+        "typeKey": "pl_block",
+        "name": "Blocked drain or toilet",
+        "description": "",
+        "priceType": "quote",
+        "price": null,
+        "minHours": null,
+        "photo": null
+       },
+       {
+        "id": "10ed9f82-d21f-42d6-a68f-38ebce36fa19",
+        "typeKey": "pl_heater",
+        "name": "Water heater",
+        "description": "",
+        "priceType": "quote",
+        "price": null,
+        "minHours": null,
+        "photo": null
+       },
+       {
+        "id": "5332b4e0-bb85-472b-b0d4-5902475262c1",
+        "typeKey": "pl_fixtures",
+        "name": "Taps, sinks and fixtures",
+        "description": "",
+        "priceType": "quote",
+        "price": null,
+        "minHours": null,
+        "photo": null
+       },
+       {
+        "id": "162f951d-d443-4f32-8d09-b29d113797ef",
+        "typeKey": "pl_pump",
+        "name": "Water pump or tank",
+        "description": "",
+        "priceType": "quote",
+        "price": null,
+        "minHours": null,
+        "photo": null
+       }
+      ]
+     }
+    ],
+    "lowest": {
+     "hourly": null,
+     "from": null
+    },
+    "tips": [],
+    "keywords": [
+     "plumber",
+     "leak",
+     "water",
+     "pipe",
+     "drain",
+     "heater",
+     "blocked",
+     "سباك",
+     "سباكة",
+     "تسريب",
+     "ماء",
+     "أنابيب",
+     "مجاري",
+     "سخان",
+     "انسداد"
+    ],
+    "types": [
+     {
+      "key": "pl_leak",
+      "name": "Water leak",
+      "description": "",
+      "summary": "",
+      "icon": "drop",
+      "photo": null,
+      "pricing": "quote",
+      "minHours": null,
+      "defaultHours": null,
+      "included": [],
+      "excluded": [],
+      "teamSize": null,
+      "audience": {
+       "key": "both",
+       "name": "Homes and businesses"
+      },
+      "featured": false,
+      "estimate": null
+     },
+     {
+      "key": "pl_block",
+      "name": "Blocked drain or toilet",
+      "description": "",
+      "summary": "",
+      "icon": "pipe",
+      "photo": null,
+      "pricing": "quote",
+      "minHours": null,
+      "defaultHours": null,
+      "included": [],
+      "excluded": [],
+      "teamSize": null,
+      "audience": {
+       "key": "both",
+       "name": "Homes and businesses"
+      },
+      "featured": false,
+      "estimate": null
+     },
+     {
+      "key": "pl_heater",
+      "name": "Water heater",
+      "description": "",
+      "summary": "",
+      "icon": "thermo",
+      "photo": null,
+      "pricing": "quote",
+      "minHours": null,
+      "defaultHours": null,
+      "included": [],
+      "excluded": [],
+      "teamSize": null,
+      "audience": {
+       "key": "both",
+       "name": "Homes and businesses"
+      },
+      "featured": false,
+      "estimate": null
+     },
+     {
+      "key": "pl_fixtures",
+      "name": "Taps, sinks and fixtures",
+      "description": "",
+      "summary": "",
+      "icon": "drop",
+      "photo": null,
+      "pricing": "quote",
+      "minHours": null,
+      "defaultHours": null,
+      "included": [],
+      "excluded": [],
+      "teamSize": null,
+      "audience": {
+       "key": "both",
+       "name": "Homes and businesses"
+      },
+      "featured": false,
+      "estimate": null
+     },
+     {
+      "key": "pl_pump",
+      "name": "Water pump or tank",
+      "description": "",
+      "summary": "",
+      "icon": "pipe",
+      "photo": null,
+      "pricing": "quote",
+      "minHours": null,
+      "defaultHours": null,
+      "included": [],
+      "excluded": [],
+      "teamSize": null,
+      "audience": {
+       "key": "both",
+       "name": "Homes and businesses"
+      },
+      "featured": false,
+      "estimate": null
+     }
+    ]
+   },
+   {
+    "key": "general_repairs",
+    "family": "repair",
+    "name": "General Repairs",
+    "nameEn": "General Repairs",
+    "nameAr": "الإصلاحات العامة",
+    "description": "Carpentry, painting, doors, ceilings and more",
+    "icon": "wrench",
+    "tint": "#8d4f3b",
+    "photo": {
+     "small": "https://api.cleany.qa/media/catalogue/seed/general_repairs-small.webp",
+     "medium": "https://api.cleany.qa/media/catalogue/seed/general_repairs-medium.webp",
+     "large": "https://api.cleany.qa/media/catalogue/seed/general_repairs-large.webp",
+     "width": 480,
+     "height": 709
+    },
+    "photoPosition": "50% 35%",
+    "pricing": "quote",
+    "providers": [
+     {
+      "company": {
+       "id": "9c16a72f-e123-42c8-a5ec-02a9e91b0b40",
+       "kind": "cleany",
+       "name": "Cleany",
+       "tagline": "Cleaner spaces. Better living.",
+       "color": "#C9A86A",
+       "logo": null,
+       "areas": [
+        {
+         "key": "lusail",
+         "name": "Lusail"
+        },
+        {
+         "key": "the_pearl",
+         "name": "The Pearl"
+        },
+        {
+         "key": "west_bay",
+         "name": "West Bay"
+        },
+        {
+         "key": "al_waab",
+         "name": "Al Waab"
+        },
+        {
+         "key": "al_sadd",
+         "name": "Al Sadd"
+        },
+        {
+         "key": "msheireb",
+         "name": "Msheireb"
+        },
+        {
+         "key": "al_wakrah",
+         "name": "Al Wakrah"
+        },
+        {
+         "key": "al_rayyan",
+         "name": "Al Rayyan"
+        },
+        {
+         "key": "al_gharrafa",
+         "name": "Al Gharrafa"
+        },
+        {
+         "key": "education_city",
+         "name": "Education City"
+        },
+        {
+         "key": "old_airport",
+         "name": "Old Airport"
+        },
+        {
+         "key": "al_khor",
+         "name": "Al Khor"
+        }
+       ]
+      },
+      "materialsPerHour": 10,
+      "services": [
+       {
+        "id": "3e030cf4-1638-449e-8e2a-363649ae7361",
+        "typeKey": "gr_carpentry",
+        "name": "Carpentry, doors and kitchens",
+        "description": "",
+        "priceType": "quote",
+        "price": null,
+        "minHours": null,
+        "photo": null
+       },
+       {
+        "id": "e995cbb2-a176-4c48-9022-06f5cdf50030",
+        "typeKey": "gr_painting",
+        "name": "Painting and walls",
+        "description": "",
+        "priceType": "quote",
+        "price": null,
+        "minHours": null,
+        "photo": null
+       },
+       {
+        "id": "03f7f0ab-b6cf-403b-9d1f-33b68f59c690",
+        "typeKey": "gr_aluminium",
+        "name": "Aluminium, windows and metalwork",
+        "description": "",
+        "priceType": "quote",
+        "price": null,
+        "minHours": null,
+        "photo": null
+       },
+       {
+        "id": "d3882df1-3301-4988-ad28-61d26a794d1c",
+        "typeKey": "gr_floors",
+        "name": "Parquet, tiles and finishing",
+        "description": "",
+        "priceType": "quote",
+        "price": null,
+        "minHours": null,
+        "photo": null
+       },
+       {
+        "id": "6db4ab73-c379-4808-ab5d-9e6671bf9bca",
+        "typeKey": "gr_ceilings",
+        "name": "False ceilings",
+        "description": "",
+        "priceType": "quote",
+        "price": null,
+        "minHours": null,
+        "photo": null
+       },
+       {
+        "id": "36abc562-fab9-4c50-8a3d-ea67afe1cb14",
+        "typeKey": "gr_civil",
+        "name": "Screed and civil works",
+        "description": "",
+        "priceType": "quote",
+        "price": null,
+        "minHours": null,
+        "photo": null
+       },
+       {
+        "id": "9ce9c14f-fdfd-43d3-902d-89c3bd215aed",
+        "typeKey": "gr_appliance",
+        "name": "Appliances (dishwasher and others)",
+        "description": "",
+        "priceType": "quote",
+        "price": null,
+        "minHours": null,
+        "photo": null
+       },
+       {
+        "id": "74fbf445-b50d-4338-aa85-9b2191fea115",
+        "typeKey": "gr_other",
+        "name": "Another repair",
+        "description": "",
+        "priceType": "quote",
+        "price": null,
+        "minHours": null,
+        "photo": null
+       }
+      ]
+     }
+    ],
+    "lowest": {
+     "hourly": null,
+     "from": null
+    },
+    "tips": [],
+    "keywords": [
+     "handyman",
+     "carpenter",
+     "painting",
+     "paint",
+     "repair",
+     "fix",
+     "furniture",
+     "صيانة عامة",
+     "نجار",
+     "دهان",
+     "صباغ",
+     "تصليح",
+     "إصلاح",
+     "أثاث"
+    ],
+    "types": [
+     {
+      "key": "gr_carpentry",
+      "name": "Carpentry, doors and kitchens",
+      "description": "",
+      "summary": "",
+      "icon": "hammer",
+      "photo": null,
+      "pricing": "quote",
+      "minHours": null,
+      "defaultHours": null,
+      "included": [],
+      "excluded": [],
+      "teamSize": null,
+      "audience": {
+       "key": "both",
+       "name": "Homes and businesses"
+      },
+      "featured": false,
+      "estimate": null
+     },
+     {
+      "key": "gr_painting",
+      "name": "Painting and walls",
+      "description": "",
+      "summary": "",
+      "icon": "paint",
+      "photo": null,
+      "pricing": "quote",
+      "minHours": null,
+      "defaultHours": null,
+      "included": [],
+      "excluded": [],
+      "teamSize": null,
+      "audience": {
+       "key": "both",
+       "name": "Homes and businesses"
+      },
+      "featured": false,
+      "estimate": null
+     },
+     {
+      "key": "gr_aluminium",
+      "name": "Aluminium, windows and metalwork",
+      "description": "",
+      "summary": "",
+      "icon": "window",
+      "photo": null,
+      "pricing": "quote",
+      "minHours": null,
+      "defaultHours": null,
+      "included": [],
+      "excluded": [],
+      "teamSize": null,
+      "audience": {
+       "key": "both",
+       "name": "Homes and businesses"
+      },
+      "featured": false,
+      "estimate": null
+     },
+     {
+      "key": "gr_floors",
+      "name": "Parquet, tiles and finishing",
+      "description": "",
+      "summary": "",
+      "icon": "parquet",
+      "photo": null,
+      "pricing": "quote",
+      "minHours": null,
+      "defaultHours": null,
+      "included": [],
+      "excluded": [],
+      "teamSize": null,
+      "audience": {
+       "key": "both",
+       "name": "Homes and businesses"
+      },
+      "featured": false,
+      "estimate": null
+     },
+     {
+      "key": "gr_ceilings",
+      "name": "False ceilings",
+      "description": "",
+      "summary": "",
+      "icon": "ceiling",
+      "photo": null,
+      "pricing": "quote",
+      "minHours": null,
+      "defaultHours": null,
+      "included": [],
+      "excluded": [],
+      "teamSize": null,
+      "audience": {
+       "key": "both",
+       "name": "Homes and businesses"
+      },
+      "featured": false,
+      "estimate": null
+     },
+     {
+      "key": "gr_civil",
+      "name": "Screed and civil works",
+      "description": "",
+      "summary": "",
+      "icon": "hardhat",
+      "photo": null,
+      "pricing": "quote",
+      "minHours": null,
+      "defaultHours": null,
+      "included": [],
+      "excluded": [],
+      "teamSize": null,
+      "audience": {
+       "key": "both",
+       "name": "Homes and businesses"
+      },
+      "featured": false,
+      "estimate": null
+     },
+     {
+      "key": "gr_appliance",
+      "name": "Appliances (dishwasher and others)",
+      "description": "",
+      "summary": "",
+      "icon": "wrench",
+      "photo": null,
+      "pricing": "quote",
+      "minHours": null,
+      "defaultHours": null,
+      "included": [],
+      "excluded": [],
+      "teamSize": null,
+      "audience": {
+       "key": "both",
+       "name": "Homes and businesses"
+      },
+      "featured": false,
+      "estimate": null
+     },
+     {
+      "key": "gr_other",
+      "name": "Another repair",
+      "description": "",
+      "summary": "",
+      "icon": "wrench",
+      "photo": null,
+      "pricing": "quote",
+      "minHours": null,
+      "defaultHours": null,
+      "included": [],
+      "excluded": [],
+      "teamSize": null,
+      "audience": {
+       "key": "both",
+       "name": "Homes and businesses"
+      },
+      "featured": false,
+      "estimate": null
+     }
+    ]
+   },
+   {
+    "key": "pest_control",
+    "family": "maintenance",
+    "name": "Pest Control",
+    "nameEn": "Pest Control",
+    "nameAr": "مكافحة الحشرات",
+    "description": "Insects, rodents and termites",
+    "icon": "bug",
+    "tint": "#5c4a2c",
+    "photo": {
+     "small": "https://api.cleany.qa/media/catalogue/seed/pest_control-small.webp",
+     "medium": "https://api.cleany.qa/media/catalogue/seed/pest_control-medium.webp",
+     "large": "https://api.cleany.qa/media/catalogue/seed/pest_control-large.webp",
+     "width": 1137,
+     "height": 896
+    },
+    "photoPosition": "12% 55%",
+    "pricing": "quote",
+    "providers": [
+     {
+      "company": {
+       "id": "9c16a72f-e123-42c8-a5ec-02a9e91b0b40",
+       "kind": "cleany",
+       "name": "Cleany",
+       "tagline": "Cleaner spaces. Better living.",
+       "color": "#C9A86A",
+       "logo": null,
+       "areas": [
+        {
+         "key": "lusail",
+         "name": "Lusail"
+        },
+        {
+         "key": "the_pearl",
+         "name": "The Pearl"
+        },
+        {
+         "key": "west_bay",
+         "name": "West Bay"
+        },
+        {
+         "key": "al_waab",
+         "name": "Al Waab"
+        },
+        {
+         "key": "al_sadd",
+         "name": "Al Sadd"
+        },
+        {
+         "key": "msheireb",
+         "name": "Msheireb"
+        },
+        {
+         "key": "al_wakrah",
+         "name": "Al Wakrah"
+        },
+        {
+         "key": "al_rayyan",
+         "name": "Al Rayyan"
+        },
+        {
+         "key": "al_gharrafa",
+         "name": "Al Gharrafa"
+        },
+        {
+         "key": "education_city",
+         "name": "Education City"
+        },
+        {
+         "key": "old_airport",
+         "name": "Old Airport"
+        },
+        {
+         "key": "al_khor",
+         "name": "Al Khor"
+        }
+       ]
+      },
+      "materialsPerHour": 10,
+      "services": [
+       {
+        "id": "122a1031-0ff0-4511-a4d2-717ec1cfd3e0",
+        "typeKey": "pc_general",
+        "name": "Cockroaches and ants",
+        "description": "",
+        "priceType": "quote",
+        "price": null,
+        "minHours": null,
+        "photo": null
+       },
+       {
+        "id": "f45c2d46-e5e0-41f1-b280-ea26e5f50ed4",
+        "typeKey": "pc_bedbugs",
+        "name": "Bed bugs",
+        "description": "",
+        "priceType": "quote",
+        "price": null,
+        "minHours": null,
+        "photo": null
+       },
+       {
+        "id": "bff425f3-1f0c-4fcd-acb7-9c6c425d99ed",
+        "typeKey": "pc_rodents",
+        "name": "Rats and mice",
+        "description": "",
+        "priceType": "quote",
+        "price": null,
+        "minHours": null,
+        "photo": null
+       },
+       {
+        "id": "c8d80a11-0df8-4cdb-b008-548701e33911",
+        "typeKey": "pc_termites",
+        "name": "Termites",
+        "description": "",
+        "priceType": "quote",
+        "price": null,
+        "minHours": null,
+        "photo": null
+       },
+       {
+        "id": "bc362274-8bcc-416f-9dd0-e37932082543",
+        "typeKey": "pc_flying",
+        "name": "Mosquitoes and flies",
+        "description": "",
+        "priceType": "quote",
+        "price": null,
+        "minHours": null,
+        "photo": null
+       }
+      ]
+     }
+    ],
+    "lowest": {
+     "hourly": null,
+     "from": null
+    },
+    "tips": [],
+    "keywords": [
+     "pest",
+     "insects",
+     "cockroach",
+     "bed bugs",
+     "rats",
+     "mice",
+     "termites",
+     "fumigation",
+     "حشرات",
+     "صراصير",
+     "بق الفراش",
+     "فئران",
+     "نمل أبيض",
+     "رش",
+     "تعقيم"
+    ],
+    "types": [
+     {
+      "key": "pc_general",
+      "name": "Cockroaches and ants",
+      "description": "",
+      "summary": "",
+      "icon": "bug",
+      "photo": null,
+      "pricing": "quote",
+      "minHours": null,
+      "defaultHours": null,
+      "included": [],
+      "excluded": [],
+      "teamSize": null,
+      "audience": {
+       "key": "both",
+       "name": "Homes and businesses"
+      },
+      "featured": true,
+      "estimate": null
+     },
+     {
+      "key": "pc_bedbugs",
+      "name": "Bed bugs",
+      "description": "",
+      "summary": "",
+      "icon": "bed",
+      "photo": null,
+      "pricing": "quote",
+      "minHours": null,
+      "defaultHours": null,
+      "included": [],
+      "excluded": [],
+      "teamSize": null,
+      "audience": {
+       "key": "both",
+       "name": "Homes and businesses"
+      },
+      "featured": false,
+      "estimate": null
+     },
+     {
+      "key": "pc_rodents",
+      "name": "Rats and mice",
+      "description": "",
+      "summary": "",
+      "icon": "bug",
+      "photo": null,
+      "pricing": "quote",
+      "minHours": null,
+      "defaultHours": null,
+      "included": [],
+      "excluded": [],
+      "teamSize": null,
+      "audience": {
+       "key": "both",
+       "name": "Homes and businesses"
+      },
+      "featured": false,
+      "estimate": null
+     },
+     {
+      "key": "pc_termites",
+      "name": "Termites",
+      "description": "",
+      "summary": "",
+      "icon": "bug",
+      "photo": null,
+      "pricing": "quote",
+      "minHours": null,
+      "defaultHours": null,
+      "included": [],
+      "excluded": [],
+      "teamSize": null,
+      "audience": {
+       "key": "both",
+       "name": "Homes and businesses"
+      },
+      "featured": false,
+      "estimate": null
+     },
+     {
+      "key": "pc_flying",
+      "name": "Mosquitoes and flies",
+      "description": "",
+      "summary": "",
+      "icon": "bug",
+      "photo": null,
+      "pricing": "quote",
+      "minHours": null,
+      "defaultHours": null,
+      "included": [],
+      "excluded": [],
+      "teamSize": null,
+      "audience": {
+       "key": "both",
+       "name": "Homes and businesses"
+      },
+      "featured": false,
+      "estimate": null
+     }
+    ]
+   },
+   {
+    "key": "other_services",
+    "family": "other",
+    "name": "Other Services",
+    "nameEn": "Other Services",
+    "nameAr": "خدمات أخرى",
+    "description": "Hospitality, car wash, babysitting and more",
+    "icon": "handshake",
+    "tint": "#7a3f50",
+    "photo": {
+     "small": "https://api.cleany.qa/media/catalogue/seed/other_services-small.webp",
+     "medium": "https://api.cleany.qa/media/catalogue/seed/other_services-medium.webp",
+     "large": "https://api.cleany.qa/media/catalogue/seed/other_services-large.webp",
+     "width": 470,
+     "height": 578
+    },
+    "photoPosition": "50% 64%",
+    "pricing": "quote",
+    "providers": [
+     {
+      "company": {
+       "id": "9c16a72f-e123-42c8-a5ec-02a9e91b0b40",
+       "kind": "cleany",
+       "name": "Cleany",
+       "tagline": "Cleaner spaces. Better living.",
+       "color": "#C9A86A",
+       "logo": null,
+       "areas": [
+        {
+         "key": "lusail",
+         "name": "Lusail"
+        },
+        {
+         "key": "the_pearl",
+         "name": "The Pearl"
+        },
+        {
+         "key": "west_bay",
+         "name": "West Bay"
+        },
+        {
+         "key": "al_waab",
+         "name": "Al Waab"
+        },
+        {
+         "key": "al_sadd",
+         "name": "Al Sadd"
+        },
+        {
+         "key": "msheireb",
+         "name": "Msheireb"
+        },
+        {
+         "key": "al_wakrah",
+         "name": "Al Wakrah"
+        },
+        {
+         "key": "al_rayyan",
+         "name": "Al Rayyan"
+        },
+        {
+         "key": "al_gharrafa",
+         "name": "Al Gharrafa"
+        },
+        {
+         "key": "education_city",
+         "name": "Education City"
+        },
+        {
+         "key": "old_airport",
+         "name": "Old Airport"
+        },
+        {
+         "key": "al_khor",
+         "name": "Al Khor"
+        }
+       ]
+      },
+      "materialsPerHour": 10,
+      "services": [
+       {
+        "id": "e1d500ba-5f0e-4884-89b9-00fb408bce3a",
+        "typeKey": "ot_hospitality",
+        "name": "Hospitality services",
+        "description": "",
+        "priceType": "quote",
+        "price": null,
+        "minHours": null,
+        "photo": null
+       },
+       {
+        "id": "e49226b1-489a-4d38-8186-e91d53b4da05",
+        "typeKey": "ot_carwash",
+        "name": "Car wash",
+        "description": "",
+        "priceType": "quote",
+        "price": null,
+        "minHours": null,
+        "photo": null
+       },
+       {
+        "id": "d098ad0a-eb7b-45bf-9305-10a07e3b10b6",
+        "typeKey": "ot_babysitting",
+        "name": "Babysitting",
+        "description": "",
+        "priceType": "quote",
+        "price": null,
+        "minHours": null,
+        "photo": null
+       },
+       {
+        "id": "177d7885-dd73-408b-bff5-b8b1fd573c50",
+        "typeKey": "ot_parking",
+        "name": "Parking area works",
+        "description": "",
+        "priceType": "quote",
+        "price": null,
+        "minHours": null,
+        "photo": null
+       },
+       {
+        "id": "0c720ff9-e427-4467-8477-49574adafbd0",
+        "typeKey": "ot_other",
+        "name": "Something else",
+        "description": "",
+        "priceType": "quote",
+        "price": null,
+        "minHours": null,
+        "photo": null
+       }
+      ]
+     }
+    ],
+    "lowest": {
+     "hourly": null,
+     "from": null
+    },
+    "tips": [],
+    "keywords": [
+     "car wash",
+     "babysitting",
+     "parking",
+     "hospitality",
+     "غسيل سيارات",
+     "جليسة أطفال",
+     "مواقف",
+     "ضيافة"
+    ],
+    "types": [
+     {
+      "key": "ot_hospitality",
+      "name": "Hospitality services",
+      "description": "",
+      "summary": "",
+      "icon": "coffee",
+      "photo": null,
+      "pricing": "quote",
+      "minHours": null,
+      "defaultHours": null,
+      "included": [],
+      "excluded": [],
+      "teamSize": null,
+      "audience": {
+       "key": "both",
+       "name": "Homes and businesses"
+      },
+      "featured": false,
+      "estimate": null
+     },
+     {
+      "key": "ot_carwash",
+      "name": "Car wash",
+      "description": "",
+      "summary": "",
+      "icon": "car",
+      "photo": null,
+      "pricing": "quote",
+      "minHours": null,
+      "defaultHours": null,
+      "included": [],
+      "excluded": [],
+      "teamSize": null,
+      "audience": {
+       "key": "both",
+       "name": "Homes and businesses"
+      },
+      "featured": false,
+      "estimate": null
+     },
+     {
+      "key": "ot_babysitting",
+      "name": "Babysitting",
+      "description": "",
+      "summary": "",
+      "icon": "baby",
+      "photo": null,
+      "pricing": "quote",
+      "minHours": null,
+      "defaultHours": null,
+      "included": [],
+      "excluded": [],
+      "teamSize": null,
+      "audience": {
+       "key": "both",
+       "name": "Homes and businesses"
+      },
+      "featured": false,
+      "estimate": null
+     },
+     {
+      "key": "ot_parking",
+      "name": "Parking area works",
+      "description": "",
+      "summary": "",
+      "icon": "parking",
+      "photo": null,
+      "pricing": "quote",
+      "minHours": null,
+      "defaultHours": null,
+      "included": [],
+      "excluded": [],
+      "teamSize": null,
+      "audience": {
+       "key": "both",
+       "name": "Homes and businesses"
+      },
+      "featured": false,
+      "estimate": null
+     },
+     {
+      "key": "ot_other",
+      "name": "Something else",
+      "description": "",
+      "summary": "",
+      "icon": "dots",
+      "photo": null,
+      "pricing": "quote",
+      "minHours": null,
+      "defaultHours": null,
+      "included": [],
+      "excluded": [],
+      "teamSize": null,
+      "audience": {
+       "key": "both",
+       "name": "Homes and businesses"
+      },
+      "featured": false,
+      "estimate": null
+     }
+    ]
+   }
+  ],
+  "families": [
+   {
+    "key": "cleaning",
+    "name": "Cleaning"
+   },
+   {
+    "key": "maintenance",
+    "name": "Maintenance"
+   },
+   {
+    "key": "repair",
+    "name": "Repairs"
+   },
+   {
+    "key": "facility",
+    "name": "Facility management"
+   },
+   {
+    "key": "other",
+    "name": "Other services"
+   }
+  ],
+  "featured": [
+   {
+    "category": "residential_cleaning",
+    "type": "res_regular",
+    "name": "Regular home cleaning",
+    "summary": "",
+    "icon": "broom",
+    "pricing": "estimate",
+    "photo": {
+     "small": "https://api.cleany.qa/media/catalogue/seed/residential_cleaning-small.webp",
+     "medium": "https://api.cleany.qa/media/catalogue/seed/residential_cleaning-medium.webp",
+     "large": "https://api.cleany.qa/media/catalogue/seed/residential_cleaning-large.webp",
+     "width": 1200,
+     "height": 748
+    }
+   },
+   {
+    "category": "deep_cleaning",
+    "type": "deep_home",
+    "name": "Full home deep cleaning",
+    "summary": "",
+    "icon": "sparkle",
+    "pricing": "estimate",
+    "photo": {
+     "small": "https://api.cleany.qa/media/catalogue/seed/deep_cleaning-small.webp",
+     "medium": "https://api.cleany.qa/media/catalogue/seed/deep_cleaning-medium.webp",
+     "large": "https://api.cleany.qa/media/catalogue/seed/deep_cleaning-large.webp",
+     "width": 738,
+     "height": 634
+    }
+   },
+   {
+    "category": "ac_maintenance",
+    "type": "ac_service",
+    "name": "AC servicing and cleaning",
+    "summary": "",
+    "icon": "snowflake",
+    "pricing": "quote",
+    "photo": {
+     "small": "https://api.cleany.qa/media/catalogue/seed/ac_maintenance-small.webp",
+     "medium": "https://api.cleany.qa/media/catalogue/seed/ac_maintenance-medium.webp",
+     "large": "https://api.cleany.qa/media/catalogue/seed/ac_maintenance-large.webp",
+     "width": 570,
+     "height": 325
+    }
+   },
+   {
+    "category": "pest_control",
+    "type": "pc_general",
+    "name": "Cockroaches and ants",
+    "summary": "",
+    "icon": "bug",
+    "pricing": "quote",
+    "photo": {
+     "small": "https://api.cleany.qa/media/catalogue/seed/pest_control-small.webp",
+     "medium": "https://api.cleany.qa/media/catalogue/seed/pest_control-medium.webp",
+     "large": "https://api.cleany.qa/media/catalogue/seed/pest_control-large.webp",
+     "width": 1137,
+     "height": 896
+    }
+   }
+  ],
+  "areas": [
+   {
+    "key": "lusail",
+    "name": "Lusail"
+   },
+   {
+    "key": "the_pearl",
+    "name": "The Pearl"
+   },
+   {
+    "key": "west_bay",
+    "name": "West Bay"
+   },
+   {
+    "key": "al_waab",
+    "name": "Al Waab"
+   },
+   {
+    "key": "al_sadd",
+    "name": "Al Sadd"
+   },
+   {
+    "key": "msheireb",
+    "name": "Msheireb"
+   },
+   {
+    "key": "al_wakrah",
+    "name": "Al Wakrah"
+   },
+   {
+    "key": "al_rayyan",
+    "name": "Al Rayyan"
+   },
+   {
+    "key": "al_gharrafa",
+    "name": "Al Gharrafa"
+   },
+   {
+    "key": "education_city",
+    "name": "Education City"
+   },
+   {
+    "key": "old_airport",
+    "name": "Old Airport"
+   },
+   {
+    "key": "al_khor",
+    "name": "Al Khor"
+   }
+  ],
+  "booking": {
+   "hours": {
+    "sat": [
+     "08:00",
+     "20:00"
+    ],
+    "sun": [
+     "08:00",
+     "20:00"
+    ],
+    "mon": [
+     "08:00",
+     "20:00"
+    ],
+    "tue": [
+     "08:00",
+     "20:00"
+    ],
+    "wed": [
+     "08:00",
+     "20:00"
+    ],
+    "thu": [
+     "08:00",
+     "20:00"
+    ],
+    "fri": [
+     "13:00",
+     "20:00"
+    ]
+   },
+   "windows": [
+    {
+     "k": "morning",
+     "from": "08:00",
+     "to": "12:00",
+     "name": "Morning"
+    },
+    {
+     "k": "afternoon",
+     "from": "12:00",
+     "to": "16:00",
+     "name": "Afternoon"
+    },
+    {
+     "k": "evening",
+     "from": "16:00",
+     "to": "20:00",
+     "name": "Evening"
+    }
+   ],
+   "leadMinutes": 120,
+   "daysAhead": 30,
+   "closedDays": [],
+   "maxTypes": 4,
+   "maxTypeHours": 8,
+   "maxVisitHours": 10,
+   "vatRate": 0,
+   "estimate": {
+    "roundTo": 0.5,
+    "autoWorkers": [
+     [
+      4,
+      1
+     ],
+     [
+      10,
+      2
+     ],
+     [
+      18,
+      3
+     ],
+     [
+      28,
+      4
+     ],
+     [
+      9999,
+      5
+     ]
+    ],
+    "maxWorkers": 5,
+    "materialsPerHour": 10
+   },
+   "policy": {
+    "rescheduleMinHours": 24,
+    "freeCancelHours": 24,
+    "lateCancelFeePct": 50,
+    "siteVisitMinutes": 45,
+    "quoteValidDays": 3,
+    "confirmationNote": null
+   }
+  },
+  "discounts": {
+   "firstBooking": {
+    "pct": 15,
+    "categories": [
+     "residential_cleaning",
+     "commercial_cleaning",
+     "deep_cleaning",
+     "office_cleaning"
+    ],
+    "eligible": null
+   },
+   "morning": {
+    "pct": 10,
+    "days": [
+     "sun",
+     "mon",
+     "tue",
+     "wed"
+    ],
+    "window": "morning"
+   }
+  }
+ },
+ "form": {
+  "version": 2,
+  "steps": [
+   {
+    "key": "customer",
+    "name": "Customer details",
+    "subtitle": "Who the booking is for"
+   },
+   {
+    "key": "service",
+    "name": "Select service",
+    "subtitle": "What you need"
+   },
+   {
+    "key": "property",
+    "name": "Property details",
+    "subtitle": "The place and where it is"
+   },
+   {
+    "key": "schedule",
+    "name": "Schedule",
+    "subtitle": "When we should come"
+   },
+   {
+    "key": "extras",
+    "name": "Additional requirements",
+    "subtitle": "Instructions, equipment and photos"
+   },
+   {
+    "key": "review",
+    "name": "Review & confirm",
+    "subtitle": "Check and send"
+   }
+  ],
+  "families": [
+   {
+    "key": "cleaning",
+    "name": "Cleaning",
+    "pricing": "estimate"
+   },
+   {
+    "key": "maintenance",
+    "name": "Maintenance",
+    "pricing": "quote"
+   },
+   {
+    "key": "repair",
+    "name": "Repairs",
+    "pricing": "quote"
+   },
+   {
+    "key": "facility",
+    "name": "Facility management",
+    "pricing": "quote"
+   },
+   {
+    "key": "other",
+    "name": "Other services",
+    "pricing": "quote"
+   }
+  ],
+  "form": {
+   "cleaning": {
+    "service": [
+     {
+      "key": "category",
+      "required": true,
+      "when": null
+     },
+     {
+      "key": "types",
+      "required": true,
+      "when": null
+     },
+     {
+      "key": "description",
+      "required": false,
+      "when": null
+     }
+    ],
+    "property": [
+     {
+      "key": "property_type",
+      "required": true,
+      "when": null
+     },
+     {
+      "key": "size",
+      "required": true,
+      "when": "size"
+     },
+     {
+      "key": "rooms",
+      "required": true,
+      "when": "home"
+     },
+     {
+      "key": "bathrooms",
+      "required": true,
+      "when": "home"
+     },
+     {
+      "key": "frequency",
+      "required": true,
+      "when": null
+     }
+    ],
+    "schedule": [
+     {
+      "key": "booking_type",
+      "required": true,
+      "when": null
+     },
+     {
+      "key": "date",
+      "required": true,
+      "when": "scheduled"
+     },
+     {
+      "key": "window",
+      "required": true,
+      "when": "scheduled"
+     },
+     {
+      "key": "alt_date",
+      "required": false,
+      "when": null
+     }
+    ],
+    "extras": [
+     {
+      "key": "instructions",
+      "required": false,
+      "when": null
+     },
+     {
+      "key": "equipment",
+      "required": true,
+      "when": null
+     },
+     {
+      "key": "materials",
+      "required": true,
+      "when": null
+     },
+     {
+      "key": "workers",
+      "required": false,
+      "when": null
+     },
+     {
+      "key": "attachments",
+      "required": false,
+      "when": null
+     }
+    ]
+   },
+   "maintenance": {
+    "service": [
+     {
+      "key": "category",
+      "required": true,
+      "when": null
+     },
+     {
+      "key": "types",
+      "required": true,
+      "when": null
+     },
+     {
+      "key": "description",
+      "required": true,
+      "when": null
+     },
+     {
+      "key": "started",
+      "required": true,
+      "when": null
+     },
+     {
+      "key": "urgency",
+      "required": true,
+      "when": null
+     }
+    ],
+    "property": [
+     {
+      "key": "property_type",
+      "required": true,
+      "when": null
+     },
+     {
+      "key": "size",
+      "required": false,
+      "when": null
+     },
+     {
+      "key": "units",
+      "required": false,
+      "when": null
+     }
+    ],
+    "schedule": [
+     {
+      "key": "booking_type",
+      "required": true,
+      "when": null
+     },
+     {
+      "key": "date",
+      "required": true,
+      "when": "scheduled"
+     },
+     {
+      "key": "window",
+      "required": true,
+      "when": "scheduled"
+     },
+     {
+      "key": "alt_date",
+      "required": false,
+      "when": null
+     }
+    ],
+    "extras": [
+     {
+      "key": "instructions",
+      "required": false,
+      "when": null
+     },
+     {
+      "key": "equipment",
+      "required": true,
+      "when": null
+     },
+     {
+      "key": "workers",
+      "required": false,
+      "when": null
+     },
+     {
+      "key": "attachments",
+      "required": false,
+      "when": null
+     }
+    ]
+   },
+   "repair": {
+    "service": [
+     {
+      "key": "category",
+      "required": true,
+      "when": null
+     },
+     {
+      "key": "types",
+      "required": true,
+      "when": null
+     },
+     {
+      "key": "description",
+      "required": true,
+      "when": null
+     },
+     {
+      "key": "problem_location",
+      "required": true,
+      "when": null
+     },
+     {
+      "key": "urgency",
+      "required": true,
+      "when": null
+     }
+    ],
+    "property": [
+     {
+      "key": "property_type",
+      "required": true,
+      "when": null
+     },
+     {
+      "key": "size",
+      "required": false,
+      "when": null
+     }
+    ],
+    "schedule": [
+     {
+      "key": "booking_type",
+      "required": true,
+      "when": null
+     },
+     {
+      "key": "date",
+      "required": true,
+      "when": "scheduled"
+     },
+     {
+      "key": "window",
+      "required": true,
+      "when": "scheduled"
+     },
+     {
+      "key": "alt_date",
+      "required": false,
+      "when": null
+     }
+    ],
+    "extras": [
+     {
+      "key": "instructions",
+      "required": false,
+      "when": null
+     },
+     {
+      "key": "equipment",
+      "required": true,
+      "when": null
+     },
+     {
+      "key": "workers",
+      "required": false,
+      "when": null
+     },
+     {
+      "key": "attachments",
+      "required": false,
+      "when": null
+     }
+    ]
+   },
+   "facility": {
+    "service": [
+     {
+      "key": "category",
+      "required": true,
+      "when": null
+     },
+     {
+      "key": "types",
+      "required": true,
+      "when": null
+     },
+     {
+      "key": "required_services",
+      "required": true,
+      "when": null
+     },
+     {
+      "key": "contract",
+      "required": true,
+      "when": null
+     },
+     {
+      "key": "description",
+      "required": false,
+      "when": null
+     }
+    ],
+    "property": [
+     {
+      "key": "facility_type",
+      "required": true,
+      "when": null
+     },
+     {
+      "key": "total_area",
+      "required": true,
+      "when": null
+     },
+     {
+      "key": "floors",
+      "required": false,
+      "when": null
+     },
+     {
+      "key": "facility_units",
+      "required": false,
+      "when": null
+     }
+    ],
+    "schedule": [
+     {
+      "key": "date",
+      "required": true,
+      "when": null
+     },
+     {
+      "key": "window",
+      "required": true,
+      "when": null
+     },
+     {
+      "key": "alt_date",
+      "required": false,
+      "when": null
+     }
+    ],
+    "extras": [
+     {
+      "key": "instructions",
+      "required": false,
+      "when": null
+     },
+     {
+      "key": "workers",
+      "required": false,
+      "when": null
+     },
+     {
+      "key": "attachments",
+      "required": false,
+      "when": null
+     }
+    ]
+   },
+   "other": {
+    "service": [
+     {
+      "key": "category",
+      "required": true,
+      "when": null
+     },
+     {
+      "key": "types",
+      "required": true,
+      "when": null
+     },
+     {
+      "key": "description",
+      "required": true,
+      "when": null
+     }
+    ],
+    "property": [
+     {
+      "key": "property_type",
+      "required": true,
+      "when": null
+     }
+    ],
+    "schedule": [
+     {
+      "key": "booking_type",
+      "required": true,
+      "when": null
+     },
+     {
+      "key": "date",
+      "required": true,
+      "when": "scheduled"
+     },
+     {
+      "key": "window",
+      "required": true,
+      "when": "scheduled"
+     },
+     {
+      "key": "alt_date",
+      "required": false,
+      "when": null
+     }
+    ],
+    "extras": [
+     {
+      "key": "instructions",
+      "required": false,
+      "when": null
+     },
+     {
+      "key": "equipment",
+      "required": false,
+      "when": null
+     },
+     {
+      "key": "workers",
+      "required": false,
+      "when": null
+     },
+     {
+      "key": "attachments",
+      "required": false,
+      "when": null
+     }
+    ]
+   }
+  },
+  "common": {
+   "customer": [
+    {
+     "key": "name",
+     "required": true,
+     "when": null
+    },
+    {
+     "key": "mobile",
+     "required": true,
+     "when": null
+    },
+    {
+     "key": "email",
+     "required": true,
+     "when": null
+    },
+    {
+     "key": "customer_type",
+     "required": true,
+     "when": null
+    },
+    {
+     "key": "company",
+     "required": true,
+     "when": "business"
+    }
+   ],
+   "location": [
+    {
+     "key": "area",
+     "required": true,
+     "when": null
+    },
+    {
+     "key": "street",
+     "required": true,
+     "when": null
+    },
+    {
+     "key": "zone",
+     "required": false,
+     "when": null
+    },
+    {
+     "key": "building_name",
+     "required": false,
+     "when": null
+    },
+    {
+     "key": "building_number",
+     "required": false,
+     "when": null
+    },
+    {
+     "key": "unit",
+     "required": false,
+     "when": null
+    },
+    {
+     "key": "map",
+     "required": false,
+     "when": null
+    },
+    {
+     "key": "access",
+     "required": false,
+     "when": null
+    }
+   ],
+   "review": [
+    {
+     "key": "pricing",
+     "required": true,
+     "when": null
+    },
+    {
+     "key": "payment",
+     "required": true,
+     "when": null
+    },
+    {
+     "key": "tax_number",
+     "required": false,
+     "when": null
+    },
+    {
+     "key": "consent",
+     "required": true,
+     "when": null
+    }
+   ]
+  },
+  "conditions": {
+   "scheduled": {
+    "field": "booking_type",
+    "in": [
+     "scheduled"
+    ]
+   },
+   "business": {
+    "field": "customer_type",
+    "in": [
+     "business"
+    ]
+   },
+   "home": {
+    "field": "property_type",
+    "in": [
+     "apartment",
+     "villa"
+    ]
+   },
+   "size": {
+    "field": "property_type",
+    "in": [
+     "office",
+     "commercial",
+     "other"
+    ]
+   }
+  },
+  "fields": {
+   "name": {
+    "name": "Full name",
+    "placeholder": "Your full name"
+   },
+   "mobile": {
+    "name": "Mobile number",
+    "placeholder": "5512 3456",
+    "hint": "Qatar mobile, 8 digits"
+   },
+   "email": {
+    "name": "Email address",
+    "placeholder": "name@example.com",
+    "hint": "We send the booking confirmation here"
+   },
+   "customer_type": {
+    "name": "Customer type"
+   },
+   "company": {
+    "name": "Company name",
+    "placeholder": "As it should appear on the invoice"
+   },
+   "category": {
+    "name": "Service category"
+   },
+   "types": {
+    "name": "Service type",
+    "hint": "Choose one or more"
+   },
+   "description": {
+    "name": "Service description",
+    "placeholder": "Describe what needs to be done",
+    "name_maintenance": "Describe the problem",
+    "ph_en_maintenance": "What is happening, which room or unit, any error codes…",
+    "ph_ar_maintenance": "ما الذي يحدث، وفي أي غرفة أو وحدة، وأي رموز أعطال…",
+    "name_repair": "Describe the damage",
+    "ph_en_repair": "What is broken or damaged, and how big is the area…",
+    "ph_ar_repair": "ما الذي تعطّل أو تضرر، وما حجم المساحة…"
+   },
+   "started": {
+    "name": "When did the problem start?"
+   },
+   "urgency": {
+    "name": "Is it urgent?"
+   },
+   "problem_location": {
+    "name": "Where is the problem?",
+    "hint": "Choose all that apply"
+   },
+   "required_services": {
+    "name": "Required services",
+    "hint": "Choose all that apply"
+   },
+   "contract": {
+    "name": "Contract type"
+   },
+   "property_type": {
+    "name": "Property type"
+   },
+   "size": {
+    "name": "Property size",
+    "unit": "m²",
+    "placeholder": "e.g. 150",
+    "hint": "Required for offices and commercial places"
+   },
+   "rooms": {
+    "name": "Number of rooms",
+    "name_office": "Number of rooms or offices"
+   },
+   "bathrooms": {
+    "name": "Number of bathrooms"
+   },
+   "frequency": {
+    "name": "Service frequency"
+   },
+   "units": {
+    "name": "Number of affected units",
+    "hint": "For example AC units, rooms or points"
+   },
+   "facility_type": {
+    "name": "Facility type"
+   },
+   "total_area": {
+    "name": "Total facility area",
+    "unit": "m²",
+    "placeholder": "e.g. 4,000"
+   },
+   "floors": {
+    "name": "Number of floors"
+   },
+   "facility_units": {
+    "name": "Number of units",
+    "hint": "Apartments, offices or shops in the facility"
+   },
+   "area": {
+    "name": "Area",
+    "placeholder": "e.g. Lusail, The Pearl, West Bay"
+   },
+   "street": {
+    "name": "Street",
+    "placeholder": "Street name or number"
+   },
+   "zone": {
+    "name": "Zone",
+    "placeholder": "e.g. 66"
+   },
+   "building_name": {
+    "name": "Building name",
+    "placeholder": "If it has one"
+   },
+   "building_number": {
+    "name": "Building number",
+    "placeholder": "From the blue plate"
+   },
+   "unit": {
+    "name": "Floor / unit number",
+    "placeholder": "e.g. Floor 15, Unit 1504"
+   },
+   "map": {
+    "name": "Google Maps location",
+    "placeholder": "Paste a Google Maps link",
+    "hint": "Paste a link from Google Maps, or share where you are now",
+    "btn": "Use my current location"
+   },
+   "access": {
+    "name": "Access instructions",
+    "placeholder": "Security, parking, entry, gate code…"
+   },
+   "booking_type": {
+    "name": "Booking type"
+   },
+   "date": {
+    "name": "Preferred date",
+    "name_facility": "Preferred date for a site visit"
+   },
+   "window": {
+    "name": "Preferred time"
+   },
+   "alt_date": {
+    "name": "Alternative date",
+    "hint": "In case your preferred date is full"
+   },
+   "hours": {
+    "name": "Service duration",
+    "hint": "Estimated from your property. Change it if you know better."
+   },
+   "duration": {
+    "name": "Service duration",
+    "hint": "If you know it"
+   },
+   "instructions": {
+    "name": "Special instructions",
+    "placeholder": "Anything the team should know or bring"
+   },
+   "equipment": {
+    "name": "Equipment",
+    "name_maint": "Tools and spare parts"
+   },
+   "materials": {
+    "name": "Cleaning materials"
+   },
+   "workers": {
+    "name": "Number of workers",
+    "hint": "If you know how many you need"
+   },
+   "attachments": {
+    "name": "Photos or videos",
+    "hint": "Photos of the area or the problem help us send the right team"
+   },
+   "pricing": {
+    "name": "Price"
+   },
+   "payment": {
+    "name": "Payment method"
+   },
+   "tax_number": {
+    "name": "VAT / tax number",
+    "hint": "For the company invoice, if applicable"
+   },
+   "consent": {
+    "name": "I agree to the Terms of Service and the Privacy Policy"
+   }
+  },
+  "options": {
+   "customer_type": [
+    {
+     "key": "individual",
+     "name": "Individual"
+    },
+    {
+     "key": "business",
+     "name": "Business"
+    }
+   ],
+   "property_type": [
+    {
+     "key": "apartment",
+     "name": "Apartment"
+    },
+    {
+     "key": "villa",
+     "name": "Villa"
+    },
+    {
+     "key": "office",
+     "name": "Office"
+    },
+    {
+     "key": "commercial",
+     "name": "Commercial building"
+    },
+    {
+     "key": "other",
+     "name": "Other"
+    }
+   ],
+   "frequency": [
+    {
+     "key": "once",
+     "name": "One-time"
+    },
+    {
+     "key": "daily",
+     "name": "Daily"
+    },
+    {
+     "key": "weekly",
+     "name": "Weekly"
+    },
+    {
+     "key": "monthly",
+     "name": "Monthly"
+    }
+   ],
+   "started": [
+    {
+     "key": "today",
+     "name": "Today"
+    },
+    {
+     "key": "days",
+     "name": "In the last few days"
+    },
+    {
+     "key": "weeks",
+     "name": "More than a week ago"
+    },
+    {
+     "key": "unsure",
+     "name": "Not sure"
+    }
+   ],
+   "urgency": [
+    {
+     "key": "urgent",
+     "name": "Urgent",
+     "subtitle": "Today if possible"
+    },
+    {
+     "key": "soon",
+     "name": "Soon",
+     "subtitle": "In the next 2–3 days"
+    },
+    {
+     "key": "flexible",
+     "name": "Not urgent",
+     "subtitle": "Any time that suits you"
+    }
+   ],
+   "problem_location": [
+    {
+     "key": "kitchen",
+     "name": "Kitchen"
+    },
+    {
+     "key": "bathroom",
+     "name": "Bathroom"
+    },
+    {
+     "key": "living",
+     "name": "Living room"
+    },
+    {
+     "key": "bedroom",
+     "name": "Bedroom"
+    },
+    {
+     "key": "outdoor",
+     "name": "Outdoor"
+    },
+    {
+     "key": "whole",
+     "name": "Whole property"
+    },
+    {
+     "key": "other",
+     "name": "Other"
+    }
+   ],
+   "required_services": [
+    {
+     "key": "cleaning",
+     "name": "Cleaning"
+    },
+    {
+     "key": "hvac",
+     "name": "AC and ventilation"
+    },
+    {
+     "key": "electrical",
+     "name": "Electrical"
+    },
+    {
+     "key": "plumbing",
+     "name": "Plumbing"
+    },
+    {
+     "key": "pest",
+     "name": "Pest control"
+    },
+    {
+     "key": "landscaping",
+     "name": "Landscaping"
+    },
+    {
+     "key": "pools",
+     "name": "Pools"
+    },
+    {
+     "key": "waste",
+     "name": "Waste management"
+    },
+    {
+     "key": "security",
+     "name": "Security"
+    },
+    {
+     "key": "reception",
+     "name": "Reception and concierge"
+    },
+    {
+     "key": "handyman",
+     "name": "Handyman"
+    }
+   ],
+   "contract": [
+    {
+     "key": "one_time",
+     "name": "One-time"
+    },
+    {
+     "key": "monthly",
+     "name": "Monthly"
+    },
+    {
+     "key": "yearly",
+     "name": "Yearly"
+    }
+   ],
+   "facility_type": [
+    {
+     "key": "residential_building",
+     "name": "Residential building"
+    },
+    {
+     "key": "compound",
+     "name": "Compound"
+    },
+    {
+     "key": "office_building",
+     "name": "Office building"
+    },
+    {
+     "key": "retail",
+     "name": "Retail or mall"
+    },
+    {
+     "key": "hotel",
+     "name": "Hotel"
+    },
+    {
+     "key": "warehouse",
+     "name": "Warehouse"
+    },
+    {
+     "key": "school",
+     "name": "School"
+    },
+    {
+     "key": "healthcare",
+     "name": "Clinic or hospital"
+    },
+    {
+     "key": "other",
+     "name": "Other"
+    }
+   ],
+   "booking_type": [
+    {
+     "key": "immediate",
+     "name": "Immediate",
+     "subtitle": "The first available team"
+    },
+    {
+     "key": "scheduled",
+     "name": "Scheduled",
+     "subtitle": "Pick a date and time of day"
+    }
+   ],
+   "window": [
+    {
+     "key": "morning",
+     "name": "Morning",
+     "from": "08:00",
+     "to": "12:00"
+    },
+    {
+     "key": "afternoon",
+     "name": "Afternoon",
+     "from": "12:00",
+     "to": "16:00"
+    },
+    {
+     "key": "evening",
+     "name": "Evening",
+     "from": "16:00",
+     "to": "20:00"
+    }
+   ],
+   "duration": [
+    {
+     "key": "unsure",
+     "name": "Not sure"
+    },
+    {
+     "key": "short",
+     "name": "Under 2 hours"
+    },
+    {
+     "key": "half",
+     "name": "Half a day"
+    },
+    {
+     "key": "full",
+     "name": "A full day"
+    },
+    {
+     "key": "days",
+     "name": "Several days"
+    }
+   ],
+   "provider": [
+    {
+     "key": "cleany",
+     "name": "Cleany brings it"
+    },
+    {
+     "key": "customer",
+     "name": "I will provide it"
+    }
+   ],
+   "materials": [
+    {
+     "key": "cleany",
+     "name": "Cleany brings them",
+     "subtitle": "+ QAR {rate} per worker-hour"
+    },
+    {
+     "key": "customer",
+     "name": "I will provide them"
+    }
+   ],
+   "workers": [
+    {
+     "key": "auto",
+     "name": "Let Cleany decide"
+    },
+    {
+     "key": "1",
+     "name": "1"
+    },
+    {
+     "key": "2",
+     "name": "2"
+    },
+    {
+     "key": "3",
+     "name": "3"
+    },
+    {
+     "key": "4",
+     "name": "4"
+    },
+    {
+     "key": "5",
+     "name": "5+"
+    }
+   ],
+   "pricing": [
+    {
+     "key": "estimate",
+     "name": "Accept the estimated price",
+     "subtitle": "Cleany confirms the arrival time; the price stays as estimated unless the job turns out different"
+    },
+    {
+     "key": "quote",
+     "name": "Request a quotation",
+     "subtitle": "We review the details, then send you a quotation to accept"
+    }
+   ],
+   "payment": [
+    {
+     "key": "cash",
+     "name": "Cash",
+     "subtitle": "Pay the team when the job is done"
+    },
+    {
+     "key": "card",
+     "name": "Card",
+     "subtitle": "Pay by card to the team (card machine)"
+    },
+    {
+     "key": "online",
+     "name": "Online payment",
+     "subtitle": "Pay by card online through a secure link"
+    }
+   ],
+   "areas": [
+    {
+     "key": "lusail",
+     "name": "Lusail"
+    },
+    {
+     "key": "the_pearl",
+     "name": "The Pearl"
+    },
+    {
+     "key": "west_bay",
+     "name": "West Bay"
+    },
+    {
+     "key": "al_waab",
+     "name": "Al Waab"
+    },
+    {
+     "key": "al_sadd",
+     "name": "Al Sadd"
+    },
+    {
+     "key": "msheireb",
+     "name": "Msheireb"
+    },
+    {
+     "key": "al_wakrah",
+     "name": "Al Wakrah"
+    },
+    {
+     "key": "al_rayyan",
+     "name": "Al Rayyan"
+    },
+    {
+     "key": "al_gharrafa",
+     "name": "Al Gharrafa"
+    },
+    {
+     "key": "education_city",
+     "name": "Education City"
+    },
+    {
+     "key": "old_airport",
+     "name": "Old Airport"
+    },
+    {
+     "key": "al_khor",
+     "name": "Al Khor"
+    }
+   ]
+  },
+  "limits": {
+   "files": 6,
+   "image_mb": 10,
+   "video_mb": 40,
+   "total_mb": 100,
+   "description": 2000,
+   "instructions": 1000,
+   "image_types": [
+    "jpg",
+    "jpeg",
+    "png",
+    "webp",
+    "heic"
+   ],
+   "video_types": [
+    "mp4",
+    "mov",
+    "webm",
+    "m4v"
+   ]
+  },
+  "text": {
+   "est_title": {
+    "name": "Estimated price"
+   },
+   "est_line": {
+    "name": "{h} h × {n} workers × QAR {rate}"
+   },
+   "est_line_1": {
+    "name": "{h} h × 1 worker × QAR {rate}"
+   },
+   "est_materials": {
+    "name": "Cleaning materials"
+   },
+   "est_vat": {
+    "name": "VAT ({rate}%)"
+   },
+   "est_total": {
+    "name": "Estimated total"
+   },
+   "est_per_visit": {
+    "name": "per visit"
+   },
+   "est_team": {
+    "name": "About {h} hours with {n} workers"
+   },
+   "est_team_1": {
+    "name": "About {h} hours with 1 worker"
+   },
+   "est_note": {
+    "name": "Cleany confirms the arrival time before the visit. The price only changes if the job turns out different from the details you give."
+   },
+   "quote_only": {
+    "name": "This service is priced after a free inspection or a review of your details. We will send you a quotation to accept."
+   },
+   "quote_big": {
+    "name": "This job is longer than one visit, so we will send you a quotation."
+   },
+   "quote_mixed": {
+    "name": "Part of this request is priced by quotation, so we will send you one quotation for everything."
+   },
+   "confirm_note": {
+    "name": "Cleany confirms the exact arrival time within your preferred time of day."
+   },
+   "immediate_note": {
+    "name": "We will call you to confirm the earliest time a team can come."
+   },
+   "friday_note": {
+    "name": "Fridays start at 1:00 PM."
+   },
+   "vat_none": {
+    "name": "No VAT applies today."
+   }
+  }
+ },
+ "config": {
+  "categories": [
+   {
+    "key": "residential_cleaning",
+    "visible": true
+   },
+   {
+    "key": "commercial_cleaning",
+    "visible": true
+   },
+   {
+    "key": "deep_cleaning",
+    "visible": true
+   },
+   {
+    "key": "office_cleaning",
+    "visible": true
+   },
+   {
+    "key": "facility_management",
+    "visible": true
+   },
+   {
+    "key": "ac_maintenance",
+    "visible": true
+   },
+   {
+    "key": "electrical_maintenance",
+    "visible": true
+   },
+   {
+    "key": "plumbing",
+    "visible": true
+   },
+   {
+    "key": "general_repairs",
+    "visible": true
+   },
+   {
+    "key": "pest_control",
+    "visible": true
+   },
+   {
+    "key": "other_services",
+    "visible": true
+   }
+  ],
+  "nextAvailable": {
+   "enabled": true,
+   "when": "open",
+   "who": "no_upcoming",
+   "everyDays": 1,
+   "aheadDays": 3,
+   "max": 4
+  },
+  "shop": {
+   "enabled": true,
+   "homeBanner": true
+  },
+  "defaults": {
+   "category": "residential_cleaning",
+   "type": "res_regular"
+  },
+  "options": {
+   "when": [
+    "open",
+    "browse"
+   ],
+   "who": [
+    "all",
+    "no_upcoming"
+   ],
+   "everyDays": [
+    1,
+    3,
+    7
+   ],
+   "aheadDays": [
+    3,
+    7,
+    14
+   ],
+   "max": [
+    2,
+    3,
+    4,
+    6
+   ]
+  },
+  "values": {
+   "families": [
+    {
+     "key": "cleaning",
+     "pricing": "estimate",
+     "name": "Cleaning"
+    },
+    {
+     "key": "maintenance",
+     "pricing": "quote",
+     "name": "Maintenance"
+    },
+    {
+     "key": "repair",
+     "pricing": "quote",
+     "name": "Repairs"
+    },
+    {
+     "key": "facility",
+     "pricing": "quote",
+     "name": "Facility management"
+    },
+    {
+     "key": "other",
+     "pricing": "quote",
+     "name": "Other services"
+    }
+   ],
+   "windows": [
+    {
+     "key": "morning",
+     "from": "08:00",
+     "to": "12:00",
+     "name": "Morning"
+    },
+    {
+     "key": "afternoon",
+     "from": "12:00",
+     "to": "16:00",
+     "name": "Afternoon"
+    },
+    {
+     "key": "evening",
+     "from": "16:00",
+     "to": "20:00",
+     "name": "Evening"
+    }
+   ],
+   "propertyTypes": [
+    {
+     "key": "apartment",
+     "name": "Apartment"
+    },
+    {
+     "key": "villa",
+     "name": "Villa"
+    },
+    {
+     "key": "office",
+     "name": "Office"
+    },
+    {
+     "key": "commercial",
+     "name": "Commercial building"
+    },
+    {
+     "key": "other",
+     "name": "Other"
+    }
+   ],
+   "customerTypes": [
+    {
+     "key": "individual",
+     "name": "Individual"
+    },
+    {
+     "key": "business",
+     "name": "Business"
+    }
+   ],
+   "frequencies": [
+    {
+     "key": "once",
+     "name": "One-time"
+    },
+    {
+     "key": "daily",
+     "name": "Daily"
+    },
+    {
+     "key": "weekly",
+     "name": "Weekly"
+    },
+    {
+     "key": "monthly",
+     "name": "Monthly"
+    }
+   ],
+   "addressKinds": [
+    {
+     "key": "home",
+     "name": "Home"
+    },
+    {
+     "key": "work",
+     "name": "Work"
+    },
+    {
+     "key": "other",
+     "name": "Other"
+    }
+   ],
+   "paymentMethods": [
+    {
+     "key": "cash",
+     "available": true,
+     "name": "Cash"
+    },
+    {
+     "key": "card_on_site",
+     "available": true,
+     "name": "Card, to the team"
+    },
+    {
+     "key": "pay_link",
+     "available": false,
+     "name": "Payment link"
+    },
+    {
+     "key": "online",
+     "available": false,
+     "name": "Online"
+    }
+   ],
+   "cancelReasons": [
+    {
+     "key": "plans",
+     "name": "My plans changed"
+    },
+    {
+     "key": "mistake",
+     "name": "Booked by mistake"
+    },
+    {
+     "key": "time",
+     "name": "The time doesn't suit me"
+    },
+    {
+     "key": "price",
+     "name": "The price"
+    },
+    {
+     "key": "other",
+     "name": "Something else"
+    }
+   ],
+   "declineReasons": [
+    {
+     "key": "price",
+     "name": "Too expensive"
+    },
+    {
+     "key": "time",
+     "name": "The timing doesn't work"
+    },
+    {
+     "key": "other_co",
+     "name": "I chose another company"
+    },
+    {
+     "key": "not_needed",
+     "name": "I don't need it any more"
+    },
+    {
+     "key": "other",
+     "name": "Something else"
+    }
+   ],
+   "reviewTags": [
+    {
+     "key": "punctual",
+     "positive": true,
+     "name": "On time"
+    },
+    {
+     "key": "thorough",
+     "positive": true,
+     "name": "Thorough"
+    },
+    {
+     "key": "friendly",
+     "positive": true,
+     "name": "Friendly"
+    },
+    {
+     "key": "respectful",
+     "positive": true,
+     "name": "Respectful"
+    },
+    {
+     "key": "value",
+     "positive": true,
+     "name": "Good value"
+    },
+    {
+     "key": "missed",
+     "positive": false,
+     "name": "Missed spots"
+    },
+    {
+     "key": "late",
+     "positive": false,
+     "name": "Arrived late"
+    }
+   ]
+  }
+ },
+ "companies": {
+  "items": [
+   {
+    "id": "5a1d0000-0000-4000-8000-000000000001",
+    "kind": "partner",
+    "name": "Sidra Cleaning Services",
+    "tagline": "Homes and offices, spotless every week",
+    "color": "#3E7C6B",
+    "logo": null,
+    "cover": null,
+    "coverPosition": "50% 50%",
+    "about": "Sidra cleans homes and offices across Doha with trained teams of two to four, eco-friendly products and fixed weekly crews.",
+    "website": null,
+    "materialsPerHour": 12,
+    "rating": 5,
+    "reviewsCount": 1,
+    "jobsDone": 2,
+    "responseMinutes": 20,
+    "badges": [
+     {
+      "key": "verified",
+      "icon": "shield-check",
+      "name": "Verified by Cleany"
+     }
+    ],
+    "languages": [],
+    "listing": "standard",
+    "featured": false,
+    "promo": null,
+    "categories": [
+     {
+      "key": "residential_cleaning",
+      "name": "Residential Cleaning"
+     },
+     {
+      "key": "deep_cleaning",
+      "name": "Deep Cleaning"
+     }
+    ],
+    "services": 3,
+    "lowest": {
+     "hourly": 37,
+     "from": null
+    },
+    "areas": [
+     {
+      "key": "lusail",
+      "name": "Lusail"
+     },
+     {
+      "key": "the_pearl",
+      "name": "The Pearl"
+     },
+     {
+      "key": "west_bay",
+      "name": "West Bay"
+     },
+     {
+      "key": "al_sadd",
+      "name": "Al Sadd"
+     }
+    ],
+    "hours": {
+     "days": "sat_thu",
+     "daysLabel": "Saturday to Thursday",
+     "from": "08:00",
+     "to": "20:00"
+    },
+    "emergency": {
+     "key": "limited",
+     "label": "Yes, at set hours"
+    },
+    "partnerSince": "2026-09-07T14:13:10.360Z"
+   },
+   {
+    "id": "5a1d0000-0000-4000-8000-000000000003",
+    "kind": "partner",
+    "name": "Najma Home Services",
+    "tagline": "Friendly home cleaning",
+    "color": "#7A5C9E",
+    "logo": null,
+    "cover": null,
+    "coverPosition": "50% 50%",
+    "about": "Regular and deep home cleaning in Lusail and The Pearl.",
+    "website": null,
+    "materialsPerHour": 10,
+    "rating": null,
+    "reviewsCount": 0,
+    "jobsDone": 0,
+    "responseMinutes": null,
+    "badges": [
+     {
+      "key": "verified",
+      "icon": "shield-check",
+      "name": "Verified by Cleany"
+     }
+    ],
+    "languages": [],
+    "listing": "standard",
+    "featured": false,
+    "promo": null,
+    "categories": [
+     {
+      "key": "residential_cleaning",
+      "name": "Residential Cleaning"
+     },
+     {
+      "key": "deep_cleaning",
+      "name": "Deep Cleaning"
+     }
+    ],
+    "services": 2,
+    "lowest": {
+     "hourly": 35,
+     "from": null
+    },
+    "areas": [
+     {
+      "key": "lusail",
+      "name": "Lusail"
+     },
+     {
+      "key": "the_pearl",
+      "name": "The Pearl"
+     }
+    ],
+    "hours": {
+     "days": "all_week",
+     "daysLabel": "Every day",
+     "from": "08:00",
+     "to": "20:00"
+    },
+    "emergency": {
+     "key": "no",
+     "label": "No"
+    },
+    "partnerSince": "2026-10-15T14:13:10.360Z"
+   }
+  ],
+  "total": 2,
+  "page": 1,
+  "pageSize": 50,
+  "pages": 1
+ },
+ "support": {
+  "faqs": [],
+  "faqCategories": [],
+  "contact": {
+   "title": "We're here to help",
+   "text": "Questions about your account or the app? Write to us and we'll get back to you by email.",
+   "email": "support@cleany.qa",
+   "phone": null,
+   "whatsapp": null,
+   "address": null,
+   "hours": null,
+   "tips": [
+    "Write from the email on your account.",
+    "Tell us what happened and when.",
+    "Attach a screenshot if something looks wrong."
+   ]
+  },
+  "requestTypes": [
+   {
+    "key": "booking",
+    "icon": "calendar",
+    "aboutBooking": true,
+    "name": "A booking"
+   },
+   {
+    "key": "team",
+    "icon": "users",
+    "aboutBooking": true,
+    "name": "The team"
+   },
+   {
+    "key": "late",
+    "icon": "clock",
+    "aboutBooking": true,
+    "name": "Late arrival"
+   },
+   {
+    "key": "quality",
+    "icon": "sparkles",
+    "aboutBooking": true,
+    "name": "Cleaning quality"
+   },
+   {
+    "key": "damage",
+    "icon": "alert",
+    "aboutBooking": true,
+    "name": "Damage"
+   },
+   {
+    "key": "payment",
+    "icon": "card",
+    "aboutBooking": true,
+    "name": "Payment"
+   },
+   {
+    "key": "app",
+    "icon": "phone",
+    "aboutBooking": false,
+    "name": "The app"
+   },
+   {
+    "key": "account",
+    "icon": "user",
+    "aboutBooking": false,
+    "name": "My account"
+   },
+   {
+    "key": "other",
+    "icon": "help",
+    "aboutBooking": false,
+    "name": "Something else"
+   }
+  ],
+  "statuses": [
+   {
+    "key": "open",
+    "name": "Open"
+   },
+   {
+    "key": "in_review",
+    "name": "In review"
+   },
+   {
+    "key": "resolved",
+    "name": "Resolved"
+   }
+  ],
+  "resolutions": [
+   {
+    "key": "reclean",
+    "name": "Free re-clean"
+   },
+   {
+    "key": "refund",
+    "name": "Refunded"
+   },
+   {
+    "key": "partial_refund",
+    "name": "Partly refunded"
+   },
+   {
+    "key": "credit",
+    "name": "Credit for a next booking"
+   },
+   {
+    "key": "explained",
+    "name": "Answered"
+   },
+   {
+    "key": "no_action",
+    "name": "No action needed"
+   },
+   {
+    "key": "other",
+    "name": "Other"
+   }
+  ],
+  "limits": {
+   "description": {
+    "min": 5,
+    "max": 2000
+   },
+   "reply": {
+    "min": 1,
+    "max": 2000
+   },
+   "feedback": {
+    "min": 10,
+    "max": 1000
+   },
+   "photos": 4,
+   "replyPhotos": 4,
+   "photoMb": 10
+  }
+ },
+ "areas": {
+  "items": [
+   {
+    "key": "lusail",
+    "name": "Lusail",
+    "nameEn": "Lusail",
+    "nameAr": "لوسيل",
+    "zones": [],
+    "boundary": null,
+    "bounds": null,
+    "center": null
+   },
+   {
+    "key": "the_pearl",
+    "name": "The Pearl",
+    "nameEn": "The Pearl",
+    "nameAr": "اللؤلؤة",
+    "zones": [],
+    "boundary": null,
+    "bounds": null,
+    "center": null
+   },
+   {
+    "key": "west_bay",
+    "name": "West Bay",
+    "nameEn": "West Bay",
+    "nameAr": "الخليج الغربي",
+    "zones": [],
+    "boundary": null,
+    "bounds": null,
+    "center": null
+   },
+   {
+    "key": "al_waab",
+    "name": "Al Waab",
+    "nameEn": "Al Waab",
+    "nameAr": "الوعب",
+    "zones": [],
+    "boundary": null,
+    "bounds": null,
+    "center": null
+   },
+   {
+    "key": "al_sadd",
+    "name": "Al Sadd",
+    "nameEn": "Al Sadd",
+    "nameAr": "السد",
+    "zones": [],
+    "boundary": null,
+    "bounds": null,
+    "center": null
+   },
+   {
+    "key": "msheireb",
+    "name": "Msheireb",
+    "nameEn": "Msheireb",
+    "nameAr": "مشيرب",
+    "zones": [],
+    "boundary": null,
+    "bounds": null,
+    "center": null
+   },
+   {
+    "key": "al_wakrah",
+    "name": "Al Wakrah",
+    "nameEn": "Al Wakrah",
+    "nameAr": "الوكرة",
+    "zones": [],
+    "boundary": null,
+    "bounds": null,
+    "center": null
+   },
+   {
+    "key": "al_rayyan",
+    "name": "Al Rayyan",
+    "nameEn": "Al Rayyan",
+    "nameAr": "الريان",
+    "zones": [],
+    "boundary": null,
+    "bounds": null,
+    "center": null
+   },
+   {
+    "key": "al_gharrafa",
+    "name": "Al Gharrafa",
+    "nameEn": "Al Gharrafa",
+    "nameAr": "الغرافة",
+    "zones": [],
+    "boundary": null,
+    "bounds": null,
+    "center": null
+   },
+   {
+    "key": "education_city",
+    "name": "Education City",
+    "nameEn": "Education City",
+    "nameAr": "المدينة التعليمية",
+    "zones": [],
+    "boundary": null,
+    "bounds": null,
+    "center": null
+   },
+   {
+    "key": "old_airport",
+    "name": "Old Airport",
+    "nameEn": "Old Airport",
+    "nameAr": "المطار القديم",
+    "zones": [],
+    "boundary": null,
+    "bounds": null,
+    "center": null
+   },
+   {
+    "key": "al_khor",
+    "name": "Al Khor",
+    "nameEn": "Al Khor",
+    "nameAr": "الخور",
+    "zones": [],
+    "boundary": null,
+    "bounds": null,
+    "center": null
+   }
+  ]
+ }
+}

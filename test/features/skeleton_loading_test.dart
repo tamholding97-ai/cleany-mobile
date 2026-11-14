@@ -89,6 +89,7 @@ Future<void> _open(
           (ref) => SampleCatalogRepository(
             rawConfig: const {
               'next_available': {'enabled': false},
+              'shop': {'enabled': true},
             },
           ),
         ),

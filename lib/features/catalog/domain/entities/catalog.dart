@@ -7,6 +7,7 @@ import 'kit_entities.dart';
 class Catalog {
   Catalog({
     required this.services,
+    this.featured = const [],
     required this.maintenance,
     required this.extraServices,
     required this.partnerServices,
@@ -19,7 +20,8 @@ class Catalog {
     required this.hours,
     required this.confirmNote,
     required List<CompanyListing> listing,
-    this.policy = CatalogPolicy.sample,
+    this.policy = const CatalogPolicy(),
+    this.maps = const KitMaps(),
   }) : listing = [...listing]
          ..sort(
            (x, y) => y.level != x.level
@@ -35,6 +37,18 @@ class Catalog {
   }
 
   final List<CatalogService> services;
+
+  /// Home's featured services (the API's `featured`, type keys); empty:
+  /// every service.
+  final List<String> featured;
+
+  /// The services Home shows: the featured ones, else all.
+  List<CatalogService> get homeServices {
+    if (featured.isEmpty) return services;
+    final out = [for (final id in featured) ?serviceById(id)];
+    return out.isEmpty ? services : out;
+  }
+
   final List<QuoteService> maintenance, extraServices, partnerServices;
   final Map<String, CompanyBadge> badges;
   final List<Company> companies;
@@ -48,6 +62,10 @@ class Catalog {
   /// Enterprise first, then Premium, then Basic; the longest partners first.
   final List<CompanyListing> listing;
   final CatalogPolicy policy;
+
+  /// The sample's demo ids and their form types; empty against the API,
+  /// whose services and quotes use the form's own keys.
+  final KitMaps maps;
 
   final _order = <String, int>{};
 
@@ -142,17 +160,17 @@ class Catalog {
     }
     final out = <String>{};
     for (final sid in p.services.keys) {
-      out.addAll(_svcTypes[sid] ?? const []);
+      out.addAll(maps.serviceTypes[sid] ?? const []);
     }
-    if (p.services.containsKey('deep') && p.services.containsKey('office')) {
-      out.add('off_deep');
+    for (final (a, b, type) in maps.comboTypes) {
+      if (p.services.containsKey(a) && p.services.containsKey(b)) out.add(type);
     }
     for (final q in p.quotes) {
-      final own = _quoteTypes[q];
+      final own = maps.quoteTypes[q];
       if (own != null) {
         out.addAll(own);
       } else {
-        final type = quoteKit[q]?.$2;
+        final type = quoteKitOf(q)?.$2;
         if (type != null) out.add(type);
       }
     }
@@ -184,9 +202,9 @@ class Catalog {
     return {
       for (final k in coTypes(p.id))
         if (typeOf(k)?.type.estRate != null &&
-            kitSvc[k] != null &&
-            p.services[kitSvc[k]] != null)
-          k: p.services[kitSvc[k]]!,
+            maps.typeService[k] != null &&
+            p.services[maps.typeService[k]] != null)
+          k: p.services[maps.typeService[k]]!,
     };
   }
 
@@ -214,15 +232,16 @@ class Catalog {
     if (promo == null) return const [];
     return [
       for (final k in coTypes(p.id))
-        if (promo.services.contains(kitSvc[k])) k,
+        if (promo.services.contains(maps.typeService[k] ?? k)) k,
     ];
   }
 
-  /// A form type's icon: the API's, else the app's own.
+  /// A form type's icon: the API's, else its category's; a neutral one
+  /// when neither has any (styling only).
   String typeIcon(String k) {
     final ref = typeOf(k);
     return ref?.type.icon ??
-        typeIcons[k] ??
+        maps.typeIcons[k] ??
         lookOf(ref?.cat.k)?.icon ??
         'sparkle';
   }
@@ -239,11 +258,28 @@ class Catalog {
     return n == null || n.en.isEmpty ? null : n;
   }
 
-  /// A category's photo, icon and tint: the API's, the app's own
-  /// [catLook] filling what it has none for.
+  /// A category's photo, icon and tint (the API's; the sample's own in
+  /// sample mode).
   CatLook? lookOf(String? k) {
     if (k == null) return null;
-    return kitCat(k)?.look ?? catLook[k];
+    return kitCat(k)?.look ?? maps.looks[k];
+  }
+
+  /// The form's category and type an hourly service books: the sample's
+  /// demo id, or (API) the service is the form type itself.
+  (String, String)? serviceKit(String id) {
+    if (maps.serviceKits[id] case final kit?) return kit;
+    final ref = typeOf(id);
+    return ref == null ? null : (ref.cat.k, ref.type.k);
+  }
+
+  /// The form's category (and type, when it's one) a quoted service opens:
+  /// the sample's demo id, or (API) a category key or a type key.
+  (String, String?)? quoteKitOf(String id) {
+    if (maps.quoteKits[id] case final kit?) return kit;
+    if (kitCat(id) != null) return (id, null);
+    final ref = typeOf(id);
+    return ref == null ? null : (ref.cat.k, ref.type.k);
   }
 
   // ---- ranking ----
@@ -251,189 +287,37 @@ class Catalog {
     final p = companyById(id);
     return CompanyStats(rating: p.rating, reviews: p.reviews, jobs: p.jobs);
   }
-
-  static const _svcTypes = {
-    'regular': ['res_regular'],
-    'move': ['res_move'],
-    'postfinish': ['res_postfinish'],
-    'deep': ['deep_home', 'deep_kitchen', 'deep_bath'],
-    'office': ['off_regular'],
-  };
-  static const _quoteTypes = {
-    'ac': ['ac_service', 'ac_repair', 'ac_gas', 'ac_install', 'ac_duct'],
-    'electrical': ['el_power', 'el_lights', 'el_sockets', 'el_wiring'],
-    'plumbing': ['pl_leak', 'pl_block', 'pl_heater', 'pl_fixtures', 'pl_pump'],
-    'pest': [
-      'pc_general',
-      'pc_bedbugs',
-      'pc_rodents',
-      'pc_termites',
-      'pc_flying',
-    ],
-  };
 }
 
-/// The trained service a form type needs (`KIT_SVC`).
-const kitSvc = <String, String>{
-  'res_regular': 'regular',
-  'res_move': 'move',
-  'res_postfinish': 'postfinish',
-  'com_shop': 'office',
-  'com_restaurant': 'office',
-  'com_building': 'office',
-  'com_facade': 'office',
-  'com_hospital': 'office',
-  'deep_home': 'deep',
-  'deep_kitchen': 'deep',
-  'deep_bath': 'deep',
-  'deep_upholstery': 'deep',
-  'off_regular': 'office',
-  'off_deep': 'deep',
-  'fm_pools': 'tech',
-  'ot_parking': 'tech',
-};
+/// The sample's demo ids mapped onto the booking form (`kitMap.js`); see
+/// `sample_kit_maps.dart`. Empty against the API.
+class KitMaps {
+  const KitMaps({
+    this.serviceKits = const {},
+    this.quoteKits = const {},
+    this.typeService = const {},
+    this.serviceTypes = const {},
+    this.quoteTypes = const {},
+    this.comboTypes = const [],
+    this.looks = const {},
+    this.typeIcons = const {},
+  });
 
-/// `SVC_KIT`: hourly service id to the form's category and type.
-const svcKit = <String, (String, String)>{
-  'regular': ('residential_cleaning', 'res_regular'),
-  'move': ('residential_cleaning', 'res_move'),
-  'postfinish': ('residential_cleaning', 'res_postfinish'),
-  'deep': ('deep_cleaning', 'deep_home'),
-  'office': ('office_cleaning', 'off_regular'),
-};
+  /// Hourly service id → the form's category and type (`SVC_KIT`).
+  final Map<String, (String, String)> serviceKits;
 
-/// `QUOTE_KIT`: quoted service id to the form's category and type.
-const quoteKit = <String, (String, String?)>{
-  'ac': ('ac_maintenance', null),
-  'plumbing': ('plumbing', null),
-  'electrical': ('electrical_maintenance', null),
-  'painting': ('general_repairs', 'gr_painting'),
-  'carpentry': ('general_repairs', 'gr_carpentry'),
-  'pool': ('facility_management', 'fm_pools'),
-  'parquet': ('general_repairs', 'gr_floors'),
-  'ceiling': ('general_repairs', 'gr_ceilings'),
-  'aluminium': ('general_repairs', 'gr_aluminium'),
-  'dishwasher': ('general_repairs', 'gr_appliance'),
-  'screed': ('general_repairs', 'gr_civil'),
-  'hospitality': ('other_services', 'ot_hospitality'),
-  'carwash': ('other_services', 'ot_carwash'),
-  'babysitting': ('other_services', 'ot_babysitting'),
-  'parking': ('other_services', 'ot_parking'),
-  'pest': ('pest_control', null),
-  'facade': ('commercial_cleaning', 'com_facade'),
-  'upholstery': ('deep_cleaning', 'deep_upholstery'),
-  'landscaping': ('other_services', 'ot_landscaping'),
-};
+  /// Quoted service id → the form's category and type (`QUOTE_KIT`).
+  final Map<String, (String, String?)> quoteKits;
 
-const catLook = <String, CatLook>{
-  'residential_cleaning': CatLook(
-    img: 'svc-regular',
-    pos: '42% 40%',
-    icon: 'home',
-    tint: 0xFFB38446,
-  ),
-  'commercial_cleaning': CatLook(
-    img: 'ob-3',
-    pos: '50% 35%',
-    icon: 'store',
-    tint: 0xFF7A6A8E,
-  ),
-  'deep_cleaning': CatLook(
-    img: 'svc-deep',
-    pos: '50% 35%',
-    icon: 'sparkle',
-    tint: 0xFFA0716E,
-  ),
-  'office_cleaning': CatLook(
-    img: 'svc-office',
-    pos: '50% 40%',
-    icon: 'briefcase',
-    tint: 0xFF5F8E8A,
-  ),
-  'facility_management': CatLook(
-    img: 'co-cleany',
-    pos: '55% 35%',
-    icon: 'buildings',
-    tint: 0xFF4F6475,
-  ),
-  'ac_maintenance': CatLook(
-    img: 'mt-ac',
-    pos: '50% 40%',
-    icon: 'snowflake',
-    tint: 0xFF2F7480,
-  ),
-  'electrical_maintenance': CatLook(
-    img: 'mt-electrical',
-    pos: '50% 35%',
-    icon: 'lightning',
-    tint: 0xFFB38446,
-  ),
-  'plumbing': CatLook(
-    img: 'mt-plumbing',
-    pos: '50% 45%',
-    icon: 'drop',
-    tint: 0xFF34506D,
-  ),
-  'general_repairs': CatLook(
-    img: 'mt-carpentry',
-    pos: '50% 35%',
-    icon: 'wrench',
-    tint: 0xFF8D4F3B,
-  ),
-  'pest_control': CatLook(icon: 'bug', tint: 0xFF5C4A2C),
-  'other_services': CatLook(icon: 'handshake', tint: 0xFF7A3F50),
-};
+  /// Form type → the trained service it needs (`KIT_SVC`).
+  final Map<String, String> typeService;
 
-const typeIcons = <String, String>{
-  'res_regular': 'broom',
-  'res_move': 'package',
-  'res_postfinish': 'hardhat',
-  'com_shop': 'store',
-  'com_restaurant': 'coffee',
-  'com_building': 'buildings',
-  'com_facade': 'tower',
-  'com_hospital': 'shield',
-  'deep_home': 'sparkle',
-  'deep_kitchen': 'kitchen',
-  'deep_bath': 'bath',
-  'deep_upholstery': 'couch',
-  'off_regular': 'office',
-  'off_deep': 'briefcase',
-  'fm_integrated': 'buildings',
-  'fm_soft': 'spray',
-  'fm_hard': 'toolbox',
-  'fm_pools': 'pool',
-  'ac_service': 'snowflake',
-  'ac_repair': 'thermo',
-  'ac_gas': 'wind',
-  'ac_install': 'toolbox',
-  'ac_duct': 'waves',
-  'el_power': 'lightning',
-  'el_lights': 'bulb',
-  'el_sockets': 'lightning',
-  'el_wiring': 'toolbox',
-  'pl_leak': 'drop',
-  'pl_block': 'pipe',
-  'pl_heater': 'thermo',
-  'pl_fixtures': 'drop',
-  'pl_pump': 'pipe',
-  'gr_carpentry': 'hammer',
-  'gr_painting': 'paint',
-  'gr_aluminium': 'window',
-  'gr_floors': 'parquet',
-  'gr_ceilings': 'ceiling',
-  'gr_civil': 'hardhat',
-  'gr_appliance': 'wrench',
-  'gr_other': 'wrench',
-  'pc_general': 'bug',
-  'pc_bedbugs': 'bed',
-  'pc_rodents': 'bug',
-  'pc_termites': 'bug',
-  'pc_flying': 'bug',
-  'ot_hospitality': 'coffee',
-  'ot_carwash': 'car',
-  'ot_babysitting': 'baby',
-  'ot_parking': 'parking',
-  'ot_landscaping': 'plant',
-  'ot_other': 'dots',
-};
+  /// A service's or a quote's form types.
+  final Map<String, List<String>> serviceTypes, quoteTypes;
+
+  /// Two services together that add a form type.
+  final List<(String, String, String)> comboTypes;
+
+  final Map<String, CatLook> looks;
+  final Map<String, String> typeIcons;
+}

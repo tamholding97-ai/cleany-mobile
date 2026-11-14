@@ -21,8 +21,13 @@ class AuthSessionController extends AsyncNotifier<bool> {
   /// (`LegalPendingGate`). Not set by a session restored at start.
   bool justSignedIn = false;
 
+  /// Signed in (or up) since the app started: Home's free-times pop-up
+  /// waits for a later open.
+  bool signedInThisRun = false;
+
   void markLoggedIn() {
     justSignedIn = true;
+    signedInThisRun = true;
     state = const AsyncData(true);
   }
 

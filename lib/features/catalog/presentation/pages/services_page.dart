@@ -340,11 +340,22 @@ class _MtTeaser extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final type = context.type;
-    final imgs = catalog.maintenance.take(3).toList();
+    final imgs = [
+      for (final m in catalog.maintenance)
+        if (m.img case final img? when img.isNotEmpty) img,
+    ].take(3).toList();
+    // The quoted services' own names (the API's), not a fixed list.
+    final names = [for (final m in catalog.maintenance) context.fmt.l(m.name)];
+    // The first group beyond the hourly ones.
+    final group = catalog.groups
+        .where((g) => !g.kit.any((k) => catalog.catFrom(k) != null))
+        .firstOrNull;
     return PressScale(
       scale: 1,
       haptic: false,
-      onTap: () => context.pushTo(AppRoutes.categoryOf('maintenance')),
+      onTap: group == null
+          ? null
+          : () => context.pushTo(AppRoutes.categoryOf(group.id)),
       child: CssBox(
         color: CustomColors.paper2,
         radius: BorderRadius.circular(24),
@@ -357,7 +368,7 @@ class _MtTeaser extends StatelessWidget {
               height: 58,
               child: Stack(
                 children: [
-                  for (final (i, m) in imgs.indexed)
+                  for (final (i, img) in imgs.indexed)
                     PositionedDirectional(
                       start: i * 28.0,
                       child: CssBox(
@@ -366,7 +377,7 @@ class _MtTeaser extends StatelessWidget {
                           CssShadow(spread: 2, color: CustomColors.paper2),
                         ],
                         child: Photo(
-                          src: m.img!,
+                          src: img,
                           width: 44,
                           height: 58,
                           radius: BorderRadius.circular(14),
@@ -387,7 +398,9 @@ class _MtTeaser extends StatelessWidget {
                     child: Text(l.maintenanceServices, style: type.h3),
                   ),
                   Text(
-                    l.maintenanceTeaser,
+                    names.take(4).join(' · '),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: type.small.copyWith(color: CustomColors.ink3),
                   ),
                 ],

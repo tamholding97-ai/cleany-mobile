@@ -64,72 +64,184 @@ String numText(num v) => v == v.roundToDouble() ? '${v.toInt()}' : '$v';
 abstract final class BK {
   static Map<String, dynamic> _kit = bookingKitData;
 
-  /// The form: the kit's fields, options and words, with the server's
-  /// booking rules over its demo values once [useServerRules] ran (API
-  /// mode).
+  /// The form: the server's (`GET /booking/form` + `/catalog`) once
+  /// [useServerKit] ran (API mode); the prototype's demo kit in sample
+  /// mode and the tests.
   static Map<String, dynamic> get kit => _kit;
 
-  /// Whether the server's rules are in use (API mode).
+  /// Whether the server's form is in use (API mode).
   static bool get serverRules => !identical(_kit, bookingKitData);
 
-  /// Puts the server's booking rules (`GET /catalog` `booking`) over the
-  /// kit's demo values. What the server has no field for is left out, not
-  /// the demo's number: the materials rate (each company has its own),
-  /// the shortest description and the smallest area. The upload and text
-  /// limits are the App API's documented ones (guide §4.2, §4.3). The time-of-day names stay the kit's
-  /// (api_rem C68).
-  static void useServerRules({
-    required Map<String, List<String>> days,
-    required int leadMinutes,
-    required int daysAhead,
-    List<String> closedDays = const [],
-    required List<({String k, String from, String to})> windows,
-    int? maxTypes,
-    int? maxTypeHours,
-    int? maxVisitHours,
-    num? vatPct,
+  /// The form from the server only (API mode): `GET /booking/form` (steps,
+  /// each family's fields with `required` / `when`, `conditions`, labels,
+  /// options, limits, texts) and `GET /catalog?include=types,providers`
+  /// (categories and their types with each type's `estimate`, `booking`
+  /// hours, windows, `estimate` and limits). Nothing of the demo kit is
+  /// kept: what the server leaves out is left out. [rates] are Cleany's
+  /// hourly prices per type (the estimate's money is the server's,
+  /// `POST /estimate`; these only order the lines).
+  static void useServerKit({
+    required Map<String, dynamic> form,
+    required Map<String, dynamic> catalog,
+    Map<String, int> rates = const {},
+  }) => _kit = serverKit(form: form, catalog: catalog, rates: rates);
+
+  /// [useServerKit]'s kit, built without installing it.
+  static Map<String, dynamic> serverKit({
+    required Map<String, dynamic> form,
+    required Map<String, dynamic> catalog,
+    Map<String, int> rates = const {},
   }) {
-    final k = clonePayload(bookingKitData);
-    final est = _map(k['estimate']);
-    est['max_types'] = maxTypes;
-    est['max_type_hours'] = maxTypeHours;
-    est['max_visit_hours'] = maxVisitHours;
-    est['vat_rate'] = vatPct;
-    est['materials_per_hour'] = null;
-    k['hours'] = <String, dynamic>{
-      'days': {
-        for (final e in days.entries) e.key: <dynamic>[...e.value],
+    // `{key, name, subtitle, …}` (the request's language) → the kit's
+    // `{k, en, ar, sub_en, sub_ar, …}`.
+    Map<String, dynamic> named(Object? v) {
+      final m = _map(v);
+      final out = <String, dynamic>{};
+      for (final e in m.entries) {
+        switch (e.key) {
+          case 'key':
+            out['k'] = e.value;
+          case 'name':
+            out['en'] = out['ar'] = e.value;
+          case 'subtitle':
+            out['sub_en'] = out['sub_ar'] = e.value;
+          default:
+            out[e.key] = e.value;
+        }
+      }
+      return out;
+    }
+
+    // A field's words: `name`, `name_<variant>`, `placeholder`, `hint`,
+    // `btn`, `unit` → `en`/`ar`, `en_<variant>`, `ph_en`, `hint_en`…
+    Map<String, dynamic> field(Object? v) {
+      final out = <String, dynamic>{};
+      for (final e in _map(v).entries) {
+        final k = e.key;
+        if (k == 'name') {
+          out['en'] = out['ar'] = e.value;
+        } else if (k.startsWith('name_')) {
+          final variant = k.substring(5);
+          out['en_$variant'] = out['ar_$variant'] = e.value;
+        } else if (k == 'placeholder') {
+          out['ph_en'] = out['ph_ar'] = e.value;
+        } else if (const ['hint', 'btn', 'unit'].contains(k)) {
+          out['${k}_en'] = out['${k}_ar'] = e.value;
+        } else {
+          out[k] = e.value;
+        }
+      }
+      return out;
+    }
+
+    // `[{key, required, when}]` → the kit's `{key: 1 | 0 | when}`.
+    Map<String, dynamic> rules(Object? v) => {
+      for (final x in _list(v))
+        if (_map(x)['key'] case final String key)
+          key: _map(x)['when'] ?? (_map(x)['required'] == true ? 1 : 0),
+    };
+
+    final booking = _map(catalog['booking']);
+    final est = _map(booking['estimate']);
+    final policy = _map(booking['policy']);
+    final options = <String, dynamic>{
+      for (final e in _map(form['options']).entries)
+        e.key: <dynamic>[for (final o in _list(e.value)) named(o)],
+    };
+    // The catalogue's times of day are the ones booked against.
+    if (_list(booking['windows']).isNotEmpty) {
+      options['window'] = <dynamic>[
+        for (final w in _list(booking['windows']))
+          <String, dynamic>{
+            'k': _map(w)['k'] ?? _map(w)['key'],
+            'en': _map(w)['name'] ?? _map(w)['k'],
+            'ar': _map(w)['name'] ?? _map(w)['k'],
+            'from': _map(w)['from'],
+            'to': _map(w)['to'],
+          },
+      ];
+    }
+    return <String, dynamic>{
+      'version': form['version'],
+      'steps': <dynamic>[for (final x in _list(form['steps'])) named(x)],
+      'families': <String, dynamic>{
+        for (final f in _list(form['families'])) '${_map(f)['key']}': named(f),
       },
-      'lead_minutes': leadMinutes,
-      'days_ahead': daysAhead,
-      'closed_days': <dynamic>[...closedDays],
+      'categories': <dynamic>[
+        for (final c in _list(catalog['categories']))
+          <String, dynamic>{
+            'k': _map(c)['key'],
+            'en': _map(c)['name'],
+            'ar': _map(c)['name'],
+            'd_en': _map(c)['description'],
+            'd_ar': _map(c)['description'],
+            'family': _map(c)['family'],
+            'icon': _map(c)['icon'],
+            'types': <dynamic>[
+              for (final t in _list(_map(c)['types']))
+                <String, dynamic>{
+                  'k': _map(t)['key'],
+                  'en': _map(t)['name'],
+                  'ar': _map(t)['name'],
+                  // null: quoted.
+                  if (_map(_map(t)['estimate']) case final e when e.isNotEmpty)
+                    'est': <String, dynamic>{
+                      'rate': rates['${_map(t)['key']}'] ?? 0,
+                      'min_h': e['minHours'] ?? _map(t)['minHours'] ?? 0,
+                      'base': e['base'] ?? 0,
+                      'room': e['room'] ?? 0,
+                      'bath': e['bath'] ?? 0,
+                      'sqm': e['sqm'],
+                    },
+                },
+            ],
+          },
+      ],
+      'form': <String, dynamic>{
+        for (final e in _map(form['form']).entries)
+          e.key: <String, dynamic>{
+            for (final st in _map(e.value).entries) st.key: rules(st.value),
+          },
+      },
+      'common': <String, dynamic>{
+        for (final e in _map(form['common']).entries)
+          e.key: <String, dynamic>{
+            for (final r in rules(e.value).entries)
+              // The location is the address's map pin (owner, 15 Nov): no
+              // Google Maps link field.
+              if (r.key != 'map') r.key: r.value,
+          },
+      },
+      'conditions': _map(form['conditions']),
+      'fields': <String, dynamic>{
+        for (final e in _map(form['fields']).entries) e.key: field(e.value),
+      },
+      'options': options,
+      'estimate': <String, dynamic>{
+        // Each company has its own materials rate (`materialsRate`).
+        'materials_per_hour': null,
+        'vat_rate': booking['vatRate'],
+        'round_to': est['roundTo'],
+        'max_visit_hours': booking['maxVisitHours'],
+        'max_types': booking['maxTypes'],
+        'max_type_hours': booking['maxTypeHours'],
+        'max_workers': est['maxWorkers'],
+        'auto_workers': est['autoWorkers'],
+      },
+      'hours': <String, dynamic>{
+        'days': _map(booking['hours']),
+        'lead_minutes': booking['leadMinutes'],
+        'days_ahead': booking['daysAhead'],
+        'closed_days': <dynamic>[
+          for (final d in _list(booking['closedDays'])) d is Map ? d['day'] : d,
+        ],
+      },
+      'limits': _map(form['limits']),
+      'policy': policy,
+      'text': <String, dynamic>{
+        for (final e in _map(form['text']).entries) e.key: named(e.value),
+      },
     };
-    final options = _map(k['options']);
-    final names = {for (final o in _list(options['window'])) _map(o)['k']: o};
-    options['window'] = <dynamic>[
-      for (final w in windows)
-        <String, dynamic>{
-          'k': w.k,
-          'en': _map(names[w.k])['en'] ?? w.k,
-          'ar': _map(names[w.k])['ar'] ?? w.k,
-          'from': w.from,
-          'to': w.to,
-        },
-    ];
-    // The App API's own limits (`POST /bookings` lengths and
-    // `POST /bookings/{id}/files`, guide §4.3); the shortest description
-    // and the smallest area aren't the server's, so they're left out.
-    k['limits'] = <String, dynamic>{
-      'files': 6,
-      'image_mb': 10,
-      'video_mb': 40,
-      'total_mb': 100,
-      'description': 2000,
-      'instructions': 1000,
-      'image_types': <dynamic>['jpg', 'jpeg', 'png', 'webp'],
-      'video_types': <dynamic>['mp4', 'mov', 'm4v', 'webm'],
-    };
-    _kit = k;
   }
 
   /// Back to the kit's own demo values (sample mode, tests).
@@ -216,6 +328,11 @@ abstract final class BK {
   static List<Map<String, dynamic>> get steps => [
     for (final s in _list(kit['steps'])) _map(s),
   ];
+
+  /// The biggest team; null: the server didn't say (the kit's demo: 5).
+  static int? get maxWorkers =>
+      (estimateRules['max_workers'] as num?)?.toInt() ??
+      (serverRules ? null : 5);
 
   /// How many services one visit can have; null: the server didn't say.
   static int? get maxTypes => estimateRules['max_types'] as int?;
@@ -371,12 +488,26 @@ abstract final class BK {
   static Object? _catOf(BookingPayload? p) => _map(p?['service'])['category'];
 
   // ---------------------------------------------------------- which fields
-  static bool isHome(BookingPayload? p) =>
-      const ['apartment', 'villa'].contains(get(p, 'property_type'));
+  /// The server's `conditions` (`{field, in}` each), when it sent them.
+  static Map<String, dynamic> get _conditions => _map(kit['conditions']);
+
+  static bool _condition(String name, BookingPayload? p) {
+    final c = _map(_conditions[name]);
+    final field = '${c['field'] ?? ''}';
+    return field.isNotEmpty &&
+        _list(c['in']).map((x) => '$x').contains('${get(p, field)}');
+  }
+
+  static bool isHome(BookingPayload? p) => _conditions.containsKey('home')
+      ? _condition('home', p)
+      : const ['apartment', 'villa'].contains(get(p, 'property_type'));
 
   static bool ruleOn(Object? rule, BookingPayload? p) {
     if (rule == 1 || rule == true) return true;
     if (rule == null || rule == 0 || rule == false || rule == '') return false;
+    if (rule is String && _conditions.containsKey(rule)) {
+      return _condition(rule, p);
+    }
     if (rule == 'home') return isHome(p);
     if (rule == 'business') return get(p, 'customer_type') == 'business';
     if (rule == 'scheduled') return get(p, 'booking_type') != 'immediate';
@@ -418,6 +549,12 @@ abstract final class BK {
         continue;
       }
       if (k == 'hours' && !estimable(p).any((x) => x != null)) continue;
+      // The server's `when`: the question only applies while it's on.
+      if (e.value is String &&
+          _conditions.containsKey(e.value) &&
+          !ruleOn(e.value, p)) {
+        continue;
+      }
       out.add((k: k, req: ruleOn(e.value, p)));
     }
     return out;
@@ -470,10 +607,11 @@ abstract final class BK {
       items.add((k: k, r: r, ch: ch, rate: rates?[k] ?? (r['rate'] as num)));
     }
     final totalCh = items.fold<double>(0, (a, x) => a + x.ch);
-    final w = '${get(p, 'workers') ?? 'auto'}';
-    var workers = RegExp(r'^[1-5]$').hasMatch(w) ? int.parse(w) : 0;
+    final w = int.tryParse('${get(p, 'workers') ?? 'auto'}') ?? 0;
+    final most = maxWorkers;
+    var workers = w >= 1 && (most == null || w <= most) ? w : 0;
     if (workers == 0) {
-      workers = 5;
+      workers = most ?? 1;
       for (final x in _list(e['auto_workers'])) {
         final pair = x as List;
         if (totalCh <= (pair[0] as num)) {
@@ -483,14 +621,17 @@ abstract final class BK {
       }
     }
     final over = _map(_map(p['schedule'])['hours']);
-    final roundTo = e['round_to'] as num;
+    // No `roundTo` from the server: not rounded.
+    final roundTo = e['round_to'] as num?;
     final lines = [
       for (final x in items)
         () {
           final o = num_(over[x.k]);
           final maxH = maxTypeHours;
           final isSet = o >= 1 && (maxH == null || o <= maxH);
-          final calc = _roundUp(x.ch / workers, roundTo);
+          final calc = roundTo == null || roundTo <= 0
+              ? x.ch / workers
+              : _roundUp(x.ch / workers, roundTo);
           return EstimateLine(
             k: x.k,
             h: isSet ? o : (calc > 1 ? calc : 1.0),

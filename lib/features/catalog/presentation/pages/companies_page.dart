@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../app/providers/api_mode_provider.dart';
 
 import '../../../../app/router/app_page.dart';
 import '../../../../app/router/app_routes.dart';
@@ -135,15 +138,20 @@ class _CompaniesPageState extends State<CompaniesPage> {
                           titleIsTop: true,
                           sub: l.cleanyServicesStrip,
                         ),
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(2, 14, 2, 0),
-                          child: Text(
-                            l.sampleCompaniesNote,
-                            style: context.type.tiny.copyWith(
-                              color: CustomColors.ink3,
+                        // The sample's own note; never against the API.
+                        if (!ProviderScope.containerOf(
+                          context,
+                          listen: false,
+                        ).read(useApiProvider))
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(2, 14, 2, 0),
+                            child: Text(
+                              l.sampleCompaniesNote,
+                              style: context.type.tiny.copyWith(
+                                color: CustomColors.ink3,
+                              ),
                             ),
                           ),
-                        ),
                       ],
                     ),
                   ),

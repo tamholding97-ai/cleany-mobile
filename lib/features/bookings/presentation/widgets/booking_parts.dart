@@ -21,6 +21,7 @@ import '../../../../core/widgets/sheets.dart';
 import '../../../../core/widgets/surfaces.dart';
 import '../../../../core/widgets/toast.dart';
 import '../../../auth/presentation/viewmodels/current_user_viewmodel.dart';
+import '../../../catalog/presentation/providers/catalog_providers.dart';
 import '../../../booking/domain/entities/booking_entities.dart';
 import '../../../booking/domain/kit/booking_areas.dart';
 import '../../../booking/domain/kit/booking_kit.dart';
@@ -29,7 +30,6 @@ import '../../../booking/presentation/providers/booking_providers.dart';
 import '../../../booking/presentation/widgets/booking_sheets.dart';
 import '../../../booking/presentation/widgets/form_parts.dart';
 import '../../../booking/presentation/widgets/visit_text.dart';
-import '../../../catalog/domain/entities/catalog.dart' show svcKit;
 import 'booking_api_parts.dart';
 
 /// The API's own name when the catalogue doesn't list the company (any
@@ -1490,9 +1490,12 @@ void rebookOf(BuildContext context, WidgetRef ref, Booking b) {
     context.pushTo('${AppRoutes.bookCustomer}?draft=1');
     return;
   }
+  final catalog = ref.read(catalogProvider).value;
   final kits = [
     for (final l in b.lines)
-      if (svcKit[l.serviceId] != null) svcKit[l.serviceId]!,
+      ?(l.kitType != null
+          ? catalog?.serviceKit(l.kitType!)
+          : catalog?.serviceKit(l.serviceId)),
   ];
   if (kits.isEmpty) return;
   final first = kits.first.$1;

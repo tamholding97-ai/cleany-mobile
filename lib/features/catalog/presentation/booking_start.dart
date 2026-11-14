@@ -2,7 +2,11 @@ import 'package:flutter/widgets.dart';
 
 import '../../../app/router/app_page.dart';
 import '../../../app/router/app_routes.dart';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../domain/entities/catalog.dart';
+import 'providers/catalog_providers.dart';
 
 /// `startForm`/`startVisit`: every way into the booking form. Opens
 /// `/book/customer` with what's already known as query parameters:
@@ -40,7 +44,8 @@ void startServiceBooking(
   String? date,
   String? window,
 }) {
-  final kit = svcKit[serviceId] ?? ('residential_cleaning', 'res_regular');
+  final kit = _catalog(context)?.serviceKit(serviceId);
+  if (kit == null) return;
   startBooking(
     context,
     providerId: 'cleany',
@@ -57,7 +62,8 @@ void startQuoteBooking(
   String quoteId, {
   String providerId = 'cleany',
 }) {
-  final kit = quoteKit[quoteId] ?? ('other_services', null);
+  final kit = _catalog(context)?.quoteKitOf(quoteId);
+  if (kit == null) return;
   startBooking(
     context,
     providerId: providerId,
@@ -65,3 +71,9 @@ void startQuoteBooking(
     types: [?kit.$2],
   );
 }
+
+/// The loaded catalogue (the form's categories and types come from it).
+Catalog? _catalog(BuildContext context) => ProviderScope.containerOf(
+  context,
+  listen: false,
+).read(catalogProvider).value;
