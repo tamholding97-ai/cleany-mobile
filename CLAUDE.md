@@ -22,8 +22,8 @@ Read `ARCHITECTURE.md` for folders, networking, Riverpod, the UI kit, routes and
 ```bash
 flutter run                          # assets/env/default.env
 flutter run -t lib/main_prod.dart    # or main_dev / main_staging
-flutter analyze                      # must stay at "No issues found!"
-flutter test                         # 317 tests
+flutter analyze                      # 0 errors, 0 warnings (Flutter 3.50 deprecation infos only)
+flutter test                         # 447 tests (flutter test -j 2 on an 8 GB machine)
 flutter gen-l10n                     # after editing lib/l10n/app_en.arb / app_ar.arb
 flutter build appbundle --release    # Play Console upload
 ```
@@ -31,7 +31,8 @@ flutter build appbundle --release    # Play Console upload
 ## Configuration
 
 - `assets/env/*.env`: `API_BASE_URL`, `API_TIMEOUT_MS`, `ENVIRONMENT`, `SAMPLE_DATA`.
-- `SAMPLE_DATA=false` (current, all four files): the app talks to the real API.
+- `SAMPLE_DATA=false` (current, all four files, and it stays so in every shipped build): the app talks to the real API. Nothing of the sample (texts, prices, demo cards or codes) may show in API mode; the `Sample*` repositories are for tests.
+- Payments: **cash only** for now (owner, 15 Nov), bookings and Shop orders alike (`cashOnlyProvider`); card on site / on delivery, online and pay links stay in the code but aren't offered until the card gateway comes.
 - `SAMPLE_DATA=true`: every feature uses its in-memory `Sample*Repository` (the prototype's demo backend), for demos and offline UI work.
 - Screens with no backend yet are hidden in API mode (`useApiProvider`, `shopEnabledProvider`). Don't show sample data next to real data.
 
