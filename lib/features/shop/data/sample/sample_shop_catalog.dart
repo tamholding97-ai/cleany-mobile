@@ -1,7 +1,7 @@
 // The catalogue: `data/shopCatalog.js`. Names, sizes, prices, stock and
 // ratings are placeholders until the dashboard holds the real ones.
-import '../../../core/utils/i18n.dart' show Bilingual;
-import '../domain/entities/shop_entities.dart';
+import '../../../../core/utils/i18n.dart' show Bilingual;
+import '../../domain/entities/shop_entities.dart';
 
 const shopCategories = <ShopCategory>[
   ShopCategory(

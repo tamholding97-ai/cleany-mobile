@@ -3,7 +3,8 @@ import 'package:flutter/widgets.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/network/network_exception.dart';
 import '../../../../core/utils/i18n.dart';
-import '../../data/shop_catalog.dart' show shopAreas;
+import '../../../booking/domain/kit/booking_areas.dart';
+import '../../../booking/domain/kit/booking_kit.dart';
 import '../../domain/entities/shop_entities.dart';
 
 /// The shop's words: `shop.jsx`'s small helpers.
@@ -112,6 +113,7 @@ extension ShopText on BuildContext {
   /// `addrLine`.
   String addrLine(ShopAddress a) => [
     if (a.buildingName.isNotEmpty) iso(a.buildingName),
-    fmt.l(shopAreas[a.area]),
+    // The area's name from the form's areas (the server's in API mode).
+    BK.optLabel('areas', areaToKit(a.area) ?? a.area, fmt.isAr ? 'ar' : 'en'),
   ].where((x) => x.isNotEmpty).join(l10n.listSep);
 }

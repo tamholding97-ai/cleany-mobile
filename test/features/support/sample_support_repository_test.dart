@@ -1,9 +1,9 @@
 import 'package:cleany/core/network/network_exception.dart';
 import 'package:cleany/features/profile/data/sample/sample_account_seed.dart';
 import 'package:cleany/features/support/data/repositories/sample_support_repository.dart';
-import 'package:cleany/features/support/data/support_catalog.dart';
+import 'package:cleany/features/support/data/sample/sample_support_catalog.dart';
 import 'package:cleany/features/support/domain/entities/support_entities.dart';
-import 'package:cleany/features/support/presentation/pages/new_ticket_page.dart';
+import 'package:cleany/core/utils/qatar_phone.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

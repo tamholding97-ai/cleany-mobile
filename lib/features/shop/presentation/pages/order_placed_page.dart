@@ -17,7 +17,6 @@ import '../../../../core/widgets/pills.dart';
 import '../../../../core/widgets/press_scale.dart';
 import '../../../../core/widgets/screen.dart';
 import '../../../../core/widgets/toast.dart';
-import '../../data/shop_catalog.dart' show productCategoryOf;
 import '../../domain/entities/shop_entities.dart';
 import '../widgets/product_art.dart';
 import '../widgets/shop_parts.dart';
@@ -255,7 +254,7 @@ class _PlacedItem extends StatelessWidget {
     mainAxisSize: MainAxisSize.min,
     children: [
       ArtTile(
-        category: productCategoryOf(item.id),
+        category: item.category,
         width: 44,
         height: 44,
         radius: const BorderRadius.all(Radius.circular(12)),

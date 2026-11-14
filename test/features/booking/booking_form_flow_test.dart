@@ -224,6 +224,10 @@ void main() {
           container.read(bookingDraftProvider).p['location'] as Map;
       expect(location['area'], isNotNull);
       expect(location['street'], '301');
+      // Step 3 has no Google Maps link field and no "use my current
+      // location": the saved address's pin is the place (owner, 15 Nov).
+      expect(find.textContaining('Google Maps'), findsNothing);
+      expect(find.text('Use my current location'), findsNothing);
       await tester.pumpWidget(const SizedBox());
       container.dispose();
       await tester.pump(const Duration(seconds: 1));

@@ -22,7 +22,8 @@ import '../../../catalog/presentation/providers/catalog_providers.dart';
 import '../../../profile/domain/entities/account_entities.dart';
 import '../../../profile/presentation/providers/account_providers.dart';
 import '../../../profile/presentation/widgets/booking_text.dart';
-import '../../data/support_catalog.dart';
+import '../../domain/entities/support_entities.dart';
+import '../providers/support_providers.dart';
 
 /// The prototype's `Rate`.
 class RatePage extends ConsumerStatefulWidget {
@@ -116,10 +117,18 @@ class _RatePageState extends ConsumerState<RatePage> {
     final type = context.type;
     final company = catalog.companyById(b.providerId);
     final isCleany = b.providerId == 'cleany';
+    // The server's tags (`values.reviewTags`, with `positive`).
+    final tags = ref.watch(reviewTagsProvider).value ?? const <ReviewTag>[];
     final pool = _rating >= 4
-        ? reviewTagsGood
+        ? [
+            for (final t in tags)
+              if (t.positive) t,
+          ]
         : _rating > 0
-        ? reviewTagsBad
+        ? [
+            for (final t in tags)
+              if (!t.positive) t,
+          ]
         : const <ReviewTag>[];
     final names = b.team.map((e) => fmt.l(e.short)).join(l.listSep);
     return Screen(

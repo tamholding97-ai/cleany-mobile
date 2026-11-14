@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/providers/api_mode_provider.dart';
 import '../../../../app/providers/locale_provider.dart';
-import '../../data/shop_catalog.dart';
+import '../../data/sample/sample_shop_catalog.dart';
 import '../../domain/entities/shop_entities.dart';
 import 'shop_providers.dart';
 
@@ -63,6 +63,8 @@ typedef _Index = ({List<_Entry> products, List<_Entry> categories});
 _Index _build({
   required Iterable<({String id, String cat, String name, String also})> ps,
   required Iterable<({String key, String name, String desc})> cs,
+  // The sample's own search words; the API's index has only its names.
+  Map<String, String> catAlso = const {},
 }) {
   final catNames = {for (final c in cs) c.key: c.name};
   return (
@@ -76,7 +78,7 @@ _Index _build({
               p.name,
               catNames[p.cat] ?? '',
               p.also,
-              shopCategoryAlso[p.cat] ?? '',
+              catAlso[p.cat] ?? '',
             ].join(' '),
           ),
         ),
@@ -86,13 +88,14 @@ _Index _build({
         _Entry(
           c.key,
           _words(c.name),
-          _words([c.name, c.desc, shopCategoryAlso[c.key] ?? ''].join(' ')),
+          _words([c.name, c.desc, catAlso[c.key] ?? ''].join(' ')),
         ),
     ],
   );
 }
 
 final _sampleIndex = _build(
+  catAlso: shopCategoryAlso,
   ps: [
     for (final p in shopProducts)
       (
@@ -118,12 +121,7 @@ final _indexes = Expando<_Index>();
 _Index _indexOf(ShopCatalog c) => _indexes[c] ??= _build(
   ps: [
     for (final p in c.products)
-      (
-        id: p.id,
-        cat: p.category,
-        name: '${p.name.en} ${p.name.ar}',
-        also: shopProductAlso[p.id] ?? '',
-      ),
+      (id: p.id, cat: p.category, name: '${p.name.en} ${p.name.ar}', also: ''),
   ],
   cs: [
     for (final x in c.categories)

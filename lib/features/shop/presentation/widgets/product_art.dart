@@ -4,7 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../core/theme/css_paint.dart';
 import '../../../../core/theme/custom_colors.dart';
 import '../../../../core/widgets/app_image.dart';
-import '../../data/shop_catalog.dart' show shopCategories;
+import '../../domain/entities/shop_entities.dart';
 
 part 'product_art_glyphs.dart';
 
@@ -555,12 +555,12 @@ class BagArt extends StatelessWidget {
 /// `tintOf(cat)`: the soft gradient behind a category's products:
 /// `radial-gradient(circle at 50% <cy>, t2, t1)`.
 Gradient tintOf(String? category, {double cy = 0.7}) {
-  final c = shopCategories.where((x) => x.key == category).firstOrNull;
+  final c = ShopTints.of(category);
   return CssRadialGradient.circle(
     cy: cy,
     colors: c == null
         ? const [CustomColors.paper3, CustomColors.paper2]
-        : [Color(c.tint2), Color(c.tint1)],
+        : [Color(c.$2), Color(c.$1)],
     stops: const [0, 1],
   );
 }

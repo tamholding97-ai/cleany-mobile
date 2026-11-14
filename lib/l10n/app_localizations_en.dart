@@ -534,7 +534,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errOutside => 'Cleany doesn\'t serve this area yet.';
 
   @override
-  String get errZone => 'Zone is 1–98.';
+  String get errZone => 'Enter the zone.';
+
+  @override
+  String errTooLong(Object n) {
+    return 'Up to $n characters.';
+  }
 
   @override
   String get errStreet => 'Enter the street number.';

@@ -89,6 +89,15 @@ DashboardConfig normalizeDashboardConfig(
           ),
     shop: normalizeShopConfig(shop is Map<String, dynamic> ? shop : null),
     defaultCategory: defCat is String && known.contains(defCat) ? defCat : null,
+    values: {
+      if (c?['values'] case final Map v)
+        for (final e in v.entries)
+          if (e.value is List)
+            '${e.key}': [
+              for (final x in e.value as List)
+                if (x is Map) x.cast<String, dynamic>(),
+            ],
+    },
     defaultType: defaults['type'] is String ? defaults['type'] as String : null,
   );
 }

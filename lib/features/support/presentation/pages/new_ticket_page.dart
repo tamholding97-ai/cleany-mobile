@@ -20,14 +20,10 @@ import '../../../profile/domain/entities/account_entities.dart';
 import '../../../profile/presentation/providers/account_providers.dart';
 import '../../../profile/presentation/widgets/booking_text.dart';
 import '../../../profile/presentation/widgets/profile_parts.dart';
-import '../../data/support_catalog.dart';
+import '../../../../core/utils/app_message.dart';
+import '../../../../core/utils/qatar_phone.dart';
+import '../../domain/entities/support_entities.dart';
 import '../providers/support_providers.dart';
-
-/// A valid Qatar mobile: 8 digits starting 3, 5, 6 or 7.
-bool isQatarMobile(String input) {
-  final d = latinDigits(input).replaceAll(RegExp(r'\D'), '');
-  return d.length == 8 && RegExp('^[3567]').hasMatch(d);
-}
 
 /// The prototype's `NewTicket`.
 class NewTicketPage extends ConsumerStatefulWidget {
@@ -64,8 +60,12 @@ class _NewTicketPageState extends ConsumerState<NewTicketPage> {
     final l = context.l10n;
     final f = <String, String>{
       if (_type == null) 'type': l.errType,
-      if (_desc.text.trim().length < 10) 'desc': l.errShort,
-      if (!isQatarMobile(_phone.text)) 'phone': l.errPhone,
+      // The API's `limits.description` (5–2000 today).
+      if (_desc.text.trim().length < (_limits.descriptionMin ?? 1))
+        'desc': l.errShort,
+      // Optional (the spec): checked only when given.
+      if (_phone.text.trim().isNotEmpty && !isQatarMobile(_phone.text))
+        'phone': l.errPhone,
     };
     setState(() => _fe = f);
     if (f.isNotEmpty) return;
@@ -86,18 +86,28 @@ class _NewTicketPageState extends ConsumerState<NewTicketPage> {
         AppToast.show(l.requestSent);
         context.replaceTo(AppRoutes.ticketOf(t.id));
       },
-      error: (_) => setState(() => _fe = {'form': l.errGeneric}),
+      // The server's own reason, in the app's words when it has them.
+      error: (e) => setState(
+        () => _fe = {'form': localizedAppMessage(context, e.message)},
+      ),
     );
   }
+
+  /// The API's limits (`GET /support`).
+  SupportLimits get _limits =>
+      ref.read(supportLimitsProvider).value ?? const SupportLimits();
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final fmt = context.fmt;
+    final limits =
+        ref.watch(supportLimitsProvider).value ?? const SupportLimits();
+    final types = ref.watch(supportRequestTypesProvider).value ?? const [];
     final phone = ref.watch(currentUserProvider).value?.phone;
     if (!_phoneFilled && phone != null) {
       _phoneFilled = true;
-      _phone.text = phone.replaceFirst(RegExp(r'^\+974\s*'), '');
+      _phone.text = qatarLocalDigits(phone);
     }
     final all = ref.watch(accountBookingsProvider).value ?? const [];
     final recent = ([
@@ -141,6 +151,7 @@ class _NewTicketPageState extends ConsumerState<NewTicketPage> {
                   required: true,
                   error: _fe['type'],
                   child: _TypeGrid(
+                    types: types,
                     value: _type,
                     onChanged: (v) => setState(() => _type = v),
                   ),
@@ -152,6 +163,7 @@ class _NewTicketPageState extends ConsumerState<NewTicketPage> {
                   child: AppTextArea(
                     controller: _desc,
                     rows: 4,
+                    maxLength: limits.descriptionMax,
                     placeholder: l.tellUsMorePh,
                     error: _fe['desc'] != null,
                   ),
@@ -160,13 +172,14 @@ class _NewTicketPageState extends ConsumerState<NewTicketPage> {
                   label: l.issuePhotos,
                   optional: true,
                   child: PhotoPicker(
+                    max: limits.photos ?? 0,
                     value: _photos,
                     onChanged: (v) => setState(() => _photos = v),
                   ),
                 ),
                 Field(
                   label: l.contactNumber,
-                  required: true,
+                  optional: true,
                   error: _fe['phone'],
                   hint: _fe['phone'] != null ? null : l.contactNumberSupport,
                   child: AppTextInput(
@@ -207,8 +220,13 @@ class _NewTicketPageState extends ConsumerState<NewTicketPage> {
 
 /// `.type-grid`: three equal columns, each row as tall as its tallest tile.
 class _TypeGrid extends StatelessWidget {
-  const _TypeGrid({required this.value, required this.onChanged});
+  const _TypeGrid({
+    required this.types,
+    required this.value,
+    required this.onChanged,
+  });
 
+  final List<SupportRequestType> types;
   final String? value;
   final ValueChanged<String> onChanged;
 
@@ -216,7 +234,7 @@ class _TypeGrid extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      for (var r = 0; r < ticketTypes.length; r += 3) ...[
+      for (var r = 0; r < types.length; r += 3) ...[
         if (r > 0) Gaps.y8,
         IntrinsicHeight(
           child: Row(
@@ -225,11 +243,11 @@ class _TypeGrid extends StatelessWidget {
               for (var c = 0; c < 3; c++) ...[
                 if (c > 0) Gaps.x8,
                 Expanded(
-                  child: r + c < ticketTypes.length
+                  child: r + c < types.length
                       ? _TypeTile(
-                          type: ticketTypes[r + c],
-                          on: value == ticketTypes[r + c].id,
-                          onTap: () => onChanged(ticketTypes[r + c].id),
+                          type: types[r + c],
+                          on: value == types[r + c].key,
+                          onTap: () => onChanged(types[r + c].key),
                         )
                       : const SizedBox.shrink(),
                 ),
@@ -246,7 +264,7 @@ class _TypeGrid extends StatelessWidget {
 class _TypeTile extends StatelessWidget {
   const _TypeTile({required this.type, required this.on, required this.onTap});
 
-  final TicketType type;
+  final SupportRequestType type;
   final bool on;
   final VoidCallback onTap;
 

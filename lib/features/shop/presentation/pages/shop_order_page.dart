@@ -16,7 +16,6 @@ import '../../../../core/widgets/screen.dart';
 import '../../../../core/widgets/sheets.dart';
 import '../../../../core/widgets/toast.dart';
 import '../../../support/presentation/widgets/contact_sheet.dart';
-import '../../data/shop_catalog.dart' show productCategoryOf;
 import '../../domain/entities/shop_entities.dart';
 import '../viewmodels/shop_store.dart';
 import '../widgets/product_art.dart';
@@ -522,7 +521,7 @@ class _Items extends StatelessWidget {
           for (var i = 0; i < o.items.length; i++)
             ShopItemRow(
               key: ValueKey(o.items[i].id),
-              category: productCategoryOf(o.items[i].id),
+              category: o.items[i].category,
               art: o.items[i].art,
               photo: o.items[i].photo,
               name: fmt.l(o.items[i].name),

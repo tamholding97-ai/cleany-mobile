@@ -2,12 +2,11 @@ import 'dart:async';
 
 import '../../../../core/network/api_result.dart';
 import '../../../../core/network/network_exception.dart';
-import '../../../../core/sample/sample_support.dart';
 import '../../domain/entities/booking_entities.dart';
 import '../../domain/kit/booking_areas.dart';
 import '../../domain/repositories/address_repository.dart';
 import '../datasources/address_remote_data_source.dart';
-import 'sample_address_repository.dart';
+import '../../domain/kit/booking_kit.dart';
 
 String? _str(Object? v) {
   final s = v?.toString();
@@ -71,19 +70,18 @@ String _cap(String v, int max) {
 /// every field within the server's lengths ([AddressLimits]). The
 /// optional fields always go, empty when the member cleared them, so a
 /// `PATCH` clears them too (the pin as null).
+/// Only what the customer gave: no kind, label or property type of the
+/// app's own.
 Map<String, dynamic> savedAddressBody(SavedAddress a) => {
-  'kind': _kindLabels.containsKey(a.kind) ? a.kind : 'other',
-  'label': _cap(
-    a.label.trim().isEmpty ? _kindLabels[a.kind] ?? 'Other' : a.label,
-    AddressLimits.label,
-  ),
+  if (a.kind.isNotEmpty) 'kind': a.kind,
+  if (a.label.trim().isNotEmpty) 'label': _cap(a.label, AddressLimits.label),
   'area': areaToKit(a.area) ?? a.area,
   'zone': '${int.tryParse(a.zone) ?? a.zone}',
   'street': '${int.tryParse(a.street) ?? a.street}',
   'building': '${int.tryParse(a.building) ?? a.building}',
   'buildingName': _cap(a.buildingName, AddressLimits.buildingName),
   'unit': _cap(a.unit, AddressLimits.unit),
-  'propertyType': a.propertyType,
+  if (a.propertyType.isNotEmpty) 'propertyType': a.propertyType,
   'floor': _cap(a.floor, AddressLimits.floor),
   'accessNotes': _cap(a.accessNotes, AddressLimits.accessNotes),
   if (a.lat != null && a.lng != null) ...{
@@ -187,9 +185,23 @@ class ApiAddressRepository implements AddressRepository {
   @override
   Future<ApiResult<String>> save(SavedAddress a) async {
     _checkOwner();
-    if (_owner == null) return ApiResult.error(sampleError('signed_out'));
-    final errors = SampleAddressRepository.validate(a);
-    if (errors.isNotEmpty) return ApiResult.error(sampleValidation(errors));
+    if (_owner == null) {
+      return const ApiResult.error(
+        UnauthorizedException('t:err_signed_out', 'signed_out'),
+      );
+    }
+    final errors = validateAddressForApi(a);
+    if (errors.isNotEmpty) {
+      return ApiResult.error(
+        ValidationException(
+          't:err_validation',
+          errorCode: 'validation',
+          fieldErrors: {
+            for (final e in errors.entries) e.key: [e.value],
+          },
+        ),
+      );
+    }
     final owner = _owner;
     try {
       final body = savedAddressBody(a);
@@ -267,4 +279,33 @@ class ApiAddressRepository implements AddressRepository {
       await refresh();
     }());
   }
+}
+
+/// The API's rules for a saved address (`POST /addresses`): an area, the
+/// street when the booking form asks for it, and the spec's lengths. Any
+/// text: the server takes words as well as numbers. `{field: message}`.
+Map<String, String> validateAddressForApi(SavedAddress a) {
+  final errors = <String, String>{};
+  String long(int n) => 't:err_too_long?n=$n';
+  if (a.area.trim().isEmpty) {
+    errors['area'] = 't:err_area';
+  } else if (a.area.trim().length > AddressLimits.area) {
+    errors['area'] = long(AddressLimits.area);
+  }
+  if (BK.locationRequired('street') && a.street.trim().isEmpty) {
+    errors['street'] = 't:err_street';
+  }
+  for (final (k, v, n) in [
+    ('zone', a.zone, AddressLimits.zone),
+    ('street', a.street, AddressLimits.street),
+    ('building', a.building, AddressLimits.building),
+    ('buildingName', a.buildingName, AddressLimits.buildingName),
+    ('unit', a.unit, AddressLimits.unit),
+    ('floor', a.floor, AddressLimits.floor),
+    ('label', a.label, AddressLimits.label),
+    ('accessNotes', a.accessNotes, AddressLimits.accessNotes),
+  ]) {
+    if (v.trim().length > n) errors[k] = long(n);
+  }
+  return errors;
 }

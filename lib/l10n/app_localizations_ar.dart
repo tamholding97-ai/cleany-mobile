@@ -538,7 +538,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get errOutside => 'لا تغطي كليني هذه المنطقة بعد.';
 
   @override
-  String get errZone => 'رقم المنطقة من 1 إلى 98.';
+  String get errZone => 'أدخل رقم المنطقة.';
+
+  @override
+  String errTooLong(Object n) {
+    return 'حتى $n حرفًا.';
+  }
 
   @override
   String get errStreet => 'أدخل رقم الشارع.';

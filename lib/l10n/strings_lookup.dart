@@ -156,6 +156,7 @@ String? lookupString(
   'err_area' => l.errArea,
   'err_outside' => l.errOutside,
   'err_zone' => l.errZone,
+  'err_too_long' => l.errTooLong(p['n'] ?? ''),
   'err_street' => l.errStreet,
   'err_building' => l.errBuilding,
   'err_unit' => l.errUnit,

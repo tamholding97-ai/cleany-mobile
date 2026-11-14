@@ -1,4 +1,4 @@
-import '../../../auth/data/repositories/sample_auth_repository.dart';
+import '../../../../core/utils/qatar_phone.dart';
 import '../../../../core/network/api_result.dart';
 import '../../../../core/network/network_exception.dart';
 import '../../../../core/storage/storage_manager.dart';
@@ -148,6 +148,5 @@ class ApiAccountRepository implements AccountRepository {
 
 /// A Qatar mobile as the API takes it (`+974 5512 3456`), whatever the
 /// member typed: `55123456`, `+97455123456`, Arabic digits.
-String _contact(bool email, String value) => email
-    ? value.trim()
-    : SampleAuthRepository.normPhone(value) ?? value.trim();
+String _contact(bool email, String value) =>
+    email ? value.trim() : normQatarMobile(value) ?? value.trim();

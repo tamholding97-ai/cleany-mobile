@@ -17,7 +17,7 @@ import '../../../../core/widgets/screen.dart';
 import '../../../../core/widgets/skeletons.dart';
 import '../../../../core/widgets/surfaces.dart';
 import '../../../profile/presentation/widgets/profile_parts.dart';
-import '../../data/faq_data.dart';
+import '../../domain/entities/support_entities.dart';
 import '../providers/support_providers.dart';
 import '../widgets/contact_sheet.dart';
 import '../../../../core/riverpod/pull_refresh.dart';
@@ -48,18 +48,10 @@ class _HelpPageState extends ConsumerState<HelpPage> {
     // app's language, in one list; the sample's are the prototype's.
     final api = ref.watch(useApiProvider);
     final help = api ? ref.watch(helpContentProvider) : null;
-    final List<FaqCategory> faqs = api
-        ? [
-            if (help?.value?.faqs case final list? when list.isNotEmpty)
-              FaqCategory(Bilingual(l.gHelp, l.gHelp), [
-                for (final f in list)
-                  FaqItem(
-                    Bilingual(f.question, f.question),
-                    Bilingual(f.answer, f.answer),
-                  ),
-              ]),
-          ]
-        : faqData;
+    // In the API's groups (`faqCategories`); the sample's in sample mode.
+    final List<FaqCategory> faqs =
+        ref.watch(faqProvider(Bilingual(l.gHelp, l.gHelp))).value ??
+        const <FaqCategory>[];
     final cats = [
       for (var c = 0; c < faqs.length; c++)
         if (faqs[c].items.any(hit)) c,

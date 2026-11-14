@@ -3,6 +3,10 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/providers/api_mode_provider.dart';
+import '../../../../core/utils/i18n.dart';
+import '../../../catalog/presentation/providers/catalog_providers.dart';
+import '../../data/sample/sample_faq_data.dart';
+import '../../data/sample/sample_support_catalog.dart';
 import '../../../../app/providers/app_providers.dart';
 import '../../../../app/providers/auth_session_provider.dart';
 import '../../../../core/network/api_result.dart';
@@ -174,7 +178,7 @@ final ticketDetailProvider = FutureProvider.autoDispose.family<Ticket?, String>(
 
 /// Help & Support and feedback from the API (`GET /support`,
 /// `POST /feedback`). Only read in API mode: the sample's help is the
-/// prototype's own FAQ (`faq_data.dart`).
+/// prototype's own (`data/sample/`), through the providers below.
 final helpRepositoryProvider = Provider<HelpRepository>(
   (ref) =>
       ApiHelpRepository(HelpRemoteDataSource(ref.watch(dioClientProvider))),
@@ -187,3 +191,74 @@ final helpContentProvider = FutureProvider.autoDispose<HelpContent>((
   final r = await ref.watch(helpRepositoryProvider).help();
   return r.when(success: (h) => h, error: (e) => throw e);
 });
+
+/// The kinds of support request: the API's `requestTypes` (keys sent as
+/// they are); the prototype's in sample mode.
+final supportRequestTypesProvider =
+    FutureProvider.autoDispose<List<SupportRequestType>>((ref) async {
+      if (!ref.watch(useApiProvider)) return sampleTicketTypes;
+      return (await ref.watch(helpContentProvider.future)).requestTypes;
+    });
+
+/// The request, reply and feedback limits: the API's `limits`.
+final supportLimitsProvider = FutureProvider.autoDispose<SupportLimits>((
+  ref,
+) async {
+  if (!ref.watch(useApiProvider)) return sampleSupportLimits;
+  return (await ref.watch(helpContentProvider.future)).limits;
+});
+
+/// Help & Support's questions in their groups (the API's `faqCategories`;
+/// ungrouped ones under "Help").
+final faqProvider = FutureProvider.autoDispose
+    .family<List<FaqCategory>, Bilingual>((ref, other) async {
+      if (!ref.watch(useApiProvider)) return faqData;
+      final help = await ref.watch(helpContentProvider.future);
+      FaqItem item(HelpFaq f) => FaqItem(
+        Bilingual(f.question, f.question),
+        Bilingual(f.answer, f.answer),
+      );
+      final known = {for (final c in help.faqCategories) c.key};
+      return [
+        for (final c in help.faqCategories)
+          if (help.faqs.where((f) => f.category == c.key).toList()
+              case final list when list.isNotEmpty)
+            FaqCategory(Bilingual(c.name, c.name), [
+              for (final f in list) item(f),
+            ]),
+        if (help.faqs.where((f) => !known.contains(f.category)).toList()
+            case final rest when rest.isNotEmpty)
+          FaqCategory(other, [for (final f in rest) item(f)]),
+      ];
+    });
+
+/// A visit review's tags: `/app/config` `values.reviewTags` (with
+/// `positive`); the prototype's in sample mode.
+final reviewTagsProvider = FutureProvider.autoDispose<List<ReviewTag>>((
+  ref,
+) async {
+  if (!ref.watch(useApiProvider)) return sampleReviewTags;
+  final config = await ref.watch(dashboardConfigProvider.future);
+  return [
+    for (final t in config.valuesOf('reviewTags'))
+      if (t['key'] case final String key)
+        ReviewTag(
+          key,
+          Bilingual('${t['name'] ?? key}', '${t['name'] ?? key}'),
+          positive: t['positive'] != false,
+        ),
+  ];
+});
+
+/// Cleany's office in sample mode (the prototype's `CONFIG.support`); the
+/// API's contact comes with [helpContentProvider].
+final sampleOfficeProvider =
+    Provider<({String phone, String email, Bilingual address})?>(
+      (ref) => ref.watch(useApiProvider)
+          ? null
+          : (
+              phone: SupportConfig.phone,
+              email: SupportConfig.email,
+              address: SupportConfig.address,
+            ),
+    );

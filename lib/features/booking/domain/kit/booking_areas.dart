@@ -134,8 +134,13 @@ const propertyTypes = <PropertyTypeOption>[
 /// The server's longest saved-address fields (`/addresses`, guide §4.5).
 /// Zone, street and building are the plate's digits: up to 6, the smaller
 /// of the product's 6 and the server's 10 / 60 / 20.
+/// A saved address's lengths: `POST /addresses` in the App API's spec
+/// (`docs/api/app-api.openapi.json`); the server enforces them. Any text.
 abstract final class AddressLimits {
-  static const plate = 6;
+  static const area = 60;
+  static const zone = 10;
+  static const street = 60;
+  static const building = 20;
   static const buildingName = 100;
   static const unit = 40;
   static const floor = 10;

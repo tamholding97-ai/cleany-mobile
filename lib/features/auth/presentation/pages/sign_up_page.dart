@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import '../../../../core/utils/qatar_phone.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -54,7 +56,8 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
     final digits = latinDigits(_phone.text).replaceAll(RegExp(r'\D'), '');
     return {
       if (Validators.name(_name.text) != null) 'name': l.errName,
-      if (digits.length != 8) 'phone': l.errPhone,
+      // A Qatar mobile: 8 digits from 3, 5, 6 or 7.
+      if (!isQatarMobile(digits)) 'phone': l.errPhone,
       if (Validators.email(_email.text) != null) 'email': l.errEmail,
       if (Validators.password(_password.text) != null)
         'password': l.errPassword,

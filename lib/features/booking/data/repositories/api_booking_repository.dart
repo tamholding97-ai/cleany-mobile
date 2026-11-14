@@ -1048,7 +1048,6 @@ class ApiBookingRepository implements BookingRepository {
           'floor': ?_str('${loc['floor'] ?? ''}'.trim()),
           if (pin != null) ...{'lat': pin.lat, 'lng': pin.lng},
           'propertyType': ?propertyType,
-          'mapLink': BK.mapUrl('${loc['map'] ?? ''}'.trim()),
           'notes': '${BK.get(p, 'access') ?? ''}'.trim(),
         },
       // A saved address (`addressId`) has no field for this visit's own

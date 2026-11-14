@@ -166,42 +166,33 @@ class _BookReviewPageState extends ConsumerState<BookReviewPage> {
     return m == null ? null : (double.parse(m[1]!), double.parse(m[2]!));
   }
 
-  /// A new address goes to the account when it has the plate numbers.
-  Future<String?> _saveNewAddress() async {
+  /// "Save this address": the new address goes to the account with what
+  /// the customer gave (nothing of the app's own). The id, or the reason
+  /// it couldn't be saved.
+  Future<({String? id, AppException? error})> _saveNewAddress() async {
     final d = _d;
-    if (d.addrMode != 'new' || !d.saveAddr) return null;
+    if (d.addrMode != 'new' || !d.saveAddr) return (id: null, error: null);
     final loc = d.p['location'] as Map;
-    final pt = BK.get(d.p, 'property_type');
+    final pt = '${BK.get(d.p, 'property_type') ?? ''}';
+    String text(Object? v) => '${v ?? ''}'.trim();
     final r = await ref
         .read(addressRepositoryProvider)
         .save(
           SavedAddress(
-            kind: 'other',
-            label: '${loc['building_name'] ?? ''}',
-            // The five the API takes (the form's own).
-            propertyType:
-                const [
-                  'apartment',
-                  'villa',
-                  'office',
-                  'commercial',
-                  'other',
-                ].contains(pt)
-                ? pt! as String
-                : 'apartment',
+            kind: '',
+            label: text(loc['building_name']),
+            propertyType: BK.opt('property_type', pt) != null ? pt : '',
             lat: _pin(loc['map'])?.$1,
             lng: _pin(loc['map'])?.$2,
-            area: areaToApp(loc['area'] as String?) ?? '',
-            zone: '${loc['zone'] ?? ''}',
-            street: '${loc['street'] ?? ''}',
-            building: '${loc['building_number'] ?? ''}',
-            buildingName: '${loc['building_name'] ?? ''}',
-            unit: '${loc['unit'] ?? '-'}'.isEmpty
-                ? '-'
-                : '${loc['unit'] ?? '-'}',
+            area: areaToApp(loc['area'] as String?) ?? text(loc['area']),
+            zone: text(loc['zone']),
+            street: text(loc['street']),
+            building: text(loc['building_number']),
+            buildingName: text(loc['building_name']),
+            unit: text(loc['unit']),
           ),
         );
-    return r.dataOrNull;
+    return (id: r.dataOrNull, error: r.errorOrNull);
   }
 
   void _onSendError(AppException x) {
@@ -267,8 +258,23 @@ class _BookReviewPageState extends ConsumerState<BookReviewPage> {
       return;
     }
     setState(() => _busy = true);
-    final savedNew = d.addrMode == 'saved' ? null : await _saveNewAddress();
+    final newAddr = d.addrMode == 'saved'
+        ? (id: null, error: null)
+        : await _saveNewAddress();
     if (!mounted) return;
+    // Couldn't save the address: say why (the field's own reason when the
+    // server named one) instead of going on silently.
+    if (newAddr.error case final e?) {
+      final field = e is ValidationException
+          ? e.fieldErrors.values.expand((x) => x).firstOrNull
+          : null;
+      setState(() {
+        _busy = false;
+        _err = localizedAppMessage(context, field ?? e.message);
+      });
+      return;
+    }
+    final savedNew = newAddr.id;
     if (savedNew != null && d.addrMode == 'new') {
       d.update((x) {
         x.addressId = savedNew;

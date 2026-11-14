@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../../../core/utils/qatar_phone.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
@@ -120,6 +123,16 @@ class _ContactChangeState extends ConsumerState<_ContactChange> {
     if (_busy) return;
     if (widget.accountEmail) return _resendAccountEmail();
     if (_value.text.trim().isEmpty) return;
+    // The format first, before any code is sent (QA r2).
+    final l = context.l10n;
+    final v = _value.text.trim();
+    final bad = widget.email
+        ? !RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]{2,}$').hasMatch(v)
+        : !isQatarMobile(v);
+    if (bad) {
+      setState(() => _err = widget.email ? l.errEmail : l.errPhone);
+      return;
+    }
     setState(() {
       _busy = true;
       _err = null;

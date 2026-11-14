@@ -420,10 +420,14 @@ class OrderItem extends Equatable {
     required this.qty,
     required this.total,
     this.photo,
+    this.category,
   });
 
   final String id, art;
   final String? photo;
+
+  /// The shop category (its tint behind the art); the API's `category`.
+  final String? category;
   final Bilingual name, size;
   final num price;
   final int qty;
@@ -631,4 +635,21 @@ class ShopOrderEvent extends Equatable {
 
   @override
   List<Object?> get props => [kind, order.id, order.status];
+}
+
+/// The loaded categories' tints, for a product's art behind it (styling):
+/// the shop's own (`GET /shop` categories' `tint`), registered by the
+/// repository that read them.
+abstract final class ShopTints {
+  static final _tints = <String, (int, int)>{};
+
+  static void put(Iterable<ShopCategory> categories) {
+    for (final c in categories) {
+      _tints[c.key] = (c.tint1, c.tint2);
+    }
+  }
+
+  /// `(light, deep)`, or null when the category isn't known.
+  static (int, int)? of(String? category) =>
+      category == null ? null : _tints[category];
 }

@@ -6,7 +6,7 @@ import '../../domain/entities/user_entity.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../datasources/auth_remote_data_source.dart';
 import '../models/user_model.dart';
-import 'sample_auth_repository.dart';
+import '../../../../core/utils/qatar_phone.dart';
 
 /// The Cleany API's sign-in (`/api/v1/auth/*`). Members sign up and sign in
 /// with an email **or** a mobile number; codes go to whichever was used.
@@ -46,7 +46,7 @@ class AuthRepositoryImpl implements AuthRepository {
   static AuthIdentifier identifierOf(String input) {
     final v = input.trim();
     if (v.contains('@')) return (email: v, phone: null);
-    return (email: null, phone: SampleAuthRepository.normPhone(v) ?? v);
+    return (email: null, phone: normQatarMobile(v) ?? v);
   }
 
   static bool _same(AuthIdentifier a, AuthIdentifier b) =>

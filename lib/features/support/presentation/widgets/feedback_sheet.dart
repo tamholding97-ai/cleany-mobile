@@ -45,7 +45,9 @@ class _FeedbackState extends ConsumerState<_Feedback> {
 
   Future<void> _send() async {
     final l = context.l10n;
-    if (_message.text.trim().length < 10) {
+    // The API's `limits.feedback.min` (10).
+    final min = ref.read(supportLimitsProvider).value?.feedbackMin ?? 1;
+    if (_message.text.trim().length < min) {
       setState(() => _err = l.fbTooShort);
       return;
     }
@@ -106,7 +108,7 @@ class _FeedbackState extends ConsumerState<_Feedback> {
               controller: _message,
               placeholder: l.fbPh,
               rows: 5,
-              maxLength: 1000,
+              maxLength: ref.watch(supportLimitsProvider).value?.feedbackMax,
               error: _err != null,
             ),
             if (_err != null) FormError(message: _err),

@@ -1067,8 +1067,14 @@ abstract class AppLocalizations {
   /// No description provided for @errZone.
   ///
   /// In en, this message translates to:
-  /// **'Zone is 1–98.'**
+  /// **'Enter the zone.'**
   String get errZone;
+
+  /// No description provided for @errTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {n} characters.'**
+  String errTooLong(Object n);
 
   /// No description provided for @errStreet.
   ///

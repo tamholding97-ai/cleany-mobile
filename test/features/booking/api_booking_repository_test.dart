@@ -76,6 +76,33 @@ void main() {
     }
     ..['review'] = {'payment': 'card', 'pricing': 'estimate'};
 
+  group('step 3, where', () {
+    test('another address sends the map pin, never a Google Maps link', () {
+      final p = form();
+      (p['location'] as Map)['map'] = '25.371,51.551';
+      (p['location'] as Map)['access'] = 'Gate 4';
+      final body = repo.submitBody(p, const SubmitOptions(idem: 'k'));
+      final address = body['address'] as Map;
+      expect([address['lat'], address['lng']], [25.371, 51.551]);
+      expect(address.containsKey('mapLink'), isFalse);
+      expect(address['notes'], 'Gate 4');
+      expect(body.containsKey('addressId'), isFalse);
+    });
+
+    test('a saved address sends its id, and this visit\'s notes', () {
+      final p = form();
+      (p['location'] as Map)['access'] = 'Gate 4, call on arrival';
+      final body = repo.submitBody(
+        p,
+        const SubmitOptions(addressId: 'a1', idem: 'k'),
+      );
+      expect(body['addressId'], 'a1');
+      expect(body.containsKey('address'), isFalse);
+      // No field next to addressId for them (C104): with the instructions.
+      expect('${body['instructions']}', contains('Gate 4, call on arrival'));
+    });
+  });
+
   test('the form maps onto POST /bookings', () {
     final body = repo.submitBody(form(), const SubmitOptions(idem: 'idem_1'));
     expect(body['category'], 'residential_cleaning');

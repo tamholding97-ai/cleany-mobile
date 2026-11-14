@@ -341,7 +341,9 @@ class _BookExtrasPageState extends ConsumerState<BookExtrasPage>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (fam == 'cleaning') ...[
+                  // The sample's ready-made requests; the API has no list
+                  // (C-item): the free text only.
+                  if (fam == 'cleaning' && !BK.serverRules) ...[
                     Wrap(
                       spacing: 8,
                       runSpacing: 8,

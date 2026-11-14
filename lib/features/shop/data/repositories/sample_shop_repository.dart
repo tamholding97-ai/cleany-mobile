@@ -7,7 +7,7 @@ import '../../../../core/sample/sample_support.dart';
 import '../../../../core/utils/i18n.dart' show Fmt;
 import '../../domain/entities/shop_entities.dart';
 import '../../domain/repositories/shop_repository.dart';
-import '../shop_catalog.dart';
+import '../sample/sample_shop_catalog.dart';
 
 /// `addresses` for the demo customer: Noor's two saved places from
 /// `server/seed.js`. Round 3 replaces them with the customer's saved list.
@@ -307,6 +307,7 @@ class SampleShopRepository implements ShopRepository {
   Future<ApiResult<ShopCatalog>> catalog() async {
     await _delay(30, 80);
     _tick();
+    ShopTints.put(shopCategories);
     return ApiResult.success(
       ShopCatalog(
         categories: shopCategories,
@@ -489,6 +490,7 @@ class SampleShopRepository implements ShopRepository {
         for (final l in lines)
           OrderItem(
             id: l.id,
+            category: l.product.category,
             art: l.product.art,
             name: l.product.name,
             size: l.product.size,
@@ -759,6 +761,7 @@ class SampleShopRepository implements ShopRepository {
       final p = shopProducts.firstWhere((x) => x.id == id);
       return OrderItem(
         id: id,
+        category: p.category,
         art: p.art,
         name: p.name,
         size: p.size,

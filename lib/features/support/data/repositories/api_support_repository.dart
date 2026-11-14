@@ -20,27 +20,6 @@ String? _str(Object? v) {
 
 DateTime? _time(Object? v) => DateTime.tryParse('${v ?? ''}');
 
-/// The request form's types in the API's (`booking` · `team` · `damage` ·
-/// `payment` · `app` · `account` · `other`).
-String supportTypeToApi(String type) => switch (type) {
-  'quality' || 'late' => 'booking',
-  'conduct' => 'team',
-  'billing' => 'payment',
-  'damage' || 'app' || 'account' => type,
-  _ => 'other',
-};
-
-/// And back, for the titles; `app` and `account` have no title of their
-/// own (a "Support request").
-String supportTypeFromApi(String? type) => switch (type) {
-  'booking' => 'quality',
-  'team' => 'conduct',
-  'payment' => 'billing',
-  'damage' => 'damage',
-  'other' => 'other',
-  _ => type ?? 'other',
-};
-
 String _status(Object? s) => switch ('${s ?? 'open'}') {
   'in_review' || 'reviewing' || 'in_progress' => 'in_review',
   'resolved' || 'closed' => 'resolved',
@@ -86,7 +65,7 @@ Ticket ticketFromJson(Map<String, dynamic> j, {List<String>? photos}) {
     bookingId: booking is Map
         ? _str(booking['id'])
         : _str(j['bookingId']) ?? _str(booking),
-    type: supportTypeFromApi(_str(j['type'])),
+    type: _str(j['type']) ?? '',
     description: '${j['description'] ?? ''}',
     photos: photos ?? const [],
     contactPhone: _str(j['contactPhone']),
@@ -187,7 +166,7 @@ class ApiSupportRepository implements SupportRepository {
   }) => _guard(() async {
     final digits = (contactPhone ?? '').replaceAll(RegExp(r'\D'), '');
     final j = await _remote.create(
-      type: supportTypeToApi(type ?? 'other'),
+      type: type ?? '',
       description: description.trim(),
       bookingId: bookingId,
       contactPhone: digits.isEmpty
@@ -200,7 +179,7 @@ class ApiSupportRepository implements SupportRepository {
     // The reply is short (id, ref, status, photos): the rest is what was
     // sent.
     return ticketFromJson({
-      'type': supportTypeToApi(type ?? 'other'),
+      'type': type ?? '',
       'description': description.trim(),
       'bookingId': bookingId,
       'contactPhone': contactPhone,

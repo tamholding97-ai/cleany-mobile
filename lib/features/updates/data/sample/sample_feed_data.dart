@@ -1,6 +1,6 @@
 // Generated from the prototype's data/catalog.js `FEED`.
-import '../../../core/utils/i18n.dart';
-import '../domain/entities/inbox_entities.dart';
+import '../../../../core/utils/i18n.dart';
+import '../../domain/entities/inbox_entities.dart';
 
 const feedData = <FeedItem>[
   FeedItem(

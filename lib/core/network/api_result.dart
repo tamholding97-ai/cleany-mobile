@@ -19,6 +19,12 @@ sealed class ApiResult<T> {
     ApiError<T>() => null,
   };
 
+  /// The failure, or `null` if this is an `ApiSuccess`.
+  AppException? get errorOrNull => switch (this) {
+    ApiSuccess<T>() => null,
+    ApiError<T>(:final exception) => exception,
+  };
+
   R when<R>({
     required R Function(T data) success,
     required R Function(AppException exception) error,

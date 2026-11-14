@@ -4,7 +4,7 @@ import '../../../../core/sample/sample_support.dart';
 import '../../../profile/data/sample/sample_account_seed.dart';
 import '../../domain/entities/inbox_entities.dart';
 import '../../domain/repositories/inbox_repository.dart';
-import '../feed_data.dart';
+import '../sample/sample_feed_data.dart';
 
 /// Mirrors the prototype's `inbox` and `feed`, with `seed.js`'s
 /// notifications.

@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -22,7 +21,6 @@ import '../../../../core/widgets/skeletons.dart';
 import '../../../../core/widgets/surfaces.dart';
 import '../../../../core/widgets/toast.dart';
 import '../../../../core/widgets/app_error.dart';
-import '../../data/shop_catalog.dart' show productCategoryOf;
 import '../../domain/entities/shop_entities.dart';
 import '../viewmodels/shop_store.dart';
 import 'product_art.dart';
@@ -800,7 +798,7 @@ class _Thumbs extends StatelessWidget {
     final children = <Widget>[];
     for (var i = 0; i < items.length; i++) {
       final thumb = ArtTile(
-        category: productCategoryOf(items[i].id),
+        category: items[i].category,
         width: 40,
         height: 40,
         radius: _r,

@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../../../core/utils/qatar_phone.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -118,7 +121,8 @@ class _BookCustomerPageState extends ConsumerState<BookCustomerPage>
       draft.patch((p) {
         final x = p['customer'] as Map;
         x['name'] = me.name;
-        x['mobile'] = (me.phone ?? '').replaceFirst('+974 ', '');
+        // The local 8 digits, with or without the +974 (QA r2).
+        x['mobile'] = qatarLocalDigits(me.phone);
         x['email'] = me.email;
       });
     }, fireImmediately: true);

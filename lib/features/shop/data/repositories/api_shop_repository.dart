@@ -8,7 +8,6 @@ import '../../../booking/domain/kit/booking_areas.dart' show areaToApp;
 import '../../domain/entities/shop_entities.dart';
 import '../../domain/repositories/shop_repository.dart';
 import '../datasources/shop_remote_data_source.dart';
-import '../shop_catalog.dart' show shopCategories;
 
 Map<String, dynamic> _map(Object? v) =>
     v is Map ? v.cast<String, dynamic>() : const <String, dynamic>{};
@@ -33,7 +32,8 @@ DateTime? _time(Object? v) => DateTime.tryParse('${v ?? ''}');
 /// (a language switch loads the Shop again).
 Bilingual _bi(Object? s) => Bilingual('${s ?? ''}', '${s ?? ''}');
 
-/// The API's category keys in the app's (their tints and still lifes).
+/// The API's category keys in the app's own drawing families (the still
+/// lifes drawn for each; styling only).
 const shopCategoryKeys = <String, String>{
   'cleaning_solutions': 'solutions',
   'laundry_care': 'laundry',
@@ -167,13 +167,15 @@ ShopCatalog shopCatalogFromJson(Map<String, dynamic> j) {
         () {
           final m = _map(c);
           final key = _cat(m['key']);
-          final known = shopCategories.where((x) => x.key == key).firstOrNull;
+          // The category's own tint (`tint`), lightened for the
+          // gradient's light side; none: the paper's (styling).
+          final tint = _hex(m['tint']);
           return ShopCategory(
             key: key,
             name: _bi(m['name']),
             desc: _bi(m['description']),
-            tint1: known?.tint1 ?? 0xFFF1ECE4,
-            tint2: known?.tint2 ?? 0xFFE6DED2,
+            tint1: tint == null ? 0xFFF1ECE4 : _mix(tint, 0.82),
+            tint2: tint == null ? 0xFFE6DED2 : _mix(tint, 0.64),
           );
         }(),
     ],
@@ -257,16 +259,20 @@ ShopAddress shopAddressFromJson(Map<String, dynamic> j) {
   final area = j['area'];
   final areaKey = area is Map ? '${area['key'] ?? ''}' : '${area ?? ''}';
   final label = '${j['label'] ?? ''}'.trim();
-  final kind = switch (label.toLowerCase()) {
-    'home' || '' => 'home',
-    'work' || 'office' => 'work',
-    _ => 'other',
+  // The API's `kind`; older rows without one are read from the label.
+  final kind = switch ('${j['kind'] ?? ''}') {
+    final k when k == 'home' || k == 'work' || k == 'other' => k,
+    _ => switch (label.toLowerCase()) {
+      'home' || '' => 'home',
+      'work' || 'office' => 'work',
+      _ => 'other',
+    },
   };
   return ShopAddress(
     id: '${j['id'] ?? ''}',
     kind: kind,
     label: kind == 'other' ? label : '',
-    propertyType: '${j['propertyType'] ?? 'apartment'}',
+    propertyType: '${j['propertyType'] ?? ''}',
     area: areaToApp(areaKey) ?? areaKey,
     zone: '${j['zone'] ?? ''}',
     street: '${j['street'] ?? ''}',
@@ -371,6 +377,7 @@ ShopOrder shopOrderFromJson(
           final cat = _cat(m['category']);
           return OrderItem(
             id: '${m['productId'] ?? m['id'] ?? ''}',
+            category: cat.isEmpty ? null : cat,
             art: shopArtOf(name, cat),
             photo: _photo(m['photo']),
             name: _bi(name),
@@ -512,6 +519,7 @@ class ApiShopRepository implements ShopRepository {
   @override
   Future<ApiResult<ShopCatalog>> catalog() => _guard(() async {
     final c = shopCatalogFromJson(await _remote.catalog());
+    ShopTints.put(c.categories);
     _baseFee = c.settings.fee;
     return c;
   });
@@ -744,4 +752,22 @@ class ApiShopRepository implements ShopRepository {
       ],
     );
   });
+}
+
+/// `#3E7C6B` → ARGB, or null.
+int? _hex(Object? v) {
+  final s = '${v ?? ''}'.replaceFirst('#', '');
+  if (s.length != 6) return null;
+  final n = int.tryParse(s, radix: 16);
+  return n == null ? null : 0xFF000000 | n;
+}
+
+/// [argb] mixed toward white by [t] (0–1): a gradient's soft side.
+int _mix(int argb, double t) {
+  int ch(int shift) {
+    final c = (argb >> shift) & 0xFF;
+    return (c + (255 - c) * t).round();
+  }
+
+  return 0xFF000000 | ch(16) << 16 | ch(8) << 8 | ch(0);
 }

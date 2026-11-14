@@ -102,8 +102,9 @@ void main() {
       'bathroom',
     ]);
     expect(c.categories.first.name.en, 'Cleaning Solutions');
-    // The app's tints for the known keys.
-    expect(c.categories.first.tint1, 0xFFE3ECF4);
+    // The category's own tint; none in this reply: the paper (styling),
+    // not the sample's.
+    expect(c.categories.first.tint1, 0xFFF1ECE4);
     expect(c.products.length, 18);
     expect(c.settings.fee, 10);
     expect(c.settings.freeOver, 150);

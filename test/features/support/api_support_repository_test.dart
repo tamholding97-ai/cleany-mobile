@@ -1,7 +1,11 @@
 import 'package:cleany/core/network/network_exception.dart';
 import 'package:cleany/features/support/data/datasources/support_requests_remote_data_source.dart';
 import 'package:cleany/features/support/data/repositories/api_support_repository.dart';
+import 'package:cleany/features/support/data/datasources/help_remote_data_source.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../test_utils/live_api.dart';
+
 import 'package:mocktail/mocktail.dart';
 
 class _Remote extends Mock implements SupportRequestsRemoteDataSource {}
@@ -55,7 +59,8 @@ void main() {
         },
       ],
     });
-    expect(t.type, 'quality');
+    // The API's own key, as it is.
+    expect(t.type, 'booking');
     expect(t.bookingId, 'b1');
     expect(t.description, 'The team arrived late.');
     expect(t.messages.map((m) => m.fromCleany), [true, false]);
@@ -63,14 +68,19 @@ void main() {
     expect(t.isOpen, isFalse);
   });
 
-  test('the form\'s types in the API\'s and back', () {
-    expect(supportTypeToApi('quality'), 'booking');
-    expect(supportTypeToApi('late'), 'booking');
-    expect(supportTypeToApi('conduct'), 'team');
-    expect(supportTypeToApi('billing'), 'payment');
-    expect(supportTypeToApi('damage'), 'damage');
-    expect(supportTypeFromApi('payment'), 'billing');
-    expect(supportTypeFromApi('app'), 'app');
+  test('request types are the API\'s own keys, sent and read as they are', () {
+    final help = helpFromJson(liveOf('support'));
+    expect(help.requestTypes.map((t) => t.key), contains('late'));
+    expect(help.requestTypes.first.name.en, 'A booking');
+    expect(help.requestTypes.first.aboutBooking, isTrue);
+    expect(help.limits.descriptionMin, 5);
+    expect(help.limits.descriptionMax, 2000);
+    expect(help.limits.replyMax, 2000);
+    expect(help.limits.photos, 4);
+    expect(help.contact?.email, 'support@cleany.qa');
+    // Not offered on the server today: hidden in the app.
+    expect(help.contact?.phone, isNull);
+    expect(help.contact?.whatsapp, isNull);
   });
 
   test('sending: the fields, the phone in +974 form', () async {
@@ -102,7 +112,8 @@ void main() {
     expect(r.dataOrNull?.status, 'open');
     verify(
       () => remote.create(
-        type: 'booking',
+        // The API's own key (`requestTypes`), as it is.
+        type: 'late',
         description: 'The team arrived an hour late.',
         bookingId: 'b1',
         contactPhone: '+97455123456',

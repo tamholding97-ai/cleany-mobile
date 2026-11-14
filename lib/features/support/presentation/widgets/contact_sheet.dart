@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../app/providers/api_mode_provider.dart';
 import '../../../../app/providers/auth_session_provider.dart';
 import '../../../../app/router/app_page.dart';
 import '../../../../app/router/app_routes.dart';
@@ -20,7 +19,6 @@ import '../../../../core/widgets/sheets.dart';
 import '../../../../core/widgets/skeletons.dart';
 import '../../../../core/widgets/surfaces.dart';
 import '../../../../core/widgets/toast.dart';
-import '../../data/support_catalog.dart';
 import '../../domain/entities/support_entities.dart';
 import '../providers/support_providers.dart';
 import 'feedback_sheet.dart';
@@ -63,7 +61,8 @@ class _ContactSheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (ref.watch(useApiProvider)) return _apiContact(context, ref);
+    final office = ref.watch(sampleOfficeProvider);
+    if (office == null) return _apiContact(context, ref);
     final l = context.l10n;
     final type = context.type;
     return Column(
@@ -87,26 +86,26 @@ class _ContactSheet extends ConsumerWidget {
                   _ContactRow(
                     icon: AppIcon.call,
                     title: l.callUs,
-                    value: SupportConfig.phone,
+                    value: office.phone,
                     mono: true,
                     copyLabel: l.copyNumber,
                     onOpen: () => safeLaunch(
-                      SupportConfig.telHref(SupportConfig.phone),
+                      _tel(office.phone),
                       extraSchemes: const {'tel'},
                     ),
-                    onCopy: () => _copy(SupportConfig.phone, l.copied),
+                    onCopy: () => _copy(office.phone, l.copied),
                   ),
                   _ContactRow(
                     divider: true,
                     icon: AppIcon.mail,
                     title: l.emailUs,
-                    value: SupportConfig.email,
+                    value: office.email,
                     copyLabel: l.copyEmail,
                     onOpen: () => safeLaunch(
-                      'mailto:${SupportConfig.email}',
+                      'mailto:${office.email}',
                       extraSchemes: const {'mailto'},
                     ),
-                    onCopy: () => _copy(SupportConfig.email, l.copied),
+                    onCopy: () => _copy(office.email, l.copied),
                   ),
                 ],
               ),
@@ -145,7 +144,7 @@ class _ContactSheet extends ConsumerWidget {
                   Gaps.x8,
                   Expanded(
                     child: Text(
-                      context.fmt.l(SupportConfig.address),
+                      context.fmt.l(office.address),
                       style: type.bodyFont(
                         size: 12.5,
                         height: 1.45,
@@ -163,9 +162,9 @@ class _ContactSheet extends ConsumerWidget {
   }
 
   /// Contact Support as the dashboard sets it (`GET /support` `contact`):
-  /// its title, text, email and tips, then the support requests
-  /// (`/support-requests`) and, signed in, feedback. The API has no phone
-  /// or office address.
+  /// its title, text, phone, WhatsApp, email, hours, address and tips (each
+  /// only when set), then the support requests (`/support-requests`) and,
+  /// signed in, feedback.
   Widget _apiContact(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final type = context.type;
@@ -173,6 +172,7 @@ class _ContactSheet extends ConsumerWidget {
     final help = ref.watch(helpContentProvider);
     final HelpContact? c = help.value?.contact;
     final email = c?.email ?? '';
+    final phone = c?.phone, whatsapp = c?.whatsapp;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -203,7 +203,8 @@ class _ContactSheet extends ConsumerWidget {
                 label: l.retry,
                 onPressed: () => ref.invalidate(helpContentProvider),
               ),
-            if (email.isNotEmpty)
+            // Each way the dashboard offers (null: not offered, hidden).
+            if (email.isNotEmpty || phone != null || whatsapp != null)
               CssBox(
                 color: CustomColors.card,
                 radius: const BorderRadius.all(Radius.circular(Radii.lg)),
@@ -211,18 +212,79 @@ class _ContactSheet extends ConsumerWidget {
                 shadows: Shadows.sh1,
                 clip: true,
                 padding: const EdgeInsets.all(1),
-                child: _ContactRow(
-                  icon: AppIcon.mail,
-                  title: l.emailUs,
-                  value: email,
-                  copyLabel: l.copyEmail,
-                  onOpen: () => safeLaunch(
-                    'mailto:$email',
-                    extraSchemes: const {'mailto'},
-                  ),
-                  onCopy: () => _copy(email, l.copied),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (phone != null)
+                      _ContactRow(
+                        icon: AppIcon.call,
+                        title: l.callUs,
+                        value: phone,
+                        mono: true,
+                        copyLabel: l.copyNumber,
+                        onOpen: () => safeLaunch(
+                          _tel(phone),
+                          extraSchemes: const {'tel'},
+                        ),
+                        onCopy: () => _copy(phone, l.copied),
+                      ),
+                    if (whatsapp != null)
+                      _ContactRow(
+                        divider: phone != null,
+                        icon: AppIcon.chat,
+                        title: 'WhatsApp',
+                        value: whatsapp,
+                        mono: true,
+                        copyLabel: l.copyNumber,
+                        onOpen: () => safeLaunch(
+                          'https://wa.me/${whatsapp.replaceAll(RegExp(r'\D'), '')}',
+                        ),
+                        onCopy: () => _copy(whatsapp, l.copied),
+                      ),
+                    if (email.isNotEmpty)
+                      _ContactRow(
+                        divider: phone != null || whatsapp != null,
+                        icon: AppIcon.mail,
+                        title: l.emailUs,
+                        value: email,
+                        copyLabel: l.copyEmail,
+                        onOpen: () => safeLaunch(
+                          'mailto:$email',
+                          extraSchemes: const {'mailto'},
+                        ),
+                        onCopy: () => _copy(email, l.copied),
+                      ),
+                  ],
                 ),
               ),
+            for (final (icon, line) in [
+              (AppIcon.clock, c?.hours),
+              (AppIcon.office, c?.address),
+            ])
+              if (line != null)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(top: 1),
+                        child: Ic(icon, size: 15, color: CustomColors.ink3),
+                      ),
+                      Gaps.x8,
+                      Expanded(
+                        child: Text(
+                          line,
+                          style: type.bodyFont(
+                            size: 12.5,
+                            height: 1.45,
+                            color: CustomColors.ink3,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
             AppGroup(
               children: [
                 AppRow(
@@ -404,3 +466,6 @@ class _ContactRow extends StatelessWidget {
     );
   }
 }
+
+/// `tel:` with the digits and `+` only.
+String _tel(String v) => 'tel:${v.replaceAll(RegExp(r'[^\d+]'), '')}';

@@ -5,22 +5,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/router/app_page.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../core/extensions/context_extensions.dart';
-import '../../../../core/services/location_service.dart';
+import '../../../../core/services/places_service.dart';
 import '../../../../core/theme/css_paint.dart';
 import '../../../../core/theme/custom_colors.dart';
 import '../../../../core/theme/design_tokens.dart';
 import '../../../../core/utils/haptics.dart';
 import '../../../../core/utils/i18n.dart';
-import '../../../../core/widgets/buttons.dart';
 import '../../../../core/widgets/controls.dart';
 import '../../../../core/widgets/fields.dart';
 import '../../../../core/widgets/icons.dart';
 import '../../../../core/widgets/press_scale.dart';
 import '../../../../core/widgets/screen.dart';
 import '../../../../core/widgets/sheets.dart';
-import '../../../../core/widgets/toast.dart';
 import '../../domain/entities/booking_entities.dart';
 import '../../domain/kit/booking_areas.dart';
+import '../widgets/address_map.dart';
 import '../../domain/kit/booking_kit.dart';
 import '../providers/booking_providers.dart';
 import '../widgets/form_parts.dart';
@@ -309,8 +308,6 @@ class BookPropertyPage extends ConsumerStatefulWidget {
 
 class _BookPropertyPageState extends ConsumerState<BookPropertyPage>
     with StepChecks {
-  var _locating = false;
-
   @override
   void initState() {
     super.initState();
@@ -351,7 +348,8 @@ class _BookPropertyPageState extends ConsumerState<BookPropertyPage>
           if (a.floor.isNotEmpty) '${ar ? 'الطابق ' : 'Floor '}${a.floor}',
           if (a.unit.isNotEmpty) '${ar ? 'الوحدة ' : 'Unit '}${a.unit}',
         ].join(ar ? '، ' : ', '),
-        'map': loc['map'] ?? '',
+        // The saved address's own pin.
+        'map': a.lat != null && a.lng != null ? '${a.lat},${a.lng}' : '',
         // The address's standing access notes, when this visit has none.
         if ('${loc['access'] ?? ''}'.trim().isEmpty &&
             a.accessNotes.trim().isNotEmpty)
@@ -384,21 +382,23 @@ class _BookPropertyPageState extends ConsumerState<BookPropertyPage>
     });
   }
 
-  Future<void> _locate() async {
-    final l = context.l10n;
-    setState(() => _locating = true);
-    final pos = await const LocationService().current(ask: true);
-    if (!mounted) return;
-    setState(() => _locating = false);
-    if (pos == null) {
-      AppToast.show(l.bfLocFail, icon: AppIcon.info);
-      return;
-    }
-    draft.setP(
-      'map',
-      '${pos.lat.toStringAsFixed(5)},${pos.lng.toStringAsFixed(5)}',
-    );
-    AppToast.show(l.bfLocOk);
+  /// "Another address": the map settled on a point. The pin is the place
+  /// (no Google Maps link); the area follows it when it's one we serve.
+  void _onPlaced(PlaceSpot spot) {
+    final area = areaAt(spot.lat, spot.lng, names: spot.names);
+    draft.patch((p) {
+      final loc = p['location'] as Map;
+      loc['map'] =
+          '${spot.lat.toStringAsFixed(6)},${spot.lng.toStringAsFixed(6)}';
+      if (area != null) loc['area'] = areaToKit(area) ?? area;
+    });
+  }
+
+  /// The pin on the form, if any (`lat,lng`).
+  (double, double)? get _pin {
+    final m = RegExp(r'^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$')
+        .firstMatch('${BK.get(draft.p, 'map') ?? ''}');
+    return m == null ? null : (double.parse(m[1]!), double.parse(m[2]!));
   }
 
   void _toggleAccess(String text) => draft.setP(
@@ -817,36 +817,15 @@ class _BookPropertyPageState extends ConsumerState<BookPropertyPage>
         BfCard(
           gap: 16,
           children: [
-            ErrMark(
-              active: E('map') != null,
-              child: Field(
-                label: fl('map'),
-                required: req('map'),
-                optional: !req('map'),
-                error: E('map'),
-                hint: fl('map', 'hint'),
-                child: BoundInput(
-                  icon: AppIcon.map,
-                  ltr: true,
-                  value: s('map'),
-                  onChanged: (x) => d.setP('map', x.trim()),
-                  formatters: [LengthLimitingTextInputFormatter(300)],
-                  placeholder: fl('map', 'ph'),
-                  error: E('map') != null,
-                ),
+            // "Another address": the map's pin is the place (owner: no
+            // Google Maps link, no "use my current location").
+            if (d.addrMode == 'new' && ref.watch(placesServiceProvider).enabled)
+              AddressMap(
+                key: const ValueKey('bf-map'),
+                lat: _pin?.$1,
+                lng: _pin?.$2,
+                onPlaced: _onPlaced,
               ),
-            ),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: AppButton(
-                size: ButtonSize.sm,
-                variant: ButtonVariant.soft,
-                icon: _locating ? null : AppIcon.nav,
-                loading: _locating,
-                label: fl('map', 'btn'),
-                onPressed: _locate,
-              ),
-            ),
             Field(
               label: fl('access'),
               required: req('access'),
@@ -854,25 +833,29 @@ class _BookPropertyPageState extends ConsumerState<BookPropertyPage>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      for (final x in [...accessChips, ...parkingChips])
-                        BfChip(
-                          small: true,
-                          label: fmt.l(x),
-                          on: s('access').contains(fmt.l(x)),
-                          onTap: () => _toggleAccess(fmt.l(x)),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 7),
+                  // The sample's ready-made notes; the API has no list
+                  // (C-item): the free text only.
+                  if (!BK.serverRules)
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final x in [...accessChips, ...parkingChips])
+                          BfChip(
+                            small: true,
+                            label: fmt.l(x),
+                            on: s('access').contains(fmt.l(x)),
+                            onTap: () => _toggleAccess(fmt.l(x)),
+                          ),
+                      ],
+                    ),
+                  if (!BK.serverRules) const SizedBox(height: 7),
                   BoundArea(
                     value: s('access'),
                     onChanged: (x) => d.setP('access', x),
                     rows: 2,
-                    maxLength: 500,
+                    // `address.notes` (POST /bookings): 500.
+                    maxLength: AddressLimits.accessNotes,
                     placeholder: fl('access', 'ph'),
                   ),
                 ],

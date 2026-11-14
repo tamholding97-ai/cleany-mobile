@@ -6,7 +6,16 @@ class DashboardConfig {
     required this.shop,
     this.defaultCategory,
     this.defaultType,
+    this.values = const {},
   });
+
+  /// `values`: every list the app shows, each item `{key, name, …}` in the
+  /// request's language (`reviewTags`, `cancelReasons`, `declineReasons`,
+  /// `propertyTypes`, `addressKinds`, `paymentMethods`…).
+  final Map<String, List<Map<String, dynamic>>> values;
+
+  /// One of [values]' lists; empty when the server sent none.
+  List<Map<String, dynamic>> valuesOf(String list) => values[list] ?? const [];
 
   final List<CategorySetting> categories;
 

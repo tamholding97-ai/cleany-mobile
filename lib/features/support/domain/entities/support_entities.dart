@@ -1,3 +1,5 @@
+import '../../../../core/utils/i18n.dart';
+
 /// One step of `ticket.history`.
 class TicketStep {
   const TicketStep({required this.status, required this.at, this.note});
@@ -88,30 +90,104 @@ class HelpFaq {
     required this.id,
     required this.question,
     required this.answer,
+    this.category,
   });
 
   final String id, question, answer;
+
+  /// One of [HelpContent.faqCategories]' keys.
+  final String? category;
 }
 
-/// The Contact Support screen as the dashboard sets it (`contact`).
+/// The Contact Support screen as the dashboard sets it (`contact`). A
+/// null value isn't offered: its button is hidden.
 class HelpContact {
   const HelpContact({
     this.title = '',
     this.text = '',
     this.email = '',
     this.tips = const [],
+    this.phone,
+    this.whatsapp,
+    this.address,
+    this.hours,
   });
 
   final String title, text, email;
 
   /// "For a faster reply".
   final List<String> tips;
+  final String? phone, whatsapp, address, hours;
+}
+
+/// A kind of support request (`requestTypes`): `aboutBooking` offers to
+/// choose the booking.
+class SupportRequestType {
+  const SupportRequestType({
+    required this.key,
+    required this.icon,
+    required this.name,
+    this.aboutBooking = false,
+  });
+
+  final String key, icon;
+  final Bilingual name;
+  final bool aboutBooking;
+}
+
+/// `GET /support` `limits`; null: the server didn't say.
+class SupportLimits {
+  const SupportLimits({
+    this.descriptionMin,
+    this.descriptionMax,
+    this.replyMax,
+    this.feedbackMin,
+    this.feedbackMax,
+    this.photos,
+    this.replyPhotos,
+    this.photoMb,
+  });
+
+  final int? descriptionMin, descriptionMax, replyMax;
+  final int? feedbackMin, feedbackMax, photos, replyPhotos, photoMb;
+}
+
+/// A group of questions on Help & Support.
+class FaqCategory {
+  const FaqCategory(this.category, this.items);
+  final Bilingual category;
+  final List<FaqItem> items;
+}
+
+class FaqItem {
+  const FaqItem(this.question, this.answer);
+  final Bilingual question, answer;
+}
+
+/// A tag on a visit's review (`/app/config` `values.reviewTags`).
+class ReviewTag {
+  const ReviewTag(this.id, this.name, {this.positive = true});
+
+  final String id;
+  final Bilingual name;
+  final bool positive;
 }
 
 /// Everything on Help & Support, in the app's language.
 class HelpContent {
-  const HelpContent({this.faqs = const [], this.contact});
+  const HelpContent({
+    this.faqs = const [],
+    this.faqCategories = const [],
+    this.contact,
+    this.requestTypes = const [],
+    this.limits = const SupportLimits(),
+  });
 
   final List<HelpFaq> faqs;
+
+  /// `{key, name}` of the FAQ's tabs, in order.
+  final List<({String key, String name})> faqCategories;
   final HelpContact? contact;
+  final List<SupportRequestType> requestTypes;
+  final SupportLimits limits;
 }

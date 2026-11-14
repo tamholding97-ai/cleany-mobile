@@ -39,7 +39,7 @@ void main() {
     expect(other.label, 'Mum\'s');
   });
 
-  test('the body: the API\'s area key and a label', () {
+  test('the body: the API\'s area key, only what the customer gave', () {
     const a = SavedAddress(
       kind: 'work',
       propertyType: 'office',
@@ -52,7 +52,8 @@ void main() {
     );
     final body = savedAddressBody(a);
     expect(body['kind'], 'work');
-    expect(body['label'], 'Work');
+    // No label of the app's own (the API shows the kind).
+    expect(body.containsKey('label'), isFalse);
     expect(body['propertyType'], 'office');
     expect(body['area'], 'the_pearl');
     expect(body['building'], '12');
@@ -232,6 +233,40 @@ void main() {
         r.when(success: (_) => null, error: (e) => e.errorCode),
         'outside_area',
       );
+    });
+  });
+
+  group('the API\'s rules for a saved address (QA r2)', () {
+    test('words are fine: any text within the spec\'s lengths', () {
+      const a = SavedAddress(
+        kind: '',
+        propertyType: '',
+        area: 'pearl',
+        zone: '66',
+        street: 'Porto Arabia Drive',
+        building: 'Tower 12',
+      );
+      expect(validateAddressForApi(a), isEmpty);
+      final body = savedAddressBody(a);
+      expect(body.containsKey('kind'), isFalse);
+      expect(body.containsKey('propertyType'), isFalse);
+      expect(body['street'], 'Porto Arabia Drive');
+    });
+
+    test('too long, or no area: a reason for that field', () {
+      final a = SavedAddress(
+        kind: '',
+        propertyType: '',
+        area: '',
+        zone: '1' * 11,
+        street: 's' * 61,
+        building: 'b' * 21,
+      );
+      final e = validateAddressForApi(a);
+      expect(e['area'], 't:err_area');
+      expect(e['zone'], 't:err_too_long?n=10');
+      expect(e['street'], 't:err_too_long?n=60');
+      expect(e['building'], 't:err_too_long?n=20');
     });
   });
 }

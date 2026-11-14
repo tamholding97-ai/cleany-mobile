@@ -260,7 +260,13 @@ class _ConversationState extends ConsumerState<_Conversation> {
             ),
           ],
           Gaps.y14,
-          AppTextArea(controller: _body, placeholder: l.tkReplyPh, rows: 3),
+          AppTextArea(
+            controller: _body,
+            placeholder: l.tkReplyPh,
+            rows: 3,
+            // The API's `limits.reply.max` (2000), not the field's 400.
+            maxLength: ref.watch(supportLimitsProvider).value?.replyMax,
+          ),
           if (_err != null) ...[Gaps.y8, FormError(message: _err)],
           if (!t.isOpen) ...[
             Gaps.y8,

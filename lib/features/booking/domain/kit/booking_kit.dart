@@ -1,6 +1,7 @@
 // The Cleany booking form's rules: `data/bookingForm.js`, line for line.
 // Which fields each kind of service asks for, the checks, the time-of-day
 // windows and the price estimate. The same rules as cleany.qa/book.
+import '../../../../core/utils/qatar_phone.dart';
 import 'booking_kit_data.dart';
 
 /// A booking-form answer sheet: the same JSON the website posts.
@@ -517,6 +518,11 @@ abstract final class BK {
     return false;
   }
 
+  /// Whether the form asks for a place's [k] (`common.location`'s rule):
+  /// a saved address follows the booking form's own.
+  static bool locationRequired(String k) =>
+      ruleOn(_map(_map(kit['common'])['location'])[k], null);
+
   /// Fields of one step for this payload, in display order.
   static List<({String k, bool req})> fields(String step, BookingPayload? p) {
     final famRaw = family(_catOf(p));
@@ -897,15 +903,9 @@ abstract final class BK {
     return parts.where((x) => x.isNotEmpty).join(ar ? '، ' : ', ');
   }
 
-  static String phoneDigits(Object? s) {
-    var d = '${s ?? ''}'.replaceAll(RegExp(r'\D'), '');
-    if (d.length == 11 && d.startsWith('974')) d = d.substring(3);
-    if (d.length == 13 && d.startsWith('00974')) d = d.substring(5);
-    return d;
-  }
+  static String phoneDigits(Object? s) => qatarLocalDigits(s);
 
-  static bool phoneOk(Object? s) =>
-      RegExp(r'^[34567]\d{7}$').hasMatch(phoneDigits(s));
+  static bool phoneOk(Object? s) => isQatarMobile(s);
 
   static String fmtPhone(Object? s) {
     final d = phoneDigits(s);

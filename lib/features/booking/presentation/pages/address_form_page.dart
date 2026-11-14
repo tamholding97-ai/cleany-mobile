@@ -28,6 +28,7 @@ import '../../../../core/widgets/toast.dart';
 import '../../../shop/presentation/providers/shop_providers.dart';
 import '../../domain/entities/booking_entities.dart';
 import '../../domain/kit/booking_areas.dart';
+import '../../domain/kit/booking_kit.dart';
 import '../providers/booking_providers.dart';
 import '../../../../core/services/places_service.dart';
 import '../widgets/address_map.dart';
@@ -174,15 +175,12 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
     final l = context.l10n;
     final type = context.type;
     final fmt = context.fmt;
-    // Zone, street and building: the plate's numbers, up to 6 digits
-    // (within the server's lengths); the rest stop at the server's.
-    final digits6 = [
-      FilteringTextInputFormatter.digitsOnly,
-      LengthLimitingTextInputFormatter(AddressLimits.plate),
-    ];
+    // Every field stops at the server's length (`POST /addresses`); the
+    // plate's zone, street and building are any text, as the API takes.
     List<TextInputFormatter> upTo(int n) => [
       LengthLimitingTextInputFormatter(n),
     ];
+    bool req(String k) => BK.locationRequired(k);
     Widget gapped(List<Widget> c) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -296,12 +294,12 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
                         Expanded(
                           child: Field(
                             label: l.zone,
-                            required: true,
+                            required: req('zone'),
                             error: _fe['zone'],
                             child: BoundInput(
                               ltr: true,
                               keyboardType: TextInputType.number,
-                              formatters: digits6,
+                              formatters: upTo(AddressLimits.zone),
                               value: _f.zone,
                               error: _fe['zone'] != null,
                               onChanged: (v) =>
@@ -313,11 +311,10 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
                         Expanded(
                           child: Field(
                             label: l.street,
-                            required: true,
+                            required: req('street'),
                             error: _fe['street'],
                             child: BoundInput(
-                              keyboardType: TextInputType.number,
-                              formatters: digits6,
+                              formatters: upTo(AddressLimits.street),
                               value: _f.street,
                               error: _fe['street'] != null,
                               onChanged: (v) =>
@@ -329,11 +326,10 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
                         Expanded(
                           child: Field(
                             label: l.building,
-                            required: true,
+                            required: req('building_number'),
                             error: _fe['building'],
                             child: BoundInput(
-                              keyboardType: TextInputType.number,
-                              formatters: digits6,
+                              formatters: upTo(AddressLimits.building),
                               value: _f.building,
                               error: _fe['building'] != null,
                               onChanged: (v) =>

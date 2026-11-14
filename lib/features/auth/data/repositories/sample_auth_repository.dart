@@ -1,8 +1,8 @@
 import '../../../../core/network/api_result.dart';
+import '../../../../core/utils/qatar_phone.dart';
 import '../../../../core/network/network_exception.dart';
 import '../../../../core/sample/sample_support.dart';
 import '../../../../core/storage/storage_manager.dart';
-import '../../../../core/utils/i18n.dart';
 import '../../domain/entities/user_entity.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../models/user_model.dart';
@@ -65,14 +65,7 @@ class SampleAuthRepository implements AuthRepository, SamplePasswords {
   int _nextId = 2;
 
   /// `normPhone`: +974 5512 3456, or null if it isn't a Qatar mobile.
-  static String? normPhone(String input) {
-    final d = latinDigits(input).replaceAll(RegExp(r'\D'), '');
-    final local = d.startsWith('974') && d.length == 11 ? d.substring(3) : d;
-    if (local.length == 8 && RegExp('^[3567]').hasMatch(local)) {
-      return formatPhone(local);
-    }
-    return null;
-  }
+  static String? normPhone(String input) => normQatarMobile(input);
 
   static bool _validEmail(String e) =>
       RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]{2,}$').hasMatch(e.trim());

@@ -1,16 +1,7 @@
-// Generated from the prototype's data/catalog.js `FAQ`.
-import '../../../core/utils/i18n.dart';
-
-class FaqItem {
-  const FaqItem(this.question, this.answer);
-  final Bilingual question, answer;
-}
-
-class FaqCategory {
-  const FaqCategory(this.category, this.items);
-  final Bilingual category;
-  final List<FaqItem> items;
-}
+// Generated from the prototype's data/catalog.js `FAQ`: sample mode and
+// the tests only (the API's questions come from `GET /support`).
+import '../../../../core/utils/i18n.dart';
+import '../../domain/entities/support_entities.dart';
 
 const faqData = <FaqCategory>[
   FaqCategory(Bilingual('Booking', 'الحجز'), [
