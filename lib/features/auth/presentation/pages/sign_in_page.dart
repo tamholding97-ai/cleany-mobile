@@ -52,7 +52,7 @@ class _SignInPageState extends ConsumerState<SignInPage> {
     final l = context.l10n;
     final id = _identifier.text;
     setState(() {
-      _idError = identifierError(l, id);
+      _idError = mobileError(l, id);
       _pwError = _password.text.isEmpty ? l.errPasswordEmpty : null;
     });
     if (_idError != null || _pwError != null) return;
@@ -82,10 +82,10 @@ class _SignInPageState extends ConsumerState<SignInPage> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final err = authErrorText(context, _err, identifier: _identifier.text);
+    final err = authErrorText(context, _err);
     return AuthLayout(
       title: l.welcomeBack,
-      sub: l.signInSubIdentifier,
+      sub: l.signInSub,
       footer: AuthFoot(
         text: l.newHere,
         link: l.createAccount,
@@ -96,10 +96,10 @@ class _SignInPageState extends ConsumerState<SignInPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Field(
-              label: l.identifier,
+              label: l.mobile,
               required: true,
               error: _idError,
-              child: IdentifierInput(
+              child: MobileInput(
                 controller: _identifier,
                 error: _idError != null,
                 textInputAction: TextInputAction.next,

@@ -14,6 +14,7 @@ import '../../../../core/widgets/toast.dart';
 import '../viewmodels/forgot_password_viewmodel.dart';
 import '../viewmodels/sign_up_viewmodel.dart';
 import '../widgets/auth_layout.dart';
+import '../../../../core/utils/i18n.dart';
 import '../widgets/identifier_field.dart';
 
 /// The prototype's `Verify`: for a new account (`mode=signup`) or a one-time
@@ -111,11 +112,13 @@ class _VerifyPageState extends ConsumerState<VerifyPage> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final type = context.type;
-    final err = authErrorText(context, _err, identifier: _identifier);
+    final err = authErrorText(context, _err);
     final pad = _left.toString().padLeft(2, '0');
     return AuthLayout(
-      title: isEmailIdentifier(_identifier) ? l.verifyEmailT : l.verifyT,
-      sub: l.verifySub(_identifier),
+      title: l.verifyT,
+      sub: l.verifySub(
+        _identifier.contains('@') ? _identifier : formatPhone(_identifier),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 16,

@@ -113,31 +113,40 @@ void main() {
       expect(_signedIn(c), isTrue);
     });
 
-    testWidgets('with an email and password', (tester) async {
+    testWidgets('mobile number only: never an email field', (tester) async {
       final c = await _open(tester, AppRoutes.signIn);
+      expect(find.textContaining(l.mobile, findRichText: true), findsWidgets);
+      expect(find.text(l.signInSub), findsOneWidget);
+      expect(find.text('+974'), findsOneWidget);
       await _type(tester, 0, 'noor@example.com');
-      await _type(tester, 1, 'cleany123');
-      await tester.tap(_button(l.signIn));
-      await _settle(tester);
-      expect(_signedIn(c), isTrue);
+      // Letters and @ can't be typed: the field stays a mobile number.
+      expect(
+        tester
+            .widget<EditableText>(find.byType(EditableText).first)
+            .controller
+            .text,
+        isEmpty,
+      );
+      expect(
+        tester
+            .widget<EditableText>(find.byType(EditableText).first)
+            .keyboardType,
+        TextInputType.phone,
+      );
+      expect(_signedIn(c), isFalse);
     });
 
     testWidgets('checks the fields first', (tester) async {
       final c = await _open(tester, AppRoutes.signIn);
       await tester.tap(_button(l.signIn));
       await tester.pump();
-      expect(find.text(l.errIdentifier), findsOneWidget);
+      expect(find.text(l.errPhone), findsOneWidget);
       expect(find.text(l.errPasswordEmpty), findsOneWidget);
 
       await _type(tester, 0, '5512');
       await tester.tap(_button(l.signIn));
       await tester.pump();
       expect(find.text(l.errPhone), findsOneWidget);
-
-      await _type(tester, 0, 'noor@nope');
-      await tester.tap(_button(l.signIn));
-      await tester.pump();
-      expect(find.text(l.errEmail), findsOneWidget);
       expect(_signedIn(c), isFalse);
     });
 
@@ -148,7 +157,7 @@ void main() {
       for (var i = 0; i < 5; i++) {
         await tester.tap(_button(l.signIn));
         await _settle(tester);
-        expect(find.text(l.errBadCredentialsIdentifier), findsOneWidget);
+        expect(find.text(l.errBadCredentials), findsOneWidget);
       }
       await tester.tap(_button(l.signIn));
       await _settle(tester);
@@ -176,11 +185,11 @@ void main() {
       await _settle(tester);
       await created;
 
-      await _type(tester, 0, 'sara@example.com');
+      await _type(tester, 0, '6611 2233');
       await _type(tester, 1, 'Longenough1!');
       await tester.tap(_button(l.signIn));
       await _settle(tester);
-      expect(find.text(l.verifySub('sara@example.com')), findsOneWidget);
+      expect(find.text(l.verifySub('+974 6611 2233')), findsOneWidget);
       expect(_signedIn(c), isFalse);
       await tester.pump(const Duration(seconds: 2));
     });
@@ -250,12 +259,10 @@ void main() {
       expect(_signedIn(c), isTrue);
     });
 
-    testWidgets('an email identifier gets email wording', (tester) async {
-      await _open(tester, path('noor@example.com', 'login'));
-      expect(find.text(l.verifyEmailT), findsOneWidget);
-      await _type(tester, 0, '111111');
-      await _settle(tester);
-      expect(find.text(l.errBadCodeEmail), findsOneWidget);
+    testWidgets('the code screen names the mobile number', (tester) async {
+      await _open(tester, path('55123456', 'login'));
+      expect(find.text(l.verifyT), findsOneWidget);
+      expect(find.text(l.verifySub('+974 5512 3456')), findsOneWidget);
     });
 
     testWidgets('resend appears after 30 seconds and restarts', (tester) async {
@@ -307,12 +314,13 @@ void main() {
         tester,
         Uri(
           path: AppRoutes.forgot,
-          queryParameters: {'identifier': 'noor@example.com'},
+          queryParameters: {'identifier': '55123456'},
         ).toString(),
       );
+      expect(find.text(l.resetSub), findsOneWidget);
       await tester.tap(_button(l.sendCode));
       await _settle(tester);
-      expect(find.text(l.resetSub2Email('noor@example.com')), findsOneWidget);
+      expect(find.text(l.resetSub2('+974 5512 3456')), findsOneWidget);
       await _type(tester, 0, '258025');
       await _type(tester, 1, 'short');
       await tester.pump();

@@ -272,20 +272,7 @@
   "agreePre": "By continuing you agree to the",
   "welcomeBack": "Welcome back",
   "signInSub": "Sign in with your mobile number.",
-  "identifier": "Email or mobile number",
-  "signInSubIdentifier": "Sign in with your email or mobile number.",
-  "resetSubIdentifier": "Enter your email or mobile number and we'll send you a code.",
-  "resetSub2Email": "If {email} has an account, a code is on its way.",
-  "@resetSub2Email": {
-    "placeholders": {
-      "email": {}
-    }
-  },
-  "verifyEmailT": "Verify your email",
-  "errIdentifier": "Enter your email or an 8-digit Qatar mobile number.",
-  "errBadCredentialsIdentifier": "Those sign-in details don't match. Check them and try again.",
   "errBadCodeEmail": "That code doesn't match. Check your email and try again.",
-  "errNoAccountEmail": "There's no account with this email yet. Create one in a minute.",
   "newHere": "New to Cleany?",
   "mobile": "Mobile number",
   "mobileHint": "We'll text you a code to verify it.",
@@ -3098,5 +3085,13 @@
   "addrAccessNotes": "Access notes",
   "addrAccessNotesHint": "Shown to the team on every visit to this address.",
   "bfTeamBringsIt": "The team brings it",
-  "bfTeamBringsThem": "The team brings them"
+  "bfTeamBringsThem": "The team brings them",
+  "mediaAddT": "Add a photo",
+  "mediaCamera": "Camera",
+  "mediaGallery": "Gallery",
+  "mediaVideo": "Video",
+  "mediaCount": "{n} of {max}",
+  "@mediaCount": {"placeholders": {"n": {"type": "int"}, "max": {"type": "int"}}},
+  "mediaMaxReached": "Up to {max}: only the first ones were added.",
+  "@mediaMaxReached": {"placeholders": {"max": {"type": "int"}}}
 }

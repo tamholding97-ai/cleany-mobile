@@ -632,39 +632,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get signInSub => 'سجّل الدخول برقم جوالك.';
 
   @override
-  String get identifier => 'البريد الإلكتروني أو رقم الجوال';
-
-  @override
-  String get signInSubIdentifier =>
-      'سجّل الدخول ببريدك الإلكتروني أو رقم جوالك.';
-
-  @override
-  String get resetSubIdentifier =>
-      'أدخل بريدك الإلكتروني أو رقم جوالك وسنرسل لك رمزًا.';
-
-  @override
-  String resetSub2Email(Object email) {
-    return 'إذا كان $email مرتبطًا بحساب، فالرمز في الطريق إليك.';
-  }
-
-  @override
-  String get verifyEmailT => 'تحقق من بريدك الإلكتروني';
-
-  @override
-  String get errIdentifier =>
-      'أدخل بريدك الإلكتروني أو رقم جوال قطري من 8 أرقام.';
-
-  @override
-  String get errBadCredentialsIdentifier =>
-      'بيانات الدخول غير صحيحة. تحقق منها وحاول مجددًا.';
-
-  @override
   String get errBadCodeEmail =>
       'الرمز غير صحيح. تحقق من بريدك الإلكتروني وحاول مجددًا.';
-
-  @override
-  String get errNoAccountEmail =>
-      'لا يوجد حساب بهذا البريد بعد. أنشئ حسابًا خلال دقيقة.';
 
   @override
   String get newHere => 'جديد في كليني؟';
@@ -5528,4 +5497,26 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get bfTeamBringsThem => 'يحضرها الفريق';
+
+  @override
+  String get mediaAddT => 'إضافة صورة';
+
+  @override
+  String get mediaCamera => 'الكاميرا';
+
+  @override
+  String get mediaGallery => 'المعرض';
+
+  @override
+  String get mediaVideo => 'فيديو';
+
+  @override
+  String mediaCount(int n, int max) {
+    return '$n من $max';
+  }
+
+  @override
+  String mediaMaxReached(int max) {
+    return 'الحد الأقصى $max: أُضيفت الأولى فقط.';
+  }
 }

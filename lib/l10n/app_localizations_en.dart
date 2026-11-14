@@ -628,38 +628,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signInSub => 'Sign in with your mobile number.';
 
   @override
-  String get identifier => 'Email or mobile number';
-
-  @override
-  String get signInSubIdentifier => 'Sign in with your email or mobile number.';
-
-  @override
-  String get resetSubIdentifier =>
-      'Enter your email or mobile number and we\'ll send you a code.';
-
-  @override
-  String resetSub2Email(Object email) {
-    return 'If $email has an account, a code is on its way.';
-  }
-
-  @override
-  String get verifyEmailT => 'Verify your email';
-
-  @override
-  String get errIdentifier =>
-      'Enter your email or an 8-digit Qatar mobile number.';
-
-  @override
-  String get errBadCredentialsIdentifier =>
-      'Those sign-in details don\'t match. Check them and try again.';
-
-  @override
   String get errBadCodeEmail =>
       'That code doesn\'t match. Check your email and try again.';
-
-  @override
-  String get errNoAccountEmail =>
-      'There\'s no account with this email yet. Create one in a minute.';
 
   @override
   String get newHere => 'New to Cleany?';
@@ -5528,4 +5498,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bfTeamBringsThem => 'The team brings them';
+
+  @override
+  String get mediaAddT => 'Add a photo';
+
+  @override
+  String get mediaCamera => 'Camera';
+
+  @override
+  String get mediaGallery => 'Gallery';
+
+  @override
+  String get mediaVideo => 'Video';
+
+  @override
+  String mediaCount(int n, int max) {
+    return '$n of $max';
+  }
+
+  @override
+  String mediaMaxReached(int max) {
+    return 'Up to $max: only the first ones were added.';
+  }
 }

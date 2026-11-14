@@ -12,6 +12,7 @@ import '../../../../core/widgets/otp_input.dart';
 import '../../../../core/widgets/toast.dart';
 import '../viewmodels/forgot_password_viewmodel.dart';
 import '../widgets/auth_layout.dart';
+import '../../../../core/utils/i18n.dart';
 import '../widgets/identifier_field.dart';
 
 /// The prototype's `Forgot`: the code goes by SMS or email, and setting the
@@ -46,7 +47,7 @@ class _ForgotPageState extends ConsumerState<ForgotPage> {
     if (_busy) return;
     final l = context.l10n;
     final id = _identifier.text;
-    final idError = identifierError(l, id);
+    final idError = mobileError(l, id);
     if (idError != null) {
       setState(() {
         _idError = idError;
@@ -66,7 +67,7 @@ class _ForgotPageState extends ConsumerState<ForgotPage> {
           onSent: () {
             if (!mounted) return;
             setState(() {
-              _identifier.text = displayIdentifier(id);
+              _identifier.text = mobileDigits(id);
               _step = 2;
             });
           },
@@ -74,7 +75,7 @@ class _ForgotPageState extends ConsumerState<ForgotPage> {
             if (!mounted) return;
             setState(() {
               if (e is ValidationException) {
-                _idError = identifierError(l, id) ?? l.errPhone;
+                _idError = l.errPhone;
               } else {
                 _err = e;
               }
@@ -126,12 +127,8 @@ class _ForgotPageState extends ConsumerState<ForgotPage> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final id = _identifier.text;
-    final err = authErrorText(context, _err, identifier: id);
-    final sub = _step == 1
-        ? l.resetSubIdentifier
-        : isEmailIdentifier(id)
-        ? l.resetSub2Email(id)
-        : l.resetSub2(id);
+    final err = authErrorText(context, _err);
+    final sub = _step == 1 ? l.resetSub : l.resetSub2(formatPhone(id));
     return AuthLayout(
       title: l.resetT,
       sub: sub,
@@ -141,10 +138,10 @@ class _ForgotPageState extends ConsumerState<ForgotPage> {
         children: _step == 1
             ? [
                 Field(
-                  label: l.identifier,
+                  label: l.mobile,
                   required: true,
                   error: _idError,
-                  child: IdentifierInput(
+                  child: MobileInput(
                     controller: _identifier,
                     error: _idError != null,
                     textInputAction: TextInputAction.done,

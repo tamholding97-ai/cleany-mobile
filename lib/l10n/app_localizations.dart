@@ -1244,59 +1244,11 @@ abstract class AppLocalizations {
   /// **'Sign in with your mobile number.'**
   String get signInSub;
 
-  /// No description provided for @identifier.
-  ///
-  /// In en, this message translates to:
-  /// **'Email or mobile number'**
-  String get identifier;
-
-  /// No description provided for @signInSubIdentifier.
-  ///
-  /// In en, this message translates to:
-  /// **'Sign in with your email or mobile number.'**
-  String get signInSubIdentifier;
-
-  /// No description provided for @resetSubIdentifier.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter your email or mobile number and we\'ll send you a code.'**
-  String get resetSubIdentifier;
-
-  /// No description provided for @resetSub2Email.
-  ///
-  /// In en, this message translates to:
-  /// **'If {email} has an account, a code is on its way.'**
-  String resetSub2Email(Object email);
-
-  /// No description provided for @verifyEmailT.
-  ///
-  /// In en, this message translates to:
-  /// **'Verify your email'**
-  String get verifyEmailT;
-
-  /// No description provided for @errIdentifier.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter your email or an 8-digit Qatar mobile number.'**
-  String get errIdentifier;
-
-  /// No description provided for @errBadCredentialsIdentifier.
-  ///
-  /// In en, this message translates to:
-  /// **'Those sign-in details don\'t match. Check them and try again.'**
-  String get errBadCredentialsIdentifier;
-
   /// No description provided for @errBadCodeEmail.
   ///
   /// In en, this message translates to:
   /// **'That code doesn\'t match. Check your email and try again.'**
   String get errBadCodeEmail;
-
-  /// No description provided for @errNoAccountEmail.
-  ///
-  /// In en, this message translates to:
-  /// **'There\'s no account with this email yet. Create one in a minute.'**
-  String get errNoAccountEmail;
 
   /// No description provided for @newHere.
   ///
@@ -9397,6 +9349,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The team brings them'**
   String get bfTeamBringsThem;
+
+  /// No description provided for @mediaAddT.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a photo'**
+  String get mediaAddT;
+
+  /// No description provided for @mediaCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get mediaCamera;
+
+  /// No description provided for @mediaGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Gallery'**
+  String get mediaGallery;
+
+  /// No description provided for @mediaVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Video'**
+  String get mediaVideo;
+
+  /// No description provided for @mediaCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} of {max}'**
+  String mediaCount(int n, int max);
+
+  /// No description provided for @mediaMaxReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {max}: only the first ones were added.'**
+  String mediaMaxReached(int max);
 }
 
 class _AppLocalizationsDelegate

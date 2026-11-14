@@ -272,20 +272,7 @@
   "agreePre": "بالمتابعة فإنك توافق على",
   "welcomeBack": "أهلًا بعودتك",
   "signInSub": "سجّل الدخول برقم جوالك.",
-  "identifier": "البريد الإلكتروني أو رقم الجوال",
-  "signInSubIdentifier": "سجّل الدخول ببريدك الإلكتروني أو رقم جوالك.",
-  "resetSubIdentifier": "أدخل بريدك الإلكتروني أو رقم جوالك وسنرسل لك رمزًا.",
-  "resetSub2Email": "إذا كان {email} مرتبطًا بحساب، فالرمز في الطريق إليك.",
-  "@resetSub2Email": {
-    "placeholders": {
-      "email": {}
-    }
-  },
-  "verifyEmailT": "تحقق من بريدك الإلكتروني",
-  "errIdentifier": "أدخل بريدك الإلكتروني أو رقم جوال قطري من 8 أرقام.",
-  "errBadCredentialsIdentifier": "بيانات الدخول غير صحيحة. تحقق منها وحاول مجددًا.",
   "errBadCodeEmail": "الرمز غير صحيح. تحقق من بريدك الإلكتروني وحاول مجددًا.",
-  "errNoAccountEmail": "لا يوجد حساب بهذا البريد بعد. أنشئ حسابًا خلال دقيقة.",
   "newHere": "جديد في كليني؟",
   "mobile": "رقم الجوال",
   "mobileHint": "سنرسل لك رمزًا برسالة نصية للتحقق منه.",
@@ -3051,5 +3038,11 @@
   "addrAccessNotes": "ملاحظات الوصول",
   "addrAccessNotesHint": "تظهر للفريق في كل زيارة لهذا العنوان.",
   "bfTeamBringsIt": "يحضرها الفريق",
-  "bfTeamBringsThem": "يحضرها الفريق"
+  "bfTeamBringsThem": "يحضرها الفريق",
+  "mediaAddT": "إضافة صورة",
+  "mediaCamera": "الكاميرا",
+  "mediaGallery": "المعرض",
+  "mediaVideo": "فيديو",
+  "mediaCount": "{n} من {max}",
+  "mediaMaxReached": "الحد الأقصى {max}: أُضيفت الأولى فقط."
 }
