@@ -5244,4 +5244,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String dayStartsAt(Object time) {
     return 'تبدأ الزيارات في هذا اليوم الساعة $time.';
   }
+
+  @override
+  String get errCodeExpired =>
+      'انتهت صلاحية الرمز. اضغط «إعادة إرسال الرمز» للحصول على رمز جديد.';
 }

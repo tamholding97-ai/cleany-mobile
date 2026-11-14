@@ -41,6 +41,9 @@ import '../../../catalog/presentation/widgets/negative_top_margin.dart';
 import '../../../bookings/presentation/widgets/home_prompts.dart';
 import '../widgets/service_show.dart';
 import '../widgets/upcoming_card.dart';
+import '../../../../core/riverpod/pull_refresh.dart';
+import '../../../../app/providers/refresh_actions.dart';
+import '../../../updates/presentation/providers/inbox_providers.dart';
 
 /// The prototype's `Home`.
 class HomePage extends ConsumerStatefulWidget {
@@ -204,6 +207,18 @@ class _HomePageState extends ConsumerState<HomePage> {
         bar: pastHero ? StatusBarTone.light : StatusBarTone.hero,
         children: [
           AppScroll(
+            onRefresh: () => pullRefresh(
+              context,
+              [
+                catalogProvider.future,
+                dashboardConfigProvider.future,
+                inboxStoreProvider.future,
+              ],
+              also: [
+                () => refreshBookings(context),
+                () => refreshAddresses(context),
+              ],
+            ),
             children: [
               HomeHero(
                 signedIn: signedIn,

@@ -4,6 +4,9 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../app/providers/api_mode_provider.dart';
+import '../../../legal/presentation/providers/legal_providers.dart';
+import '../../domain/repositories/auth_repository.dart';
 import '../../../../app/router/app_page.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../core/extensions/context_extensions.dart';
@@ -79,6 +82,8 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
     // The API signs up with one contact: the mobile first (its code by
     // SMS), then the email with its own code (`VerifyEmailStepPage`).
     ref.read(pendingEmailProvider.notifier).keep(_email.text);
+    final legal = await _legalShown();
+    if (!mounted) return;
     await ref
         .read(signUpViewModelProvider.notifier)
         .createAccount(
@@ -86,6 +91,7 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
           email: _email.text,
           password: _password.text,
           phone: _phone.text,
+          acceptedLegal: legal,
           onCodeNeeded: (sentTo) {
             if (!mounted) return;
             context.pushTo(
@@ -112,6 +118,21 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
           },
         );
     if (mounted) setState(() => _busy = false);
+  }
+
+  /// The Terms / Privacy versions this screen's links show, accepted by
+  /// signing up (sent with `POST /auth/register`, so the new member isn't
+  /// asked again). Null when they can't be read: the accept sheet asks.
+  Future<LegalAccepted?> _legalShown() async {
+    if (!ref.read(useApiProvider)) return null;
+    final repo = ref.read(legalRepositoryProvider);
+    final (terms, privacy) = await (
+      repo.document('terms'),
+      repo.document('privacy'),
+    ).wait;
+    final t = terms.dataOrNull, p = privacy.dataOrNull;
+    if (t == null || p == null) return null;
+    return (terms: t.version, privacy: p.version);
   }
 
   @override

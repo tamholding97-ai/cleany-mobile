@@ -5244,4 +5244,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String dayStartsAt(Object time) {
     return 'Visits start at $time on this day.';
   }
+
+  @override
+  String get errCodeExpired =>
+      'That code has expired. Tap Resend code for a new one.';
 }

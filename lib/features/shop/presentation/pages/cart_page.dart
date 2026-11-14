@@ -23,6 +23,7 @@ import '../widgets/product_art.dart';
 import '../widgets/shop_parts.dart';
 import '../widgets/shop_skeletons.dart';
 import '../widgets/shop_text.dart';
+import '../../../../app/providers/refresh_actions.dart';
 
 /// `Cart`.
 class CartPage extends ConsumerWidget {
@@ -72,6 +73,7 @@ class CartPage extends ConsumerWidget {
           children: [
             AppNavBar(title: l.spCart, scrolled: scrolled),
             AppScroll(
+              onRefresh: () => refreshShop(context),
               children: [
                 UnderBarTitle(
                   l.spCart,

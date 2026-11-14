@@ -1,6 +1,10 @@
 import '../../../../core/network/api_result.dart';
 import '../entities/user_entity.dart';
 
+/// The Terms of use and Privacy policy versions shown at sign-up and
+/// accepted there (`POST /auth/register` `acceptedLegal`).
+typedef LegalAccepted = ({int terms, int privacy});
+
 abstract interface class AuthRepository {
   /// Whether codes go by SMS. Sign up shows the mobile when they do, the
   /// email when they don't.
@@ -22,6 +26,7 @@ abstract interface class AuthRepository {
     required String phone,
     String? fcmToken,
     String? profilePhotoPath,
+    LegalAccepted? acceptedLegal,
   });
 
   /// Confirms the code for the account just created, or a one-time

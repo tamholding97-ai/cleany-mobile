@@ -20,6 +20,7 @@ import '../../../profile/presentation/widgets/profile_parts.dart';
 import '../../data/faq_data.dart';
 import '../providers/support_providers.dart';
 import '../widgets/contact_sheet.dart';
+import '../../../../core/riverpod/pull_refresh.dart';
 
 /// The prototype's `Help`.
 class HelpPage extends ConsumerStatefulWidget {
@@ -69,6 +70,7 @@ class _HelpPageState extends ConsumerState<HelpPage> {
         children: [
           AppNavBar(title: l.helpCenter, scrolled: scrolled),
           AppScroll(
+            onRefresh: () => pullRefresh(context, [helpContentProvider.future]),
             children: [
               PageTitle(l.helpT),
               GapColumn(

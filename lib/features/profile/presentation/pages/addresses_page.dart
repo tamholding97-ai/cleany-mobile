@@ -25,6 +25,7 @@ import '../../../../core/widgets/press_scale.dart';
 import '../../domain/entities/account_entities.dart';
 import '../providers/account_providers.dart';
 import '../widgets/profile_parts.dart';
+import '../../../../app/providers/refresh_actions.dart';
 
 /// The prototype's `Addresses`.
 class AddressesPage extends ConsumerWidget {
@@ -39,6 +40,7 @@ class AddressesPage extends ConsumerWidget {
       children: [
         AppNavBar(title: l.savedAddresses, titleAlways: true),
         AppScroll(
+          onRefresh: () => refreshAddresses(context),
           children: [
             if (list == null && async.isLoading)
               const SkeletonArea(

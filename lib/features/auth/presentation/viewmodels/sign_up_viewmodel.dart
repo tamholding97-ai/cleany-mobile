@@ -7,6 +7,7 @@ import '../../../../app/providers/auth_session_provider.dart';
 import '../../../../core/network/network_exception.dart';
 import '../../../../core/riverpod/async_action_mixin.dart';
 import '../../domain/entities/user_entity.dart';
+import '../../domain/repositories/auth_repository.dart';
 import '../providers/auth_providers.dart';
 
 /// Create account, then confirm the code. Failures come back through
@@ -24,6 +25,7 @@ class SignUpViewModel extends AsyncNotifier<UserEntity?>
     required String password,
     required String phone,
     String? profilePhotoPath,
+    LegalAccepted? acceptedLegal,
     required void Function(String sentTo) onCodeNeeded,
     void Function(AppException exception)? onFailure,
   }) async {
@@ -38,6 +40,7 @@ class SignUpViewModel extends AsyncNotifier<UserEntity?>
             phone: phone.trim(),
             fcmToken: fcmToken,
             profilePhotoPath: profilePhotoPath,
+            acceptedLegal: acceptedLegal,
           ),
       showErrorToast: false,
       onSuccess: (user) {

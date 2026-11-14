@@ -13,6 +13,7 @@ import '../../../../core/widgets/surfaces.dart';
 import '../../domain/entities/account_entities.dart';
 import '../providers/account_providers.dart';
 import '../widgets/profile_parts.dart';
+import '../../../../core/riverpod/pull_refresh.dart';
 
 /// The prototype's `NotifPrefs`.
 class NotifPrefsPage extends ConsumerWidget {
@@ -59,6 +60,7 @@ class NotifPrefsPage extends ConsumerWidget {
       children: [
         AppNavBar(title: l.notifications, titleAlways: true),
         AppScroll(
+          onRefresh: () => pullRefresh(context, [accountStoreProvider.future]),
           children: [
             GapColumn(
               gap: 20,
@@ -146,6 +148,7 @@ class _ApiNotifPrefs extends ConsumerWidget {
       children: [
         AppNavBar(title: l.notifications, titleAlways: true),
         AppScroll(
+          onRefresh: () => pullRefresh(context, [accountStoreProvider.future]),
           children: [
             GapColumn(
               gap: 20,

@@ -25,6 +25,7 @@ import '../widgets/catalog_gate.dart';
 import '../widgets/catalog_skeletons.dart';
 import '../widgets/company_widgets.dart';
 import '../widgets/negative_top_margin.dart';
+import '../../../../core/riverpod/pull_refresh.dart';
 
 /// The prototype's `ServiceDetail` (/services/:id).
 class ServiceDetailPage extends ConsumerStatefulWidget {
@@ -96,6 +97,8 @@ class _ServiceDetailPageState extends ConsumerState<ServiceDetailPage> {
                           return false;
                         },
                         child: AppScroll(
+                          onRefresh: () =>
+                              pullRefresh(context, [catalogProvider.future]),
                           expanded: false,
                           children: [
                             SizedBox(

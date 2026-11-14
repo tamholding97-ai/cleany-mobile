@@ -22,6 +22,7 @@ import '../widgets/product_art.dart';
 import '../widgets/shop_parts.dart';
 import '../widgets/shop_skeletons.dart';
 import '../widgets/shop_text.dart';
+import '../../../../app/providers/refresh_actions.dart';
 
 /// `ShopHome`: the Shop tab.
 class ShopHomePage extends ConsumerStatefulWidget {
@@ -128,6 +129,7 @@ class _ShopHome extends StatelessWidget {
             right: scrolled ? CartButton(count: count) : null,
           ),
           AppScroll(
+            onRefresh: () => refreshShop(context),
             children: [
               Padding(
                 // `.sp-head` adds `--sat` here too, but the nav bar above

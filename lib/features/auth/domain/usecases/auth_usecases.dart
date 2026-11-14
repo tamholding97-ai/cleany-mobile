@@ -70,6 +70,7 @@ class CreateAccountUseCase {
     required String phone,
     String? fcmToken,
     String? profilePhotoPath,
+    LegalAccepted? acceptedLegal,
   }) => _repository.createAccount(
     name: name,
     email: email,
@@ -77,6 +78,7 @@ class CreateAccountUseCase {
     phone: phone,
     fcmToken: fcmToken,
     profilePhotoPath: profilePhotoPath,
+    acceptedLegal: acceptedLegal,
   );
 }
 

@@ -34,6 +34,8 @@ import '../../../support/presentation/widgets/contact_sheet.dart';
 import '../../../support/presentation/widgets/feedback_sheet.dart';
 import '../providers/account_providers.dart';
 import '../widgets/profile_parts.dart';
+import '../../../../core/riverpod/pull_refresh.dart';
+import '../../../../app/providers/refresh_actions.dart';
 
 /// The prototype's `Profile`, for members and guests.
 class ProfilePage extends ConsumerStatefulWidget {
@@ -81,6 +83,15 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
           children: [
             AppNavBar(back: false, title: l.tabProfile, scrolled: scrolled),
             AppScroll(
+              onRefresh: () => pullRefresh(
+                context,
+                [
+                  currentUserProvider.future,
+                  accountStoreProvider.future,
+                  supportStoreProvider.future,
+                ],
+                also: [() => refreshAddresses(context)],
+              ),
               children: [
                 PageTitle(l.tabProfile),
                 if (signedIn && user != null)

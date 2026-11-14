@@ -26,6 +26,7 @@ import '../widgets/product_art.dart';
 import '../widgets/shop_parts.dart';
 import '../widgets/shop_skeletons.dart';
 import '../widgets/shop_text.dart';
+import '../../../../app/providers/refresh_actions.dart';
 
 /// `ProductPage`.
 class ProductPage extends ConsumerWidget {
@@ -147,6 +148,7 @@ class _ProductState extends ConsumerState<_Product> {
                 fit: StackFit.expand,
                 children: [
                   AppScroll(
+                    onRefresh: () => refreshShop(context),
                     expanded: false,
                     children: [
                       SizedBox(

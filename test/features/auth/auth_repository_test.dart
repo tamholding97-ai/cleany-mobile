@@ -26,6 +26,10 @@ const AuthIdentifier _email = (email: 'a@b.qa', phone: null);
 const AuthIdentifier _signUpPhone = (email: null, phone: '+974 5512 3456');
 
 void main() {
+  setUpAll(() {
+    registerFallbackValue((terms: 0, privacy: 0));
+  });
+
   late _Remote remote;
   late _Storage storage;
   late _Secure secure;
@@ -59,6 +63,7 @@ void main() {
         name: any(named: 'name'),
         identifier: any(named: 'identifier'),
         password: any(named: 'password'),
+        acceptedLegal: any(named: 'acceptedLegal'),
       ),
     ).thenAnswer((_) async {});
   });
@@ -114,6 +119,25 @@ void main() {
         userId: any(named: 'userId'),
       ),
     );
+  });
+
+  test('sign up sends the Terms / Privacy versions it showed', () async {
+    await repo.createAccount(
+      name: 'A',
+      email: 'a@b.qa',
+      password: 'Secret123!',
+      phone: '5512 3456',
+      acceptedLegal: (terms: 2, privacy: 3),
+    );
+    await repo.sendOtp(identifier: '+974 5512 3456');
+    verify(
+      () => remote.register(
+        name: 'A',
+        identifier: _signUpPhone,
+        password: 'Secret123!',
+        acceptedLegal: (terms: 2, privacy: 3),
+      ),
+    ).called(2);
   });
 
   test('a taken email is a field error on email', () async {

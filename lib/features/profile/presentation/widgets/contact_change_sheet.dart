@@ -75,6 +75,7 @@ class _ContactChangeState extends ConsumerState<_ContactChange> {
     final l = context.l10n;
     return switch (e.errorCode) {
       'bad_code' => widget.email ? l.errBadCodeEmail : l.errBadCode,
+      'code_expired' => l.errCodeExpired,
       _ => localizedAppMessage(context, e.message),
     };
   }

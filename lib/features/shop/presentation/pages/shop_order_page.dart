@@ -23,6 +23,7 @@ import '../widgets/product_art.dart';
 import '../widgets/shop_parts.dart';
 import '../widgets/shop_skeletons.dart';
 import '../widgets/shop_text.dart';
+import '../../../../app/providers/refresh_actions.dart';
 
 const _stepIcon = {
   ShopStatus.confirmed: AppIcon.checkBold,
@@ -162,6 +163,7 @@ class _Tracking extends ConsumerWidget {
         children: [
           AppNavBar(title: o.ref, scrolled: scrolled),
           AppScroll(
+            onRefresh: () => refreshShop(context),
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(kGutter, 2, kGutter, 0),

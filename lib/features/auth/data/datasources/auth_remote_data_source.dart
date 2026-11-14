@@ -41,14 +41,26 @@ class AuthRemoteDataSource {
   );
 
   /// Sign up, step 1: sends a code; no account exists yet.
+  /// [acceptedLegal]: the Terms / Privacy versions the sign-up screen
+  /// showed, so the new member isn't asked to accept them again.
   Future<void> register({
     required String name,
     required AuthIdentifier identifier,
     required String password,
+    ({int terms, int privacy})? acceptedLegal,
   }) => _dioClient.unwrapVoid(
     () => _dioClient.post(
       ApiEndpoints.register,
-      data: {'name': name, ..._id(identifier), 'password': password},
+      data: {
+        'name': name,
+        ..._id(identifier),
+        'password': password,
+        if (acceptedLegal != null)
+          'acceptedLegal': {
+            'terms': acceptedLegal.terms,
+            'privacy': acceptedLegal.privacy,
+          },
+      },
       options: _public,
     ),
   );

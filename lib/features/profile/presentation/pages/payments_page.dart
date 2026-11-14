@@ -20,6 +20,7 @@ import '../../domain/entities/account_entities.dart';
 import '../providers/account_providers.dart';
 import '../widgets/booking_text.dart';
 import '../widgets/profile_parts.dart';
+import '../../../../core/riverpod/pull_refresh.dart';
 
 /// `payIconOf`: how it was actually paid, once it is.
 AppIcon payIconOf(AccountPayment p) {
@@ -55,6 +56,7 @@ class PaymentsPage extends ConsumerWidget {
       children: [
         AppNavBar(title: l.paymentsReceipts, titleAlways: true),
         AppScroll(
+          onRefresh: () => pullRefresh(context, [paymentsListProvider.future]),
           children: [
             if (!ready &&
                 !paymentsAsync.hasError &&

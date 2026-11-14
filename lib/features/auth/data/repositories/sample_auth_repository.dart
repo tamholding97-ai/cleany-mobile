@@ -175,6 +175,7 @@ class SampleAuthRepository implements AuthRepository, SamplePasswords {
     required String phone,
     String? fcmToken,
     String? profilePhotoPath,
+    LegalAccepted? acceptedLegal,
   }) => _guard(() async {
     final errors = <String, String>{};
     if (name.trim().length < 2) errors['name'] = 'name';

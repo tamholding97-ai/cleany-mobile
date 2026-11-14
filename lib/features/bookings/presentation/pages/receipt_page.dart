@@ -18,6 +18,7 @@ import '../../../booking/presentation/providers/booking_providers.dart';
 import '../../../booking/presentation/widgets/visit_text.dart';
 import '../widgets/booking_parts.dart';
 import '../widgets/bookings_skeletons.dart';
+import '../../../../app/providers/refresh_actions.dart';
 
 /// `/receipts/:id`; the id is the payment's.
 class ReceiptPage extends ConsumerWidget {
@@ -66,6 +67,7 @@ class ReceiptPage extends ConsumerWidget {
       children: [
         AppNavBar(title: l.receipt, sub: p.receiptNo, titleAlways: true),
         AppScroll(
+          onRefresh: () => refreshBookings(context),
           children: [
             Pad(
               child: Padding(

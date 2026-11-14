@@ -29,6 +29,7 @@ import '../widgets/category_grid.dart';
 import '../widgets/company_widgets.dart';
 import '../widgets/search_widgets.dart';
 import '../widgets/catalog_paint.dart';
+import '../../../../core/riverpod/pull_refresh.dart';
 
 /// The prototype's `Search`.
 class SearchPage extends ConsumerStatefulWidget {
@@ -119,6 +120,11 @@ class _SearchPageState extends ConsumerState<SearchPage> {
         children: [
           AppNavBar(back: false, title: l.searchT, scrolled: scrolled),
           AppScroll(
+            onRefresh: () => pullRefresh(context, [
+              catalogProvider.future,
+              dashboardConfigProvider.future,
+              searchHomeProvider.future,
+            ]),
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(kGutter, 0, kGutter, 6),

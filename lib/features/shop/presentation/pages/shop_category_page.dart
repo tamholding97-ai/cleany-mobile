@@ -18,6 +18,8 @@ import '../widgets/product_art.dart';
 import '../widgets/shop_parts.dart';
 import '../widgets/shop_skeletons.dart';
 import '../widgets/shop_text.dart';
+import '../../../../core/riverpod/pull_refresh.dart';
+import '../../../../app/providers/refresh_actions.dart';
 
 /// `ShopCategory`: a category, the best sellers, or everything. Its
 /// products are read from the server when it opens (`GET /shop?category=`).
@@ -52,6 +54,11 @@ class ShopCategoryPage extends ConsumerWidget {
               right: CartButton(count: data.cart.count),
             ),
             AppScroll(
+              onRefresh: () => pullRefresh(
+                context,
+                [shopCategoryProductsProvider(k).future],
+                also: [() => refreshShop(context)],
+              ),
               children: [
                 if (c != null)
                   Pad(

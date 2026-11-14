@@ -46,6 +46,7 @@ String? authErrorText(
   return switch (e.errorCode) {
     'bad_credentials' => l.errBadCredentialsIdentifier,
     'bad_code' when email => l.errBadCodeEmail,
+    'code_expired' => l.errCodeExpired,
     'no_account' when email => l.errNoAccountEmail,
     _ => localizedAppMessage(context, e.message),
   };

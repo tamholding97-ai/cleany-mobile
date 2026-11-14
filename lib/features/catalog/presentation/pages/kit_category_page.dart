@@ -23,6 +23,7 @@ import '../widgets/catalog_skeletons.dart';
 import '../widgets/catalog_tiles.dart';
 import '../widgets/company_widgets.dart';
 import '../widgets/search_widgets.dart';
+import '../../../../core/riverpod/pull_refresh.dart';
 
 /// The prototype's `KitCategory` (/kit-categories/:key): Cleany's services
 /// of a booking category, then the partner companies that offer it.
@@ -94,6 +95,8 @@ class _KitCategoryPageState extends ConsumerState<KitCategoryPage> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     AppScroll(
+                      onRefresh: () =>
+                          pullRefresh(context, [catalogProvider.future]),
                       children: [
                         SizedBox(
                           height: 300,

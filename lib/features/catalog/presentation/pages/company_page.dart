@@ -30,6 +30,7 @@ import '../widgets/catalog_paint.dart';
 import '../widgets/catalog_tiles.dart';
 import '../widgets/company_widgets.dart';
 import '../widgets/negative_top_margin.dart';
+import '../../../../core/riverpod/pull_refresh.dart';
 
 /// The prototype's `Company` (/companies/:id).
 class CompanyPage extends StatefulWidget {
@@ -80,6 +81,8 @@ class _CompanyPageState extends State<CompanyPage> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     AppScroll(
+                      onRefresh: () =>
+                          pullRefresh(context, [catalogProvider.future]),
                       children: [
                         _CoHero(company: p),
                         _CoHead(

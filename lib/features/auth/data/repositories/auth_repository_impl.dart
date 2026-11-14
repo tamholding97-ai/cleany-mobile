@@ -26,7 +26,8 @@ class AuthRepositoryImpl implements AuthRepository {
   final SecureStorageService _secureStorage;
 
   /// A sign-up waiting for its code: who, and what to resend with.
-  ({String name, AuthIdentifier id, String password})? _pending;
+  ({String name, AuthIdentifier id, String password, LegalAccepted? legal})?
+  _pending;
 
   /// Sign-up sends its code to the mobile when there is one (the sign-up
   /// screen asks for both, the API takes one); the email is verified next.
@@ -69,6 +70,7 @@ class AuthRepositoryImpl implements AuthRepository {
     required String phone,
     String? fcmToken,
     String? profilePhotoPath,
+    LegalAccepted? acceptedLegal,
   }) => _guard(() async {
     // The mobile first: its code goes by SMS, and a number already in use
     // is caught before any account exists. The email is added after.
@@ -79,8 +81,9 @@ class AuthRepositoryImpl implements AuthRepository {
       name: name,
       identifier: id,
       password: password,
+      acceptedLegal: acceptedLegal,
     );
-    _pending = (name: name, id: id, password: password);
+    _pending = (name: name, id: id, password: password, legal: acceptedLegal);
     return UserEntity(id: '', name: name, email: email.trim(), phone: id.phone);
   }, context: _Ctx.register);
 
@@ -118,6 +121,7 @@ class AuthRepositoryImpl implements AuthRepository {
             name: pending.name,
             identifier: pending.id,
             password: pending.password,
+            acceptedLegal: pending.legal,
           );
           return;
         }

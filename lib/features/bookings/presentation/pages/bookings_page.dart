@@ -27,6 +27,7 @@ import '../providers/bookings_list_providers.dart';
 import '../widgets/booking_parts.dart';
 import '../widgets/bookings_skeletons.dart';
 import '../../../auth/presentation/viewmodels/current_user_viewmodel.dart';
+import '../../../../app/providers/refresh_actions.dart';
 
 /// The Bookings tab: Upcoming, Active, Past.
 class BookingsPage extends ConsumerStatefulWidget {
@@ -58,6 +59,7 @@ class _BookingsPageState extends ConsumerState<BookingsPage> {
             _guest(context)
           else if (data == null || !known)
             AppScroll(
+              onRefresh: () => refreshBookings(context),
               children: [
                 LargeTitleFlush(l.tabBookings),
                 const BookingsListSkeleton(),
@@ -65,6 +67,7 @@ class _BookingsPageState extends ConsumerState<BookingsPage> {
             )
           else
             AppScroll(
+              onRefresh: () => refreshBookings(context),
               children: [
                 NowTicker(
                   every: const Duration(minutes: 1),
@@ -81,6 +84,7 @@ class _BookingsPageState extends ConsumerState<BookingsPage> {
     final l = context.l10n;
     final type = context.type;
     return AppScroll(
+      onRefresh: () => refreshBookings(context),
       children: [
         LargeTitleFlush(l.tabBookings),
         Gaps.y18,

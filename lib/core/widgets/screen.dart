@@ -145,6 +145,7 @@ class AppScroll extends StatefulWidget {
     this.controller,
     this.padding,
     this.expanded = true,
+    this.onRefresh,
   }) : assert((children == null) != (slivers == null));
 
   final List<Widget>? children;
@@ -154,6 +155,10 @@ class AppScroll extends StatefulWidget {
 
   /// False when it isn't directly in a [Column].
   final bool expanded;
+
+  /// Pull to refresh: reads the screen's data again (the content stays while
+  /// it does). Every screen showing API data sets it; forms don't.
+  final Future<void> Function()? onRefresh;
 
   @override
   State<AppScroll> createState() => _AppScrollState();
@@ -206,11 +211,20 @@ class _AppScrollState extends State<AppScroll> {
             sliver: SliverList.list(children: widget.children!),
           ),
         ];
-    final view = CustomScrollView(
+    Widget view = CustomScrollView(
       controller: _controller,
       physics: const AlwaysScrollableScrollPhysics(),
       slivers: slivers,
     );
+    final refresh = widget.onRefresh;
+    if (refresh != null) {
+      view = RefreshIndicator(
+        color: CustomColors.goldInk,
+        backgroundColor: CustomColors.card,
+        onRefresh: refresh,
+        child: view,
+      );
+    }
     return widget.expanded ? Expanded(child: view) : view;
   }
 }

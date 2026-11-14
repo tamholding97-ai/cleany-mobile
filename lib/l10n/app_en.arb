@@ -3003,5 +3003,6 @@
     "placeholders": {
       "n": {}
     }
-  }
+  },
+  "errCodeExpired": "That code has expired. Tap Resend code for a new one."
 }

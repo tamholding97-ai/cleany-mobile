@@ -80,6 +80,7 @@ class _VerifyEmailStepPageState extends ConsumerState<VerifyEmailStepPage> {
 
   String _message(AppException e) => switch (e.errorCode) {
     'bad_code' => context.l10n.errBadCodeEmail,
+    'code_expired' => context.l10n.errCodeExpired,
     _ => localizedAppMessage(context, e.message),
   };
 

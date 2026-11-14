@@ -30,6 +30,7 @@ import '../../domain/entities/inbox_entities.dart';
 import '../providers/inbox_providers.dart';
 import '../widgets/feed_card.dart';
 import '../widgets/notif_text.dart';
+import '../../../../core/riverpod/pull_refresh.dart';
 
 /// The prototype's `Notifications`: the bell's two parts.
 class NotificationsPage extends ConsumerStatefulWidget {
@@ -155,6 +156,8 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
               right: scrolled ? markAll : null,
             ),
             AppScroll(
+              onRefresh: () =>
+                  pullRefresh(context, [inboxStoreProvider.future]),
               children: [
                 PageTitle(l.notificationsT, trailing: markAll),
                 if (state.hasFeed) tabs(),

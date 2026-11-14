@@ -16,6 +16,8 @@ import '../widgets/catalog_gate.dart';
 import '../widgets/catalog_skeletons.dart';
 import '../widgets/catalog_tiles.dart';
 import '../widgets/company_widgets.dart';
+import '../../../../core/riverpod/pull_refresh.dart';
+import '../providers/catalog_providers.dart';
 
 /// The prototype's `Companies` (/companies).
 class CompaniesPage extends StatefulWidget {
@@ -62,6 +64,7 @@ class _CompaniesPageState extends State<CompaniesPage> {
             children: [
               AppNavBar(title: l.companiesT, scrolled: scrolled),
               AppScroll(
+                onRefresh: () => pullRefresh(context, [catalogProvider.future]),
                 children: [
                   _TitleBlock(title: l.companiesT, sub: l.companiesSub),
                   Padding(

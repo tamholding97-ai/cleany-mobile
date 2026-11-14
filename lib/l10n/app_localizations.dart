@@ -8983,6 +8983,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Visits start at {time} on this day.'**
   String dayStartsAt(Object time);
+
+  /// No description provided for @errCodeExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'That code has expired. Tap Resend code for a new one.'**
+  String get errCodeExpired;
 }
 
 class _AppLocalizationsDelegate

@@ -18,6 +18,8 @@ import '../widgets/catalog_gate.dart';
 import '../widgets/catalog_skeletons.dart';
 import '../widgets/catalog_tiles.dart';
 import '../widgets/catalog_paint.dart';
+import '../../../../core/riverpod/pull_refresh.dart';
+import '../providers/catalog_providers.dart';
 
 /// The prototype's `Category` (/categories/:id, and /maintenance as its
 /// alias): one group of Cleany Services, each category with its types.
@@ -42,6 +44,7 @@ class CategoryPage extends StatelessWidget {
             children: [
               AppNavBar(title: fmt.l(c.name), scrolled: scrolled),
               AppScroll(
+                onRefresh: () => pullRefresh(context, [catalogProvider.future]),
                 children: [
                   Padding(
                     padding: const EdgeInsets.fromLTRB(kGutter, 0, kGutter, 6),

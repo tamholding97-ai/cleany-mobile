@@ -17,6 +17,8 @@ import '../widgets/catalog_gate.dart';
 import '../widgets/catalog_skeletons.dart';
 import '../widgets/catalog_tiles.dart';
 import '../widgets/catalog_paint.dart';
+import '../../../../core/riverpod/pull_refresh.dart';
+import '../providers/catalog_providers.dart';
 
 /// The prototype's `Categories` (/categories): Cleany Services.
 class CategoriesPage extends StatelessWidget {
@@ -37,6 +39,7 @@ class CategoriesPage extends StatelessWidget {
             children: [
               AppNavBar(title: l.cleanyServices, scrolled: scrolled),
               AppScroll(
+                onRefresh: () => pullRefresh(context, [catalogProvider.future]),
                 children: [
                   _Title(title: l.cleanyServices, sub: l.cleanyServicesSub),
                   Padding(

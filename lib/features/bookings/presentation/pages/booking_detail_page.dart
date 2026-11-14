@@ -35,6 +35,8 @@ import '../../../catalog/domain/entities/catalog_entities.dart';
 import '../../../support/presentation/providers/support_providers.dart';
 import '../widgets/booking_parts.dart';
 import '../widgets/bookings_skeletons.dart';
+import '../../../../core/riverpod/pull_refresh.dart';
+import '../../../../app/providers/refresh_actions.dart';
 
 /// A booking: status, quotation, payment and what can still be changed.
 class BookingDetailPage extends ConsumerWidget {
@@ -630,6 +632,11 @@ class _Detail extends ConsumerWidget {
             ),
           ),
           AppScroll(
+            onRefresh: () => pullRefresh(
+              context,
+              [supportStoreProvider.future],
+              also: [() => refreshBookings(context)],
+            ),
             children: [
               Pad(
                 child: Column(

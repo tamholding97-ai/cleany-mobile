@@ -14,6 +14,7 @@ import '../../domain/entities/shop_entities.dart';
 import '../viewmodels/shop_store.dart';
 import '../widgets/shop_parts.dart';
 import '../widgets/shop_skeletons.dart';
+import '../../../../app/providers/refresh_actions.dart';
 
 /// `ShopOrders`: My orders. The store's newest page, then older pages as
 /// the list scrolls ([olderShopOrdersProvider]).
@@ -38,6 +39,7 @@ class ShopOrdersPage extends ConsumerWidget {
           children: [
             AppNavBar(title: l.spMyOrders, scrolled: scrolled),
             AppScroll(
+              onRefresh: () => refreshShop(context),
               children: [
                 UnderBarTitle(l.spMyOrders, sub: l.spMyOrdersB),
                 Padding(

@@ -24,6 +24,7 @@ import '../../../profile/presentation/widgets/profile_parts.dart';
 import '../../domain/entities/support_entities.dart';
 import '../providers/support_providers.dart';
 import '../widgets/ticket_parts.dart';
+import '../../../../core/riverpod/pull_refresh.dart';
 
 const _order = ['open', 'in_review', 'resolved'];
 
@@ -83,6 +84,10 @@ class TicketPage extends ConsumerWidget {
       children: [
         AppNavBar(title: t.ref, titleAlways: true),
         AppScroll(
+          onRefresh: () => pullRefresh(context, [
+            supportStoreProvider.future,
+            if (replies) ticketDetailProvider(id).future,
+          ]),
           children: [
             GapColumn(
               gap: 20,
