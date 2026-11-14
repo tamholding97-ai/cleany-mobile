@@ -13,6 +13,7 @@ import '../../../../core/widgets/toast.dart';
 import '../viewmodels/auth_viewmodel.dart';
 import '../widgets/auth_layout.dart';
 import '../widgets/identifier_field.dart';
+import '../widgets/legal_agree_line.dart';
 
 /// The prototype's `SignIn`, with an email or a Qatar mobile.
 class SignInPage extends ConsumerStatefulWidget {
@@ -144,6 +145,9 @@ class _SignInPageState extends ConsumerState<SignInPage> {
               label: l.signIn,
               onPressed: () => unawaited(_submit()),
             ),
+            // Signing in is the acceptance (no sheet after it).
+            const SizedBox(height: 16),
+            const LegalAgreeLine(),
           ],
         ),
       ),

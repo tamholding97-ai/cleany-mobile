@@ -117,6 +117,11 @@ void main() {
       final c = await _open(tester, AppRoutes.signIn);
       expect(find.textContaining(l.mobile, findRichText: true), findsWidgets);
       expect(find.text(l.signInSub), findsOneWidget);
+      // Signing in is the acceptance: the line with both links is there.
+      expect(
+        find.textContaining(l.agreePre, findRichText: true),
+        findsOneWidget,
+      );
       expect(find.text('+974'), findsOneWidget);
       await _type(tester, 0, 'noor@example.com');
       // Letters and @ can't be typed: the field stays a mobile number.

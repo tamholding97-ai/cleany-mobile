@@ -4,6 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/providers/api_mode_provider.dart';
+import '../../../../core/storage/local_storage_keys.dart';
+import '../../../../app/providers/auth_session_provider.dart';
+import '../../../../app/providers/app_providers.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/custom_colors.dart';
 import '../../../../core/utils/app_message.dart';
@@ -17,9 +20,17 @@ import '../../../auth/presentation/viewmodels/current_user_viewmodel.dart';
 import '../providers/legal_providers.dart';
 import 'legal_sheet.dart';
 
-/// After sign-in, when the profile's `legalPending` isn't empty, the member
-/// reads and accepts those Terms / Privacy versions before anything else
-/// (`POST /legal/accept` each). API mode only. Wraps the app's frame.
+/// Terms / Privacy versions the member still has to accept (API mode).
+/// Wraps the app's frame.
+///
+/// - Right after a sign-in or sign-up (their screens say "By continuing you
+///   agree to the Terms and Privacy Policy"), the pending versions are
+///   accepted **without a sheet** (`GET /legal/status`, then
+///   `POST /legal/accept` with each current version). If that fails it
+///   doesn't block; it's tried again, quietly, at the next app start.
+/// - A version published later, while the member is signed in (it shows in
+///   the profile's `legalPending` later in the session or at a later
+///   start), opens the "updated terms" sheet to read and accept.
 class LegalPendingGate extends ConsumerStatefulWidget {
   const LegalPendingGate({super.key, required this.child});
 
@@ -29,12 +40,68 @@ class LegalPendingGate extends ConsumerStatefulWidget {
   ConsumerState<LegalPendingGate> createState() => _LegalPendingGateState();
 }
 
+/// The member whose silent acceptance failed: tried again at next start.
+String legalRetryKey(String userId) => 'legal_accept_retry_$userId';
+
 class _LegalPendingGateState extends ConsumerState<LegalPendingGate> {
   bool _showing = false;
 
-  void _check(UserEntity? user) {
-    if (_showing || user == null || user.legalPending.isEmpty) return;
+  /// The silent acceptance of a sign-in is running (or failed this
+  /// session): no sheet meanwhile.
+  bool _silent = false;
+
+  /// Accepts what's pending without a sheet; false when it failed (kept
+  /// for the next start).
+  Future<void> _acceptSilently(String userId) async {
+    _silent = true;
+    final repo = ref.read(legalRepositoryProvider);
+    final hive = ref.read(hiveServiceProvider);
+    final pending = await repo.pending();
+    final list = pending.dataOrNull;
+    final ok =
+        list != null && (list.isEmpty || await acceptLegalSilently(repo, list));
+    if (!mounted) return;
+    if (ok) {
+      await hive.delete(SettingsKeys.box, legalRetryKey(userId));
+      _silent = false;
+      await ref.read(currentUserProvider.notifier).refreshQuietly();
+    } else {
+      // Don't block: try again at the next app start (still no sheet).
+      await hive.write(SettingsKeys.box, legalRetryKey(userId), true);
+    }
+  }
+
+  Future<void> _onSession(bool? signedIn) async {
+    final session = ref.read(authSessionProvider.notifier);
+    if (signedIn != true || !session.justSignedIn) return;
     if (!ref.read(useApiProvider)) return;
+    session.justSignedIn = false;
+    _silent = true;
+    final user = await ref.read(currentUserProvider.future);
+    if (!mounted) return;
+    if (user == null || user.id.isEmpty) {
+      _silent = false;
+      return;
+    }
+    await _acceptSilently(user.id);
+  }
+
+  Future<void> _check(UserEntity? user) async {
+    if (_showing || _silent || user == null || user.legalPending.isEmpty) {
+      return;
+    }
+    if (!ref.read(useApiProvider)) return;
+    if (ref.read(authSessionProvider).value != true) return;
+    if (ref.read(authSessionProvider.notifier).justSignedIn) return;
+    // A silent acceptance that failed last time: again, still silently.
+    final retry = await ref
+        .read(hiveServiceProvider)
+        .read<bool>(SettingsKeys.box, legalRetryKey(user.id));
+    if (!mounted || _showing || _silent) return;
+    if (retry == true) {
+      await _acceptSilently(user.id);
+      return;
+    }
     _showing = true;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
@@ -50,9 +117,22 @@ class _LegalPendingGateState extends ConsumerState<LegalPendingGate> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      unawaited(_onSession(ref.read(authSessionProvider).value));
+      unawaited(_check(ref.read(currentUserProvider).value));
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
-    ref.listen(currentUserProvider, (_, next) => _check(next.value));
-    _check(ref.read(currentUserProvider).value);
+    ref.listen(authSessionProvider, (prev, next) {
+      if (next.value == false) _silent = false;
+      if (prev?.value != true) unawaited(_onSession(next.value));
+    });
+    ref.listen(currentUserProvider, (_, next) => unawaited(_check(next.value)));
     return widget.child;
   }
 }

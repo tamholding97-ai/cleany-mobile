@@ -15,9 +15,19 @@ class AuthSessionController extends AsyncNotifier<bool> {
     return ref.read(storageManagerProvider).hasActiveSession();
   }
 
-  void markLoggedIn() => state = const AsyncData(true);
+  /// A sign-in or sign-up just happened on a screen that says "By
+  /// continuing you agree to the Terms and Privacy Policy": that is the
+  /// acceptance, so pending legal versions are accepted without a sheet
+  /// (`LegalPendingGate`). Not set by a session restored at start.
+  bool justSignedIn = false;
+
+  void markLoggedIn() {
+    justSignedIn = true;
+    state = const AsyncData(true);
+  }
 
   Future<void> markLoggedOut({bool clearSession = true}) async {
+    justSignedIn = false;
     if (clearSession) {
       await ref.read(storageManagerProvider).clearSession();
     }
@@ -26,7 +36,10 @@ class AuthSessionController extends AsyncNotifier<bool> {
 
   /// Called by `AuthInterceptor`'s `onSessionExpired` after it has already
   /// cleared the session — just flips the app-visible state.
-  void handleSessionExpired() => state = const AsyncData(false);
+  void handleSessionExpired() {
+    justSignedIn = false;
+    state = const AsyncData(false);
+  }
 }
 
 final authSessionProvider = AsyncNotifierProvider<AuthSessionController, bool>(

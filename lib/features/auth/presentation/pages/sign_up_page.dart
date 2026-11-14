@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -11,17 +10,16 @@ import '../../../../app/router/app_page.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/network/network_exception.dart';
-import '../../../../core/theme/custom_colors.dart';
 import '../../../../core/utils/app_message.dart';
 import '../../../../core/utils/i18n.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../core/widgets/buttons.dart';
 import '../../../../core/widgets/fields.dart';
 import '../../../../core/widgets/icons.dart';
-import '../../../legal/presentation/widgets/legal_sheet.dart';
 import '../viewmodels/sign_up_viewmodel.dart';
 import '../widgets/auth_layout.dart';
 import '../widgets/identifier_field.dart';
+import '../widgets/legal_agree_line.dart';
 
 /// The prototype's `SignUp`.
 class SignUpPage extends ConsumerStatefulWidget {
@@ -215,64 +213,10 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
               iconEnd: AppIcon.arrow,
               onPressed: () => unawaited(_submit()),
             ),
-            const _LegalLine(),
+            const LegalAgreeLine(),
           ],
         ),
       ),
-    );
-  }
-}
-
-class _LegalLine extends StatefulWidget {
-  const _LegalLine();
-
-  @override
-  State<_LegalLine> createState() => _LegalLineState();
-}
-
-class _LegalLineState extends State<_LegalLine> {
-  late final _terms = TapGestureRecognizer()
-    ..onTap = () => showLegalDocument(context, 'terms');
-  late final _privacy = TapGestureRecognizer()
-    ..onTap = () => showLegalDocument(context, 'privacy');
-
-  @override
-  void dispose() {
-    _terms.dispose();
-    _privacy.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final base = context.type.tiny.copyWith(color: CustomColors.ink3);
-    final link = base.copyWith(
-      color: CustomColors.ink2,
-      decoration: TextDecoration.underline,
-      decorationColor: CustomColors.ink2,
-    );
-    return Text.rich(
-      TextSpan(
-        style: base,
-        children: [
-          TextSpan(text: '${l.agreePre} '),
-          // Each link is a `<button>`: it never breaks across lines.
-          TextSpan(
-            text: l.terms.replaceAll(' ', '\u00a0'),
-            style: link,
-            recognizer: _terms,
-          ),
-          TextSpan(text: l.andJoin),
-          TextSpan(
-            text: l.privacy.replaceAll(' ', '\u00a0'),
-            style: link,
-            recognizer: _privacy,
-          ),
-          const TextSpan(text: '.'),
-        ],
-      ),
-      textAlign: TextAlign.center,
     );
   }
 }
