@@ -992,7 +992,6 @@ class ApiBookingRepository implements BookingRepository {
     final immediate =
         BK.family(BK.get(p, 'category')) != 'facility' &&
         BK.get(p, 'booking_type') == 'immediate';
-    final pay = BK.get(p, 'payment');
     final business = customer['type'] == 'business';
     final taxNumber = _str(BK.get(p, 'tax_number'))?.trim();
     final propertyType = _str(BK.get(p, 'property_type'));
@@ -1086,8 +1085,9 @@ class ApiBookingRepository implements BookingRepository {
       'units': ?whole('units'),
       if (taxNumber != null && taxNumber.isNotEmpty) 'taxNumber': taxNumber,
       'termsVersion': ?o.termsVersion,
-      // Cash, or a card to the team; online comes with the card gateway.
-      'payment': pay == 'card' ? 'card_on_site' : 'cash',
+      // Cash only for now (the owner's decision, 15 November); the API
+      // also takes card_on_site, kept for when cards are offered again.
+      'payment': 'cash',
       'idempotencyKey': ?o.idem,
     };
   }

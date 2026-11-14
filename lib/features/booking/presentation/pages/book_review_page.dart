@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/providers/api_mode_provider.dart';
+import '../../../../app/providers/payment_methods_provider.dart';
 
 import 'package:go_router/go_router.dart';
 
@@ -274,6 +275,9 @@ class _BookReviewPageState extends ConsumerState<BookReviewPage> {
         x.addrMode = 'saved';
       });
     }
+    if (ref.read(cashOnlyProvider) && BK.get(p, 'payment') != 'cash') {
+      d.setP('payment', 'cash');
+    }
     final terms = await _termsVersion();
     if (!mounted) return;
     _upload = null;
@@ -386,7 +390,9 @@ class _BookReviewPageState extends ConsumerState<BookReviewPage> {
     final wish = ref.watch(useApiProvider);
     final repeats = freq != null && freq != 'once';
     final recurring = repeats && !wish;
-    final payment = '${BK.get(p, 'payment') ?? 'cash'}';
+    // Cash only for now against the API (the owner's decision).
+    final cashOnly = ref.watch(cashOnlyProvider);
+    final payment = cashOnly ? 'cash' : '${BK.get(p, 'payment') ?? 'cash'}';
     final business = BK.get(p, 'customer_type') == 'business';
     final payNow = pricing == 'estimate' && payment == 'online';
     final consent = BK.get(p, 'consent') == true;
@@ -545,7 +551,10 @@ class _BookReviewPageState extends ConsumerState<BookReviewPage> {
                 children: [
                   for (final (i, o) in [
                     for (final o in BK.opts('payment'))
-                      if (o['k'] != 'online' || data.repo.supportsOnlinePayment)
+                      if (cashOnly
+                          ? o['k'] == 'cash'
+                          : (o['k'] != 'online' ||
+                                data.repo.supportsOnlinePayment))
                         o,
                   ].indexed) ...[
                     if (i > 0) Gaps.x8,

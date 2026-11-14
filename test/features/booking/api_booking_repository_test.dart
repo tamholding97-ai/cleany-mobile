@@ -85,7 +85,8 @@ void main() {
     });
     expect((body['contact'] as Map)['phone'], '+974 5512 3456');
     expect((body['address'] as Map)['area'], 'the_pearl');
-    expect(body['payment'], 'card_on_site');
+    // Cash only for now (the owner's decision), whatever an old draft says.
+    expect(body['payment'], 'cash');
     expect(body['idempotencyKey'], 'idem_1');
     expect(body['materials'], 'company');
     expect(body['propertyType'], 'apartment');

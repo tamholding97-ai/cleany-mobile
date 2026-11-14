@@ -2,6 +2,9 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../app/providers/payment_methods_provider.dart';
+
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_page.dart';
@@ -99,9 +102,14 @@ class _CheckoutState extends ConsumerState<_Checkout> {
   late final bool _online = ref
       .read(shopRepositoryProvider)
       .supportsOnlinePayment;
+  // Cash only for now against the API (the owner's decision).
+  late final _cashOnly = ref.read(cashOnlyProvider);
   late final _payOptions = [
     for (final p in _pays)
-      if (_online || p.$1 != ShopPay.online) p,
+      if (_cashOnly
+          ? p.$1 == ShopPay.cash
+          : (_online || p.$1 != ShopPay.online))
+        p,
   ];
   late String _pay = _payOptions.first.$1;
   bool _busy = false;

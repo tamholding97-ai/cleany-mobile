@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../app/providers/payment_methods_provider.dart';
 import '../../../../app/router/app_page.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../core/extensions/context_extensions.dart';
@@ -910,10 +911,12 @@ class _QuoteCardState extends ConsumerState<QuoteCard> {
     final canAccept = !expired && b.canAcceptQuote != false;
     final canDecline = !expired && b.canDeclineQuote != false;
     final detail = q.detail;
-    final online = b.payMethod == 'online';
+    // Cash only for now against the API: nothing promises a card.
+    final cashOnly = ref.watch(cashOnlyProvider);
+    final online = !cashOnly && b.payMethod == 'online';
     final how = online
         ? BK.optLabel('payment', 'online', context.lang)
-        : laterLabel(context, b.payMethod);
+        : laterLabel(context, cashOnly ? 'cash' : b.payMethod);
     final valid = msToDate(q.validUntil);
     return _QcBox(
       ready: true,
