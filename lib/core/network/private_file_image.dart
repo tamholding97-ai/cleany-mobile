@@ -64,3 +64,14 @@ String resolveApiUrl(String baseUrl, String url) {
   if (base == null || base.host.isEmpty) return url;
   return base.resolve(url).toString();
 }
+
+/// Downloads a private file of the API (a booking's video) with the
+/// member's token to [path] (a temporary file), then answers [path].
+Future<String> downloadPrivateFile(
+  DioClient client,
+  String url,
+  String path,
+) async {
+  await client.dio.download(url, path);
+  return path;
+}

@@ -167,6 +167,10 @@ class Quotation {
 
   /// Its 3 days are over (`quotes.final.expired`): no Accept any more.
   bool expired = false;
+
+  /// Why it was declined, as a key (`declineReasonKey`: price, time,
+  /// other_co, not_needed, other).
+  String? reasonKey;
 }
 
 /// A material or part on a quotation: `qty` × `price` = `amount`.
@@ -176,9 +180,12 @@ class QuoteItem {
     required this.qty,
     required this.price,
     required this.amount,
+    this.nameAr,
   });
 
+  /// The company's words; [nameAr] when it gave the Arabic too.
   final String name;
+  final String? nameAr;
   final num qty;
   final double price, amount;
 }
@@ -717,6 +724,9 @@ class Booking {
   String? cancelReason;
   int? timeConfirmedAt, cancelledAt;
   bool? canAcceptQuote, canDeclineQuote;
+
+  /// `can.receipt`: a receipt can be read now; null with the sample.
+  bool? canReceipt;
 
   /// The server's tab for it (`GET /bookings?tab=`), when listed there.
   String? serverTab;

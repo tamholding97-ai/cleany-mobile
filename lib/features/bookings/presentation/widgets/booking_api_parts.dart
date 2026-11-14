@@ -15,12 +15,14 @@ import '../../../../core/widgets/icons.dart';
 import '../../../../core/widgets/toast.dart';
 import '../../../../core/widgets/photo_picker.dart';
 import '../../../../core/widgets/pills.dart';
+import '../../../../core/widgets/press_scale.dart';
 import '../../../../core/widgets/surfaces.dart';
 import '../../../booking/domain/entities/booking_entities.dart';
 import '../../../booking/domain/kit/booking_kit.dart';
 import '../../../booking/presentation/widgets/form_parts.dart';
 import '../../../booking/presentation/widgets/visit_text.dart';
 import 'booking_parts.dart';
+import 'private_video_page.dart';
 
 /// What the API tells about a booking beyond the sample's: the final
 /// quotation in full, the money's breakdown, what is still owed, the
@@ -54,7 +56,9 @@ class QuoteDetailLines extends StatelessWidget {
         ),
         for (final x in list)
           KvLine(
-            name: x.name,
+            name: context.isRtl && (x.nameAr ?? '').isNotEmpty
+                ? x.nameAr!
+                : x.name,
             calc: x.price > 0
                 ? '${qty(x.qty)} × ${fmt.money(x.price, exact: true)}'
                 : '',
@@ -320,31 +324,39 @@ class RemoteFileGrid extends ConsumerWidget {
           if (images.isNotEmpty) Gaps.y10,
           for (final (i, v) in videos.indexed) ...[
             if (i > 0) Gaps.y8,
-            CssBox(
-              color: CustomColors.paper2,
-              radius: const BorderRadius.all(Radius.circular(14)),
-              shadows: const [CssShadow.line(CustomColors.line)],
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              child: Row(
-                children: [
-                  const Ic(AppIcon.video, size: 18, color: CustomColors.ink2),
-                  Gaps.x10,
-                  Expanded(
-                    child: Text(
-                      v.name.isEmpty ? context.l10n.videoLabel : v.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: type.small.copyWith(color: CustomColors.ink),
-                    ),
-                  ),
-                  if (v.sizeBytes > 0)
-                    Text(
-                      context.l10n.mbN(
-                        (v.sizeBytes / 1048576).toStringAsFixed(1),
+            PressScale(
+              scale: 0.98,
+              semanticLabel: context.l10n.videoLabel,
+              onTap: () => openPrivateVideo(context, v),
+              child: CssBox(
+                color: CustomColors.paper2,
+                radius: const BorderRadius.all(Radius.circular(14)),
+                shadows: const [CssShadow.line(CustomColors.line)],
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
+                child: Row(
+                  children: [
+                    const Ic(AppIcon.play, size: 18, color: CustomColors.ink2),
+                    Gaps.x10,
+                    Expanded(
+                      child: Text(
+                        v.name.isEmpty ? context.l10n.videoLabel : v.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: type.small.copyWith(color: CustomColors.ink),
                       ),
-                      style: context.tinyMuted,
                     ),
-                ],
+                    if (v.sizeBytes > 0)
+                      Text(
+                        context.l10n.mbN(
+                          (v.sizeBytes / 1048576).toStringAsFixed(1),
+                        ),
+                        style: context.tinyMuted,
+                      ),
+                  ],
+                ),
               ),
             ),
           ],

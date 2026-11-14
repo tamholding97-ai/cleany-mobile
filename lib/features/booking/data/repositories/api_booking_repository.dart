@@ -1492,6 +1492,7 @@ class ApiBookingRepository implements BookingRepository {
         ..canDeclineVisit = was.canDeclineVisit
         ..canReview = was.canReview
         ..canAcceptQuote = was.canAcceptQuote
+        ..canReceipt = was.canReceipt
         ..canDeclineQuote = was.canDeclineQuote
         ..finishPhotos = was.finishPhotos
         ..due = was.due
@@ -1542,6 +1543,7 @@ class ApiBookingRepository implements BookingRepository {
       ..canDeclineQuote = can.containsKey('declineFinal')
           ? can['declineFinal'] == true
           : null
+      ..canReceipt = can.containsKey('receipt') ? can['receipt'] == true : null
       ..reviewUntil = _ms(d['reviewUntil'])
       ..due = dueFromJson(d['due'])
       ..finishPhotos = [
@@ -1561,7 +1563,7 @@ class ApiBookingRepository implements BookingRepository {
         for (final (i, t) in _list(d['team']).indexed)
           if (_str(_map(t)['name']) case final name?)
             TeamMember(
-              id: name,
+              id: _str(_map(t)['id']) ?? name,
               providerId: b.providerId,
               name: Bilingual(name, _str(_map(t)['nameAr']) ?? name),
               short: Bilingual(
@@ -1581,6 +1583,24 @@ class ApiBookingRepository implements BookingRepository {
               max: _num(initial['max']),
               status: '${initial['status'] ?? 'sent'}',
             );
+    // The team's checklist: each service's `state` (done · skipped · todo)
+    // and `skipReason` (older answers: `done`).
+    b.checklist
+      ..clear()
+      ..addAll([
+        for (final (i, l) in lines.indexed)
+          ChecklistItem(
+            id: _str(l['id']) ?? '${l['typeKey'] ?? i}',
+            label:
+                _bilingual(l) ??
+                Bilingual('${l['typeKey'] ?? ''}', '${l['typeKey'] ?? ''}'),
+            state: switch (_str(l['state'])) {
+              'done' || 'skipped' || 'todo' => l['state'] as String,
+              _ => l['done'] == true ? 'done' : 'todo',
+            },
+            reason: _str(l['skipReason']),
+          ),
+      ]);
     // The money as the server breaks it down, with each service's line.
     final money = b.money;
     if (money != null && money.total != null) {
@@ -1856,8 +1876,8 @@ CancelRequest? cancelRequestFromJson(Object? raw) {
       note: '${c['note'] ?? ''}',
       at: _ms(c['createdAt']) ?? 0,
       fee: fee,
-      refund: 0,
-      free: fee == 0,
+      refund: _num(c['refund']) ?? 0,
+      free: c['free'] is bool ? c['free'] as bool : fee == 0,
     )
     ..status = switch ('${c['status'] ?? 'pending'}') {
       'accepted' || 'approved' => 'accepted',
@@ -1901,6 +1921,7 @@ List<QuoteItem> _quoteItems(Object? raw) => [
         final price = _num(x['price']) ?? 0;
         return QuoteItem(
           name: '${x['name'] ?? ''}',
+          nameAr: _str(x['nameAr']),
           qty: qty == qty.roundToDouble() ? qty.round() : qty,
           price: price,
           amount: _num(x['amount']) ?? price * qty,
@@ -1949,10 +1970,12 @@ Quotation finalQuoteFromJson(
       sentAt: _ms(fin['sentAt']) ?? b.createdAt,
       // Without a date the server's `expired` alone says it's over.
       validUntil: _ms(fin['validUntil']) ?? (1 << 52),
-      note: 'inspection',
+      // `basis`: priced after the site visit, or from the request alone.
+      note: fin['basis'] == 'review' ? 'review' : 'inspection',
     )
     ..decidedAt = _ms(fin['decidedAt'])
     ..reason = _str(fin['declineReason'])
+    ..reasonKey = _str(fin['declineReasonKey'])
     ..expired = fin['expired'] == true
     ..detail = QuoteDetail(
       issue: '${fin['issue'] ?? ''}',

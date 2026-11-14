@@ -965,6 +965,83 @@ void main() {
     expect(body['facilityUnits'], 80);
   });
 
+  test('the new fields: checklist states, can.receipt, team id, nameAr, '
+      'basis, cancellation free and refund', () async {
+    when(() => remote.detail('n1')).thenAnswer(
+      (_) async => {
+        'booking': {
+          'id': 'n1',
+          'ref': 'CLN-5',
+          'status': 'completed',
+          'pricing': 'quote',
+          'categoryKey': 'plumbing',
+        },
+        'lines': [
+          {
+            'id': 'l1',
+            'typeKey': 'pl_block',
+            'nameEn': 'Blocked drains',
+            'nameAr': 'انسداد المجاري',
+            'hours': 3,
+            'done': false,
+            'state': 'skipped',
+            'skipReason': 'No access to the roof.',
+          },
+          {'id': 'l2', 'typeKey': 'pl_leak', 'done': true},
+        ],
+        'team': [
+          {'id': 't9', 'name': 'Rahul Nair', 'jobTitle': 'Technician'},
+        ],
+        'quotes': {
+          'final': {
+            'amount': 85,
+            'materials': [
+              {
+                'name': 'Drain tray',
+                'nameAr': 'صينية التصريف',
+                'qty': 1,
+                'price': 85,
+                'amount': 85,
+              },
+            ],
+            'status': 'declined',
+            'declineReason': 'Too dear',
+            'declineReasonKey': 'price',
+            'basis': 'review',
+          },
+        },
+        'cancellation': {
+          'reason': 'plans',
+          'fee': 20,
+          'free': false,
+          'refund': 0,
+          'status': 'pending',
+        },
+        'can': {'review': false, 'receipt': true},
+      },
+    );
+    when(() => remote.policy(any())).thenAnswer((_) async => {});
+    when(() => remote.page(page: any(named: 'page'))).thenAnswer(
+      (_) async => const Paged(items: [], total: 0, page: 1, hasMore: false),
+    );
+    when(() => remote.payments(page: any(named: 'page'))).thenAnswer(
+      (_) async => const Paged(items: [], total: 0, page: 1, hasMore: false),
+    );
+    repo.get('n1');
+    await _settle();
+    final b = repo.get('n1')!;
+    expect(b.checklist.map((c) => c.state), ['skipped', 'done']);
+    expect(b.checklist.first.reason, 'No access to the roof.');
+    expect(b.checklist.first.label.ar, 'انسداد المجاري');
+    expect(b.canReceipt, isTrue);
+    expect(repo.teamOf(b).single.id, 't9');
+    expect(b.quote?.detail?.materials.single.nameAr, 'صينية التصريف');
+    expect(b.quote?.note, 'review');
+    expect(b.quote?.reasonKey, 'price');
+    expect(b.cancelRequest?.free, isFalse);
+    expect(b.cancelRequest?.fee, 20);
+  });
+
   test('a failed tab page is an error, not an empty tab', () async {
     when(
       () => remote.page(

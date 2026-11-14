@@ -531,7 +531,7 @@ class _Detail extends ConsumerWidget {
           icon: AppIcon.repeat,
           text: wish ? l.bfFreqWishNote(company) : l.bfRecurringNote(company),
         ),
-      if (b.status == 'completed' && b.checklist.isNotEmpty)
+      if (b.status == 'completed' && b.checklist.any((c) => c.state != 'todo'))
         _Checklist(b: b, skipped: skipped),
       // The money as the server breaks it down, when no payment shows it.
       if (p == null && b.money != null) MoneyCard(b: b),
@@ -949,7 +949,7 @@ class _Checklist extends StatelessWidget {
               Expanded(child: BkLabelRow(left: Text(l.checklist))),
               Text(
                 l.checklistDone(
-                  b.checklist.length - skipped.length,
+                  b.checklist.where((c) => c.state == 'done').length,
                   b.checklist.length,
                 ),
                 style: type.small.weight(600),
@@ -983,12 +983,15 @@ class _Checklist extends StatelessWidget {
                         text: '${fmt.l(c.label)} — ',
                         children: [
                           TextSpan(
-                            text: fmt.l(
-                              skipReasons
-                                  .where((r) => r.id == c.reason)
-                                  .map((r) => r.name)
-                                  .firstOrNull,
-                            ),
+                            // A reason of the sample's list, else the
+                            // team's own words (`skipReason`).
+                            text:
+                                skipReasons
+                                    .where((r) => r.id == c.reason)
+                                    .map((r) => fmt.l(r.name))
+                                    .firstOrNull ??
+                                c.reason ??
+                                '',
                             style: const TextStyle(color: CustomColors.ink3),
                           ),
                         ],
@@ -1142,7 +1145,9 @@ class _PaymentCard extends StatelessWidget {
               l.collectedBy(collector, fmt.time(msToDate(p.collectedAt!))),
               margin: const EdgeInsets.only(top: 8),
             ),
+          // The server's `can.receipt` when it says.
           if (p.receiptNo != null &&
+              b.canReceipt != false &&
               const [
                 'paid',
                 'collected',
