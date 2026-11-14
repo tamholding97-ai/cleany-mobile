@@ -671,6 +671,12 @@ class BfLabel extends StatelessWidget {
           TextSpan(
             text: text,
             children: [
+              // The owner's rule: a red * on every required field.
+              if (req)
+                const TextSpan(
+                  text: ' *',
+                  style: TextStyle(color: CustomColors.err),
+                ),
               if (!req)
                 TextSpan(
                   text: ' · ${context.l10n.optional}',
