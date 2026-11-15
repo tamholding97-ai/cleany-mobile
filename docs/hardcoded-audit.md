@@ -22,7 +22,7 @@
 |---|---|
 | **Fixed** | Now read from the API. |
 | **Hidden** | The API has no field for it, so nothing is shown (no invented text or photo); a C-item is open in `docs/backend.md`. |
-| **Spec** | The value is a limit from the OpenAPI spec that the server enforces but no endpoint serves. It is kept in one place (`BookingLimits` or `AddressLimits`) with its source named; a C-item asks to serve it. |
+| **Spec** | A limit from the OpenAPI spec, used only when the server's form doesn't send it. Since 16 Nov `GET /booking/form` serves `limits.fields`, `limits.saved_address`, `limits.cancel_note` and `limits.review_comment`; `BookingLimits` and `AddressLimits` read them and keep the spec's values as the fallback. |
 | **Kept** | Styling, UI chrome, or a format rule (not business data). |
 | **Sample** | Reachable only with `SAMPLE_DATA=true` or in tests. |
 
@@ -60,8 +60,8 @@
 | booking_kit.dart:122–130 | Upload and text limits | `/booking/form` `limits` | **Fixed**. |
 | booking_kit.dart:107–118 | Window names | `booking.windows[].name` | **Fixed**. |
 | booking/domain/kit/booking_kit_data.dart:838; book_property_page.dart:821–848; api_booking_repository.dart:1051 | "Google Maps location" field, "Use my current location" button, `mapLink` | The address's pin (`lat`/`lng`) | **Fixed**. Removed (owner): "another address" takes its pin from the map, and a saved address keeps its own. C112 asks the server to drop `map` from the form. |
-| booking/domain/kit/booking_areas.dart:147–166 | Access, parking and request chips | No API field | **Hidden** with the API (sample only); the free text stays (C111). |
-| book_property_page.dart:447, 462, 539, 584, 723, 780, 791; book_customer_page.dart | Input limits (7 digits, steppers 20 and 60, lengths 80 / 120 / 60, no caps on name / email / business) | `POST /bookings` spec: size 100000, floors 300, facility units 100000, units 1000, rooms and bathrooms 50, name 100, email 200, business 160, street 120, building name 100 | **Spec** (`BookingLimits`). Over a maximum shows under the field (C113). |
+| booking/domain/kit/booking_areas.dart:147–166 | Access, parking and request chips | `/booking/form` `options.access_suggestions`, `request_suggestions` | **Fixed** (QA A-6): the server's lists as chips (requests on the cleaning form); the sample's only in sample mode. |
+| book_property_page.dart:447, 462, 539, 584, 723, 780, 791; book_customer_page.dart | Input limits (7 digits, steppers 20 and 60, lengths 80 / 120 / 60, no caps on name / email / business) | `POST /bookings` spec: size 100000, floors 300, facility units 100000, units 1000, rooms and bathrooms 50, name 100, email 200, business 160, street 120, building name 100 | **Fixed** (16 Nov, QA A-4): `limits.fields` from `/booking/form`; the spec's values only for a key it doesn't send. Over a maximum shows under the field. |
 | book_review_page.dart:617 | `policyCleany(24)`, `coChangesPartner(24, 50)` | `booking.policy.rescheduleMinHours`, `freeCancelHours`, `lateCancelFeePct` | **Fixed**. |
 | book_schedule_page.dart:174, schedule_parts.dart:400 | `bfMorningOffer(10)` "Sun–Wed", the `'−10%'` badge | `discounts.morning {pct, days}` | **Fixed**. |
 | book_review_page.dart:191; api_shop_repository.dart:269 | `'apartment'` / `'-'` / kind `'other'` / English label `'Other'` | What the customer gave | **Fixed**. |
@@ -70,14 +70,14 @@
 | api_booking_repository.dart:1410 | A visit's address titled `kind: 'other'` | Address `kind` / `label` | **Fixed** (its building, else its type). |
 | booking_areas.dart:12–102 | The 12 service areas, their bounding boxes, ID mapping | `GET /areas` (`bounds`, `boundary`), `/areas/lookup` | **Partly.** Area *names* come from the form's `areas` options. The pin-to-area lookup still uses the app's boxes, because every live area has `bounds` and `boundary` null (C116). |
 | booking_areas.dart:129–135 | Property types | `/booking/form` `options.property_type` | **Fixed** (the address form uses the form's options; icons are styling). |
-| booking_areas.dart:137–144 | Address lengths | `POST /addresses` spec: zone 10, street 60, building 20, any text | **Spec** (`AddressLimits`). The validator no longer requires 1–6 digits or the sample's 12 areas. |
+| booking_areas.dart:137–144 | Address lengths | `POST /addresses` spec: zone 10, street 60, building 20, any text | **Fixed** (16 Nov, QA A-4): `limits.saved_address` from `/booking/form` (zone 10, street 60, building 20, unit 40, label 40, access 500); the spec's values only as fallback. The validator no longer requires 1–6 digits or the sample's 12 areas. |
 | booking_areas.dart:176–186 | Cancellation reasons | `/app/config` `values.cancelReasons` | **Fixed**. |
 | bookings/presentation/widgets/booking_parts.dart:1084–1089 | Quote-decline reasons | `values.declineReasons` | **Fixed**. |
 | booking_areas.dart:188–200 | Skip-reason names | No API field (`skipReason` is text) | **Kept** for the sample; the API's text is shown as sent (C114). |
-| booking_parts.dart:1140, 1452 | Note `maxLength 300` (decline, cancel) | Decline `reason` 500 (spec); cancel `note` has no limit in the spec | Decline: **Spec** (440, leaving room for the chosen reason). Cancel: **Kept** at 300 (C113). |
+| booking_parts.dart:1140, 1452 | Note `maxLength 300` (decline, cancel) | Decline `reason` 500 (spec); cancel `note` has no limit in the spec | Decline: **Spec** (440, leaving room for the chosen reason). Cancel: **Fixed** (QA A-5): `limits.cancel_note` (500); the review comment reads `limits.review_comment` (1000). |
 | booking_areas.dart:203–208; receipt_page.dart:261, 302 | Support phone and email, office address, "Cleany Facility Services W.L.L." on the receipt | `GET /bookings/{id}/receipt` `company {nameEn, nameAr, address, phone}` | **Fixed** (the receipt's own seller; sample only otherwise). |
 | booking_engine.dart:14–40 `BookingConfig` | Lead time, rules, rates, hours | `booking.*`, `/policy` | **Sample** (the sample engine). The policy screens use `/bookings/{id}/policy`. |
-| booking_engine.dart:434 `techVisitHours = 2`, 449 `?? 2` | Length of a quoted visit for `/availability` | `/availability` works out `need` itself | **Kept** as the app's request size only; C77 is answered by the server (`need`). |
+| booking_engine.dart:434 `techVisitHours = 2`, 449 `?? 2` | Length of a quoted visit for `/availability` | `/availability` works out `need` itself | **Fixed** (QA A-1, A-7): a cleaning visit is asked with `POST /estimate`'s `hours` and `workers` (within the company's `maxWorkers`); a site visit with `booking.policy.siteVisitMinutes`. `techVisitHours` only when the policy doesn't say. |
 | booking_engine.dart:597–650 | Demo quote prices | — | **Sample**. |
 | app/providers/payment_methods_provider.dart:9 | `cashOnlyProvider` | `values.paymentMethods[].available` | **Kept** (owner's decision, cash only). C120 asks the server to say so. |
 | visit_text.dart:128; booking_parts.dart:1487; book_customer_page.dart:98 | `card_on_site` / `pay_link` | `paymentMethods` | **Kept** (unused while cash only). |

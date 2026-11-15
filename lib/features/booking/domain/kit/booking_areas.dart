@@ -1,4 +1,5 @@
 import '../../../../core/utils/i18n.dart';
+import 'booking_kit.dart';
 
 class ServiceArea {
   const ServiceArea(this.id, this.name, this.zone);
@@ -131,14 +132,12 @@ const propertyTypes = <PropertyTypeOption>[
   PropertyTypeOption('other', Bilingual('Other', 'أخرى'), 'dots'),
 ];
 
-/// The server's longest saved-address fields (`/addresses`, guide §4.5).
-/// Zone, street and building are the plate's digits: up to 6, the smaller
-/// of the product's 6 and the server's 10 / 60 / 20.
-/// `POST /bookings` in the App API's spec (`docs/api/app-api.openapi.json`):
-/// the most each number may be, and each text's length, by the form's
-/// field key. The server enforces them; no endpoint serves them.
+/// The booking form's limits: `GET /booking/form` `limits.fields`
+/// (`{key: {min, max}}`), by the form's field key. The App API spec's
+/// values (`POST /bookings`) stand in only for a key the server didn't
+/// send (the demo kit, or an older form).
 abstract final class BookingLimits {
-  static const max = <String, num>{
+  static const _max = <String, num>{
     'rooms': 50,
     'bathrooms': 50,
     'size': 100000,
@@ -148,7 +147,7 @@ abstract final class BookingLimits {
     'units': 1000,
   };
 
-  static const length = <String, int>{
+  static const _length = <String, int>{
     'name': 100,
     'email': 200,
     'company': 160,
@@ -162,7 +161,43 @@ abstract final class BookingLimits {
     'description': 2000,
     'instructions': 1000,
   };
+
+  /// The keys whose `max` is a number's size, not a text's length.
+  static const _numbers = {
+    'rooms',
+    'bathrooms',
+    'size',
+    'total_area',
+    'floors',
+    'facility_units',
+    'units',
+    'workers',
+    'hours',
+  };
+
+  static Map<String, dynamic> get _server => _limitsMap(BK.limits['fields']);
+
+  static num? _serverMax(String k) => _limitsMap(_server[k])['max'] as num?;
+
+  /// The most each number may be.
+  static Map<String, num> get max => {
+    ..._max,
+    for (final k in _server.keys)
+      if (_numbers.contains(k))
+        if (_serverMax(k) case final m?) k: m,
+  };
+
+  /// Each text's longest length.
+  static Map<String, int> get length => {
+    ..._length,
+    for (final k in _server.keys)
+      if (!_numbers.contains(k))
+        if (_serverMax(k) case final m?) k: m.toInt(),
+  };
 }
+
+Map<String, dynamic> _limitsMap(Object? v) =>
+    v is Map ? v.cast<String, dynamic>() : const {};
 
 /// `POST /bookings`' field (as a VALIDATION_ERROR names it) → the form's.
 String? formFieldOfApiKey(String key) => const {
@@ -194,18 +229,25 @@ String? formFieldOfApiKey(String key) => const {
   'business': 'company',
 }[key];
 
-/// A saved address's lengths: `POST /addresses` in the App API's spec
-/// (`docs/api/app-api.openapi.json`); the server enforces them. Any text.
+/// A saved address's lengths: `GET /booking/form` `limits.saved_address`
+/// (`{key: {max}}`); the App API spec's (`POST /addresses`) only for a key
+/// the server didn't send. Any text.
 abstract final class AddressLimits {
-  static const area = 60;
-  static const zone = 10;
-  static const street = 60;
-  static const building = 20;
-  static const buildingName = 100;
-  static const unit = 40;
-  static const floor = 10;
-  static const label = 40;
-  static const accessNotes = 500;
+  static int _of(String k, int fallback) =>
+      (_limitsMap(_limitsMap(BK.limits['saved_address'])[k])['max'] as num?)
+          ?.toInt() ??
+      fallback;
+
+  /// Not in `saved_address`: the booking form's `area`.
+  static int get area => BookingLimits.length['area'] ?? 60;
+  static int get zone => _of('zone', 10);
+  static int get street => _of('street', 60);
+  static int get building => _of('building_number', 20);
+  static int get buildingName => _of('building_name', 100);
+  static int get unit => _of('unit', 40);
+  static int get floor => _of('floor', 10);
+  static int get label => _of('label', 40);
+  static int get accessNotes => _of('access', 500);
 }
 
 /// `ACCESS_CHIPS`.

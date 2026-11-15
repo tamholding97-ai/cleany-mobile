@@ -452,6 +452,11 @@ class _BookPropertyPageState extends ConsumerState<BookPropertyPage>
         ? _teamOf(p, d.providerId)
         : null;
     final sized = has('size') ? 'size' : 'total_area';
+    final accessSuggestions = BK.serverRules
+        ? BK.suggestions('access_suggestions', lang)
+        : [
+            for (final x in [...accessChips, ...parkingChips]) fmt.l(x),
+          ];
     final numeric = FilteringTextInputFormatter.allow(RegExp(r'[\d.]'));
     Widget numField(String k) => ErrMark(
       active: E(k) != null,
@@ -863,23 +868,24 @@ class _BookPropertyPageState extends ConsumerState<BookPropertyPage>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // The sample's ready-made notes; the API has no list
-                  // (C-item): the free text only.
-                  if (!BK.serverRules)
+                  // Ready-made notes: the server's `access_suggestions`
+                  // (C111), the sample's in demo mode.
+                  if (accessSuggestions.isNotEmpty) ...[
                     Wrap(
                       spacing: 8,
                       runSpacing: 8,
                       children: [
-                        for (final x in [...accessChips, ...parkingChips])
+                        for (final x in accessSuggestions)
                           BfChip(
                             small: true,
-                            label: fmt.l(x),
-                            on: s('access').contains(fmt.l(x)),
-                            onTap: () => _toggleAccess(fmt.l(x)),
+                            label: x,
+                            on: s('access').contains(x),
+                            onTap: () => _toggleAccess(x),
                           ),
                       ],
                     ),
-                  if (!BK.serverRules) const SizedBox(height: 7),
+                    const SizedBox(height: 7),
+                  ],
                   BoundArea(
                     value: s('access'),
                     onChanged: (x) => d.setP('access', x),

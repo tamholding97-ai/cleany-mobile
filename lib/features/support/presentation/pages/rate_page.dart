@@ -19,6 +19,7 @@ import '../../../../core/widgets/pills.dart';
 import '../../../../core/widgets/screen.dart';
 import '../../../../core/widgets/skeletons.dart';
 import '../../../../core/widgets/toast.dart';
+import '../../../booking/domain/kit/booking_kit.dart';
 import '../../../catalog/presentation/providers/catalog_providers.dart';
 import '../../../profile/domain/entities/account_entities.dart';
 import '../../../profile/presentation/providers/account_providers.dart';
@@ -249,7 +250,8 @@ class _RatePageState extends ConsumerState<RatePage> {
                       child: AppTextArea(
                         controller: _comment,
                         rows: 4,
-                        maxLength: 1000,
+                        // `limits.review_comment`; the spec's if not sent.
+                        maxLength: BK.limitMax('review_comment') ?? 1000,
                         placeholder: l.writeReviewPh,
                       ),
                     ),

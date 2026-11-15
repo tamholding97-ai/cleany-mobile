@@ -303,6 +303,13 @@ abstract final class BK {
     for (final o in _list(_map(kit['options'])[list])) _map(o),
   ];
 
+  /// The server's ready-made notes ([list]: `access_suggestions`,
+  /// `request_suggestions`) in [lang]; empty when it sent none.
+  static List<String> suggestions(String list, String lang) => [
+    for (final o in opts(list))
+      if (L(o, lang).trim().isNotEmpty) L(o, lang),
+  ];
+
   static Map<String, dynamic>? opt(String list, Object? k) {
     final key = '$k';
     for (final o in opts(list)) {
@@ -387,6 +394,10 @@ abstract final class BK {
   /// A limit of the form's uploads and texts (`files`, `description`...);
   /// against the API, the API's documented ones (null where it has none).
   static int? limit(String k) => limits[k] as int?;
+
+  /// A `{max}` limit of the form (`cancel_note`, `review_comment`); null
+  /// when the server didn't send it.
+  static int? limitMax(String k) => (_map(limits[k])['max'] as num?)?.toInt();
 
   /// Days with no visits.
   static List<String> get closedDays => [

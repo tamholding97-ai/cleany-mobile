@@ -285,6 +285,12 @@ class _BookExtrasPageState extends ConsumerState<BookExtrasPage>
     // (`POST /bookings/{id}/files`).
     bool has(String k) => fields.any((f) => f.k == k);
     final instructions = '${BK.get(p, 'instructions') ?? ''}';
+    // Cleaning requests (fridge, oven, balcony…): the cleaning form only.
+    final requestSuggestions = fam != 'cleaning'
+        ? const <String>[]
+        : BK.serverRules
+        ? BK.suggestions('request_suggestions', lang)
+        : [for (final c in requestChips) fmt.l(c)];
     final cleany = Catalog.isCleany(d.providerId);
     return FormShell(
       n: 5,
@@ -300,21 +306,21 @@ class _BookExtrasPageState extends ConsumerState<BookExtrasPage>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // The sample's ready-made requests; the API has no list
-                  // (C-item): the free text only.
-                  if (fam == 'cleaning' && !BK.serverRules) ...[
+                  // Ready-made requests: the server's
+                  // `request_suggestions` (C111), the sample's in demo mode.
+                  if (requestSuggestions.isNotEmpty) ...[
                     Wrap(
                       spacing: 8,
                       runSpacing: 8,
                       children: [
-                        for (final c in requestChips)
+                        for (final c in requestSuggestions)
                           BfChip(
                             small: true,
-                            label: fmt.l(c),
-                            on: instructions.contains(fmt.l(c)),
+                            label: c,
+                            on: instructions.contains(c),
                             onTap: () => d.setP(
                               'instructions',
-                              toggleChipText(instructions, fmt.l(c)),
+                              toggleChipText(instructions, c),
                             ),
                           ),
                       ],

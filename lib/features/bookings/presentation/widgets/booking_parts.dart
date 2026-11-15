@@ -1520,7 +1520,8 @@ class _CancelRequestSheetState extends State<CancelRequestSheet> {
                 onChanged: (v) => _note = v,
                 rows: 2,
                 placeholder: l.crNotePh,
-                maxLength: 300,
+                // `limits.cancel_note` (A-5); the old cap if not sent.
+                maxLength: BK.limitMax('cancel_note') ?? 300,
               ),
             ),
             if (_err != null) FormError(message: _err),
