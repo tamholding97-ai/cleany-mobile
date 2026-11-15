@@ -11,6 +11,9 @@ const noorCustomerId = 'u_1';
 
 /// `addresses` in `server/api.js`, in memory.
 class SampleAddressRepository implements AddressRepository {
+  @override
+  Object? get loadError => null;
+
   SampleAddressRepository({
     required this._customerId,
     Future<void> Function()? delay,

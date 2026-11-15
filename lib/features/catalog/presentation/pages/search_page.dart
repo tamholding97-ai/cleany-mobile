@@ -3,6 +3,7 @@ import 'dart:async';
 import '../../../../app/providers/api_mode_provider.dart';
 
 import 'package:flutter/material.dart';
+import '../../../../core/widgets/load_failed.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/providers/boot_provider.dart';
@@ -112,7 +113,8 @@ class _SearchPageState extends ConsumerState<SearchPage> {
     final recents = ref.watch(searchRemoteProvider) != null
         ? <String>[for (final r in server?.recent ?? const []) r.query]
         : ref.watch(catalogActivityProvider).searches;
-    final catalog = ref.watch(catalogProvider).value;
+    final catalogValue = ref.watch(catalogProvider);
+    final catalog = catalogValue.value;
     final engine = ref.watch(catalogSearchProvider).value;
     final q = _q.trim();
     final typed = q.isNotEmpty;
@@ -164,7 +166,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                 ),
               ),
               if (catalog == null)
-                const _BrowseSkeleton()
+                loadingOr(failureOf([catalogValue]), const _BrowseSkeleton())
               else if (!typed)
                 _Browse(
                   catalog: catalog,

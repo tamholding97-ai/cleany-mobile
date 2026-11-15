@@ -61,16 +61,17 @@ class ApiAccountRepository implements AccountRepository {
     BadRequestException('Something went wrong', errorCode: 'unsupported'),
   );
 
-  /// The switches and the devices; a list that fails to load is left
-  /// empty rather than failing the whole account.
+  /// The switches and the devices. The switches are the Notifications
+  /// page's data: failing to load them (offline) fails the account, so the
+  /// page shows the error with Retry rather than "nothing to switch off".
+  /// A devices list that fails is left empty.
   @override
   Future<ApiResult<AccountData>> me() => _guard(() async {
-    final (switches, devices) = await (
-      _remote.notificationSettings().catchError(
-        (Object _) => const <NotificationSwitch>[],
-      ),
-      _remote.devices().catchError((Object _) => const <AccountDevice>[]),
-    ).wait;
+    final devicesF = _remote.devices().catchError(
+      (Object _) => const <AccountDevice>[],
+    );
+    final switches = await _remote.notificationSettings();
+    final devices = await devicesF;
     return _data = AccountData(switches: switches, devices: devices);
   });
 

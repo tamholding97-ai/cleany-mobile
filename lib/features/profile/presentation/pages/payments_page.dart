@@ -11,6 +11,7 @@ import '../../../../core/theme/custom_colors.dart';
 import '../../../../core/theme/custom_text_styles.dart';
 import '../../../../core/theme/design_tokens.dart';
 import '../../../../core/utils/i18n.dart';
+import '../../../../core/widgets/load_failed.dart';
 import '../../../../core/widgets/app_paginated_list_view.dart';
 import '../../../../core/widgets/icons.dart';
 import '../../../../core/widgets/media.dart';
@@ -71,6 +72,10 @@ class PaymentsPage extends ConsumerWidget {
                   child: SkeletonGroup(rows: 4, trail: true),
                 ),
               ),
+            if (!ready)
+              if (failureOf([paymentsAsync, bookingsAsync, catalogAsync])
+                  case final e?)
+              LoadFailed(error: e),
             if (ready)
               GapColumn(
                 gap: 8,

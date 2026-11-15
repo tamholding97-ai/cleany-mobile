@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/design_tokens.dart';
+import '../../../../core/widgets/load_failed.dart';
 import '../../../../core/widgets/controls.dart';
 import '../../../../core/widgets/fields.dart';
 import '../../../../core/widgets/icons.dart';
@@ -28,7 +29,14 @@ class NotifPrefsPage extends ConsumerWidget {
     final data = async.value;
     final l = context.l10n;
     if (data == null) {
-      if (!async.isLoading) return const Screen(children: []);
+      if (!async.isLoading) {
+        return async.hasError
+            ? LoadFailedScreen(
+                error: async.error!,
+                title: context.l10n.notificationsT,
+              )
+            : const Screen(children: []);
+      }
       return PageSkeleton(
         navTitle: l.notifications,
         children: const [

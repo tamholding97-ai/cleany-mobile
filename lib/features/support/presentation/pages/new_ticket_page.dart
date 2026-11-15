@@ -14,9 +14,11 @@ import '../../../../core/widgets/bars.dart';
 import '../../../../core/widgets/buttons.dart';
 import '../../../../core/widgets/fields.dart';
 import '../../../../core/widgets/icons.dart';
+import '../../../../core/widgets/load_failed.dart';
 import '../../../../core/widgets/photo_picker.dart';
 import '../../../../core/widgets/pills.dart';
 import '../../../../core/widgets/screen.dart';
+import '../../../../core/widgets/skeletons.dart';
 import '../../../../core/widgets/toast.dart';
 import '../../../auth/presentation/viewmodels/current_user_viewmodel.dart';
 import '../../../profile/domain/entities/account_entities.dart';
@@ -106,7 +108,11 @@ class _NewTicketPageState extends ConsumerState<NewTicketPage> {
     final fmt = context.fmt;
     final limits =
         ref.watch(supportLimitsProvider).value ?? const SupportLimits();
-    final types = ref.watch(supportRequestTypesProvider).value ?? const [];
+    final typesAsync = ref.watch(supportRequestTypesProvider);
+    final types = typesAsync.value ?? const [];
+    // The types come from the API: offline, the shared error with Retry
+    // instead of an empty question; a shimmer while they load.
+    final typesFailed = types.isEmpty ? failureOf([typesAsync]) : null;
     final phone = ref.watch(currentUserProvider).value?.phone;
     if (!_phoneFilled && phone != null) {
       _phoneFilled = true;
@@ -165,11 +171,21 @@ class _NewTicketPageState extends ConsumerState<NewTicketPage> {
                   label: l.whatHappened,
                   required: true,
                   error: _fe['type'],
-                  child: _TypeGrid(
-                    types: types,
-                    value: _type,
-                    onChanged: (v) => setState(() => _type = v),
-                  ),
+                  child: typesFailed != null
+                      ? LoadFailed(error: typesFailed, padding: EdgeInsets.zero)
+                      : types.isEmpty && typesAsync.isLoading
+                      ? const SkeletonArea(
+                          child: SkeletonChips(
+                            widths: [104, 104, 104],
+                            height: 72,
+                            padding: EdgeInsets.zero,
+                          ),
+                        )
+                      : _TypeGrid(
+                          types: types,
+                          value: _type,
+                          onChanged: (v) => setState(() => _type = v),
+                        ),
                 ),
                 Field(
                   label: l.tellUsMore,

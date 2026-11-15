@@ -8,6 +8,7 @@ import '../../../../core/theme/css_paint.dart';
 import '../../../../core/theme/custom_colors.dart';
 import '../../../../core/theme/design_tokens.dart';
 import '../../../../core/utils/i18n.dart';
+import '../../../../core/widgets/load_failed.dart';
 import '../../../../core/widgets/bars.dart';
 import '../../../../core/widgets/buttons.dart';
 import '../../../../core/widgets/controls.dart';
@@ -88,6 +89,12 @@ class _RatePageState extends ConsumerState<RatePage> {
     final bookings = bookingsAsync.value;
     final catalog = catalogAsync.value;
     final b = bookings?.where((x) => x.id == widget.id).firstOrNull;
+    // Offline: the shared error, not an empty page (QA).
+    if (bookings == null || catalog == null) {
+      if (failureOf([bookingsAsync, catalogAsync]) case final e?) {
+        return LoadFailedScreen(error: e, title: context.l10n.rateClean);
+      }
+    }
     if ((bookings == null && bookingsAsync.isLoading) ||
         (catalog == null && catalogAsync.isLoading)) {
       return PageSkeleton(

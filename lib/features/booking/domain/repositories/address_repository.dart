@@ -12,6 +12,10 @@ abstract class AddressRepository {
 
   SavedAddress? get(String id);
 
+  /// Why the list couldn't be read (offline), while nothing is known;
+  /// null once it has been.
+  Object? get loadError;
+
   /// Returns the address's id. Field errors come as a
   /// `ValidationException`.
   Future<ApiResult<String>> save(SavedAddress address);

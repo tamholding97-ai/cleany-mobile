@@ -10,6 +10,7 @@ import '../../../../core/theme/custom_text_styles.dart';
 import '../../../../core/theme/design_tokens.dart';
 import '../../../../core/utils/i18n.dart';
 import '../../../../core/utils/app_message.dart';
+import '../../../../core/widgets/load_failed.dart';
 import '../../../../core/widgets/buttons.dart';
 import '../../../../core/widgets/fields.dart';
 import '../../../../core/widgets/icons.dart';
@@ -67,7 +68,12 @@ class TicketPage extends ConsumerWidget {
         ],
       );
     }
-    if (list == null) return const Screen(children: [AppNavBar()]);
+    if (list == null) {
+      return switch (failureOf([store, ?detail])) {
+        final e? => LoadFailedScreen(error: e),
+        null => const Screen(children: [AppNavBar()]),
+      };
+    }
     final t = detail?.value ?? list.where((x) => x.id == id).firstOrNull;
     if (t == null) {
       return Screen(

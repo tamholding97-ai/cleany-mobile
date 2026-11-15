@@ -9,6 +9,7 @@ import '../../../../core/theme/custom_colors.dart';
 import '../../../../core/theme/custom_text_styles.dart';
 import '../../../../core/theme/design_tokens.dart';
 import '../../../../core/utils/i18n.dart';
+import '../../../../core/widgets/load_failed.dart';
 import '../../../../core/widgets/app_paginated_list_view.dart';
 import '../../../../core/widgets/buttons.dart';
 import '../../../../core/widgets/icons.dart';
@@ -61,6 +62,9 @@ class TicketsPage extends ConsumerWidget {
                   ),
                 ),
               ),
+            if (list == null)
+              if (failureOf([async]) case final e?)
+              LoadFailed(error: e),
             if (list != null)
               GapColumn(
                 gap: 8,

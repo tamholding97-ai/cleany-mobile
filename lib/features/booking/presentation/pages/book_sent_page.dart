@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../bookings/presentation/widgets/bookings_skeletons.dart';
 import '../../../../app/providers/refresh_actions.dart';
 import '../../../../app/router/app_page.dart';
 import '../../../../app/router/app_routes.dart';
@@ -37,7 +38,9 @@ class BookSentPage extends ConsumerWidget {
     final data = ref.watch(bookingDataProvider);
     final b = data?.repo.get(id);
     // A booking that didn't come through the form has nothing to show here.
-    if (data == null || b == null || b.form == null) {
+    // The bookings couldn't load (offline): the shared error.
+    if (data == null) return const BookingDetailSkeleton();
+    if (b == null || b.form == null) {
       return Screen(dark: true, children: const []);
     }
     final l = context.l10n;

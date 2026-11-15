@@ -3,17 +3,17 @@
 <plist version="1.0">
 <dict>
 	<key>API_KEY</key>
-	<string>AIzaSyAumrcWq47ysqfw_P8oY6jDVB8YFr3VusM</string>
+	<string>AIzaSyBalxSktsvAUOnbusj6OaGIrTcM_bF8PKM</string>
 	<key>GCM_SENDER_ID</key>
-	<string>344451421950</string>
+	<string>261108321073</string>
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
-	<string>com.qeema.Cleany</string>
+	<string>com.sayndtech.cleany</string>
 	<key>PROJECT_ID</key>
-	<string>cleany-674fe</string>
+	<string>cleany-ea0f7</string>
 	<key>STORAGE_BUCKET</key>
-	<string>cleany-674fe.firebasestorage.app</string>
+	<string>cleany-ea0f7.firebasestorage.app</string>
 	<key>IS_ADS_ENABLED</key>
 	<false></false>
 	<key>IS_ANALYTICS_ENABLED</key>
@@ -25,6 +25,6 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:344451421950:ios:a2ff594c8971ce6057f7af</string>
+	<string>1:261108321073:ios:544ee1d5d0eccf810dbe10</string>
 </dict>
 </plist>

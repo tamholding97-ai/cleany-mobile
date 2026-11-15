@@ -1,4 +1,10 @@
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../app/providers/offline_recovery.dart';
+import '../../../../core/widgets/load_failed.dart';
+import '../../../../core/widgets/screen.dart';
+import '../../../booking/presentation/providers/booking_providers.dart';
 
 import '../../../../core/theme/design_tokens.dart';
 import '../../../../core/widgets/media.dart';
@@ -73,14 +79,31 @@ class BookingsListSkeleton extends StatelessWidget {
 
 /// A booking's page (detail, receipt, moving it) while it's read: the
 /// visit's picture and name, then its rows.
-class BookingDetailSkeleton extends StatelessWidget {
+class BookingDetailSkeleton extends ConsumerWidget {
   const BookingDetailSkeleton({super.key, this.title});
 
   /// The nav bar's title, when the page always shows one.
   final String? title;
 
   @override
-  Widget build(BuildContext context) => PageSkeleton(
+  Widget build(BuildContext context, WidgetRef ref) {
+    // The bookings couldn't load (offline): the shared error with Retry.
+    final failed = bookingLoadError(ref);
+    if (failed != null) {
+      return Screen(
+        children: [
+          AppNavBar(title: title, titleAlways: title != null),
+          AppScroll(
+            onRefresh: () => pullOnline(context),
+            children: [LoadFailed(error: failed)],
+          ),
+        ],
+      );
+    }
+    return _skeleton();
+  }
+
+  Widget _skeleton() => PageSkeleton(
     navTitle: title,
     largeTitle: false,
     children: const [

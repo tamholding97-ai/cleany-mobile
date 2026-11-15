@@ -108,6 +108,11 @@ String _code(String c) => switch (c) {
 /// The map pin is `lat`/`lng` (no `mapUrl`: the pin is enough). `POST` and
 /// `PATCH` answer the whole address: the list takes it from there.
 class ApiAddressRepository implements AddressRepository {
+  Object? _error;
+
+  @override
+  Object? get loadError => _error;
+
   ApiAddressRepository(this._remote, {required this._customerId});
 
   final AddressRemoteDataSource _remote;
@@ -148,8 +153,15 @@ class ApiAddressRepository implements AddressRepository {
           ...list.where((a) => a.isDefault),
           ...list.where((a) => !a.isDefault),
         ];
-      } on AppException {
+        _error = null;
+      } on AppException catch (e) {
+        // Offline: "no saved addresses" would be wrong; the error shows
+        // until a read works (QA). Failing again changes nothing (no
+        // loop of reads).
+        final again = _error != null;
+        if (_list == null || _list!.isEmpty) _error = e;
         _list ??= const [];
+        if (again) return;
       }
       _changed();
     }().whenComplete(() => _loading = null);

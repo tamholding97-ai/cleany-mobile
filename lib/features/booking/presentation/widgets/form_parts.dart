@@ -21,6 +21,7 @@ import '../../../../core/widgets/media.dart';
 import '../../../../core/widgets/pills.dart';
 import '../../../../core/widgets/press_scale.dart';
 import '../../../../core/widgets/screen.dart';
+import '../../../../core/widgets/load_failed.dart';
 import '../../../../core/widgets/skeletons.dart';
 import '../../../../core/widgets/surfaces.dart';
 import '../../../../core/widgets/toast.dart';
@@ -397,13 +398,16 @@ class _StackBar extends StatelessWidget {
 /// Step [n] of the form while the catalogue and the bookings load: the
 /// frame, the progress and the step's name as they will be, the fields
 /// as placeholders.
-class FormShellSkeleton extends StatelessWidget {
+class FormShellSkeleton extends ConsumerWidget {
   const FormShellSkeleton({super.key, required this.n});
 
   final int n;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    // What the form waits on failed (offline): the shared error, not a
+    // skeleton for ever.
+    final failed = bookingLoadError(ref);
     final l = context.l10n;
     final type = context.type;
     final step = BK.steps[n - 1];
@@ -426,26 +430,29 @@ class FormShellSkeleton extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 22),
-            const SkeletonArea(
-              child: Pad(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Skeleton(width: 120, height: 12, radius: 6),
-                    Gaps.y10,
-                    SkeletonCard(leading: 40, lines: 2, radius: 18),
-                    Gaps.y8,
-                    SkeletonCard(leading: 40, lines: 2, radius: 18),
-                    Gaps.y24,
-                    Skeleton(width: 150, height: 12, radius: 6),
-                    Gaps.y10,
-                    Skeleton(height: 54, radius: Radii.md),
-                    Gaps.y16,
-                    Skeleton(height: 54, radius: Radii.md),
-                  ],
+            if (failed != null)
+              LoadFailed(error: failed, padding: EdgeInsets.zero)
+            else
+              const SkeletonArea(
+                child: Pad(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Skeleton(width: 120, height: 12, radius: 6),
+                      Gaps.y10,
+                      SkeletonCard(leading: 40, lines: 2, radius: 18),
+                      Gaps.y8,
+                      SkeletonCard(leading: 40, lines: 2, radius: 18),
+                      Gaps.y24,
+                      Skeleton(width: 150, height: 12, radius: 6),
+                      Gaps.y10,
+                      Skeleton(height: 54, radius: Radii.md),
+                      Gaps.y16,
+                      Skeleton(height: 54, radius: Radii.md),
+                    ],
+                  ),
                 ),
               ),
-            ),
           ],
         ),
       ],

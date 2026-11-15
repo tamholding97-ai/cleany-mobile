@@ -13,6 +13,7 @@ import '../../../../core/theme/custom_colors.dart';
 import '../../../../core/theme/design_tokens.dart';
 import '../../../../core/utils/i18n.dart';
 import '../../../../core/utils/safe_launch.dart';
+import '../../../../core/widgets/load_failed.dart';
 import '../../../../core/widgets/app_paginated_list_view.dart';
 import '../../../../core/widgets/buttons.dart';
 import '../../../../core/widgets/icons.dart';
@@ -83,7 +84,12 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
     final inbox = ref.watch(inboxStoreProvider);
     final state = inbox.value;
     if (state == null) {
-      if (!inbox.isLoading) return const Screen(children: [AppNavBar()]);
+      if (!inbox.isLoading) {
+        // Offline: the shared error with Retry, not an empty page (QA).
+        return inbox.hasError
+            ? LoadFailedScreen(error: inbox.error!, title: l.notificationsT)
+            : const Screen(children: [AppNavBar()]);
+      }
       return PageSkeleton(
         title: l.notificationsT,
         sub: false,
