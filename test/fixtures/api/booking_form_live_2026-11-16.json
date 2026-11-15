@@ -1,0 +1,1408 @@
+{
+ "version": 2,
+ "steps": [
+  {
+   "key": "customer",
+   "name": "Customer details",
+   "subtitle": "Who the booking is for"
+  },
+  {
+   "key": "service",
+   "name": "Select service",
+   "subtitle": "What you need"
+  },
+  {
+   "key": "property",
+   "name": "Property details",
+   "subtitle": "The place and where it is"
+  },
+  {
+   "key": "schedule",
+   "name": "Schedule",
+   "subtitle": "When we should come"
+  },
+  {
+   "key": "extras",
+   "name": "Additional requirements",
+   "subtitle": "Instructions, equipment and photos"
+  },
+  {
+   "key": "review",
+   "name": "Review & confirm",
+   "subtitle": "Check and send"
+  }
+ ],
+ "families": [
+  {
+   "key": "cleaning",
+   "name": "Cleaning",
+   "pricing": "estimate"
+  },
+  {
+   "key": "maintenance",
+   "name": "Maintenance",
+   "pricing": "quote"
+  },
+  {
+   "key": "repair",
+   "name": "Repairs",
+   "pricing": "quote"
+  },
+  {
+   "key": "facility",
+   "name": "Facility management",
+   "pricing": "quote"
+  },
+  {
+   "key": "other",
+   "name": "Other services",
+   "pricing": "quote"
+  }
+ ],
+ "form": {
+  "cleaning": {
+   "service": [
+    {
+     "key": "category",
+     "required": true,
+     "when": null
+    },
+    {
+     "key": "types",
+     "required": true,
+     "when": null
+    },
+    {
+     "key": "description",
+     "required": false,
+     "when": null
+    }
+   ],
+   "property": [
+    {
+     "key": "property_type",
+     "required": true,
+     "when": null
+    },
+    {
+     "key": "size",
+     "required": true,
+     "when": "size"
+    },
+    {
+     "key": "rooms",
+     "required": true,
+     "when": "home"
+    },
+    {
+     "key": "bathrooms",
+     "required": true,
+     "when": "home"
+    },
+    {
+     "key": "frequency",
+     "required": true,
+     "when": null
+    },
+    {
+     "key": "workers",
+     "required": false,
+     "when": null
+    }
+   ],
+   "schedule": [
+    {
+     "key": "booking_type",
+     "required": true,
+     "when": null
+    },
+    {
+     "key": "date",
+     "required": true,
+     "when": "scheduled"
+    },
+    {
+     "key": "window",
+     "required": true,
+     "when": "scheduled"
+    },
+    {
+     "key": "alt_date",
+     "required": false,
+     "when": null
+    }
+   ],
+   "extras": [
+    {
+     "key": "instructions",
+     "required": false,
+     "when": null
+    },
+    {
+     "key": "equipment",
+     "required": true,
+     "when": null
+    },
+    {
+     "key": "materials",
+     "required": true,
+     "when": null
+    },
+    {
+     "key": "attachments",
+     "required": false,
+     "when": null
+    }
+   ]
+  },
+  "maintenance": {
+   "service": [
+    {
+     "key": "category",
+     "required": true,
+     "when": null
+    },
+    {
+     "key": "types",
+     "required": true,
+     "when": null
+    },
+    {
+     "key": "description",
+     "required": true,
+     "when": null
+    },
+    {
+     "key": "started",
+     "required": true,
+     "when": null
+    },
+    {
+     "key": "urgency",
+     "required": true,
+     "when": null
+    }
+   ],
+   "property": [
+    {
+     "key": "property_type",
+     "required": true,
+     "when": null
+    },
+    {
+     "key": "size",
+     "required": false,
+     "when": null
+    },
+    {
+     "key": "units",
+     "required": false,
+     "when": null
+    },
+    {
+     "key": "workers",
+     "required": false,
+     "when": null
+    }
+   ],
+   "schedule": [
+    {
+     "key": "booking_type",
+     "required": true,
+     "when": null
+    },
+    {
+     "key": "date",
+     "required": true,
+     "when": "scheduled"
+    },
+    {
+     "key": "window",
+     "required": true,
+     "when": "scheduled"
+    },
+    {
+     "key": "alt_date",
+     "required": false,
+     "when": null
+    }
+   ],
+   "extras": [
+    {
+     "key": "instructions",
+     "required": false,
+     "when": null
+    },
+    {
+     "key": "equipment",
+     "required": true,
+     "when": null
+    },
+    {
+     "key": "attachments",
+     "required": false,
+     "when": null
+    }
+   ]
+  },
+  "repair": {
+   "service": [
+    {
+     "key": "category",
+     "required": true,
+     "when": null
+    },
+    {
+     "key": "types",
+     "required": true,
+     "when": null
+    },
+    {
+     "key": "description",
+     "required": true,
+     "when": null
+    },
+    {
+     "key": "problem_location",
+     "required": true,
+     "when": null
+    },
+    {
+     "key": "urgency",
+     "required": true,
+     "when": null
+    }
+   ],
+   "property": [
+    {
+     "key": "property_type",
+     "required": true,
+     "when": null
+    },
+    {
+     "key": "size",
+     "required": false,
+     "when": null
+    },
+    {
+     "key": "workers",
+     "required": false,
+     "when": null
+    }
+   ],
+   "schedule": [
+    {
+     "key": "booking_type",
+     "required": true,
+     "when": null
+    },
+    {
+     "key": "date",
+     "required": true,
+     "when": "scheduled"
+    },
+    {
+     "key": "window",
+     "required": true,
+     "when": "scheduled"
+    },
+    {
+     "key": "alt_date",
+     "required": false,
+     "when": null
+    }
+   ],
+   "extras": [
+    {
+     "key": "instructions",
+     "required": false,
+     "when": null
+    },
+    {
+     "key": "equipment",
+     "required": true,
+     "when": null
+    },
+    {
+     "key": "attachments",
+     "required": false,
+     "when": null
+    }
+   ]
+  },
+  "facility": {
+   "service": [
+    {
+     "key": "category",
+     "required": true,
+     "when": null
+    },
+    {
+     "key": "types",
+     "required": true,
+     "when": null
+    },
+    {
+     "key": "required_services",
+     "required": true,
+     "when": null
+    },
+    {
+     "key": "contract",
+     "required": true,
+     "when": null
+    },
+    {
+     "key": "description",
+     "required": false,
+     "when": null
+    }
+   ],
+   "property": [
+    {
+     "key": "facility_type",
+     "required": true,
+     "when": null
+    },
+    {
+     "key": "total_area",
+     "required": true,
+     "when": null
+    },
+    {
+     "key": "floors",
+     "required": false,
+     "when": null
+    },
+    {
+     "key": "facility_units",
+     "required": false,
+     "when": null
+    },
+    {
+     "key": "workers",
+     "required": false,
+     "when": null
+    }
+   ],
+   "schedule": [
+    {
+     "key": "date",
+     "required": true,
+     "when": null
+    },
+    {
+     "key": "window",
+     "required": true,
+     "when": null
+    },
+    {
+     "key": "alt_date",
+     "required": false,
+     "when": null
+    }
+   ],
+   "extras": [
+    {
+     "key": "instructions",
+     "required": false,
+     "when": null
+    },
+    {
+     "key": "attachments",
+     "required": false,
+     "when": null
+    }
+   ]
+  },
+  "other": {
+   "service": [
+    {
+     "key": "category",
+     "required": true,
+     "when": null
+    },
+    {
+     "key": "types",
+     "required": true,
+     "when": null
+    },
+    {
+     "key": "description",
+     "required": true,
+     "when": null
+    }
+   ],
+   "property": [
+    {
+     "key": "property_type",
+     "required": true,
+     "when": null
+    },
+    {
+     "key": "workers",
+     "required": false,
+     "when": null
+    }
+   ],
+   "schedule": [
+    {
+     "key": "booking_type",
+     "required": true,
+     "when": null
+    },
+    {
+     "key": "date",
+     "required": true,
+     "when": "scheduled"
+    },
+    {
+     "key": "window",
+     "required": true,
+     "when": "scheduled"
+    },
+    {
+     "key": "alt_date",
+     "required": false,
+     "when": null
+    }
+   ],
+   "extras": [
+    {
+     "key": "instructions",
+     "required": false,
+     "when": null
+    },
+    {
+     "key": "equipment",
+     "required": false,
+     "when": null
+    },
+    {
+     "key": "attachments",
+     "required": false,
+     "when": null
+    }
+   ]
+  }
+ },
+ "common": {
+  "customer": [
+   {
+    "key": "name",
+    "required": true,
+    "when": null
+   },
+   {
+    "key": "mobile",
+    "required": true,
+    "when": null
+   },
+   {
+    "key": "email",
+    "required": true,
+    "when": null
+   },
+   {
+    "key": "customer_type",
+    "required": true,
+    "when": null
+   },
+   {
+    "key": "company",
+    "required": true,
+    "when": "business"
+   }
+  ],
+  "location": [
+   {
+    "key": "area",
+    "required": true,
+    "when": null
+   },
+   {
+    "key": "street",
+    "required": true,
+    "when": null
+   },
+   {
+    "key": "zone",
+    "required": false,
+    "when": null
+   },
+   {
+    "key": "building_name",
+    "required": false,
+    "when": null
+   },
+   {
+    "key": "building_number",
+    "required": false,
+    "when": null
+   },
+   {
+    "key": "unit",
+    "required": false,
+    "when": null
+   },
+   {
+    "key": "access",
+    "required": false,
+    "when": null
+   }
+  ],
+  "review": [
+   {
+    "key": "pricing",
+    "required": true,
+    "when": null
+   },
+   {
+    "key": "payment",
+    "required": true,
+    "when": null
+   },
+   {
+    "key": "tax_number",
+    "required": false,
+    "when": null
+   },
+   {
+    "key": "consent",
+    "required": true,
+    "when": null
+   }
+  ]
+ },
+ "conditions": {
+  "scheduled": {
+   "field": "booking_type",
+   "in": [
+    "scheduled"
+   ]
+  },
+  "business": {
+   "field": "customer_type",
+   "in": [
+    "business"
+   ]
+  },
+  "home": {
+   "field": "property_type",
+   "in": [
+    "apartment",
+    "villa"
+   ]
+  },
+  "size": {
+   "field": "property_type",
+   "in": [
+    "office",
+    "commercial",
+    "other"
+   ]
+  }
+ },
+ "fields": {
+  "name": {
+   "name": "Full name",
+   "placeholder": "Your full name"
+  },
+  "mobile": {
+   "name": "Mobile number",
+   "placeholder": "XXXX XXXX",
+   "hint": "Qatar mobile, 8 digits"
+  },
+  "email": {
+   "name": "Email address",
+   "placeholder": "name@example.com",
+   "hint": "We send the booking confirmation here"
+  },
+  "customer_type": {
+   "name": "Customer type"
+  },
+  "company": {
+   "name": "Company name",
+   "placeholder": "As it should appear on the invoice"
+  },
+  "category": {
+   "name": "Service category"
+  },
+  "types": {
+   "name": "Service type",
+   "hint": "Choose one or more"
+  },
+  "description": {
+   "name": "Service description",
+   "placeholder": "Describe what needs to be done",
+   "name_maintenance": "Describe the problem",
+   "ph_en_maintenance": "What is happening, which room or unit, any error codes…",
+   "ph_ar_maintenance": "ما الذي يحدث، وفي أي غرفة أو وحدة، وأي رموز أعطال…",
+   "name_repair": "Describe the damage",
+   "ph_en_repair": "What is broken or damaged, and how big is the area…",
+   "ph_ar_repair": "ما الذي تعطّل أو تضرر، وما حجم المساحة…"
+  },
+  "started": {
+   "name": "When did the problem start?"
+  },
+  "urgency": {
+   "name": "Is it urgent?"
+  },
+  "problem_location": {
+   "name": "Where is the problem?",
+   "hint": "Choose all that apply"
+  },
+  "required_services": {
+   "name": "Required services",
+   "hint": "Choose all that apply"
+  },
+  "contract": {
+   "name": "Contract type"
+  },
+  "property_type": {
+   "name": "Property type"
+  },
+  "size": {
+   "name": "Property size",
+   "unit": "m²",
+   "placeholder": "e.g. 150",
+   "hint": "Required for offices and commercial places"
+  },
+  "rooms": {
+   "name": "Number of rooms",
+   "name_office": "Number of rooms or offices"
+  },
+  "bathrooms": {
+   "name": "Number of bathrooms"
+  },
+  "frequency": {
+   "name": "Service frequency"
+  },
+  "units": {
+   "name": "Number of affected units",
+   "hint": "For example AC units, rooms or points"
+  },
+  "facility_type": {
+   "name": "Facility type"
+  },
+  "total_area": {
+   "name": "Total facility area",
+   "unit": "m²",
+   "placeholder": "e.g. 4,000"
+  },
+  "floors": {
+   "name": "Number of floors"
+  },
+  "facility_units": {
+   "name": "Number of units",
+   "hint": "Apartments, offices or shops in the facility"
+  },
+  "area": {
+   "name": "Area",
+   "placeholder": "e.g. Lusail, The Pearl, West Bay"
+  },
+  "street": {
+   "name": "Street",
+   "placeholder": "Street name or number"
+  },
+  "zone": {
+   "name": "Zone",
+   "placeholder": "e.g. 66"
+  },
+  "building_name": {
+   "name": "Building name",
+   "placeholder": "If it has one"
+  },
+  "building_number": {
+   "name": "Building number",
+   "placeholder": "From the blue plate"
+  },
+  "unit": {
+   "name": "Floor / unit number",
+   "placeholder": "e.g. Floor 15, Unit 1504"
+  },
+  "access": {
+   "name": "Access instructions",
+   "placeholder": "Security, parking, entry, gate code…"
+  },
+  "booking_type": {
+   "name": "Booking type"
+  },
+  "date": {
+   "name": "Preferred date",
+   "name_facility": "Preferred date for a site visit"
+  },
+  "window": {
+   "name": "Preferred time"
+  },
+  "alt_date": {
+   "name": "Alternative date",
+   "hint": "In case your preferred date is full"
+  },
+  "hours": {
+   "name": "Service duration",
+   "hint": "Estimated from your property. Change it if you know better."
+  },
+  "duration": {
+   "name": "Service duration",
+   "hint": "If you know it"
+  },
+  "instructions": {
+   "name": "Special instructions",
+   "placeholder": "Anything the team should know or bring"
+  },
+  "equipment": {
+   "name": "Equipment",
+   "name_maint": "Tools and spare parts"
+  },
+  "materials": {
+   "name": "Cleaning materials"
+  },
+  "workers": {
+   "name": "Number of workers",
+   "hint": "If you know how many you need"
+  },
+  "attachments": {
+   "name": "Photos",
+   "hint": "Photos of the area or the problem help us send the right team"
+  },
+  "pricing": {
+   "name": "Price"
+  },
+  "payment": {
+   "name": "Payment method"
+  },
+  "tax_number": {
+   "name": "VAT / tax number",
+   "hint": "For the company invoice, if applicable"
+  },
+  "consent": {
+   "name": "I agree to the Terms of Service and the Privacy Policy"
+  }
+ },
+ "options": {
+  "customer_type": [
+   {
+    "key": "individual",
+    "name": "Individual"
+   },
+   {
+    "key": "business",
+    "name": "Business"
+   }
+  ],
+  "property_type": [
+   {
+    "key": "apartment",
+    "name": "Apartment"
+   },
+   {
+    "key": "villa",
+    "name": "Villa"
+   },
+   {
+    "key": "office",
+    "name": "Office"
+   },
+   {
+    "key": "commercial",
+    "name": "Commercial building"
+   },
+   {
+    "key": "other",
+    "name": "Other"
+   }
+  ],
+  "frequency": [
+   {
+    "key": "once",
+    "name": "One-time"
+   },
+   {
+    "key": "daily",
+    "name": "Daily"
+   },
+   {
+    "key": "weekly",
+    "name": "Weekly"
+   },
+   {
+    "key": "monthly",
+    "name": "Monthly"
+   }
+  ],
+  "started": [
+   {
+    "key": "today",
+    "name": "Today"
+   },
+   {
+    "key": "days",
+    "name": "In the last few days"
+   },
+   {
+    "key": "weeks",
+    "name": "More than a week ago"
+   },
+   {
+    "key": "unsure",
+    "name": "Not sure"
+   }
+  ],
+  "urgency": [
+   {
+    "key": "urgent",
+    "name": "Urgent",
+    "subtitle": "Today if possible"
+   },
+   {
+    "key": "soon",
+    "name": "Soon",
+    "subtitle": "In the next 2–3 days"
+   },
+   {
+    "key": "flexible",
+    "name": "Not urgent",
+    "subtitle": "Any time that suits you"
+   }
+  ],
+  "problem_location": [
+   {
+    "key": "kitchen",
+    "name": "Kitchen"
+   },
+   {
+    "key": "bathroom",
+    "name": "Bathroom"
+   },
+   {
+    "key": "living",
+    "name": "Living room"
+   },
+   {
+    "key": "bedroom",
+    "name": "Bedroom"
+   },
+   {
+    "key": "outdoor",
+    "name": "Outdoor"
+   },
+   {
+    "key": "whole",
+    "name": "Whole property"
+   },
+   {
+    "key": "other",
+    "name": "Other"
+   }
+  ],
+  "required_services": [
+   {
+    "key": "cleaning",
+    "name": "Cleaning"
+   },
+   {
+    "key": "hvac",
+    "name": "AC and ventilation"
+   },
+   {
+    "key": "electrical",
+    "name": "Electrical"
+   },
+   {
+    "key": "plumbing",
+    "name": "Plumbing"
+   },
+   {
+    "key": "pest",
+    "name": "Pest control"
+   },
+   {
+    "key": "landscaping",
+    "name": "Landscaping"
+   },
+   {
+    "key": "pools",
+    "name": "Pools"
+   },
+   {
+    "key": "waste",
+    "name": "Waste management"
+   },
+   {
+    "key": "security",
+    "name": "Security"
+   },
+   {
+    "key": "reception",
+    "name": "Reception and concierge"
+   },
+   {
+    "key": "handyman",
+    "name": "Handyman"
+   }
+  ],
+  "contract": [
+   {
+    "key": "one_time",
+    "name": "One-time"
+   },
+   {
+    "key": "monthly",
+    "name": "Monthly"
+   },
+   {
+    "key": "yearly",
+    "name": "Yearly"
+   }
+  ],
+  "facility_type": [
+   {
+    "key": "residential_building",
+    "name": "Residential building"
+   },
+   {
+    "key": "compound",
+    "name": "Compound"
+   },
+   {
+    "key": "office_building",
+    "name": "Office building"
+   },
+   {
+    "key": "retail",
+    "name": "Retail or mall"
+   },
+   {
+    "key": "hotel",
+    "name": "Hotel"
+   },
+   {
+    "key": "warehouse",
+    "name": "Warehouse"
+   },
+   {
+    "key": "school",
+    "name": "School"
+   },
+   {
+    "key": "healthcare",
+    "name": "Clinic or hospital"
+   },
+   {
+    "key": "other",
+    "name": "Other"
+   }
+  ],
+  "booking_type": [
+   {
+    "key": "immediate",
+    "name": "Immediate",
+    "subtitle": "The first available team"
+   },
+   {
+    "key": "scheduled",
+    "name": "Scheduled",
+    "subtitle": "Pick a date and time of day"
+   }
+  ],
+  "window": [
+   {
+    "key": "morning",
+    "name": "Morning",
+    "from": "08:00",
+    "to": "12:00"
+   },
+   {
+    "key": "afternoon",
+    "name": "Afternoon",
+    "from": "12:00",
+    "to": "16:00"
+   },
+   {
+    "key": "evening",
+    "name": "Evening",
+    "from": "16:00",
+    "to": "20:00"
+   }
+  ],
+  "duration": [
+   {
+    "key": "unsure",
+    "name": "Not sure"
+   },
+   {
+    "key": "short",
+    "name": "Under 2 hours"
+   },
+   {
+    "key": "half",
+    "name": "Half a day"
+   },
+   {
+    "key": "full",
+    "name": "A full day"
+   },
+   {
+    "key": "days",
+    "name": "Several days"
+   }
+  ],
+  "provider": [
+   {
+    "key": "cleany",
+    "name": "Cleany brings it"
+   },
+   {
+    "key": "customer",
+    "name": "I will provide it"
+   }
+  ],
+  "materials": [
+   {
+    "key": "cleany",
+    "name": "Cleany brings them",
+    "subtitle": "+ QAR {rate} per worker-hour"
+   },
+   {
+    "key": "customer",
+    "name": "I will provide them"
+   }
+  ],
+  "workers": [
+   {
+    "key": "auto",
+    "name": "Let Cleany decide"
+   },
+   {
+    "key": "1",
+    "name": "1"
+   },
+   {
+    "key": "2",
+    "name": "2"
+   },
+   {
+    "key": "3",
+    "name": "3"
+   },
+   {
+    "key": "4",
+    "name": "4"
+   },
+   {
+    "key": "5",
+    "name": "5+"
+   }
+  ],
+  "pricing": [
+   {
+    "key": "estimate",
+    "name": "Accept the estimated price",
+    "subtitle": "Cleany confirms the arrival time; the price stays as estimated unless the job turns out different"
+   },
+   {
+    "key": "quote",
+    "name": "Request a quotation",
+    "subtitle": "We review the details, then send you a quotation to accept"
+   }
+  ],
+  "payment": [
+   {
+    "key": "cash",
+    "name": "Cash",
+    "subtitle": "Pay the team when the job is done"
+   },
+   {
+    "key": "card",
+    "name": "Card",
+    "subtitle": "Pay by card to the team (card machine)"
+   },
+   {
+    "key": "online",
+    "name": "Online payment",
+    "subtitle": "Pay by card online through a secure link"
+   }
+  ],
+  "areas": [
+   {
+    "key": "lusail",
+    "name": "Lusail"
+   },
+   {
+    "key": "the_pearl",
+    "name": "The Pearl"
+   },
+   {
+    "key": "west_bay",
+    "name": "West Bay"
+   },
+   {
+    "key": "al_waab",
+    "name": "Al Waab"
+   },
+   {
+    "key": "al_sadd",
+    "name": "Al Sadd"
+   },
+   {
+    "key": "msheireb",
+    "name": "Msheireb"
+   },
+   {
+    "key": "al_wakrah",
+    "name": "Al Wakrah"
+   },
+   {
+    "key": "al_rayyan",
+    "name": "Al Rayyan"
+   },
+   {
+    "key": "al_gharrafa",
+    "name": "Al Gharrafa"
+   },
+   {
+    "key": "education_city",
+    "name": "Education City"
+   },
+   {
+    "key": "old_airport",
+    "name": "Old Airport"
+   },
+   {
+    "key": "al_khor",
+    "name": "Al Khor"
+   }
+  ],
+  "access_suggestions": [
+   {
+    "key": "call_on_arrival",
+    "name": "Call me on arrival"
+   },
+   {
+    "key": "concierge_key",
+    "name": "The key is with the concierge"
+   },
+   {
+    "key": "security_gate",
+    "name": "Show the booking at the security gate"
+   },
+   {
+    "key": "visitor_parking",
+    "name": "Park in the visitors' parking"
+   },
+   {
+    "key": "ring_bell",
+    "name": "Ring the bell, someone is home"
+   }
+  ],
+  "request_suggestions": [
+   {
+    "key": "eco_products",
+    "name": "Please use eco-friendly products"
+   },
+   {
+    "key": "pets_home",
+    "name": "There are pets at home"
+   },
+   {
+    "key": "inside_fridge",
+    "name": "Clean inside the fridge"
+   },
+   {
+    "key": "inside_oven",
+    "name": "Clean inside the oven"
+   },
+   {
+    "key": "balcony",
+    "name": "Include the balcony"
+   },
+   {
+    "key": "ironing",
+    "name": "Ironing if there is time"
+   }
+  ]
+ },
+ "limits": {
+  "files": 4,
+  "image_mb": 10,
+  "total_mb": 40,
+  "description": 2000,
+  "instructions": 1000,
+  "image_types": [
+   "jpg",
+   "jpeg",
+   "png",
+   "webp",
+   "heic"
+  ],
+  "fields": {
+   "name": {
+    "max": 100
+   },
+   "mobile": {
+    "max": 30
+   },
+   "email": {
+    "max": 200
+   },
+   "company": {
+    "max": 160
+   },
+   "tax_number": {
+    "max": 40
+   },
+   "description": {
+    "max": 2000
+   },
+   "instructions": {
+    "max": 1000
+   },
+   "size": {
+    "min": 0,
+    "max": 100000
+   },
+   "rooms": {
+    "min": 0,
+    "max": 50
+   },
+   "bathrooms": {
+    "min": 0,
+    "max": 50
+   },
+   "units": {
+    "min": 0,
+    "max": 1000
+   },
+   "total_area": {
+    "min": 0,
+    "max": 10000000
+   },
+   "floors": {
+    "min": 0,
+    "max": 300
+   },
+   "facility_units": {
+    "min": 0,
+    "max": 100000
+   },
+   "workers": {
+    "min": 1,
+    "max": 5
+   },
+   "hours": {
+    "min": 1,
+    "max": 8
+   },
+   "area": {
+    "max": 60
+   },
+   "zone": {
+    "max": 20
+   },
+   "street": {
+    "max": 120
+   },
+   "building_number": {
+    "max": 60
+   },
+   "building_name": {
+    "max": 100
+   },
+   "unit": {
+    "max": 60
+   },
+   "floor": {
+    "max": 10
+   },
+   "access": {
+    "max": 500
+   }
+  },
+  "saved_address": {
+   "label": {
+    "max": 40
+   },
+   "zone": {
+    "max": 10
+   },
+   "street": {
+    "max": 60
+   },
+   "building_number": {
+    "max": 20
+   },
+   "building_name": {
+    "max": 100
+   },
+   "unit": {
+    "max": 40
+   },
+   "floor": {
+    "max": 10
+   },
+   "access": {
+    "max": 500
+   }
+  },
+  "cancel_note": {
+   "max": 500
+  },
+  "review_comment": {
+   "max": 1000
+  }
+ },
+ "text": {
+  "est_title": {
+   "name": "Estimated price"
+  },
+  "est_line": {
+   "name": "{h} h × {n} workers × QAR {rate}"
+  },
+  "est_line_1": {
+   "name": "{h} h × 1 worker × QAR {rate}"
+  },
+  "est_materials": {
+   "name": "Cleaning materials"
+  },
+  "est_vat": {
+   "name": "VAT ({rate}%)"
+  },
+  "est_total": {
+   "name": "Estimated total"
+  },
+  "est_per_visit": {
+   "name": "per visit"
+  },
+  "est_team": {
+   "name": "About {h} hours with {n} workers"
+  },
+  "est_team_1": {
+   "name": "About {h} hours with 1 worker"
+  },
+  "est_note": {
+   "name": "{company} confirms the arrival time before the visit. The price only changes if the job turns out different from the details you give."
+  },
+  "quote_only": {
+   "name": "This service is priced after a free inspection or a review of your details. We will send you a quotation to accept."
+  },
+  "quote_big": {
+   "name": "This job is longer than one visit, so we will send you a quotation."
+  },
+  "quote_mixed": {
+   "name": "Part of this request is priced by quotation, so we will send you one quotation for everything."
+  },
+  "confirm_note": {
+   "name": "{company} confirms the exact arrival time within your preferred time of day."
+  },
+  "immediate_note": {
+   "name": "We will call you to confirm the earliest time a team can come."
+  },
+  "friday_note": {
+   "name": "Fridays start at 1:00 PM."
+  },
+  "vat_none": {
+   "name": "No VAT applies today."
+  }
+ }
+}

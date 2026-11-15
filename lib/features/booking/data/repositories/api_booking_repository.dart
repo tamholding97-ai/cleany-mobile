@@ -849,6 +849,7 @@ class ApiBookingRepository implements BookingRepository {
             ),
       tax: _num(e['vat']) ?? 0,
       total: _num(e['total']) ?? 0,
+      maxCleaners: _num(e['maxWorkers'])?.round(),
     );
   }
 

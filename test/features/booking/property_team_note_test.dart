@@ -11,6 +11,7 @@ import 'package:cleany/features/booking/domain/entities/booking_entities.dart';
 import 'package:cleany/features/booking/domain/kit/booking_kit.dart';
 import 'package:cleany/features/booking/domain/repositories/booking_repository.dart';
 import 'package:cleany/features/booking/presentation/providers/booking_providers.dart';
+import 'package:cleany/features/booking/presentation/widgets/workers_field.dart';
 import 'package:cleany/features/bookings/bookings_routes.dart';
 import 'package:cleany/features/catalog/data/repositories/sample_catalog_repository.dart';
 import 'package:cleany/l10n/app_localizations.dart';
@@ -19,6 +20,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../test_utils/live_api.dart';
 import '../../test_utils/sample_config.dart';
 
 class _SignedIn extends AuthSessionController {
@@ -64,6 +66,7 @@ class _Priced extends SampleBookingRepository {
       cleaners: 1,
       subtotal: 390,
       total: 390,
+      maxCleaners: 1,
     ),
   );
 }
@@ -151,5 +154,43 @@ void main() {
     expect(find.textContaining('workers'), findsNothing);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 5));
+  });
+
+  test('the team choices stop at the company\'s biggest team (A-3)', () {
+    final options = [
+      for (final k in ['auto', '1', '2', '3', '4', '5']) {'k': k},
+    ];
+    expect(WorkersField.choices(options, 1).map((o) => o['k']), ['auto', '1']);
+    expect(WorkersField.choices(options, 3).map((o) => o['k']), [
+      'auto',
+      '1',
+      '2',
+      '3',
+    ]);
+    expect(WorkersField.choices(options, null), hasLength(6));
+  });
+
+  test('the live form asks the team size with the property, for every '
+      'family (A-3)', () {
+    useLiveServerKit(latest: true);
+    addTearDown(BK.useSampleRules);
+    for (final cat in ['residential_cleaning', 'plumbing']) {
+      final p = BK.blank()
+        ..['service'] = {'category': cat, 'types': <dynamic>[]};
+      expect(
+        BK.fields('property', p).map((f) => f.k),
+        contains('workers'),
+        reason: cat,
+      );
+    }
+    expect(BK.opts('workers').first['k'], 'auto');
+    expect(
+      BK.forCompany(
+        BK.L(BK.opts('workers').first, 'en'),
+        'Sidra',
+        cleany: false,
+      ),
+      'Let Sidra decide',
+    );
   });
 }

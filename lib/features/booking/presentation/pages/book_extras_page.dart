@@ -23,6 +23,7 @@ import '../../domain/kit/booking_areas.dart';
 import '../../domain/kit/booking_kit.dart';
 import '../providers/booking_providers.dart';
 import '../widgets/form_parts.dart';
+import '../widgets/workers_field.dart';
 import '../../../../core/utils/photo_convert.dart';
 
 const _mb = 1048576;
@@ -283,15 +284,8 @@ class _BookExtrasPageState extends ConsumerState<BookExtrasPage>
     // Photos and videos go up right after the request
     // (`POST /bookings/{id}/files`).
     bool has(String k) => fields.any((f) => f.k == k);
-    KitEstimate? auto;
-    if (fam == 'cleaning') {
-      final copy = clonePayload(p);
-      BK.set(copy, 'workers', 'auto');
-      auto = BK.estimate(copy);
-    }
     final instructions = '${BK.get(p, 'instructions') ?? ''}';
     final cleany = Catalog.isCleany(d.providerId);
-    final workers = '${BK.get(p, 'workers') ?? 'auto'}';
     return FormShell(
       n: 5,
       onNext: () {
@@ -396,32 +390,7 @@ class _BookExtrasPageState extends ConsumerState<BookExtrasPage>
               ErrLine(E('materials')),
             ],
           ),
-        if (has('workers'))
-          BfSection.stack(
-            gap: 8,
-            children: [
-              BfLabel(
-                fl('workers'),
-                req: false,
-                sub: auto != null && auto.quote == null && auto.workers != 0
-                    ? l.bfWorkersRec(auto.workers)
-                    : fl('workers', 'hint'),
-              ),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final o in BK.opts('workers'))
-                    BfChip(
-                      on: workers == o['k'],
-                      icon: o['k'] == 'auto' ? AppIcon.sparkle : null,
-                      label: BK.L(o, lang),
-                      onTap: () => d.setP('workers', o['k']),
-                    ),
-                ],
-              ),
-            ],
-          ),
+        if (has('workers')) WorkersField(draft: d, label: fl),
         if (has('attachments'))
           BfSection.stack(
             gap: 8,

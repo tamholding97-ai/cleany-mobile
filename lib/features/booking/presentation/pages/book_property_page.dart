@@ -24,6 +24,7 @@ import '../../domain/kit/booking_kit.dart';
 import '../providers/booking_providers.dart';
 import '../widgets/form_parts.dart';
 import '../widgets/visit_text.dart';
+import '../widgets/workers_field.dart';
 
 const _ptIcon = {
   'apartment': AppIcon.apartment,
@@ -679,6 +680,8 @@ class _BookPropertyPageState extends ConsumerState<BookPropertyPage>
               ),
           ],
         ),
+        // The server lists the team size with the property (A-3).
+        if (has('workers')) WorkersField(draft: d, label: fl),
         BfLabel(l.bfLocationT),
         if (list.isNotEmpty)
           Column(

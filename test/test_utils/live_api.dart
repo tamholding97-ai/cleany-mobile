@@ -27,13 +27,22 @@ Catalog liveCatalog() {
   );
 }
 
+/// `GET /booking/form` as the live server answered it on 16 Nov 2026:
+/// `workers` in each family's `property` step, `limits.fields`,
+/// `limits.saved_address`, `limits.cancel_note`, `options.access_suggestions`
+/// and `request_suggestions`.
+Map<String, dynamic> liveForm16() => jsonDecode(
+  File('test/fixtures/api/booking_form_live_2026-11-16.json')
+      .readAsStringSync(),
+) as Map<String, dynamic>;
+
 /// Puts the live server's booking form in place of the demo kit (API
-/// mode); undo with `BK.useSampleRules`.
-void useLiveServerKit() {
+/// mode); undo with `BK.useSampleRules`. [latest]: the 16 Nov form.
+void useLiveServerKit({bool latest = false}) {
   final l = live();
   final catalog = liveCatalog();
   BK.useServerKit(
-    form: l['form'] as Map<String, dynamic>,
+    form: latest ? liveForm16() : l['form'] as Map<String, dynamic>,
     catalog: l['catalog'] as Map<String, dynamic>,
     rates: catalog.cleany.typeRates ?? const {},
   );

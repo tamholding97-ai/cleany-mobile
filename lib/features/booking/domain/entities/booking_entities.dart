@@ -96,9 +96,14 @@ class BookingPrice {
     this.discount,
     this.tax = 0,
     required this.total,
+    this.maxCleaners,
   });
 
   final String providerId;
+
+  /// The biggest team this company sends for the visit (`POST /estimate`
+  /// `maxWorkers`); null when the server didn't say.
+  final int? maxCleaners;
 
   /// `estimate`, `quote`, or `hourly` for a visit booked before the form.
   final String kind;
@@ -128,6 +133,7 @@ class BookingPrice {
         discount: discount,
         tax: tax,
         total: total ?? this.total,
+        maxCleaners: maxCleaners,
       );
 }
 
