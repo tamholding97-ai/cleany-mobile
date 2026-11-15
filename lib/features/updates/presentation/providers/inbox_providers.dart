@@ -153,7 +153,11 @@ class InboxStore extends AsyncNotifier<InboxState> {
 
   void read(String id) {
     final s = state.value;
-    if (s == null) return;
+    // Not loaded yet (a tapped push): the server's copy still.
+    if (s == null) {
+      unawaited(_repo.read(id));
+      return;
+    }
     final wasUnread = s.items.any((n) => n.id == id && !n.read);
     final total = s.unreadTotal;
     state = AsyncData(

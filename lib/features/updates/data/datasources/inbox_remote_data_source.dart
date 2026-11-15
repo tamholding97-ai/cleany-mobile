@@ -132,7 +132,18 @@ AppNotification notificationFromJson(Map<dynamic, dynamic> json) {
     bookingId: data['bookingId'] ?? data['booking_id'],
     // `screen: shop_order` opens the order (QA D4).
     orderId: data['shopOrderId'],
+    ticketId: data['supportRequestId'],
     ref: data['ref'],
     group: json['group']?.toString(),
   );
 }
+
+/// A tapped push's `data` (`InboxItem.data` with `notificationId`, `kind`
+/// and `group`), as its notice.
+AppNotification notificationFromPush(Map<String, dynamic> data) =>
+    notificationFromJson({
+      'id': data['notificationId'] ?? '',
+      'kind': data['kind'],
+      'group': data['group'],
+      'data': data,
+    });

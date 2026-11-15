@@ -13,6 +13,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'app/app.dart';
 import 'app/providers/app_providers.dart';
 import 'app/providers/loaded_providers.dart';
+import 'app/providers/push_tap_provider.dart';
 import 'core/constants/app_config.dart';
 import 'core/services/crashlytics_error_reporter.dart';
 import 'core/services/error_reporter.dart';
@@ -91,9 +92,20 @@ Future<void> bootstrap(
       final title = message.notification?.title ?? '';
       final body = message.notification?.body ?? '';
       if (title.isNotEmpty || body.isNotEmpty) {
-        AppBanner.show(title: title, body: body);
+        // Tapped: the same page as tapping it in the tray.
+        AppBanner.show(
+          title: title,
+          body: body,
+          onTap: () => container.read(pushTapProvider).open(message.data),
+        );
       }
     });
+    // A tap from the tray, in the background or from a cold start
+    // (`getInitialMessage`, sent by `initialize` below: listened to first
+    // so it isn't missed): the notice's page, once the member is in.
+    pushNotificationService.onNotificationTap.listen(
+      (message) => container.read(pushTapProvider).open(message.data),
+    );
 
     // Not awaited: startup never waits on FCM.
     unawaited(pushNotificationService.initialize());

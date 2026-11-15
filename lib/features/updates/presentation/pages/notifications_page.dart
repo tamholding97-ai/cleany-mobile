@@ -27,6 +27,7 @@ import '../../../catalog/presentation/providers/catalog_providers.dart';
 import '../../../profile/presentation/providers/account_providers.dart';
 import '../../../profile/presentation/widgets/profile_parts.dart';
 import '../../domain/entities/inbox_entities.dart';
+import '../notification_target.dart';
 import '../providers/inbox_providers.dart';
 import '../widgets/feed_card.dart';
 import '../widgets/notif_text.dart';
@@ -66,16 +67,12 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
 
   void _open(AppNotification n) {
     ref.read(inboxStoreProvider.notifier).read(n.id);
-    if (n.orderId != null) {
-      context.pushTo(AppRoutes.shopOrderOf(n.orderId!));
-    } else if (n.bookingId != null) {
-      context.pushTo(AppRoutes.bookingOf(n.bookingId!));
-    } else if (n.ticketId != null) {
-      context.pushTo(AppRoutes.ticketOf(n.ticketId!));
+    // The same target as a tapped push (`push_tap_provider.dart`).
+    final to = notificationTarget(n);
+    if (to != null) {
+      to.tab ? context.goTab(to.location) : context.pushTo(to.location);
     } else if (n.kind.startsWith('promo') || n.kind == 'welcome') {
       startBooking(context);
-    } else if (n.kind == 'deletion_requested') {
-      context.goTab(AppRoutes.profileTab);
     }
   }
 
