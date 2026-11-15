@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "261108321073",
+    "project_id": "cleany-ea0f7",
+    "storage_bucket": "cleany-ea0f7.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:261108321073:android:6a01d697a127fe660dbe10",
+        "android_client_info": {
+          "package_name": "com.sayndtech.cleany"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCJYM3dwXVSVAv9dIVkluULLFv_bl95VLE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:261108321073:android:570a40b93d9a64630dbe10",
+        "android_client_info": {
+          "package_name": "com.sayndtech.cleanypartner"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCJYM3dwXVSVAv9dIVkluULLFv_bl95VLE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

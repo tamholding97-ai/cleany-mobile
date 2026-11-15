@@ -9,7 +9,8 @@ The companion app for partner companies and their teams is a separate project: `
 | | |
 |---|---|
 | Android package | `com.sayndtech.cleany` (changed from `com.cleany.Cleany`) |
-| iOS bundle id | still `com.cleany.Cleany` (not changed yet) |
+| iOS bundle id | `com.sayndtech.cleany` (Firebase project `cleany-ea0f7`, same as Android) |
+| Firebase | project `cleany-ea0f7`: `android/app/google-services.json` and `ios/Runner/GoogleService-Info.plist` (owner, 15 Nov); iOS push entitlement + background mode |
 | Backend | `https://app-api.cleany.qa/api/v1` · Swagger `https://app-api.cleany.qa/api/docs` · spec saved in `docs/api/app-api.openapi.json` |
 | Design source | Web prototype v1.7 (`~/Downloads/cleany-app-v1.7`, README describes every flow and rule) |
 | Flutter | 3.50.0, Dart 3.14; Gradle 9.5.0, AGP 9.3.1, Kotlin 2.4.20 (Flutter 3.50 needs Gradle ≥ 9.3.1, AGP ≥ 9.1.1). `android.newDsl=false` and `android.builtInKotlin=false` keep the old DSL and the `kotlin-android` plugin for now |
