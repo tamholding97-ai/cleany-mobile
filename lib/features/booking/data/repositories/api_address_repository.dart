@@ -137,6 +137,9 @@ class ApiAddressRepository implements AddressRepository {
     _loading = null;
   }
 
+  @override
+  Future<void> reload() => refresh();
+
   /// Reads the list again; failures keep the last one.
   Future<void> refresh() {
     _checkOwner();

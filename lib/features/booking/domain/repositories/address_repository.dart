@@ -1,9 +1,10 @@
 import '../../../../core/network/api_result.dart';
+import '../../../../core/utils/reloadable.dart';
 import '../entities/booking_entities.dart';
 
 /// The customer's saved addresses, for any feature that needs them.
 /// Reads are synchronous, like the prototype's `addresses.list()`.
-abstract class AddressRepository {
+abstract class AddressRepository implements Reloadable {
   /// Fires after any change.
   Stream<void> get changes;
 
@@ -11,10 +12,6 @@ abstract class AddressRepository {
   List<SavedAddress> list();
 
   SavedAddress? get(String id);
-
-  /// Why the list couldn't be read (offline), while nothing is known;
-  /// null once it has been.
-  Object? get loadError;
 
   /// Returns the address's id. Field errors come as a
   /// `ValidationException`.

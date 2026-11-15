@@ -14,6 +14,9 @@ class SampleAddressRepository implements AddressRepository {
   @override
   Object? get loadError => null;
 
+  @override
+  Future<void> reload() async {}
+
   SampleAddressRepository({
     required this._customerId,
     Future<void> Function()? delay,

@@ -399,7 +399,7 @@ Already in the API and used: `GET /orders?tab=`, `GET /orders/{id}`, `/accept`, 
 
 | # | Need | P |
 |---|---|---|
-| B1 | **Push:** Firebase apps for `com.sayndtech.cleany` and `com.sayndtech.cleany.partner` (Android, plus the iOS APNs key). Device registration exists; push can't be tested until the apps are registered. | P1 |
+| B1 | **Push:** both apps register FCM tokens (customer `GET /devices` shows the device, `pushEnabled: true`) and the server creates every notice (`order_new`, `booking_confirmed`, `cancel_requested`…), but no FCM message is sent. Configure the server's FCM service account for Firebase project `cleany-ea0f7` (apps `com.sayndtech.cleany`, `com.sayndtech.cleanypartner`) and the iOS APNs key. | P1 |
 | B2 | Error codes per endpoint (see 2.12). | P2 |
 | B3 | Confirm the reply for maintenance mode and `APP_UPDATE_REQUIRED` on any call. | P2 |
 | B6 | **`jobTitleAr` empty for Grace Wanjiru** (with P26): the app shows the English title in Arabic; fill it for every member. | P3 |
