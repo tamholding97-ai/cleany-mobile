@@ -96,7 +96,8 @@ class Thumb extends StatelessWidget {
   );
 }
 
-const _tones = [
+/// The avatars' colours (`initials` on a tone): an index picks one.
+const avatarTones = [
   Color(0xFFB98D4E),
   Color(0xFF7C8B6B),
   Color(0xFF6E7FA0),
@@ -136,7 +137,9 @@ class Avatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bg = gold ? null : tone ?? _tones[name.length % _tones.length];
+    final bg = gold
+        ? null
+        : tone ?? avatarTones[name.length % avatarTones.length];
     final size = large ? 64.0 : (small ? 30.0 : 40.0);
     return ExcludeSemantics(
       child: CssBox(

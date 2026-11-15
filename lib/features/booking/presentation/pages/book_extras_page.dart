@@ -46,7 +46,7 @@ class _AttachPickerState extends State<AttachPicker> {
   final _picker = ImagePicker();
   var _busy = false;
 
-  int get _limit => BK.limit('files') ?? 0;
+  int get _limit => BK.photoLimit ?? 0;
   int get _left => _limit - widget.value.length;
   int get _used => widget.value.fold(0, (s, a) => s + a.size);
 

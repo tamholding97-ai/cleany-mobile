@@ -207,6 +207,7 @@ Served now and used by the app (15 Nov): `include=types,providers`, `families`, 
 
 | # | Endpoint | Need | P |
 |---|---|---|---|
+| C137 | `/availability` plumbing | `pl_fixtures` (and the other plumbing types in C131) answer `no_team` in every window: they can't be booked. Train/assign a team or hide them. | P2 |
 | C126 | `POST /estimate`, `/availability` | For a short Cleany visit with several services, `autoWorkers` gives a team of 2, but Cleany has no team of 2: every time is `no_team`, so such a booking can't be made. Please size the team to who is available (or let one worker take it). | P1 |
 | C127 | `/availability` `promo`, `POST /estimate`, `POST /bookings` | An Immediate booking was priced with the morning offer (115) but saved without it (125). The app no longer sends a date or window to `/estimate` for Immediate; please make the three agree on when the offer applies. | P2 |
 | C76 | `GET /availability`, `POST /estimate` | Take the customer's `area` or `addressId`. Today the app can offer times for a company that doesn't serve the customer, and the booking fails only at the end (`AREA_NOT_SERVED`). | P2 |
@@ -217,6 +218,9 @@ Served now and used by the app (15 Nov): `include=types,providers`, `families`, 
 
 | # | Endpoint | Need | P |
 |---|---|---|---|
+| C138 | `/booking/form` `fields.mobile.placeholder` | It's a real account's number (the test customer's). Please use a neutral example (the app now shows "8-digit mobile number" when it looks real). | P3 |
+| C139 | `/booking/form` `text` | `confirm_note` and `est_note` now take `{company}` (C130, thanks): please document which placeholders each text takes (`company`, `h`, `n`, `rate`…). The app fills them and never shows braces. | P3 |
+| C140 | `/booking/form` `limits.files` | Serve **4** (the owner's rule for every photo picker), not 6. The app caps at 4 meanwhile. | P2 |
 | C130 | `/booking/form` `text.confirm_note` | Says "Cleany confirms the exact arrival time…" for every company. Please add a `{company}` placeholder (the app names a partner itself meanwhile). | P3 |
 | C80–C82 | `POST /bookings` | See section 1. | P1 |
 | C111 | `/booking/form` `options` | Suggestions for **access instructions** (step 3: "Call me on arrival", "Key with the concierge"…) and the cleaning **requests** (step 5): the app had them built in; with the API only the free text shows now. Please add them as option lists with names. | P3 |
@@ -234,6 +238,7 @@ Served now and used by the app (15 Nov): `include=types,providers`, `families`, 
 
 | # | Endpoint | Need | P |
 |---|---|---|---|
+| C143 | live data | **Clean-up:** void CS-2026-0148 (QA test, packed, on E1003's list for Sat 21 Nov, QAR 80: can't be cancelled or rejected) and accept or void CLN-40016's pending cancellation (Najma, QA test; no Najma admin login). | P1 |
 | C135 | seed `CLN-40011` | Its text reads "Ask tQA test booking". Please clean the seed. | P3 |
 | C128 | seed `CLN-40010` | Its events show the inspection before the site visit. Please re-seed it in order. | P3 |
 | C85–C87 | `GET /bookings/{id}` | See section 1. | P1 |
@@ -262,6 +267,8 @@ Served now and used by the app (15 Nov): `include=types,providers`, `families`, 
 
 | # | Endpoint | Need | P |
 |---|---|---|---|
+| C141 | `POST /shop/orders` | Placing an order clears the **whole** cart, including items added while it was being placed. Remove only the lines that were ordered. | P2 |
+| C142 | `POST /shop/orders/{id}/cancel` | On an order already cancelled it answers `TOO_LATE` "It's packed already". Answer `ALREADY_CANCELLED` or 200 with the order. | P3 |
 | C132 | `GET /shop/orders*` `status` | The first status is `placed`, which the spec doesn't list (the app's tracking page crashed on it; fixed). Please document the full list (`placed`, `confirmed`, `packed`, `out_for_delivery`, `delivered`, `cancelled`, any others) and send a `statusLabel` for any new one. | P2 |
 | C95 | (new) | Shop order receipt: `GET /shop/orders/{id}/receipt`. | P2 |
 | C96 | `GET /shop/orders/{id}` | `payment {amount, cardBrand, cardLast4, txn, paidAt, refundedAt, receiptNo}` and its `status` values; `history[] {status, at, by}`, including a moved delivery. | P2 |
@@ -341,6 +348,12 @@ Already in the API and used: `GET /orders?tab=`, `GET /orders/{id}`, `/accept`, 
 | P44 | `GET /me` | A flag that the company runs Cleany Shop (e.g. `company.shop: true`); today the app probes `GET /shop/orders` and hides the Shop on `CLEANY_ONLY`. | P3 |
 | P45 | Shop payment | Cash only for now, but CS-2026-0141 has `payment.method: card_on_delivery`: stop offering card on delivery at checkout until the gateway (the app always records cash). | P2 |
 | P46 | `/staff/jobs` delivery rows | Add `customer.phone` and `delivery.type` to the rows (the row needs a detail call to call the customer). | P3 |
+| P47 | `/staff/jobs/{id}`, `/orders/{id}` `lines` | The lines' amounts don't add up to the total: CLN-40012 lines 376 vs total 472 (a materials / surcharge line is missing). Send every line, or `subtotal` + the extra lines, so they sum to `total`. | P2 |
+| P48 | `lines[].done` | After the job is completed the lines stay `done: false` / state `todo`: mark them done on `finish`. | P3 |
+| P49 | `/staff/jobs/{id}/payment` | Overpayment is accepted with no cap (CLN-40001 balance −18): cap the amount at the balance (`AMOUNT_TOO_HIGH`) or document an adjust / refund path. | P2 |
+| P50 | Notice texts | `title`/`body` use 24-hour times ("13:00"); the apps show 12-hour ("1:00 PM", "1:00 م"): use the request's language and 12-hour, or send the time in `data` only. | P3 |
+| P51 | `POST /orders/{id}/assign` (and the Shop driver assign) | **Not safe against simultaneous requests:** two parallel assigns of the same employee to overlapping visits both succeed (CLN-40014 + CLN-40018, Joy Mendoza, 22 Nov 13:00–15:00); one after the other is refused with `MEMBER_NOT_FREE`. Make the free check and the write one atomic step (a lock or transaction per staff member, or an exclusion constraint). The Shop driver assign is last-write-wins and the other admin's answer is stale. | P1 |
+| P52 | repeated steps (`accept`, `picked-up`…) | Repeating a step already done answers 400 `WRONG_STEP` "…Refresh the page…". When the state asked for already holds (a retry after a lost answer), answer 200 with the order; "Refresh the page" is web wording. | P2 |
 | P29 | **`can.scheduleVisit` after booking** stays `true` on `visit_scheduled`: set it false (or document it as "change the visit"); and give `/orders` rows the visit time (`visitAt`), today the app uses `startAt`. | P3 |
 | P30 | **Validation messages** on `/final-quote` should name the material row (`materials[1].price`) and come in Arabic with `Accept-Language: ar`. | P3 |
 | P31 | **Max quotation total.** `/final-quote` took a total of 1,000,000,000: set and document a maximum. The app shows the total large on a confirmation sheet before sending. | P2 |

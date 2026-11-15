@@ -617,7 +617,7 @@ Map<String, List<AnswerRow>> answerRows(
         fl('attachments'),
         attachments.isEmpty
             ? null
-            : l.bfAttachCount(attachments.length, BK.limit('files') ?? 0),
+            : l.bfAttachCount(attachments.length, BK.photoLimit ?? 0),
       ),
     ],
     'review': [
@@ -638,8 +638,10 @@ class AnswerValue extends StatelessWidget {
   final TextStyle style;
 
   @override
+  // The customer's own words (or English) inside an Arabic line keep
+  // their punctuation in place: one isolated run (QA r5).
   Widget build(BuildContext context) => Text(
-    row.v!,
+    row.ltr ? row.v! : iso(row.v!),
     textDirection: row.ltr ? TextDirection.ltr : null,
     textAlign: row.ltr
         ? (context.isRtl ? TextAlign.left : TextAlign.right)
@@ -653,6 +655,24 @@ class AnswerValue extends StatelessWidget {
 String plateText(AppLocalizations l, String zone, String street, String bldg) =>
     [
       if (zone.trim().isNotEmpty) l.plateZ(zone.trim()),
-      if (street.trim().isNotEmpty) l.plateS(street.trim()),
+      // A name that already says "Street" isn't prefixed again (QA r5:
+      // "Street QA Kahraba Street").
+      if (street.trim().isNotEmpty)
+        RegExp(r'\bstreet\b|\bst\.|شارع', caseSensitive: false).hasMatch(street)
+            ? street.trim()
+            : l.plateS(street.trim()),
       if (bldg.trim().isNotEmpty) l.plateB(bldg.trim()),
     ].join(' · ');
+
+/// A job title from the API ("Cleaner", "Team leader", "AC technician")
+/// in the app's language when it's a known role, as the partner app does;
+/// anything else as the server sent it, as one run (QA r5).
+String jobTitleText(AppLocalizations l, String raw) {
+  final t = raw.trim().toLowerCase().replaceAll(RegExp(r'[_-]'), ' ');
+  if (const {'lead', 'team lead', 'team leader', 'leader'}.contains(t)) {
+    return l.roleLead;
+  }
+  if (const {'cleaner', 'cleaning'}.contains(t)) return l.roleCleaner;
+  if (t == 'tech' || t.endsWith('technician')) return l.roleTech;
+  return iso(raw.trim());
+}

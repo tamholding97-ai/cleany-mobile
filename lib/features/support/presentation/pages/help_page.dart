@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../../../core/widgets/app_error.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/providers/api_mode_provider.dart';
@@ -49,9 +52,12 @@ class _HelpPageState extends ConsumerState<HelpPage> {
     final api = ref.watch(useApiProvider);
     final help = api ? ref.watch(helpContentProvider) : null;
     // In the API's groups (`faqCategories`); the sample's in sample mode.
-    final List<FaqCategory> faqs =
-        ref.watch(faqProvider(Bilingual(l.gHelp, l.gHelp))).value ??
-        const <FaqCategory>[];
+    final List<FaqCategory> faqs = [
+      for (final c in ref.watch(faqProvider).value ?? const <FaqCategory>[])
+        c.category.en.isEmpty
+            ? FaqCategory(Bilingual(l.gHelp, l.gHelp), c.items)
+            : c,
+    ];
     final cats = [
       for (var c = 0; c < faqs.length; c++)
         if (faqs[c].items.any(hit)) c,
@@ -93,12 +99,11 @@ class _HelpPageState extends ConsumerState<HelpPage> {
                         ],
                       ),
                     )
+                  // Why it failed (offline says so) with Retry (QA r5).
                   else if (help != null && help.hasError && !help.hasValue)
-                    AppButton(
-                      block: true,
-                      variant: ButtonVariant.soft,
-                      label: l.retry,
-                      onPressed: () => ref.invalidate(helpContentProvider),
+                    AppError(
+                      error: help.error,
+                      onRetry: () => ref.invalidate(helpContentProvider),
                     )
                   else if (api && faqs.isEmpty)
                     Empty(

@@ -17,7 +17,12 @@ class DioClient {
   }) : dio = Dio(
          BaseOptions(
            baseUrl: config.apiBaseUrl,
-           connectTimeout: config.apiTimeout,
+           // Offline fails fast: a connection takes at most 10 s to
+           // open (QA r5: ~60 s of loading, then a bare Retry); the
+           // answer itself may take the configured time.
+           connectTimeout: config.apiTimeout < const Duration(seconds: 10)
+               ? config.apiTimeout
+               : const Duration(seconds: 10),
            receiveTimeout: config.apiTimeout,
            sendTimeout: config.apiTimeout,
            headers: const {

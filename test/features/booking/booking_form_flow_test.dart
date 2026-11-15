@@ -233,4 +233,100 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
     },
   );
+
+  testWidgets('Continue on step 3 with rooms not set shows why under the '
+      'rooms (QA r5: it did nothing)', (tester) async {
+    tester.view.physicalSize = const Size(2400, 4000);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    final router = GoRouter(
+      initialLocation: AppRoutes.bookProperty,
+      routes: [...bookingRoutes, ...bookingsRoutes],
+    );
+    addTearDown(router.dispose);
+    final container = ProviderContainer(
+      overrides: [
+        sampleConfigOverride,
+        authSessionProvider.overrideWith(_SignedIn.new),
+        currentUserProvider.overrideWith(_Noor.new),
+      ],
+    );
+    addTearDown(container.dispose);
+    final p = payloadFor(category: 'residential_cleaning');
+    (p['property'] as Map)['property_type'] = 'apartment';
+    container.read(bookingDraftProvider).start(payload: p, provider: 'cleany');
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp.router(
+          routerConfig: router,
+          theme: AppTheme.light(isArabic: false),
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+        ),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 1));
+    final l = await AppLocalizations.delegate.load(const Locale('en'));
+    await tester.tap(find.text(l.continueLabel).last);
+    await tester.pump(const Duration(milliseconds: 400));
+    // The rooms block carries the error.
+    final rooms = find.ancestor(
+      of: find.textContaining('rooms', findRichText: true).first,
+      matching: find.byType(Column),
+    );
+    expect(
+      find.descendant(of: rooms.first, matching: find.text(l.bfERequired)),
+      findsWidgets,
+    );
+    await tester.pumpWidget(const SizedBox());
+    container.dispose();
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('Book again: step 1 takes the account\'s details when the '
+      'earlier answers are empty (QA r5)', (tester) async {
+    tester.view.physicalSize = const Size(2400, 4000);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    final router = GoRouter(
+      initialLocation: AppRoutes.bookCustomer,
+      routes: [...bookingRoutes, ...bookingsRoutes],
+    );
+    addTearDown(router.dispose);
+    final container = ProviderContainer(
+      overrides: [
+        sampleConfigOverride,
+        authSessionProvider.overrideWith(_SignedIn.new),
+        currentUserProvider.overrideWith(_Noor.new),
+      ],
+    );
+    addTearDown(container.dispose);
+    final p = payloadFor(category: 'deep_cleaning');
+    (p['customer'] as Map)
+      ..['name'] = ''
+      ..['mobile'] = ''
+      ..['email'] = '';
+    container.read(bookingDraftProvider).start(payload: p, provider: 'sidra');
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp.router(
+          routerConfig: router,
+          theme: AppTheme.light(isArabic: false),
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+        ),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 1));
+    final c = container.read(bookingDraftProvider).p['customer'] as Map;
+    expect('${c['name']}', isNotEmpty);
+    expect('${c['email']}', isNotEmpty);
+    await tester.pumpWidget(const SizedBox());
+    container.dispose();
+    await tester.pump(const Duration(seconds: 1));
+  });
 }

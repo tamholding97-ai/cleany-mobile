@@ -116,16 +116,20 @@ class _BookCustomerPageState extends ConsumerState<BookCustomerPage>
     ref.listenManual(currentUserProvider, (_, next) {
       final me = next.value;
       if (me == null || !mounted) return;
+      // Each field the answers leave empty, from the account (QA r5: an
+      // earlier booking's answers carry empty strings, so Book again on a
+      // partner's booking showed nothing).
+      bool empty(Object? v) => '${v ?? ''}'.trim().isEmpty;
       final c = draft.p['customer'] as Map;
-      if (c['name'] != null || c['mobile'] != null || c['email'] != null) {
+      if (!empty(c['name']) && !empty(c['mobile']) && !empty(c['email'])) {
         return;
       }
       draft.patch((p) {
         final x = p['customer'] as Map;
-        x['name'] = me.name;
+        if (empty(x['name'])) x['name'] = me.name;
         // The local 8 digits, with or without the +974 (QA r2).
-        x['mobile'] = qatarLocalDigits(me.phone);
-        x['email'] = me.email;
+        if (empty(x['mobile'])) x['mobile'] = qatarLocalDigits(me.phone);
+        if (empty(x['email'])) x['email'] = me.email;
       });
     }, fireImmediately: true);
   }
@@ -191,7 +195,11 @@ class _BookCustomerPageState extends ConsumerState<BookCustomerPage>
                       value: '${c['mobile'] ?? ''}',
                       onChanged: (v) => d.setP('mobile', v),
                       autofillHints: const [AutofillHints.telephoneNumber],
-                      placeholder: fl('mobile', 'ph'),
+                      // The server's example looks like a real number (the
+                      // test account's): the app's neutral words instead.
+                      placeholder: isQatarMobile(fl('mobile', 'ph'))
+                          ? l.mobilePh
+                          : fl('mobile', 'ph'),
                       error: E('mobile') != null,
                     ),
                   ),

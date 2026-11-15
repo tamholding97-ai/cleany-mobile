@@ -1840,7 +1840,8 @@
   "bfWhenT": "Date and time of day",
   "bfOpen": "Available",
   "bfNoTeamShort": "No team",
-  "bfNoTeamDays": "No team is free for these services on these days. Another company may have times.",
+  "bfNoTeamDays": "No team is free for these services on these days.",
+  "bfNoTeamOthers": "Another company may have times.",
   "bfOtherCompanies": "See other companies",
   "bfDiscardT": "Discard your answers?",
   "bfDiscardB": "You’ll leave the booking form and what you entered won’t be kept.",
@@ -1851,6 +1852,9 @@
   "@bfQuoteAcceptB": {"placeholders": {"amount": {}}},
   "bfConfirmNoteCo": "{company} confirms the exact arrival time within your time of day.",
   "@bfConfirmNoteCo": {"placeholders": {"company": {}}},
+  "roleLead": "Team lead",
+  "roleCleaner": "Cleaner",
+  "roleTech": "Technician",
   "bfFull": "Full",
   "bfClosed": "Closed",
   "bfSoon": "Too soon",
@@ -1948,9 +1952,10 @@
   "bfSentE": "Request received",
   "bfSentTEst": "We're confirming your time",
   "bfSentTQuote": "Your quotation is on its way",
-  "bfSentBEst": "Cleany picks the exact arrival time within {when}. You get a notification.",
+  "bfSentBEst": "{company} picks the exact arrival time within {when}. You get a notification.",
   "@bfSentBEst": {
     "placeholders": {
+      "company": {},
       "when": {}
     }
   },
@@ -2114,7 +2119,7 @@
     }
   },
   "coCatHint": "Choose a service. You pick the exact types, the date and the time of day in the booking form.",
-  "catCleaningSub": "An estimated price from your property, then Cleany confirms the time",
+  "catCleaningSub": "An estimated price from your property, then the company confirms the time",
   "catCleaningNote": "Tick several types of one service: one team does them in one visit, with one total.",
   "catMaintNote": "Describe the problem and add photos. Cleany sends you a quotation, and nothing is done before you accept it.",
   "stReceived": "Request received",
@@ -2661,6 +2666,7 @@
       "where": {}
     }
   },
+  "spEtaLate": "Running late: on its way as soon as possible",
   "spEtaDelivered": "Delivered {when}",
   "@spEtaDelivered": {
     "placeholders": {

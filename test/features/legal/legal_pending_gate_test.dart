@@ -160,4 +160,21 @@ void main() {
     expect(legal.accepted, isEmpty);
     expect(find.text('Please review our updated terms'), findsOneWidget);
   });
+
+  testWidgets('version 2 published while signed in: the sheet once, accept '
+      'sends POST /legal/accept and it doesn\'t come back', (t) async {
+    final legal = _Legal()
+      ..pendingList = const [PendingLegal(kind: 'terms', version: 2)];
+    await _pump(t, legal: legal, signedIn: true);
+    await _settle(t);
+    expect(find.text('Please review our updated terms'), findsOneWidget);
+    final l = await AppLocalizations.delegate.load(const Locale('en'));
+    await t.tap(find.text(l.legalAccept));
+    await _settle(t);
+    expect(legal.accepted, [('terms', 2)]);
+    expect(find.text('Please review our updated terms'), findsNothing);
+    // The profile is read again: nothing pending, no sheet.
+    await _settle(t);
+    expect(find.text('Please review our updated terms'), findsNothing);
+  });
 }

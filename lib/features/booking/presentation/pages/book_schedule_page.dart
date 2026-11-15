@@ -194,7 +194,12 @@ class _BookSchedulePageState extends ConsumerState<BookSchedulePage>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(context.l10n.bfNoTeamDays),
+                        Text(
+                          others
+                              ? '${context.l10n.bfNoTeamDays} '
+                                    '${context.l10n.bfNoTeamOthers}'
+                              : context.l10n.bfNoTeamDays,
+                        ),
                         // Only when another company offers it (QA r4).
                         if (others)
                           LinkButton(
@@ -256,9 +261,16 @@ class _BookSchedulePageState extends ConsumerState<BookSchedulePage>
               ErrLine(E('window')),
               // The server's note names Cleany; a partner's booking names
               // the partner (QA r3).
+              // The server's note with the booking's company in it; an older
+              // note without the placeholder names Cleany, so a partner's
+              // booking says its own (QA r3/r5).
               TinyMuted(
-                Catalog.isCleany(pid)
-                    ? BK.text('confirm_note', lang)
+                BK.textTakes('confirm_note', 'company') || Catalog.isCleany(pid)
+                    ? BK.text('confirm_note', lang, {
+                        'company': context.fmt.l(
+                          data.catalog.companyById(pid).name,
+                        ),
+                      })
                     : context.l10n.bfConfirmNoteCo(
                         context.fmt.l(data.catalog.companyById(pid).name),
                       ),

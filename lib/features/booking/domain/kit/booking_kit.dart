@@ -1,6 +1,9 @@
 // The Cleany booking form's rules: `data/bookingForm.js`, line for line.
 // Which fields each kind of service asks for, the checks, the time-of-day
 // windows and the price estimate. The same rules as cleany.qa/book.
+import 'dart:math' as math;
+
+import '../../../../core/constants/app_constants.dart';
 import '../../../../core/utils/qatar_phone.dart';
 import 'booking_areas.dart';
 import 'booking_kit_data.dart';
@@ -261,12 +264,21 @@ abstract final class BK {
     return (m[l] ?? m['en'] ?? '') as String;
   }
 
-  static String fill(Object? s, Map<String, Object?>? vars) =>
-      '${s ?? ''}'.replaceAllMapped(RegExp(r'\{(\w+)\}'), (m) {
+  /// The server's `{placeholders}` filled from [vars]; one with no value
+  /// is left out, never shown as raw braces (QA r5: "{company}").
+  static String fill(Object? s, Map<String, Object?>? vars) => '${s ?? ''}'
+      .replaceAllMapped(RegExp(r'\{(\w+)\}'), (m) {
         final v = vars?[m[1]];
-        if (v == null) return m[0]!;
+        if (v == null) return '';
         return v is num ? numText(v) : '$v';
-      });
+      })
+      .replaceAll(RegExp(r' {2,}'), ' ')
+      .replaceAll(RegExp(r' ([.,،])'), r'$1')
+      .trim();
+
+  /// Whether the server's text [k] takes a `{name}` placeholder.
+  static bool textTakes(String k, String name) =>
+      L(_map(kit['text'])[k], 'en').contains('{$name}');
 
   static String text(String k, String lang, [Map<String, Object?>? vars]) =>
       fill(L(_map(kit['text'])[k], lang), vars);
@@ -348,6 +360,13 @@ abstract final class BK {
   /// The materials rate per worker-hour; null against the API (each
   /// company has its own `materialsRate`).
   static num? get materialsRate => estimateRules['materials_per_hour'] as num?;
+
+  /// Photos a booking takes: the server's `files`, never more than the
+  /// owner's 4.
+  static int? get photoLimit {
+    final n = limit('files');
+    return n == null ? null : math.min(n, AppConstants.maxPhotos);
+  }
 
   /// A limit of the form's uploads and texts (`files`, `description`...);
   /// against the API, the API's documented ones (null where it has none).

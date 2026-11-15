@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../catalog/data/repositories/device_activity_store.dart';
+import '../../../booking/domain/services/booking_engine.dart';
 import '../../../../app/providers/auth_session_provider.dart';
 import '../../../../app/providers/boot_provider.dart';
 import '../../../auth/presentation/viewmodels/current_user_viewmodel.dart';
@@ -11,7 +13,6 @@ import '../../../catalog/presentation/providers/catalog_providers.dart';
 import '../../domain/services/next_free_times_policy.dart';
 import '../../../../core/widgets/sheets.dart';
 import '../widgets/next_free_times_sheet.dart';
-import 'home_seams.dart';
 
 /// `maybeNextFreeTimes`: runs the dashboard's rules, then shows the sheet.
 class NextFreeTimesController {
@@ -25,6 +26,7 @@ class NextFreeTimesController {
     // Not over the splash: only once the app is on screen.
     if (ref.read(bootProvider) != BootPhase.done) return;
     final config = await ref.read(dashboardConfigProvider.future);
+    var hasUpcoming = false;
     // Who's here and their bookings can arrive after Home does; asked too
     // early, a member with a visit booked looks like they have none.
     try {
@@ -39,6 +41,16 @@ class NextFreeTimesController {
             .firstWhere((_) => repo.loaded)
             .timeout(const Duration(seconds: 20));
       }
+      // Upcoming from the bookings themselves (not a provider that waits
+      // for the catalogue too: QA r5 shown with 5 upcoming).
+      final t = ref.read(activityClockProvider)().millisecondsSinceEpoch;
+      hasUpcoming = repo.list().any((b) => bookingTab(b, t) != 'past');
+      // The last showing, as saved on the device.
+      final store = ref.read(activityStoreProvider);
+      if (store is DeviceActivityStore) {
+        await store.ready;
+        ref.invalidate(catalogActivityProvider);
+      }
     } catch (_) {
       return;
     }
@@ -52,7 +64,7 @@ class NextFreeTimesController {
       config: config.nextAvailable,
       activity: activity,
       now: ref.read(activityClockProvider)(),
-      hasUpcoming: ref.read(upcomingVisitProvider) != null,
+      hasUpcoming: hasUpcoming,
       shownThisSession: _shownThisSession,
       sheetOpen: isSheetOpen(context),
     );

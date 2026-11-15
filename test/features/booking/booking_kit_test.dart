@@ -117,6 +117,12 @@ void main() {
       expect(withStale.hours, without.hours);
     });
 
+    test('photos: the owner\'s 4 at most, whatever the server allows', () {
+      useLiveServerKit();
+      expect(BK.limit('files'), 6);
+      expect(BK.photoLimit, 4);
+    });
+
     test('no Google Maps link field: the address\'s pin is the place', () {
       useLiveServerKit();
       final keys = BK.fields('property', cleaning()).map((f) => f.k);
@@ -130,6 +136,15 @@ void main() {
       expect(BK.estimate(p).workers, 5);
       expect(BK.estimate(cleaning(workers: '9')).workers, lessThanOrEqualTo(5));
     });
+  });
+
+  test('a server placeholder is filled, never shown raw (QA r5)', () {
+    expect(
+      BK.fill('{company} confirms the exact time.', {'company': 'Sidra'}),
+      'Sidra confirms the exact time.',
+    );
+    expect(BK.fill('Call {company} now.', const {}), 'Call now.');
+    expect(BK.fill('About {h} hours', {'h': 2.5}), 'About 2.5 hours');
   });
 
   group('estimate', () {

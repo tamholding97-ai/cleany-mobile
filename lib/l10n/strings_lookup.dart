@@ -1046,7 +1046,7 @@ String? lookupString(
   'bf_sent_e' => l.bfSentE,
   'bf_sent_t_est' => l.bfSentTEst,
   'bf_sent_t_quote' => l.bfSentTQuote,
-  'bf_sent_b_est' => l.bfSentBEst(p['when'] ?? ''),
+  'bf_sent_b_est' => l.bfSentBEst(p['company'] ?? '', p['when'] ?? ''),
   'bf_sent_b_quote' => l.bfSentBQuote,
   'bf_ss_time_run' => l.bfSsTimeRun,
   'bf_ss_time_done' => l.bfSsTimeDone(p['time'] ?? '', p['date'] ?? ''),

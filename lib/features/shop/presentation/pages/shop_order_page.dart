@@ -146,6 +146,10 @@ class _Tracking extends ConsumerWidget {
             context.relLower(o.delivery.from),
             fmt.time(o.delivery.from),
           )
+        // The delivery time has passed and it isn't delivered: say so,
+        // not "Arriving today, 10 AM–2 PM" (QA r5).
+        : DateTime.now().isAfter(o.delivery.to)
+        ? l.spEtaLate
         : l.spEta(context.orderWhen(o, inside: true));
     final payLine = _payLine(context);
     final cancelled = o.status == ShopStatus.cancelled;

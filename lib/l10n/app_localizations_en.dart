@@ -3305,7 +3305,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bfNoTeamDays =>
-      'No team is free for these services on these days. Another company may have times.';
+      'No team is free for these services on these days.';
+
+  @override
+  String get bfNoTeamOthers => 'Another company may have times.';
 
   @override
   String get bfOtherCompanies => 'See other companies';
@@ -3335,6 +3338,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String bfConfirmNoteCo(Object company) {
     return '$company confirms the exact arrival time within your time of day.';
   }
+
+  @override
+  String get roleLead => 'Team lead';
+
+  @override
+  String get roleCleaner => 'Cleaner';
+
+  @override
+  String get roleTech => 'Technician';
 
   @override
   String get bfFull => 'Full';
@@ -3529,8 +3541,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bfSentTQuote => 'Your quotation is on its way';
 
   @override
-  String bfSentBEst(Object when) {
-    return 'Cleany picks the exact arrival time within $when. You get a notification.';
+  String bfSentBEst(Object company, Object when) {
+    return '$company picks the exact arrival time within $when. You get a notification.';
   }
 
   @override
@@ -3751,7 +3763,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get catCleaningSub =>
-      'An estimated price from your property, then Cleany confirms the time';
+      'An estimated price from your property, then the company confirms the time';
 
   @override
   String get catCleaningNote =>
@@ -4667,6 +4679,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String spEtaVisitB(Object where) {
     return 'Your Cleany team brings it to $where';
   }
+
+  @override
+  String get spEtaLate => 'Running late: on its way as soon as possible';
 
   @override
   String spEtaDelivered(Object when) {

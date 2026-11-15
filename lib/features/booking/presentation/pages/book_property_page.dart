@@ -447,18 +447,24 @@ class _BookPropertyPageState extends ConsumerState<BookPropertyPage>
         ),
       ),
     );
-    Widget counter(String k) => Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        LblS(fl(k), req: req(k)),
-        Gaps.y6,
-        _BfStepper(
-          value: numOr(v(k), 0).toInt(),
-          min: 0,
-          max: (BookingLimits.max[k] ?? 50).toInt(),
-          onChanged: (n) => d.setP(k, n),
-        ),
-      ],
+    // Its error under it, and the place a failed Continue scrolls to (QA r5:
+    // Continue did nothing with rooms not set after Book again).
+    Widget counter(String k) => ErrMark(
+      active: E(k) != null,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          LblS(fl(k), req: req(k)),
+          Gaps.y6,
+          _BfStepper(
+            value: numOr(v(k), 0).toInt(),
+            min: 0,
+            max: (BookingLimits.max[k] ?? 50).toInt(),
+            onChanged: (n) => d.setP(k, n),
+          ),
+          ErrLine(E(k)),
+        ],
+      ),
     );
     final isNew = d.addrMode == 'new' || list.isEmpty;
     final areaKey = v('area');

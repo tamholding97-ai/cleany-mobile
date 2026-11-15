@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'package:flutter/services.dart';
 
 import '../extensions/context_extensions.dart';
@@ -450,9 +451,12 @@ class Eyebrow extends StatelessWidget {
           child: Container(width: 18, height: 1, color: color),
         ),
         Gaps.x10,
+        // Whole words, two lines at most (QA r5: three lines at 1.3).
         Flexible(
           child: Text(
             type.upper(text),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
             style: type.eyebrow.copyWith(color: color),
           ),
         ),

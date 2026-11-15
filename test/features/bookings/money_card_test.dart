@@ -17,15 +17,16 @@ class _Remote extends Mock implements BookingRemoteDataSource {}
 /// services and the cleaning materials (QA r3/r4: materials left out).
 Map<String, dynamic> _detail({
   required String ref,
-  required List<(String, num)> lines,
+  required List<(String, num?)> lines,
   required num subtotal,
   required num total,
+  String pricing = 'estimate',
 }) => {
   'booking': {
     'id': ref,
     'ref': ref,
     'status': 'confirmed',
-    'pricing': 'estimate',
+    'pricing': pricing,
     'category': 'residential_cleaning',
     'workers': 1,
     'hours': 3,
@@ -100,5 +101,22 @@ void main() {
     final l = await AppLocalizations.delegate.load(const Locale('en'));
     expect(find.text(l.kvSuppliesShort), findsOneWidget);
     expect(find.textContaining('25'), findsWidgets);
+  });
+
+  testWidgets('CLN-40010 (quotation): no materials made up from the '
+      'subtotal when the lines have no amount', (t) async {
+    await pump(
+      t,
+      _detail(
+        ref: 'CLN-40010',
+        pricing: 'quote',
+        lines: [('pl_leak', null)],
+        subtotal: 130,
+        total: 130,
+      ),
+    );
+    final l = await AppLocalizations.delegate.load(const Locale('en'));
+    expect(find.text(l.kvSuppliesShort), findsNothing);
+    expect(find.textContaining('130'), findsWidgets);
   });
 }

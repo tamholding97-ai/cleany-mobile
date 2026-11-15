@@ -1,6 +1,9 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/constants/app_constants.dart';
 import '../../../../app/router/app_page.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../core/extensions/context_extensions.dart';
@@ -131,8 +134,22 @@ class _NewTicketPageState extends ConsumerState<NewTicketPage> {
                     children: [
                       for (final b in recent)
                         AppChip(
-                          label:
-                              '${b.visitShort(fmt)} · ${fmt.dayMonth(b.start)}',
+                          // Two alike (same service, same day): the ref
+                          // tells them apart (QA r5).
+                          label: [
+                            '${b.visitShort(fmt)} · ${fmt.dayMonth(b.start)}',
+                            if (recent
+                                    .where(
+                                      (x) =>
+                                          x.visitShort(fmt) ==
+                                              b.visitShort(fmt) &&
+                                          fmt.dayMonth(x.start) ==
+                                              fmt.dayMonth(b.start),
+                                    )
+                                    .length >
+                                1)
+                              b.ref,
+                          ].join(' · '),
                           on: selected == b.id,
                           onTap: () => pick(b.id),
                         ),
@@ -170,7 +187,11 @@ class _NewTicketPageState extends ConsumerState<NewTicketPage> {
                   label: l.issuePhotos,
                   optional: true,
                   child: PhotoPicker(
-                    max: limits.photos ?? 0,
+                    // The server's count, never more than the owner's 4.
+                    max: math.min(
+                      limits.photos ?? AppConstants.maxPhotos,
+                      AppConstants.maxPhotos,
+                    ),
                     value: _photos,
                     onChanged: (v) => setState(() => _photos = v),
                   ),

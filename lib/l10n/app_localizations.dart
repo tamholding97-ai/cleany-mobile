@@ -5789,8 +5789,14 @@ abstract class AppLocalizations {
   /// No description provided for @bfNoTeamDays.
   ///
   /// In en, this message translates to:
-  /// **'No team is free for these services on these days. Another company may have times.'**
+  /// **'No team is free for these services on these days.'**
   String get bfNoTeamDays;
+
+  /// No description provided for @bfNoTeamOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'Another company may have times.'**
+  String get bfNoTeamOthers;
 
   /// No description provided for @bfOtherCompanies.
   ///
@@ -5839,6 +5845,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{company} confirms the exact arrival time within your time of day.'**
   String bfConfirmNoteCo(Object company);
+
+  /// No description provided for @roleLead.
+  ///
+  /// In en, this message translates to:
+  /// **'Team lead'**
+  String get roleLead;
+
+  /// No description provided for @roleCleaner.
+  ///
+  /// In en, this message translates to:
+  /// **'Cleaner'**
+  String get roleCleaner;
+
+  /// No description provided for @roleTech.
+  ///
+  /// In en, this message translates to:
+  /// **'Technician'**
+  String get roleTech;
 
   /// No description provided for @bfFull.
   ///
@@ -6155,8 +6179,8 @@ abstract class AppLocalizations {
   /// No description provided for @bfSentBEst.
   ///
   /// In en, this message translates to:
-  /// **'Cleany picks the exact arrival time within {when}. You get a notification.'**
-  String bfSentBEst(Object when);
+  /// **'{company} picks the exact arrival time within {when}. You get a notification.'**
+  String bfSentBEst(Object company, Object when);
 
   /// No description provided for @bfSentBQuote.
   ///
@@ -6497,7 +6521,7 @@ abstract class AppLocalizations {
   /// No description provided for @catCleaningSub.
   ///
   /// In en, this message translates to:
-  /// **'An estimated price from your property, then Cleany confirms the time'**
+  /// **'An estimated price from your property, then the company confirms the time'**
   String get catCleaningSub;
 
   /// No description provided for @catCleaningNote.
@@ -7969,6 +7993,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your Cleany team brings it to {where}'**
   String spEtaVisitB(Object where);
+
+  /// No description provided for @spEtaLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Running late: on its way as soon as possible'**
+  String get spEtaLate;
 
   /// No description provided for @spEtaDelivered.
   ///

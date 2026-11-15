@@ -208,29 +208,27 @@ final supportLimitsProvider = FutureProvider.autoDispose<SupportLimits>((
   return (await ref.watch(helpContentProvider.future)).limits;
 });
 
-/// Help & Support's questions in their groups (the API's `faqCategories`;
-/// ungrouped ones under "Help").
-final faqProvider = FutureProvider.autoDispose
-    .family<List<FaqCategory>, Bilingual>((ref, other) async {
-      if (!ref.watch(useApiProvider)) return faqData;
-      final help = await ref.watch(helpContentProvider.future);
-      FaqItem item(HelpFaq f) => FaqItem(
-        Bilingual(f.question, f.question),
-        Bilingual(f.answer, f.answer),
-      );
-      final known = {for (final c in help.faqCategories) c.key};
-      return [
-        for (final c in help.faqCategories)
-          if (help.faqs.where((f) => f.category == c.key).toList()
-              case final list when list.isNotEmpty)
-            FaqCategory(Bilingual(c.name, c.name), [
-              for (final f in list) item(f),
-            ]),
-        if (help.faqs.where((f) => !known.contains(f.category)).toList()
-            case final rest when rest.isNotEmpty)
-          FaqCategory(other, [for (final f in rest) item(f)]),
-      ];
-    });
+/// Help & Support's questions in their groups (the API's `faqCategories`);
+/// ungrouped ones in a group with no name (the page calls it "Help"). Not
+/// a family: a key made on every build never finished (QA r5, "No
+/// questions yet" with 15 live).
+final faqProvider = FutureProvider.autoDispose<List<FaqCategory>>((ref) async {
+  const other = Bilingual('', '');
+  if (!ref.watch(useApiProvider)) return faqData;
+  final help = await ref.watch(helpContentProvider.future);
+  FaqItem item(HelpFaq f) =>
+      FaqItem(Bilingual(f.question, f.question), Bilingual(f.answer, f.answer));
+  final known = {for (final c in help.faqCategories) c.key};
+  return [
+    for (final c in help.faqCategories)
+      if (help.faqs.where((f) => f.category == c.key).toList() case final list
+          when list.isNotEmpty)
+        FaqCategory(Bilingual(c.name, c.name), [for (final f in list) item(f)]),
+    if (help.faqs.where((f) => !known.contains(f.category)).toList()
+        case final rest when rest.isNotEmpty)
+      FaqCategory(other, [for (final f in rest) item(f)]),
+  ];
+});
 
 /// A visit review's tags: `/app/config` `values.reviewTags` (with
 /// `positive`); the prototype's in sample mode.

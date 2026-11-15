@@ -8,13 +8,16 @@ Thank you — the new code is live on both servers and the test accounts work. B
 
 **Priority:** **P1** blocks testing · **P2** wrong or missing on a screen · **P3** small, or a question.
 
+
+> **Done and checked live (15 Nov):** C27 Terms and Privacy v2 · C117 support contact and 15 FAQs · C134 forgot password no longer reveals accounts · P34 demo data re-seeded · C120 cash only · C129 sign-up mobile prefix. Thank you!
+
 ---
 
 ## 1. Blocking our testing (P1)
 
 | # | Server | Needed |
 |---|---|---|
-| P34 | partner | **Re-seed the demo data.** Our test run used it up: no order is waiting (`received`), none has a site visit booked, no job can start today, all notices are read. Please add, for Sidra and for Cleany: a `received` cleaning order, a `received` quotation service (plumbing/AC), a `visit_scheduled` order, one job per employee (E1001–E1004) that can start today, and some unread notices for admins and employees. |
+| C143 | live server | **Clean-up:** CS-2026-0148 (QA test, packed, on E1003's list for Sat 21 Nov, QAR 80) can't be cancelled or rejected: please void it. CLN-40016 (Najma, QA test) has a pending cancellation and no Najma admin login: please accept or void it. |
 
 ---
 
@@ -22,21 +25,23 @@ Thank you — the new code is live on both servers and the test accounts work. B
 
 | # | Server | Endpoint | What happens → what's needed |
 |---|---|---|---|
-| C134 | customer | `POST /auth/forgot-password` | `INVALID_CREDENTIALS` for unknown numbers lets anyone find out who has an account. Answer the same for every number. |
+| P51 | partner | `POST /orders/{id}/assign`, Shop driver assign | **P1: not safe against simultaneous requests.** Two parallel assigns of one employee to overlapping visits both succeed (CLN-40014 + CLN-40018, Joy Mendoza, 22 Nov 13–15); one after the other is refused (`MEMBER_NOT_FREE`). Make the check + write atomic (lock/transaction per staff member or an exclusion constraint). Driver assign: last write wins, the other answer is stale. |
+| P52 | partner | repeated steps | A step already done (accept, picked-up) answers 400 `WRONG_STEP` "…Refresh the page…"; answer 200 with the order when the state already holds; no web wording. |
+| C141 | customer | `POST /shop/orders` | Clears the whole cart, also items added during placement: remove only the ordered lines. |
+| C142 | customer | Shop cancel | On a cancelled order: `TOO_LATE` "It's packed already" → `ALREADY_CANCELLED` or 200. |
+| C137 | customer | plumbing availability | `pl_fixtures` (and C131's types) `no_team` in every window. |
 | C136 | customer | `POST /profile/password` | `ROUTE_NOT_FOUND` though documented. |
 | C133 | customer | quotation-request notices | "Cleany will confirm your arrival time" for every company; 24-hour times. Name the company; times like "2:00 PM". |
 | C135 | customer | seed `CLN-40011` | Text "Ask tQA test booking". |
 | C126 | customer | `POST /estimate`, `/availability` | Short Cleany visits with several services get a team of 2 (`autoWorkers`), but Cleany has no team of 2: every time is `no_team`, so such a booking can't be made. |
 | C127 | customer | morning offer | An Immediate booking was priced 115 with the morning offer (`/estimate`, `/availability` `promo`) and saved 125 by `POST /bookings`. Make them agree on when it applies (the app sends no date/window to `/estimate` for Immediate now). |
 | C128 | customer | seed `CLN-40010` | Events show the inspection before the site visit. |
-| C129 | customer | `POST /auth/register` | Accepts `+974 1xxxxxxx`; accept Qatar mobiles only (3, 5, 6 or 7). |
 | P24 | partner | `PUT /staff/me/password`, `POST /me/password` | Accepts `abcdefgh`. Enforce 8–200 with a letter and a number, answer `WEAK_PASSWORD`. |
 | P32 | partner | order `can.start` | `true` before `startOpensAt` (CLN-40001). Should be `false` until then. |
 | P33, C106 | both | `quotes.final` | CLN-40008: amount 357 but lines 340 with `vatRate` 0. Please send `subtotal`, `vat`, `vatRate`, `total` that agree, and say whether `parts` is a list or a number. |
 | P29 | partner | order `can.scheduleVisit` | Stays `true` after the visit is booked; set it `false` on `visit_scheduled`. Also give `/orders` rows the visit time (`visitAt`). |
 | P27 | partner | notices | Admins get notices about wallet transfers and the 15 % order fee. The app has neither: please don't send them to partner logins. |
 | P35 | partner | `GET /me` | Two language fields; keep one (`user.lang`). |
-| C120 | customer | `/app/config` `values.paymentMethods` | `card_on_site` is `available: true`; set everything except cash to `false` (cash only for now). |
 | P31 | partner | `/final-quote` | Took a total of QAR 1,000,000,000. Please set and document a maximum. |
 | P36 | partner | `/orders/{id}/slots` | For a `quote_accepted` order (CLN-40010) the slots ignore the customer's preferred day and time of day (no today, `window: null`). Offer the customer's day and window, as for a new order. |
 | P37 | partner | `/orders/{id}/slots` | An `immediate` order is offered times outside its morning window: confirm intended (immediate = any time today?) and document it. |
@@ -49,6 +54,9 @@ Thank you — the new code is live on both servers and the test accounts work. B
 
 | # | Endpoint | Needed | P |
 |---|---|---|---|
+| C138 | `/booking/form` mobile placeholder | A real account's number; use a neutral example. | P3 |
+| C139 | `/booking/form` texts | Document the placeholders (`{company}` in `confirm_note`, `est_note`; `h`, `n`, `rate`…). | P3 |
+| C140 | `/booking/form` `limits.files` | Serve 4 (owner rule), not 6. | P2 |
 | C132 | Shop order `status` | `placed` (the first status) isn't documented. Document the full list; send `statusLabel` for any new one. | P2 |
 | C130 | `/booking/form` `text.confirm_note` | Says "Cleany confirms…" for every company; add a `{company}` placeholder. | P3 |
 | C103 | `POST /bookings` `problemLocation` | The repair form picks **several** places; please accept an array (today we send the first and list all in `description`). | P2 |
@@ -89,6 +97,10 @@ Thank you — the new code is live on both servers and the test accounts work. B
 | P44 | `GET /me` | A flag that the company runs Cleany Shop (e.g. `company.shop: true`); today the app probes `GET /shop/orders` and hides the Shop on `CLEANY_ONLY`. | P3 |
 | P45 | Shop payment | Cash only for now, but CS-2026-0141 has `payment.method: card_on_delivery`: stop offering card on delivery at checkout until the gateway (the app always records cash). | P2 |
 | P46 | `/staff/jobs` delivery rows | Add `customer.phone` and `delivery.type` to the rows (the row needs a detail call to call the customer). | P3 |
+| P47 | `/staff/jobs/{id}`, `/orders/{id}` `lines` | The lines' amounts don't add up to the total: CLN-40012 lines 376 vs total 472 (a materials / surcharge line is missing). Send every line, or `subtotal` + the extra lines, so they sum to `total`. | P2 |
+| P48 | `lines[].done` | After the job is completed the lines stay `done: false` / state `todo`: mark them done on `finish`. | P3 |
+| P49 | `/staff/jobs/{id}/payment` | Overpayment is accepted with no cap (CLN-40001 balance −18): cap the amount at the balance (`AMOUNT_TOO_HIGH`) or document an adjust / refund path. | P2 |
+| P50 | Notice texts | `title`/`body` use 24-hour times ("13:00"); the apps show 12-hour ("1:00 PM", "1:00 م"): use the request's language and 12-hour, or send the time in `data` only. | P3 |
 
 ---
 
@@ -98,10 +110,8 @@ These fields exist in the API but are empty on the live server, so the apps hide
 
 | # | Needed |
 |---|---|
-| C27 | **Terms of use and Privacy policy** final texts in English and Arabic — **needed before release**. Today `/legal/terms` shows placeholder text in the app. |
 | C131 | **Train Cleany's team for every plumbing service it lists:** Taps/sinks, Water heater and Water pump have no trained Cleany team, so every day shows "No team" and they can't be booked. Either assign trained staff or hide these services. |
 | B1 | Firebase apps for `com.sayndtech.cleany` and `com.sayndtech.cleany.partner`, the iOS APNs key, and the service account on the server (push notifications) |
-| C117 | Contact Support's phone, WhatsApp, address and hours; the FAQs and their categories |
 | C109 | Each service's summary, what's included / not included, and team size |
 | C37 | Photos: services, Shop products and categories |
 | C108 | A short line (and icon/photo) under each service family |

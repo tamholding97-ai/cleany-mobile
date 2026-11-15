@@ -14,6 +14,7 @@ import '../../../../core/widgets/icons.dart';
 import '../../../../core/widgets/media.dart';
 import '../../../../core/widgets/pills.dart';
 import '../../../../core/widgets/screen.dart';
+import '../../../../core/widgets/skeletons.dart';
 import '../../../../core/widgets/surfaces.dart';
 import '../../../booking/domain/entities/booking_entities.dart';
 import '../../../booking/domain/kit/booking_areas.dart';
@@ -264,7 +265,21 @@ class ReceiptPage extends ConsumerWidget {
                             padding: const EdgeInsets.only(top: 14),
                             // The receipt's own seller (the API's); the
                             // sample's office in sample mode.
-                            child: ref.watch(useApiProvider)
+                            child:
+                                ref.watch(useApiProvider) &&
+                                    p.receiptNo != null &&
+                                    !p.receiptRead
+                                // The seller while the receipt loads.
+                                ? const Center(
+                                    child: SizedBox(
+                                      width: 180,
+                                      child: SkeletonLines(
+                                        lines: 2,
+                                        height: 10,
+                                      ),
+                                    ),
+                                  )
+                                : ref.watch(useApiProvider)
                                 ? _Foot(
                                     via: false,
                                     seller: p.sellerName == null

@@ -237,6 +237,9 @@ class _CheckoutState extends ConsumerState<_Checkout> {
     final ready = delivery != null && (m || addr != null);
 
     void place() {
+      // A second tap while the first is being placed does nothing (the
+      // server's idempotency key covers a retry anyway).
+      if (_busy) return;
       setState(() => _err = null);
       if (!ready) {
         setState(() {

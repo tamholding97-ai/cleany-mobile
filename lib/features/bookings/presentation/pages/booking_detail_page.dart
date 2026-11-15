@@ -310,7 +310,8 @@ class _Detail extends ConsumerWidget {
                         l.teamRole(company),
                         ...{
                           for (final e in team)
-                            if ((e.jobTitle ?? '').isNotEmpty) e.jobTitle!,
+                            if ((e.jobTitle ?? '').isNotEmpty)
+                              jobTitleText(l, e.jobTitle!),
                         },
                       ].join(sep),
                       style: context.tinyMuted,
@@ -1124,7 +1125,11 @@ class _PaymentCard extends StatelessWidget {
             ],
           if (x?.kind == 'estimate' && tentative)
             TinyMuted(
-              BK.text('est_note', lang),
+              BK.text('est_note', lang, {
+                'company': context.fmt.l(
+                  catalog.companyById(b.providerId).name,
+                ),
+              }),
               margin: const EdgeInsets.only(top: 8),
             ),
           if (p.refunds.isNotEmpty)

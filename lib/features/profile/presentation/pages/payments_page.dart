@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../../../app/providers/payment_methods_provider.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/router/app_page.dart';
@@ -140,13 +143,16 @@ class PaymentsPage extends ConsumerWidget {
                       onLoadMore: () =>
                           ref.read(paymentsListProvider.notifier).loadMore(),
                     ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
-                    child: Text(
-                      l.cardsNote,
-                      style: type.tiny.copyWith(color: CustomColors.ink3),
+                  // Card details only matter when cards are taken (cash only
+                  // for now).
+                  if (!ref.watch(cashOnlyProvider))
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
+                      child: Text(
+                        l.cardsNote,
+                        style: type.tiny.copyWith(color: CustomColors.ink3),
+                      ),
                     ),
-                  ),
                 ],
               ),
           ],

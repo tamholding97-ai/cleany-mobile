@@ -514,7 +514,11 @@ class _BookReviewPageState extends ConsumerState<BookReviewPage> {
                 ),
               ],
               if (pricing == 'estimate' && price != null)
-                _Estimate(price: price, recurring: recurring)
+                _Estimate(
+                  price: price,
+                  recurring: recurring,
+                  company: fmt.l(co.name),
+                )
               else
                 Note(
                   icon: AppIcon.invoice,
@@ -684,10 +688,17 @@ class _BookReviewPageState extends ConsumerState<BookReviewPage> {
 }
 
 class _Estimate extends StatelessWidget {
-  const _Estimate({required this.price, required this.recurring});
+  const _Estimate({
+    required this.price,
+    required this.recurring,
+    required this.company,
+  });
 
   final BookingPrice price;
   final bool recurring;
+
+  /// The booking's company, for the server's `{company}` (est_note).
+  final String company;
 
   @override
   Widget build(BuildContext context) {
@@ -714,7 +725,7 @@ class _Estimate extends StatelessWidget {
               ),
               EstimateLines(price: price, recurring: recurring),
               TinyMuted(
-                BK.text('est_note', lang),
+                BK.text('est_note', lang, {'company': company}),
                 margin: const EdgeInsets.only(top: 8),
               ),
             ],

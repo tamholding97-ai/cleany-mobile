@@ -176,7 +176,9 @@ class BookSentPage extends ConsumerWidget {
                         ConstrainedBox(
                           constraints: const BoxConstraints(maxWidth: 310),
                           child: Text(
-                            est ? l.bfSentBEst(whenTxt) : l.bfSentBQuote,
+                            est
+                                ? l.bfSentBEst(fmt.l(co.name), whenTxt)
+                                : l.bfSentBQuote,
                             textAlign: TextAlign.center,
                             style: type.body.copyWith(
                               color: CustomColors.nightFg2,

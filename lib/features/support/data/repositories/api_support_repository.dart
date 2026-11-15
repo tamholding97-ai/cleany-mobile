@@ -51,7 +51,18 @@ Ticket ticketFromJson(Map<String, dynamic> j, {List<String>? photos}) {
     final body = _str(x['body']);
     if (body == null) continue;
     messages.add(
-      TicketMessage(fromCleany: x['from'] != 'customer', body: body, at: at),
+      // `from: "you" | "cleany"` (the guide); older answers say customer
+      // or member (QA r5: the customer's own reply showed as Cleany's).
+      TicketMessage(
+        fromCleany: !const {
+          'you',
+          'customer',
+          'member',
+          'user',
+        }.contains('${x['from'] ?? ''}'.toLowerCase()),
+        body: body,
+        at: at,
+      ),
     );
   }
   // A status the conversation didn't record still shows as reached.

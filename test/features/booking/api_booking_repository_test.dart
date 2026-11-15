@@ -555,6 +555,28 @@ void main() {
     expect(card.receiptNo, isNull);
   });
 
+  test('GET /payments: several cash collections on one booking add up '
+      '(QA r5: CLN-40004 100 + 20 + 30 showed 30)', () {
+    Map<String, dynamic> cash(String id, num amount, String at) => {
+      'id': id,
+      'bookingId': 'b4',
+      'ref': 'CLN-40004',
+      'kind': 'charge',
+      'method': 'cash',
+      'amount': amount,
+      'status': 'succeeded',
+      'createdAt': at,
+    };
+    final list = paymentsFromJson([
+      cash('p9', 30, '2026-11-15T12:00:00.000Z'),
+      cash('p8', 20, '2026-11-15T11:00:00.000Z'),
+      cash('p7', 100, '2026-11-15T10:00:00.000Z'),
+    ], userId: 'u_m1');
+    expect(list, hasLength(1));
+    expect(list.single.amount, 150);
+    expect(list.single.status, 'collected');
+  });
+
   test('API statuses map to the app\'s', () {
     expect(appStatus('visit_approved'), 'visit_approved');
     expect(appStatus('confirmed'), 'confirmed');
@@ -896,6 +918,8 @@ void main() {
     expect(b.due?.reason, 'outstanding');
     expect(repo.teamOf(b).single.jobTitle, 'Cleaner');
     expect(repo.teamOf(b).single.name.ar, 'ماريا');
+    // A real, opaque colour for the avatar (QA r5: was an index 0-5).
+    expect(repo.teamOf(b).single.tone >> 24, 0xFF);
     expect(b.files.single.url, '/api/v1/bookings/d1/files/f1');
     expect(b.finishPhotos.single.id, 'f2');
     expect(b.history.map((h) => h.status), ['received', 'confirmed']);

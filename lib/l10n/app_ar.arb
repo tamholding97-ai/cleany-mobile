@@ -1840,7 +1840,8 @@
   "bfWhenT": "التاريخ والفترة",
   "bfOpen": "متاح",
   "bfNoTeamShort": "لا فريق",
-  "bfNoTeamDays": "لا يوجد فريق متاح لهذه الخدمات في هذه الأيام. قد تتوفر مواعيد لدى شركة أخرى.",
+  "bfNoTeamDays": "لا يوجد فريق متاح لهذه الخدمات في هذه الأيام.",
+  "bfNoTeamOthers": "قد تتوفر مواعيد لدى شركة أخرى.",
   "bfOtherCompanies": "شركات أخرى",
   "bfDiscardT": "تجاهل إجاباتك؟",
   "bfDiscardB": "ستغادر نموذج الحجز ولن نحتفظ بما أدخلته.",
@@ -1851,6 +1852,9 @@
   "@bfQuoteAcceptB": {"placeholders": {"amount": {}}},
   "bfConfirmNoteCo": "تؤكد {company} موعد الوصول بالضبط ضمن الفترة التي اخترتها.",
   "@bfConfirmNoteCo": {"placeholders": {"company": {}}},
+  "roleLead": "قائد فريق",
+  "roleCleaner": "عامل نظافة",
+  "roleTech": "فني",
   "bfFull": "مكتمل",
   "bfClosed": "مغلق",
   "bfSoon": "قريب جدًا",
@@ -1948,9 +1952,10 @@
   "bfSentE": "تم استلام الطلب",
   "bfSentTEst": "نؤكد موعدك الآن",
   "bfSentTQuote": "عرض السعر في الطريق",
-  "bfSentBEst": "تحدد كليني موعد الوصول بالضبط ضمن {when}، ويصلك إشعار بذلك.",
+  "bfSentBEst": "تحدد {company} موعد الوصول بالضبط ضمن {when}، ويصلك إشعار بذلك.",
   "@bfSentBEst": {
     "placeholders": {
+      "company": {},
       "when": {}
     }
   },
@@ -2114,7 +2119,7 @@
     }
   },
   "coCatHint": "اختر خدمة، ثم حدّد أنواعها والتاريخ والفترة في نموذج الحجز.",
-  "catCleaningSub": "سعر تقديري حسب العقار، ثم تؤكد كليني الموعد",
+  "catCleaningSub": "سعر تقديري حسب العقار، ثم تؤكد الشركة الموعد",
   "catCleaningNote": "اختر عدة أنواع من خدمة واحدة: فريق واحد ينفذها في زيارة واحدة بإجمالي واحد.",
   "catMaintNote": "صف المشكلة وأضف صورًا، فترسل لك كليني عرض سعر، ولا يُنفَّذ أي عمل قبل موافقتك.",
   "stReceived": "تم استلام الطلب",
@@ -2661,6 +2666,7 @@
       "where": {}
     }
   },
+  "spEtaLate": "متأخر قليلًا: في الطريق إليك بأسرع وقت",
   "spEtaDelivered": "وصل {when}",
   "@spEtaDelivered": {
     "placeholders": {

@@ -133,4 +133,30 @@ void main() {
       'not_found',
     );
   });
+
+  test('a message from "you" is the customer\'s (QA r5)', () {
+    final t = ticketFromJson({
+      'id': 'r1',
+      'ref': 'SR-1',
+      'type': 'booking',
+      'status': 'open',
+      'description': 'x',
+      'createdAt': '2026-11-15T10:00:00.000Z',
+      'messages': [
+        {
+          'kind': 'message',
+          'from': 'you',
+          'body': 'Any news?',
+          'createdAt': '2026-11-15T11:00:00.000Z',
+        },
+        {
+          'kind': 'message',
+          'from': 'cleany',
+          'body': 'On it.',
+          'createdAt': '2026-11-15T12:00:00.000Z',
+        },
+      ],
+    });
+    expect(t.messages.map((m) => m.fromCleany), [false, true]);
+  });
 }

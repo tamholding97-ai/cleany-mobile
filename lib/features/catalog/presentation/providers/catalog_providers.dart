@@ -9,6 +9,7 @@ import '../../../../core/network/network_exception.dart';
 import '../../../../core/network/paged.dart';
 import '../../../../core/riverpod/paginated_state.dart';
 import '../../../../core/riverpod/pagination_mixin.dart';
+import '../../data/repositories/device_activity_store.dart';
 import '../../data/datasources/catalog_remote_data_source.dart';
 import '../../data/datasources/search_remote_data_source.dart';
 import '../../data/repositories/api_catalog_repository.dart';
@@ -35,8 +36,12 @@ final catalogRepositoryProvider = Provider<CatalogRepository>(
         ),
 );
 
+/// Kept on the device with the API (the pop-up's last showing survives a
+/// restart); in memory in sample mode and the tests.
 final activityStoreProvider = Provider<ActivityStore>(
-  (ref) => SampleActivityStore(),
+  (ref) => ref.watch(useApiProvider)
+      ? DeviceActivityStore(ref.watch(hiveServiceProvider))
+      : SampleActivityStore(),
 );
 
 final getCatalogUseCaseProvider = Provider<GetCatalogUseCase>(

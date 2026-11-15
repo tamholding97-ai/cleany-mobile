@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import '../../../../core/widgets/app_error.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -8,7 +10,6 @@ import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/custom_colors.dart';
 import '../../../../core/theme/design_tokens.dart';
 import '../../../../core/utils/safe_launch.dart';
-import '../../../../core/widgets/buttons.dart';
 import '../../../../core/widgets/media.dart';
 import '../../../../core/widgets/sheets.dart';
 import '../../../../core/widgets/skeletons.dart';
@@ -76,11 +77,9 @@ class LegalDocumentView extends ConsumerWidget {
         SheetBody(
           children: [
             if (d == null && doc.hasError)
-              AppButton(
-                block: true,
-                variant: ButtonVariant.soft,
-                label: l.retry,
-                onPressed: () => ref.invalidate(legalDocumentProvider(kind)),
+              AppError(
+                error: doc.error,
+                onRetry: () => ref.invalidate(legalDocumentProvider(kind)),
               )
             else if (d == null)
               const Padding(

@@ -74,7 +74,7 @@ List<_GtkRow> _goodToKnow(
       _GtkRow(AppIcon.seal, l.gtkQuoteT, l.gtkQuoteB),
       // Photos only where they can be sent (the sample; no upload in the
       // API yet).
-      if (BK.limit('files') case final n?)
+      if (BK.photoLimit case final n?)
         _GtkRow(AppIcon.camera, l.gtkPhotosT, l.gtkPhotosB(n)),
     ],
     _GtkRow(AppIcon.calendar, l.gtkTimeT, l.gtkTimeB(company)),

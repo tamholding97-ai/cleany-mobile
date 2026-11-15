@@ -5,6 +5,7 @@ import 'dart:convert';
 
 import 'package:dio/dio.dart' show DioMediaType, MultipartFile;
 
+import '../../../../core/widgets/media.dart' show avatarTones;
 import '../../../../core/network/api_result.dart';
 import '../../../../core/network/network_exception.dart';
 import '../../../../core/network/paged.dart';
@@ -420,8 +421,11 @@ class ApiBookingRepository implements BookingRepository {
           ..sellerAddress = _str(co['address'])
           ..sellerPhone = _str(co['phone']);
         if (number != null) p.receiptNo = number;
+        p.receiptRead = true;
         _changed();
       } on AppException {
+        p.receiptRead = true;
+        _changed();
         // Not yet (`NO_RECEIPT_YET`): the booking's ref stands in.
       }
     }());
@@ -575,7 +579,9 @@ class ApiBookingRepository implements BookingRepository {
   }
 
   @override
-  Booking? bookingOfPayment(Payment p) => _byId[p.bookingId];
+  /// The booking with its detail (read when not yet): the receipt opened
+  /// from Payments is the same as from the booking (QA r5: no lines).
+  Booking? bookingOfPayment(Payment p) => get(p.bookingId);
 
   /// What is still owed (`due`): paid to the team, as no card gateway is
   /// there yet (the detail shows it without an online payment).
@@ -608,7 +614,10 @@ class ApiBookingRepository implements BookingRepository {
               name: Bilingual(id, id),
               short: Bilingual(id.split(' ').first, id.split(' ').first),
               shift: const [],
-              tone: id.hashCode.abs() % 6,
+              // A colour of the avatars' palette (QA r5: an index used
+              // as a colour was transparent).
+              tone: avatarTones[id.hashCode.abs() % avatarTones.length]
+                  .toARGB32(),
             ),
         ];
 
@@ -1653,7 +1662,7 @@ class ApiBookingRepository implements BookingRepository {
                 (_str(_map(t)['nameAr']) ?? name).split(' ').first,
               ),
               shift: const [],
-              tone: i % 6,
+              tone: avatarTones[i % avatarTones.length].toARGB32(),
               jobTitle: _str(_map(t)['jobTitle']),
             ),
       ]
@@ -1695,9 +1704,17 @@ class ApiBookingRepository implements BookingRepository {
         (s, l) => s + (_num(_map(l)['amount']) ?? 0),
       );
       final rest = (money.subtotal ?? money.total!) - linesSum;
+      // Derived only for a priced visit whose every line has its amount: a
+      // quotation (lines without amounts) has no materials of its own
+      // (QA r5: CLN-40010 showed 130 of "supplies").
+      final allPriced =
+          lines.isNotEmpty &&
+          lines.every((l) => _num(_map(l)['amount']) != null);
       final materialsAmount =
           money.materials ??
-          (lines.isNotEmpty && rest > 0.005 ? round2(rest) : 0.0);
+          (b.pricing != 'quote' && allPriced && rest > 0.005
+              ? round2(rest)
+              : 0.0);
       b.price = BookingPrice(
         providerId: b.providerId,
         kind: b.pricing == 'quote' ? 'quote' : 'estimate',
@@ -1886,7 +1903,32 @@ List<Payment> paymentsFromJson(
       continue;
     }
     final bookingId = '${r['bookingId'] ?? ''}';
-    if (byBooking.containsKey(bookingId)) continue;
+    // One entry per booking: every collected charge adds up (QA r5: three
+    // cash collections of 100, 20 and 30 showed only the last, 30).
+    if (byBooking[bookingId] case final first?) {
+      const doneSt = {'succeeded', 'paid', 'captured', 'collected'};
+      if (doneSt.contains(r['status'])) {
+        final more = _num(r['amount']) ?? 0;
+        final merged = Payment(
+          id: first.id,
+          bookingId: first.bookingId,
+          userId: first.userId,
+          method: first.method,
+          amount: first.status == 'collected' || first.status == 'paid'
+              ? first.amount + more
+              : more,
+          status: first.status == 'due' || first.status == 'void'
+              ? (first.method == 'online' ? 'paid' : 'collected')
+              : first.status,
+          receiptNo: first.receiptNo ?? _str(r['ref']),
+          paidAt: first.paidAt ?? _ms(r['createdAt']),
+          createdAt: first.createdAt,
+        );
+        byBooking[bookingId] = merged;
+        out[out.indexOf(first)] = merged;
+      }
+      continue;
+    }
     final method = _payMethod(_str(r['method']));
     final at = _ms(r['createdAt']) ?? 0;
     final done = const {

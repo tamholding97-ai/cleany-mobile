@@ -3324,8 +3324,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get bfNoTeamShort => 'لا فريق';
 
   @override
-  String get bfNoTeamDays =>
-      'لا يوجد فريق متاح لهذه الخدمات في هذه الأيام. قد تتوفر مواعيد لدى شركة أخرى.';
+  String get bfNoTeamDays => 'لا يوجد فريق متاح لهذه الخدمات في هذه الأيام.';
+
+  @override
+  String get bfNoTeamOthers => 'قد تتوفر مواعيد لدى شركة أخرى.';
 
   @override
   String get bfOtherCompanies => 'شركات أخرى';
@@ -3354,6 +3356,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String bfConfirmNoteCo(Object company) {
     return 'تؤكد $company موعد الوصول بالضبط ضمن الفترة التي اخترتها.';
   }
+
+  @override
+  String get roleLead => 'قائد فريق';
+
+  @override
+  String get roleCleaner => 'عامل نظافة';
+
+  @override
+  String get roleTech => 'فني';
 
   @override
   String get bfFull => 'مكتمل';
@@ -3544,8 +3555,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get bfSentTQuote => 'عرض السعر في الطريق';
 
   @override
-  String bfSentBEst(Object when) {
-    return 'تحدد كليني موعد الوصول بالضبط ضمن $when، ويصلك إشعار بذلك.';
+  String bfSentBEst(Object company, Object when) {
+    return 'تحدد $company موعد الوصول بالضبط ضمن $when، ويصلك إشعار بذلك.';
   }
 
   @override
@@ -3762,7 +3773,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'اختر خدمة، ثم حدّد أنواعها والتاريخ والفترة في نموذج الحجز.';
 
   @override
-  String get catCleaningSub => 'سعر تقديري حسب العقار، ثم تؤكد كليني الموعد';
+  String get catCleaningSub => 'سعر تقديري حسب العقار، ثم تؤكد الشركة الموعد';
 
   @override
   String get catCleaningNote =>
@@ -4676,6 +4687,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String spEtaVisitB(Object where) {
     return 'يحضره فريق كليني إلى $where';
   }
+
+  @override
+  String get spEtaLate => 'متأخر قليلًا: في الطريق إليك بأسرع وقت';
 
   @override
   String spEtaDelivered(Object when) {

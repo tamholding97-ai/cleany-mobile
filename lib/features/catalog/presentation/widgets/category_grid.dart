@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/widgets/word_safe_text.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/css_paint.dart';
 import '../../../../core/theme/custom_colors.dart';
@@ -33,32 +34,40 @@ class CategoryGrid extends StatelessWidget {
     final indexOf = {for (final (i, k) in keys.indexed) k: i};
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: kGutter),
-      child: Column(
-        children: [
-          for (final (ri, row) in rows.indexed) ...[
-            if (ri > 0) Gaps.y10,
-            IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (var i = 0; i < 3; i++) ...[
-                    if (i > 0) Gaps.x10,
-                    Expanded(
-                      child: i < row.length
-                          ? _KcTile(
-                              catalog: catalog,
-                              k: row[i],
-                              delayMs: indexOf[row[i]]! * 35,
-                              onTap: () => onOpen(row[i]),
-                            )
-                          : const SizedBox.shrink(),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ],
-        ],
+      // Measured here, outside the rows' IntrinsicHeight: each name's room
+      // (three tiles, two gaps of 10, the tile's 12 + 12 padding).
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final textWidth = (box.maxWidth - 20) / 3 - 26;
+          return Column(
+            children: [
+              for (final (ri, row) in rows.indexed) ...[
+                if (ri > 0) Gaps.y10,
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (var i = 0; i < 3; i++) ...[
+                        if (i > 0) Gaps.x10,
+                        Expanded(
+                          child: i < row.length
+                              ? _KcTile(
+                                  catalog: catalog,
+                                  k: row[i],
+                                  delayMs: indexOf[row[i]]! * 35,
+                                  textWidth: textWidth,
+                                  onTap: () => onOpen(row[i]),
+                                )
+                              : const SizedBox.shrink(),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ],
+          );
+        },
       ),
     );
   }
@@ -70,11 +79,13 @@ class _KcTile extends StatelessWidget {
     required this.k,
     required this.delayMs,
     required this.onTap,
+    required this.textWidth,
   });
 
   final Catalog catalog;
   final String k;
   final int delayMs;
+  final double textWidth;
   final VoidCallback onTap;
 
   @override
@@ -116,8 +127,10 @@ class _KcTile extends StatelessWidget {
               Gaps.y8,
               ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: 13 * 2.5),
-                child: Text(
+                // Whole words on up to two lines (QA r5: "Resident ial").
+                child: WordSafeText(
                   c == null ? k : context.fmt.l(c.name),
+                  maxWidth: textWidth,
                   style: type.bodyFont(
                     size: 13,
                     weight: 650,

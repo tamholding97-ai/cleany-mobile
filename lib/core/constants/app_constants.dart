@@ -2,6 +2,10 @@
 abstract final class AppConstants {
   static const int defaultPageSize = 20;
 
+  /// The owner's rule: at most 4 photos in any picker (booking and
+  /// support), however many the server would take.
+  static const int maxPhotos = 4;
+
   static const Duration cacheTtlShort = Duration(minutes: 5);
   static const Duration cacheTtlMedium = Duration(minutes: 10);
   static const Duration cacheTtlLong = Duration(hours: 1);

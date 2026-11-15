@@ -561,6 +561,9 @@ class Payment {
   /// name, address and phone; null until read, or not sent.
   Bilingual? sellerName;
   String? sellerAddress, sellerPhone;
+
+  /// The receipt has answered (or failed): its seller is known, or none.
+  bool receiptRead = false;
   int? paidAt, collectedAt;
   double fee = 0;
   final refunds = <Refund>[];

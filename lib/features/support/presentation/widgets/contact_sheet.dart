@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../../../core/widgets/app_error.dart';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -197,11 +200,9 @@ class _ContactSheet extends ConsumerWidget {
                 ),
               )
             else if (help.hasError && c == null)
-              AppButton(
-                block: true,
-                variant: ButtonVariant.soft,
-                label: l.retry,
-                onPressed: () => ref.invalidate(helpContentProvider),
+              AppError(
+                error: help.error,
+                onRetry: () => ref.invalidate(helpContentProvider),
               ),
             // Each way the dashboard offers (null: not offered, hidden).
             if (email.isNotEmpty || phone != null || whatsapp != null)
