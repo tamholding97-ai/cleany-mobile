@@ -1,5 +1,7 @@
+import '../../../../core/utils/reloadable.dart';
+
 /// `appConfig`: what the dashboard controls (`api/app.php?a=config`).
-class DashboardConfig {
+class DashboardConfig implements Degradable {
   const DashboardConfig({
     required this.categories,
     required this.nextAvailable,
@@ -7,7 +9,14 @@ class DashboardConfig {
     this.defaultCategory,
     this.defaultType,
     this.values = const {},
+    this.degraded = false,
   });
+
+  /// `GET /app/config` couldn't be read (offline): a stand-in with the
+  /// Shop and the free-times pop-up off, loaded again by the app's
+  /// recovery (reconnect, resume) until the real one comes (D1).
+  @override
+  final bool degraded;
 
   /// `values`: every list the app shows, each item `{key, name, …}` in the
   /// request's language (`reviewTags`, `cancelReasons`, `declineReasons`,

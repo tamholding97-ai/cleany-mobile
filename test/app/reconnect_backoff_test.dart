@@ -9,7 +9,8 @@ import 'package:cleany/core/utils/connectivity_service.dart';
 import 'package:cleany/features/booking/data/datasources/address_remote_data_source.dart';
 import 'package:cleany/features/booking/data/repositories/api_address_repository.dart';
 import 'package:cleany/features/booking/presentation/providers/booking_providers.dart';
-import 'package:cleany/features/catalog/domain/entities/dashboard_config.dart';
+import 'package:cleany/features/catalog/data/datasources/catalog_remote_data_source.dart';
+import 'package:cleany/features/catalog/data/repositories/api_catalog_repository.dart';
 import 'package:cleany/features/catalog/presentation/providers/catalog_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -61,6 +62,29 @@ class _Addresses implements AddressRemoteDataSource {
   dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
 }
 
+class _Catalog implements CatalogRemoteDataSource {
+  @override
+  Future<Json> catalog() async {
+    if (!up) throw const NoInternetException();
+    return {
+      'categories': [
+        {'key': 'residential_cleaning'},
+      ],
+    };
+  }
+
+  @override
+  Future<Json> appConfig() async {
+    if (!up) throw const NoInternetException();
+    return {
+      'shop': {'enabled': true, 'homeBanner': true},
+    };
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
+}
+
 void main() {
   late _Net net;
 
@@ -72,14 +96,11 @@ void main() {
       retry: noAutoRetry,
       overrides: [
         connectivityServiceProvider.overrideWithValue(net),
-        dashboardConfigProvider.overrideWith((ref) async {
-          if (!up) throw const NoInternetException();
-          return const DashboardConfig(
-            categories: [],
-            nextAvailable: NextAvailableConfig.off,
-            shop: ShopConfig(),
-          );
-        }),
+        // The real repository: offline, `/app/config` fails and it answers
+        // a stand-in with the Shop off (D1, device check of 8133a06).
+        catalogRepositoryProvider.overrideWithValue(
+          ApiCatalogRepository(_Catalog()),
+        ),
         addressRepositoryProvider.overrideWith((ref) {
           final repo = ApiAddressRepository(
             _Addresses(),
@@ -102,6 +123,7 @@ void main() {
     container.read(addressRepositoryProvider).list();
     await t.pump(const Duration(milliseconds: 200));
     expect(container.read(shopEnabledProvider), isFalse);
+    expect(container.read(dashboardConfigProvider).value?.degraded, isTrue);
     expect(container.read(addressRepositoryProvider).loadError, isNotNull);
     return container;
   }
@@ -114,6 +136,7 @@ void main() {
 
   void expectLoaded(ProviderContainer c) {
     expect(c.read(shopEnabledProvider), isTrue);
+    expect(c.read(dashboardConfigProvider).value?.degraded, isFalse);
     final repo = c.read(addressRepositoryProvider);
     expect(repo.loadError, isNull);
     expect(repo.list().map((a) => a.id), ['a1']);

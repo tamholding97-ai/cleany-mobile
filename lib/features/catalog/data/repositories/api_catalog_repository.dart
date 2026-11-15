@@ -142,8 +142,10 @@ class ApiCatalogRepository implements CatalogRepository {
   });
 
   /// `GET /app/config`. When it can't be read: every category the API
-  /// has visible, and nothing the server didn't say (no free-times pop-up,
-  /// no default service).
+  /// has visible, and nothing the server didn't say (no Shop, no
+  /// free-times pop-up, no default service), marked [DashboardConfig.degraded]
+  /// so the app's recovery reads it again (D1: the Shop never came back
+  /// after an offline start).
   @override
   Future<ApiResult<DashboardConfig>> getDashboardConfig() async {
     var keys = _keys;
@@ -155,7 +157,10 @@ class ApiCatalogRepository implements CatalogRepository {
       ];
     }
     final config = await _guard(_remote.appConfig);
-    return ApiResult.success(normalizeDashboardConfig(config.dataOrNull, keys));
+    final data = config.dataOrNull;
+    return ApiResult.success(
+      normalizeDashboardConfig(data, keys, degraded: data == null),
+    );
   }
 
   /// `GET /companies/{id}/reviews`: the published ones, newest first.

@@ -9,3 +9,10 @@ abstract interface class Reloadable {
   /// Reads it again; a failure keeps [loadError].
   Future<void> reload();
 }
+
+/// A provider's value that stands in for data that couldn't be read (a
+/// safe default offline): the app's recovery loads the provider again, as
+/// it does a failed one, until it isn't [degraded].
+abstract interface class Degradable {
+  bool get degraded;
+}

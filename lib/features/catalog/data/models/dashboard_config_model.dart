@@ -24,8 +24,9 @@ ShopConfig normalizeShopConfig(Map<String, dynamic>? c) => ShopConfig(
 /// own `options`: no pop-up (nothing guessed).
 DashboardConfig normalizeDashboardConfig(
   Map<String, dynamic>? c,
-  List<String> knownCategories,
-) {
+  List<String> knownCategories, {
+  bool degraded = false,
+}) {
   final known = knownCategories.toSet();
   final seen = <String>{};
   final cats = <CategorySetting>[];
@@ -99,5 +100,6 @@ DashboardConfig normalizeDashboardConfig(
             ],
     },
     defaultType: defaults['type'] is String ? defaults['type'] as String : null,
+    degraded: degraded,
   );
 }

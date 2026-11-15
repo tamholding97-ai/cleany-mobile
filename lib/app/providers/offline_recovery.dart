@@ -27,7 +27,7 @@ void retryFailed(ProviderContainer container) {
   for (final p in LoadedProviders.instance.inContainer(container)) {
     try {
       final v = container.read(p as ProviderListenable<Object?>);
-      if (v is AsyncValue && v.hasError && !v.isLoading) {
+      if (v is AsyncValue && !v.isLoading && _failed(v)) {
         container.invalidate(p);
       } else if (v is Reloadable && v.loadError != null) {
         unawaited(v.reload().catchError((Object _) {}));
@@ -38,13 +38,21 @@ void retryFailed(ProviderContainer container) {
   }
 }
 
+/// An error, or a [Degradable] stand-in (the app's config read offline).
+bool _failed(AsyncValue<Object?> v) =>
+    v.hasError ||
+    switch (v.value) {
+      final Degradable d => d.degraded,
+      _ => false,
+    };
+
 /// Whether anything loaded in [container] is still failed (what
 /// [retryFailed] would load again).
 bool anyFailed(ProviderContainer container) {
   for (final p in LoadedProviders.instance.inContainer(container)) {
     try {
       final v = container.read(p as ProviderListenable<Object?>);
-      if (v is AsyncValue && v.hasError && !v.isLoading) return true;
+      if (v is AsyncValue && !v.isLoading && _failed(v)) return true;
       if (v is Reloadable && v.loadError != null) return true;
     } catch (_) {
       // Gone meanwhile.
