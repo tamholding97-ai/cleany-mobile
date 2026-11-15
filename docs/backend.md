@@ -196,6 +196,7 @@ Served now and used by the app (15 Nov): `include=types,providers`, `families`, 
 
 | # | Endpoint | Need | P |
 |---|---|---|---|
+| C157 | `/catalog` types | Every one of the 50 types has an empty `summary`, `included`, `excluded`, `photo: null` and `teamSize: null` on `/catalog`, so a service page shows only its name (see C109, C37). | P3 |
 | C37 | photos | `photo` is null for every form type and Cleany service (18/18 shop products, company logos and covers too). The app shows no picture rather than one of its own. Please upload them. | P2 |
 | C108 | `/catalog` `families` | A line under each family's name (and an icon/photo) for the Categories page; today the group shows only its name. | P3 |
 | C109 | `/catalog` types | `summary`, `included[]`, `excluded[]` are empty on every live type, and `teamSize` is null: the service pages show none. Please fill them in the dashboard. | P2 |
@@ -208,6 +209,9 @@ Served now and used by the app (15 Nov): `include=types,providers`, `families`, 
 
 | # | Endpoint | Need | P |
 |---|---|---|---|
+| C152 | `/availability` | **41 of the 50 types can never be booked for a date.** `GET /availability` answers `no_team` on every day of the next 31 for every company that offers them, even with a team of 1 (QA 16 Nov): res_postfinish, com_shop, com_restaurant, com_building, com_facade, com_hospital, deep_upholstery, off_regular, off_deep, fm_integrated, fm_soft, fm_hard, fm_pools, ac_gas, ac_install, ac_duct, el_power, el_lights, el_sockets, el_wiring, pl_heater, pl_fixtures, pl_pump, gr_carpentry, gr_painting, gr_aluminium, gr_floors, gr_ceilings, gr_civil, gr_appliance, gr_other, pc_general, pc_bedbugs, pc_rodents, pc_termites, pc_flying, ot_hospitality, ot_carwash, ot_babysitting, ot_parking, ot_other. Bookable today: res_regular, res_move (Sidra; Cleany only 1 worker, C153), deep_home (Najma, Sidra; Cleany 1 worker), deep_kitchen, deep_bath, ac_service, ac_repair, pl_leak, pl_block. Give Cleany (and the partners) staff with these skills, or hide the types. | P1 |
+| C153 | `/estimate`, `/availability` | **Cleany has one skilled worker per cleaning type** (`maxWorkers: 1` in every Cleany `/estimate`), so long visits never fit a day: `res_postfinish` 8 h × 1 and `res_regular` + `res_move` 9.5 h × 1 are `full`/`no_team` every day. Add Cleany staff for cleaning (or allow a bigger team). The app now asks `/availability` with the estimate's own hours and team. | P1 |
+| C154 | `/catalog` types | `com_facade`, `com_hospital` and `deep_upholstery` have no `estimate` (priced by quotation) although their categories are `pricing: estimate`. Please confirm that's intended; the app shows "Price by quotation" for them. | P3 |
 | C137 | `/availability` plumbing | `pl_fixtures` (and the other plumbing types in C131) answer `no_team` in every window: they can't be booked. Train/assign a team or hide them. | P2 |
 | C126 | `POST /estimate`, `/availability` | For a short Cleany visit with several services, `autoWorkers` gives a team of 2, but Cleany has no team of 2: every time is `no_team`, so such a booking can't be made. Please size the team to who is available (or let one worker take it). | P1 |
 | C127 | `/availability` `promo`, `POST /estimate`, `POST /bookings` | An Immediate booking was priced with the morning offer (115) but saved without it (125). The app no longer sends a date or window to `/estimate` for Immediate; please make the three agree on when the offer applies. | P2 |
@@ -237,6 +241,7 @@ Served now and used by the app (15 Nov): `include=types,providers`, `families`, 
 
 | # | Endpoint | Need | P |
 |---|---|---|---|
+| C156 | live data | **Stale test data:** CLN-40034 is `quote_sent` for a 14 Nov visit; CLN-40021, CLN-40022 and CLN-40027 are still `assigned` for 15 Nov (they show under Active); CLN-40026 is `in_progress` since 15 Nov 09:05. Please close or move them. | P3 |
 | C143 | live data | **Clean-up:** void CS-2026-0148 (QA test, packed, on E1003's list for Sat 21 Nov, QAR 80: can't be cancelled or rejected) and accept or void CLN-40016's pending cancellation (Najma, QA test; no Najma admin login). | P1 |
 | C135 | seed `CLN-40011` | Its text reads "Ask tQA test booking". Please clean the seed. | P3 |
 | C128 | seed `CLN-40010` | Its events show the inspection before the site visit. Please re-seed it in order. | P3 |
@@ -266,6 +271,7 @@ Served now and used by the app (15 Nov): `include=types,providers`, `families`, 
 
 | # | Endpoint | Need | P |
 |---|---|---|---|
+| C155 | `GET /shop/orders/{id}` | Shop orders have no cancel/reject reason and no `rejected` status (statuses: placed, confirmed, packed, out_for_delivery, delivered, cancelled; CS-2026-0143…0149). Send `cancel {by, reason, at}` (as C144), or the reason on the `history` entry; the app reads either. | P3 |
 | C141 | `POST /shop/orders` | Placing an order clears the **whole** cart, including items added while it was being placed. Remove only the lines that were ordered.  You say it's done; we couldn't check it without placing an order. | P2 |
 | C144 | `GET /shop/orders/{id}` `cancel` | A rejected or cancelled order answers `cancel: null` to the customer, while the partner API has `cancel {by, reason}`. Send the customer `cancel {by, reason, at}` (the reason worded for the customer); the order page shows "Reason: …" when it's there. | P2 |
 | C147 | `GET /support` FAQ | "How do I pay?" says "in cash or by card": payment is cash only for now. Please change the answer (EN/AR). | P2 |
