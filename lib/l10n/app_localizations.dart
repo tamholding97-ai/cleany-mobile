@@ -5354,6 +5354,12 @@ abstract class AppLocalizations {
   /// **'Plans change? Reschedule from Bookings until {h} hours before the start.'**
   String plHow3(Object h);
 
+  /// No description provided for @plHow3Any.
+  ///
+  /// In en, this message translates to:
+  /// **'Plans change? Reschedule from Bookings.'**
+  String get plHow3Any;
+
   /// No description provided for @plContinue.
   ///
   /// In en, this message translates to:
@@ -7607,7 +7613,7 @@ abstract class AppLocalizations {
   /// No description provided for @spWinClosed.
   ///
   /// In en, this message translates to:
-  /// **'This time has closed. Orders close two hours before each delivery time.'**
+  /// **'Orders for this time have closed. Please pick another time.'**
   String get spWinClosed;
 
   /// No description provided for @spWithVisit.

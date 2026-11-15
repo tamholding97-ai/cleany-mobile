@@ -3065,6 +3065,9 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get plHow3Any => 'تغيّرت خططك؟ غيّر الموعد من الحجوزات.';
+
+  @override
   String get plContinue => 'استخدم هذا';
 
   @override
@@ -4458,7 +4461,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get spWinClosed =>
-      'انتهى هذا الموعد، فالطلبات تُغلق قبل كل موعد توصيل بساعتين.';
+      'أُغلقت الطلبات لهذا الموعد. يُرجى اختيار موعد آخر.';
 
   @override
   String get spWithVisit => 'مع زيارة كليني القادمة';

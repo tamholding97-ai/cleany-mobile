@@ -3048,6 +3048,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get plHow3Any => 'Plans change? Reschedule from Bookings.';
+
+  @override
   String get plContinue => 'Use this';
 
   @override
@@ -4444,7 +4447,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get spWinClosed =>
-      'This time has closed. Orders close two hours before each delivery time.';
+      'Orders for this time have closed. Please pick another time.';
 
   @override
   String get spWithVisit => 'With your next Cleany visit';

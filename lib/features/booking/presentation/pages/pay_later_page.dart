@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/router/app_page.dart';
 import '../../../../core/extensions/context_extensions.dart';
@@ -13,7 +14,7 @@ import '../../../../core/widgets/media.dart';
 import '../../../../core/widgets/pills.dart';
 import '../../../../core/widgets/screen.dart';
 import '../../../../core/widgets/surfaces.dart';
-import '../../domain/services/booking_engine.dart';
+import '../../../catalog/presentation/providers/catalog_providers.dart';
 import '../widgets/form_parts.dart';
 import '../widgets/visit_text.dart';
 
@@ -126,9 +127,20 @@ class _PayLaterPageState extends State<PayLaterPage> {
                       Gaps.y12,
                       _HowStep(n: 2, text: l.plHow2),
                       Gaps.y12,
-                      _HowStep(
-                        n: 3,
-                        text: l.plHow3(BookingConfig.rescheduleMinHours),
+                      // The policy's hours (`booking.policy`), none if not
+                      // sent (A-11).
+                      Consumer(
+                        builder: (context, ref, _) => _HowStep(
+                          n: 3,
+                          text: switch (ref
+                              .watch(catalogProvider)
+                              .value
+                              ?.policy
+                              .rescheduleMinHours) {
+                            final h? => l.plHow3(h),
+                            null => l.plHow3Any,
+                          },
+                        ),
                       ),
                     ],
                   ),

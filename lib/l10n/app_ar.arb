@@ -1679,6 +1679,7 @@
       "h": {}
     }
   },
+  "plHow3Any": "تغيّرت خططك؟ غيّر الموعد من الحجوزات.",
   "plContinue": "استخدم هذا",
   "payLaterHow": "الدفع لاحقًا · {how}",
   "@payLaterHow": {
@@ -2523,7 +2524,7 @@
   "spWinShut": "مغلق",
   "spWinFri": "من {time}",
   "spWinFriday": "نوصل أيام الجمعة ابتداءً من {time}.",
-  "spWinClosed": "انتهى هذا الموعد، فالطلبات تُغلق قبل كل موعد توصيل بساعتين.",
+  "spWinClosed": "أُغلقت الطلبات لهذا الموعد. يُرجى اختيار موعد آخر.",
   "spWithVisit": "مع زيارة كليني القادمة",
   "spWithVisitB": "{when} · يحضره الفريق في {time}",
   "@spWithVisitB": {

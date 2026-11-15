@@ -1679,6 +1679,7 @@
       "h": {}
     }
   },
+  "plHow3Any": "Plans change? Reschedule from Bookings.",
   "plContinue": "Use this",
   "payLaterHow": "Pay later · {how}",
   "@payLaterHow": {
@@ -2523,7 +2524,7 @@
   "spWinShut": "Closed",
   "spWinFri": "From {time}",
   "spWinFriday": "On Fridays we deliver from {time}.",
-  "spWinClosed": "This time has closed. Orders close two hours before each delivery time.",
+  "spWinClosed": "Orders for this time have closed. Please pick another time.",
   "spWithVisit": "With your next Cleany visit",
   "spWithVisitB": "{when} · the team brings it at {time}",
   "@spWithVisitB": {
