@@ -208,6 +208,20 @@ Both apps run on the live APIs only (`SAMPLE_DATA=false`): customer `app-api.cle
 | E2E-5 | **Cancellation request** | Customer requests cancellation → company answers | Partner sees the request; customer sees the answer (and fee per policy). |
 | E2E-6 | **Reschedule** | Customer reschedules an upcoming booking | Partner sees the new time; employee job moves. |
 
+### 4.1 Several at the same time (concurrency)
+
+| ID | Case | Expected |
+|---|---|---|
+| CC-1 | Customer sends 3 bookings at the same moment (different services/days) | All created, distinct refs, correct prices. |
+| CC-2 | 2 bookings for the same company, day and window with limited capacity | The server accepts only what fits and refuses the rest with a clear message; never over-books; availability updates. |
+| CC-3 | Double tap "Send request" / identical booking sent twice | Only one booking (button disabled while sending; server idempotency). |
+| CC-4 | 3 Shop checkouts at the same moment | Distinct CS refs, right totals and fees each. |
+| CC-5 | Same product at the per-product max in 2 parallel checkouts; double tap "Place order" | Max/stock rules hold; only one order per tap. |
+| CC-6 | Two admins accept the same order at the same moment | Exactly one wins; the other sees a clear "already accepted" message and the screen refreshes. |
+| CC-7 | Same employee assigned to two overlapping jobs in parallel | The clash is refused or clearly flagged. |
+| CC-8 | Driver taps a delivery step twice / two devices | Idempotent, clean message, no double step. |
+| CC-9 | 10 parallel loads of bookings, Shop orders, admin orders | Consistent data, no server errors. |
+
 Notifications: for every step above, the other side gets a push/inbox notice that opens the right screen (needs Firebase, B1).
 
 ---
