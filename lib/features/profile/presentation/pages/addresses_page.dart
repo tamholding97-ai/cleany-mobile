@@ -18,6 +18,7 @@ import '../../../../core/widgets/pills.dart';
 import '../../../../core/widgets/screen.dart';
 import '../../../../core/widgets/skeletons.dart';
 import '../../../shop/presentation/providers/shop_providers.dart';
+import '../../../booking/presentation/widgets/visit_text.dart';
 import '../../../booking/presentation/providers/booking_providers.dart';
 import '../../../../core/widgets/toast.dart';
 import '../../../../core/widgets/sheets.dart';
@@ -206,7 +207,7 @@ class _AddressCardState extends ConsumerState<_AddressCard> {
                     padding: const EdgeInsets.only(top: 2),
                     child: Text(
                       // Only the parts it has (not "Zone  ·").
-                      '${[if (a.zone.isNotEmpty) l.plateZ(a.zone), if (a.street.isNotEmpty) l.plateS(a.street), if (a.building.isNotEmpty) l.plateB(a.building)].join(' · ')}$unit',
+                      '${plateText(l, a.zone, a.street, a.building)}$unit',
                       style: CustomTextStyles.tabular(type.rowSub),
                     ),
                   ),

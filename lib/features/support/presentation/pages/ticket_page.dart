@@ -36,6 +36,8 @@ class TicketPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // The request types' names (the titles) rebuild the page when in.
+    ref.watch(supportRequestTypesProvider);
     final l = context.l10n;
     final type = context.type;
     final fmt = context.fmt;

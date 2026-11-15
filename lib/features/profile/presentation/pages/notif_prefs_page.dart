@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/custom_colors.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
@@ -166,13 +167,32 @@ class _ApiNotifPrefs extends ConsumerWidget {
                             icon: AppIcon.bell,
                             title: x.title,
                             sub: x.description.isEmpty ? null : x.description,
-                            trail: AppToggle(
-                              on: x.enabled,
-                              label: x.title,
-                              onChanged: (v) => ref
-                                  .read(accountStoreProvider.notifier)
-                                  .setSwitch(x.key, v),
-                            ),
+                            // Locked: always on, shown as such (no switch).
+                            trail: x.locked
+                                ? Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Ic(
+                                        AppIcon.lock,
+                                        size: 14,
+                                        color: CustomColors.ink3,
+                                      ),
+                                      Gaps.x4,
+                                      Text(
+                                        l.npAlwaysOn,
+                                        style: context.type.small.copyWith(
+                                          color: CustomColors.ink3,
+                                        ),
+                                      ),
+                                    ],
+                                  )
+                                : AppToggle(
+                                    on: x.enabled,
+                                    label: x.title,
+                                    onChanged: (v) => ref
+                                        .read(accountStoreProvider.notifier)
+                                        .setSwitch(x.key, v),
+                                  ),
                           ),
                       ],
                     ),

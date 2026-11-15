@@ -762,7 +762,7 @@ class OrderRow extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text('${context.productsLabel(o.itemCount)} · '),
+                        Text('${context.productsLabel(o.productCount)} · '),
                         Money(o.total, exact: true, style: type.rowSub),
                       ],
                     ),
@@ -1221,7 +1221,8 @@ class ShopItemRow extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  '$size · ×$qty',
+                  // No dangling "·" when there's no size.
+                  [if (size.trim().isNotEmpty) size, '×$qty'].join(' · '),
                   style: type.tiny.copyWith(color: CustomColors.ink3),
                 ),
               ],

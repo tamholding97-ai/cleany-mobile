@@ -20,6 +20,7 @@ class AccountRemoteDataSource {
           title: x['title']?.toString() ?? '${x['key']}',
           description: x['description']?.toString() ?? '',
           enabled: x['enabled'] != false,
+          locked: x['locked'] == true,
         ),
   ];
 

@@ -82,6 +82,20 @@ class _BookSchedulePageState extends ConsumerState<BookSchedulePage>
     final fields = BK.fields('schedule', p);
     bool has(String k) => fields.any((f) => f.k == k);
     final day = BK.get(p, 'date') as String?;
+    final days0 = _daysFor(data, d, now);
+    final picked = days0.where((x) => x.day == day).firstOrNull;
+    final noTeamNow = picked != null
+        ? picked.noTeam
+        : days0.isNotEmpty &&
+              days0.every((x) => !x.any) &&
+              days0.any((x) => x.noTeam);
+    final cat = BK.get(p, 'category');
+    final others =
+        cat is String &&
+            data.catalog.partnersOf(cat).any((c) => c.id != d.providerId) ||
+        (cat is String &&
+            !Catalog.isCleany(d.providerId) &&
+            data.catalog.coCats('cleany').any((c) => c.k == cat));
     final bookingType = BK.get(p, 'booking_type');
     final window = BK.get(p, 'window') as String?;
     final days = _daysFor(data, d, now);
@@ -170,7 +184,9 @@ class _BookSchedulePageState extends ConsumerState<BookSchedulePage>
                 ),
               // Every day: no team for these services (not booked up).
               // Other companies may do them (guide §4.1).
-              if (days.any((x) => x.noTeam))
+              // For the day picked (or, none yet, when no day has a time):
+              // recomputed with the answers, never left from before (QA r4).
+              if (noTeamNow)
                 Padding(
                   padding: const EdgeInsets.only(top: 10),
                   child: Note(
@@ -179,15 +195,17 @@ class _BookSchedulePageState extends ConsumerState<BookSchedulePage>
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(context.l10n.bfNoTeamDays),
-                        LinkButton(
-                          label: context.l10n.bfOtherCompanies,
-                          onPressed: () {
-                            final cat = BK.get(d.p, 'category');
-                            if (cat is String) {
-                              context.pushTo(AppRoutes.kitCategoryOf(cat));
-                            }
-                          },
-                        ),
+                        // Only when another company offers it (QA r4).
+                        if (others)
+                          LinkButton(
+                            label: context.l10n.bfOtherCompanies,
+                            onPressed: () {
+                              final cat = BK.get(d.p, 'category');
+                              if (cat is String) {
+                                context.pushTo(AppRoutes.kitCategoryOf(cat));
+                              }
+                            },
+                          ),
                       ],
                     ),
                   ),

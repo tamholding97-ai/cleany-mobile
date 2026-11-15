@@ -1584,6 +1584,10 @@ class ApiBookingRepository implements BookingRepository {
   /// `GET /bookings/{id}`: `booking`, `lines`, `company`, `team`, `quotes`,
   /// `siteVisit`, `cancellation`, `files`, `finishPhotos`, `due`, `events`,
   /// `can`, `review`, `reviewUntil`.
+  /// [_fromDetail], for the tests.
+  @visibleForTesting
+  Booking detailForTest(Map<String, dynamic> d) => _fromDetail(d, null);
+
   Booking _fromDetail(Map<String, dynamic> d, Booking? was) {
     final booking = _map(d['booking']);
     final b = _fromJson({

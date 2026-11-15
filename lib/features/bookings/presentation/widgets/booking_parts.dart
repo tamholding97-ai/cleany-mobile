@@ -278,6 +278,16 @@ class BookingTimeline extends StatelessWidget {
     ];
     var cur = steps.indexWhere((x) => x.$3 == null);
     if (cur < 0) cur = steps.length;
+    // The highlighted step is the booking's own status (QA r4: "Work in
+    // progress" lit while it was Assigned); done: every step done.
+    if (!closed) {
+      final at = steps.indexWhere((x) => x.$1 == b.status);
+      if (b.status == 'completed') {
+        cur = steps.length;
+      } else if (at >= 0) {
+        cur = at;
+      }
+    }
     String tail(String? extra) => extra != null ? ' · $extra' : '';
     // A step's own note from the timeline (`events[].note`).
     String noted(HistoryEntry? h) =>

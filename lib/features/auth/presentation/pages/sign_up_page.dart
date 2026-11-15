@@ -39,6 +39,19 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
     // Straight here without Welcome: the notification question still comes
     // once per install, once this screen is visible.
     askNotificationsWhenVisible(ref, () => mounted);
+    // An error goes as soon as its field is changed (QA r4).
+    for (final (key, c) in [
+      ('name', _name),
+      ('phone', _phone),
+      ('email', _email),
+      ('password', _password),
+    ]) {
+      c.addListener(() {
+        if (_fe.containsKey(key) && mounted) {
+          setState(() => _fe = {..._fe}..remove(key));
+        }
+      });
+    }
   }
 
   final _name = TextEditingController();

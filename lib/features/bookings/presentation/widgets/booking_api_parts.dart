@@ -170,19 +170,30 @@ class MoneyCard extends StatelessWidget {
             height: 1,
             color: CustomColors.line,
           ),
+          // A quotation: its own work, materials, labour and VAT; the
+          // services' empty lines aren't shown (QA r4: "Water leak 0.00").
+          if (b.pricing == 'quote' && b.quote?.detail != null)
+            QuoteDetailLines(detail: b.quote!.detail!),
           for (final x in price?.lines ?? const <PriceLine>[])
-            KvLine(
-              name: BK.L(BK.typeOf(x.kitType)?.type, lang).isNotEmpty
-                  ? BK.L(BK.typeOf(x.kitType)?.type, lang)
-                  : x.kitType ?? '',
-              calc: x.hours != null && x.rate != null
-                  ? BK.text(b.cleaners > 1 ? 'est_line' : 'est_line_1', lang, {
-                      'h': x.hours,
-                      'n': b.cleaners,
-                      'rate': x.rate,
-                    })
-                  : '',
-              value: x.subtotal,
+            if (b.pricing != 'quote' || x.subtotal != 0)
+              KvLine(
+                name: BK.L(BK.typeOf(x.kitType)?.type, lang).isNotEmpty
+                    ? BK.L(BK.typeOf(x.kitType)?.type, lang)
+                    : x.kitType ?? '',
+                calc: x.hours != null && x.rate != null
+                    ? BK.text(
+                        b.cleaners > 1 ? 'est_line' : 'est_line_1',
+                        lang,
+                        {'h': x.hours, 'n': b.cleaners, 'rate': x.rate},
+                      )
+                    : '',
+                value: x.subtotal,
+              ),
+          // The cleaning materials, as every money line the API sends.
+          if ((price?.supplies ?? 0) != 0)
+            KV(
+              k: l.kvSuppliesShort,
+              child: Money(price!.supplies, exact: true),
             ),
           if (m.subtotal != null && m.subtotal != m.total)
             KV(k: l.kvSubtotal, child: Money(m.subtotal!, exact: true)),
@@ -429,7 +440,15 @@ class SiteVisitCard extends StatelessWidget {
                 ),
               ),
               Gaps.x8,
-              StatusPill(status: status),
+              // The visit's own state, not the booking's ("Assigned"
+              // belongs to the work, QA r4).
+              StatusPill(
+                status: switch (v.status) {
+                  'done' || 'completed' || 'inspected' => 'inspected',
+                  'scheduled' || 'booked' => 'visit_scheduled',
+                  _ => status == 'inspected' ? 'inspected' : 'visit_scheduled',
+                },
+              ),
             ],
           ),
           if (v.issue.isNotEmpty) ...[

@@ -54,9 +54,13 @@ extension ShopText on BuildContext {
       whenText(o.delivery.from, o.delivery.to, inside: inside);
 
   /// `orderTitle`.
+  /// The status's own words; one the app doesn't know: the server's
+  /// label, else a neutral "Order updated" (never the raw key).
   String orderTitle(ShopOrder o) => o.status == ShopStatus.out && o.isVisit
       ? l10n.spStWithTeam
-      : t('sp_st_${o.status}');
+      : ShopStatus.isKnown(o.status)
+      ? t('sp_st_${o.status}')
+      : o.statusLabel ?? l10n.spStUpdated;
 
   String stockLine(ShopProduct p) => switch (p.state) {
     StockState.out => l10n.spOut,

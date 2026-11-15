@@ -295,6 +295,9 @@ Map<String, String> validateAddressForApi(SavedAddress a) {
   if (BK.locationRequired('street') && a.street.trim().isEmpty) {
     errors['street'] = 't:err_street';
   }
+  if (BK.locationRequired('unit') && a.unit.trim().isEmpty) {
+    errors['unit'] = 't:err_unit';
+  }
   for (final (k, v, n) in [
     ('zone', a.zone, AddressLimits.zone),
     ('street', a.street, AddressLimits.street),

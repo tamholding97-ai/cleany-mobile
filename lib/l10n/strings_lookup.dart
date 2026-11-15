@@ -1353,6 +1353,7 @@ String? lookupString(
   'sp_order_none' => l.spOrderNone,
   'sp_delivered_on' => l.spDeliveredOn(p['when'] ?? ''),
   'sp_cancelled_on' => l.spCancelledOn(p['when'] ?? ''),
+  'sp_st_placed' => l.spStPlaced,
   'sp_st_confirmed' => l.spStConfirmed,
   'sp_st_packed' => l.spStPacked,
   'sp_st_out_for_delivery' => l.spStOutForDelivery,

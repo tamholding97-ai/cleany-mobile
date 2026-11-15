@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
 import 'package:cleany/core/network/network_error_mapper.dart';
 import 'package:cleany/core/network/network_exception.dart';
@@ -143,5 +145,23 @@ void main() {
         'is too short',
       ]);
     });
+  });
+
+  test('a socket error right after the network returns is no internet, '
+      'not a generic error (QA r4)', () {
+    for (final cause in [
+      const SocketException('Failed host lookup: app-api.cleany.qa'),
+      const HttpException('Connection closed before full header was received'),
+      const HandshakeException('Connection terminated during handshake'),
+    ]) {
+      final e = NetworkErrorMapper.fromDioException(
+        DioException(
+          requestOptions: RequestOptions(path: '/x'),
+          type: DioExceptionType.unknown,
+          error: cause,
+        ),
+      );
+      expect(e, isA<NoInternetException>(), reason: '$cause');
+    }
   });
 }

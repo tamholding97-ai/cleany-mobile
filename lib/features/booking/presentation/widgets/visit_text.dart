@@ -1,5 +1,7 @@
 // `ui/visit.jsx`, `ui/pay.js` and the shared wording of a booking: names,
 // dates, price lines, and every answer of the form as readable rows.
+import '../../../../l10n/app_localizations.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
@@ -330,7 +332,16 @@ class PriceLines extends StatelessWidget {
 
 /// `EstimateLines`: the estimate, the offer and the total.
 class EstimateLines extends StatelessWidget {
-  const EstimateLines({super.key, required this.price, this.recurring = false});
+  const EstimateLines({
+    super.key,
+    required this.price,
+    this.recurring = false,
+    this.settled = false,
+  });
+
+  /// The visit is done (or this is its receipt): "Total", not "Estimated
+  /// total".
+  final bool settled;
 
   final BookingPrice price;
   final bool recurring;
@@ -375,7 +386,7 @@ class EstimateLines extends StatelessWidget {
           _RecurringTotal(total: price.total)
         else
           KV(
-            k: BK.text('est_total', lang),
+            k: settled ? context.l10n.total : BK.text('est_total', lang),
             kind: KvKind.total,
             child: AnimatedMoney(price.total, exact: true),
           ),
@@ -566,10 +577,15 @@ Map<String, List<AnswerRow>> answerRows(
       AnswerRow(fl('access'), str(BK.get(p, 'access'))),
     ],
     'schedule': [
-      AnswerRow(
-        fam == 'facility' ? fl('date') : fl('booking_type'),
-        BK.whenText(p, lg),
-      ),
+      // The type under "Booking type" (Scheduled / Immediate), the day and
+      // time under their own label (QA r4).
+      if (fam != 'facility')
+        AnswerRow(
+          fl('booking_type'),
+          opt('booking_type', BK.get(p, 'booking_type') ?? 'scheduled'),
+        ),
+      if (fam == 'facility' || BK.get(p, 'booking_type') != 'immediate')
+        AnswerRow(fl('date'), BK.whenText(p, lg)),
       AnswerRow(fl('alt_date'), alt != null ? BK.dateText(alt, lg) : null),
     ],
     'extras': [
@@ -631,3 +647,12 @@ class AnswerValue extends StatelessWidget {
     style: row.mapLink ? style.size(12.5) : style,
   );
 }
+
+/// "Zone 66 · Street 360 · Bldg 12" with only the parts it has (never
+/// "Zone  ·").
+String plateText(AppLocalizations l, String zone, String street, String bldg) =>
+    [
+      if (zone.trim().isNotEmpty) l.plateZ(zone.trim()),
+      if (street.trim().isNotEmpty) l.plateS(street.trim()),
+      if (bldg.trim().isNotEmpty) l.plateB(bldg.trim()),
+    ].join(' · ');

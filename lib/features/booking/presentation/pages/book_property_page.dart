@@ -883,9 +883,10 @@ class _SavedLines extends StatelessWidget {
       if (a.buildingName.isNotEmpty) a.buildingName,
       if (area.isNotEmpty) area,
     ].join(l.listSep);
-    final second =
-        l.plateLine(a.zone, a.street, a.building) +
-        (a.unit.isNotEmpty ? ' · ${l.unitShort(a.unit)}' : '');
+    final second = [
+      plateText(l, a.zone, a.street, a.building),
+      if (a.unit.isNotEmpty) l.unitShort(a.unit),
+    ].where((x) => x.isNotEmpty).join(' · ');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

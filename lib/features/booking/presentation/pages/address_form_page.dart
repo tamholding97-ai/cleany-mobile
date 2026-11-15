@@ -209,7 +209,11 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
       ],
     );
     // A unit is asked of an apartment or an office (as the check does).
-    final noUnit = !const ['apartment', 'office'].contains(_f.propertyType);
+    // The unit as the form asks for it (the server's: optional today); the
+    // sample's own rule in sample mode. What's marked is what's checked.
+    final noUnit = BK.serverRules
+        ? !BK.locationRequired('unit')
+        : !const ['apartment', 'office'].contains(_f.propertyType);
     return ScrolledBuilder(
       threshold: 8,
       builder: (context, scrolled) => Screen(

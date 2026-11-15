@@ -56,16 +56,21 @@ class NotificationSwitch {
     required this.title,
     this.description = '',
     required this.enabled,
+    this.locked = false,
   });
 
   final String key, title, description;
   final bool enabled;
+
+  /// Always on (`locked`: bookings, Shop orders, support, account).
+  final bool locked;
 
   NotificationSwitch copyWith({bool? enabled}) => NotificationSwitch(
     key: key,
     title: title,
     description: description,
     enabled: enabled ?? this.enabled,
+    locked: locked,
   );
 }
 

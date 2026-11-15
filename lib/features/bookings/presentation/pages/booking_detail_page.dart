@@ -455,9 +455,16 @@ class _Detail extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 sub(
-                  '${addrLine(context, b.address)}$sep'
-                  '${l.plateLine(b.address.zone, b.address.street, b.address.building)}'
-                  '${b.address.unit.isNotEmpty ? '$sep${l.unitShort(b.address.unit)}' : ''}',
+                  [
+                    addrLine(context, b.address),
+                    plateText(
+                      l,
+                      b.address.zone,
+                      b.address.street,
+                      b.address.building,
+                    ),
+                    if (b.address.unit.isNotEmpty) l.unitShort(b.address.unit),
+                  ].where((x) => x.isNotEmpty).join(sep),
                 ),
                 if (b.address.map.isNotEmpty)
                   Padding(
@@ -1092,7 +1099,11 @@ class _PaymentCard extends StatelessWidget {
           ),
           if (x != null)
             if (x.kind == 'estimate')
-              EstimateLines(price: x, recurring: recurring)
+              EstimateLines(
+                price: x,
+                recurring: recurring,
+                settled: b.status == 'completed',
+              )
             else ...[
               PriceLines(price: x, catalog: catalog),
               if (x.supplies != 0)

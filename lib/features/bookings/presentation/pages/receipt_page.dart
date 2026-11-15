@@ -54,7 +54,11 @@ class ReceiptPage extends ConsumerWidget {
     final refunded = p.refunds
         .where((r) => r.status == 'done')
         .fold<double>(0, (s, r) => s + r.amount);
-    final net = p.amount - refunded;
+    // Everything paid for the visit (the server's `money.collected`: QA r4
+    // 100 + 20 + 30 showed 30), else this payment.
+    final collected = b.money?.collected;
+    final paid = collected != null && collected > 0 ? collected : p.amount;
+    final net = paid - refunded;
     final price = b.price;
     final hasCard = p.card?.last4 != null;
     final team = data.repo
@@ -194,7 +198,7 @@ class ReceiptPage extends ConsumerWidget {
                                   ),
                                   if (price != null)
                                     if (price.kind == 'estimate')
-                                      EstimateLines(price: price)
+                                      EstimateLines(price: price, settled: true)
                                     else ...[
                                       PriceLines(
                                         price: price,

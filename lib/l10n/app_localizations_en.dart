@@ -2054,6 +2054,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get npEmail => 'Email';
 
   @override
+  String get npAlwaysOn => 'Always on';
+
+  @override
   String get npNote =>
       'Booking updates are needed to run your appointment, so they stay on.';
 
@@ -2895,7 +2898,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String photosHint(Object max) {
-    return 'Up to $max photos. They help the team understand the issue before they arrive.';
+    return 'Up to $max photos. They help us understand the issue.';
   }
 
   @override
@@ -3388,7 +3391,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String bfAttachCount(Object n, Object max) {
-    return '$n of $max files';
+    return '$n of $max photos';
   }
 
   @override
@@ -4611,6 +4614,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get spStPlaced => 'Order placed';
+
+  @override
+  String get spStUpdated => 'Order updated';
+
+  @override
   String get spStConfirmed => 'Order confirmed';
 
   @override
@@ -5529,7 +5538,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get upErrType =>
-      'This kind of file can\'t be sent. Use a JPG, PNG or WebP photo, or an MP4, MOV, M4V or WebM video.';
+      'This kind of file can\'t be sent. Use a JPG, PNG or WebP photo.';
 
   @override
   String get upErrClosed => 'Files can\'t be added once the work has started.';

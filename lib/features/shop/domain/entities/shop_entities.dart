@@ -533,12 +533,29 @@ class OrderStep extends Equatable {
 
 /// `confirmed` → `packed` → `out_for_delivery` → `delivered`, or `cancelled`.
 abstract final class ShopStatus {
+  /// The server's first status: received, not yet confirmed.
+  static const placed = 'placed';
   static const confirmed = 'confirmed';
   static const packed = 'packed';
   static const out = 'out_for_delivery';
   static const delivered = 'delivered';
   static const cancelled = 'cancelled';
-  static const steps = [confirmed, packed, out, delivered];
+  static const steps = [placed, confirmed, packed, out, delivered];
+
+  static const _progress = {
+    placed: 0.08,
+    confirmed: 0.18,
+    packed: 0.46,
+    out: 0.76,
+    delivered: 1.0,
+    cancelled: 1.0,
+  };
+
+  static bool isKnown(String s) => _progress.containsKey(s);
+
+  /// The tracking bar's fill; a status the app doesn't know yet shows at
+  /// the start (never a crash).
+  static double progressOf(String s) => _progress[s] ?? _progress[placed]!;
 }
 
 class ShopOrder extends Equatable {
@@ -557,9 +574,17 @@ class ShopOrder extends Equatable {
     required this.placedAt,
     this.deliveredAt,
     this.cancelledAt,
+    this.statusLabel,
+    this.cancellable,
   });
 
   final String id, ref;
+
+  /// The server's own name for the status (`statusLabel`), when sent.
+  final String? statusLabel;
+
+  /// The server's `can.cancel`, when sent.
+  final bool? cancellable;
   final List<OrderItem> items;
   final num subtotal, fee, total;
   final OrderDelivery delivery;
@@ -574,10 +599,16 @@ class ShopOrder extends Equatable {
   bool get isLive =>
       status != ShopStatus.delivered && status != ShopStatus.cancelled;
 
-  /// `shop.canCancel`.
-  bool get canCancel => status == ShopStatus.confirmed;
+  /// The server's `can.cancel`; without it, until it's packed.
+  bool get canCancel =>
+      cancellable ??
+      (status == ShopStatus.placed || status == ShopStatus.confirmed);
 
   int get itemCount => items.fold(0, (s, x) => s + x.qty);
+
+  /// How many different products (lines), not units: 4 of one product is
+  /// one product.
+  int get productCount => items.length;
 
   DateTime? timeOf(String s) {
     for (final h in history) {
@@ -608,6 +639,8 @@ class ShopOrder extends Equatable {
     placedAt: placedAt,
     deliveredAt: deliveredAt ?? this.deliveredAt,
     cancelledAt: cancelledAt ?? this.cancelledAt,
+    statusLabel: status == null ? statusLabel : null,
+    cancellable: status == null ? cancellable : null,
   );
 
   @override

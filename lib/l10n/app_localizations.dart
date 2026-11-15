@@ -3698,6 +3698,12 @@ abstract class AppLocalizations {
   /// **'Email'**
   String get npEmail;
 
+  /// No description provided for @npAlwaysOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Always on'**
+  String get npAlwaysOn;
+
   /// No description provided for @npNote.
   ///
   /// In en, this message translates to:
@@ -5099,7 +5105,7 @@ abstract class AppLocalizations {
   /// No description provided for @photosHint.
   ///
   /// In en, this message translates to:
-  /// **'Up to {max} photos. They help the team understand the issue before they arrive.'**
+  /// **'Up to {max} photos. They help us understand the issue.'**
   String photosHint(Object max);
 
   /// No description provided for @photosCount.
@@ -5927,7 +5933,7 @@ abstract class AppLocalizations {
   /// No description provided for @bfAttachCount.
   ///
   /// In en, this message translates to:
-  /// **'{n} of {max} files'**
+  /// **'{n} of {max} photos'**
   String bfAttachCount(Object n, Object max);
 
   /// No description provided for @bfAttachHint.
@@ -7874,6 +7880,18 @@ abstract class AppLocalizations {
   /// **'Cancelled {when}'**
   String spCancelledOn(Object when);
 
+  /// No description provided for @spStPlaced.
+  ///
+  /// In en, this message translates to:
+  /// **'Order placed'**
+  String get spStPlaced;
+
+  /// No description provided for @spStUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Order updated'**
+  String get spStUpdated;
+
   /// No description provided for @spStConfirmed.
   ///
   /// In en, this message translates to:
@@ -9383,7 +9401,7 @@ abstract class AppLocalizations {
   /// No description provided for @upErrType.
   ///
   /// In en, this message translates to:
-  /// **'This kind of file can\'t be sent. Use a JPG, PNG or WebP photo, or an MP4, MOV, M4V or WebM video.'**
+  /// **'This kind of file can\'t be sent. Use a JPG, PNG or WebP photo.'**
   String get upErrType;
 
   /// No description provided for @upErrClosed.

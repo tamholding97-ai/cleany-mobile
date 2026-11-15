@@ -341,7 +341,8 @@ DeliveryOptions deliveryFromJson(
 }
 
 const _steps = {
-  'placed': ShopStatus.confirmed,
+  'placed': ShopStatus.placed,
+  'confirmed': ShopStatus.confirmed,
   'packed': ShopStatus.packed,
   'out': ShopStatus.out,
   'delivered': ShopStatus.delivered,
@@ -424,6 +425,10 @@ ShopOrder shopOrderFromJson(
     placedAt: fallback,
     deliveredAt: _time(times['delivered']),
     cancelledAt: _time(times['cancelled']),
+    statusLabel: _str(j['statusLabel'] ?? j['statusName']),
+    cancellable: _map(j['can'])['cancel'] is bool
+        ? _map(j['can'])['cancel'] as bool
+        : null,
   );
 }
 

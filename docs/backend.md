@@ -141,6 +141,7 @@ Please confirm this list (C4) and use the same names in both APIs:
 
 | # | Endpoint | Need | P |
 |---|---|---|---|
+| C134 | `POST /auth/forgot-password` | Answers `INVALID_CREDENTIALS` for a number with no account, so anyone can find out who has one. Please answer the same for every number ("if this number has an account, a code is on its way"). | P2 |
 | C129 | `POST /auth/register` | Accepts a mobile like `+974 1xxxxxxx`. Please accept Qatar mobiles only (8 digits from 3, 5, 6 or 7), as the app now checks. | P2 |
 | C49 | spec intro vs `/auth/forgot-password/verify` | The intro says codes last **1 minute**; forgot-password says **10 minutes**. Which is right for each code (sign-up, sign-in, reset, email/phone change)? | P2 |
 | C51 | `/auth/login`, `/register/verify`, `/otp/verify` | `deviceName` is accepted but never returned anywhere (see C56). | P3 |
@@ -159,6 +160,7 @@ Please confirm this list (C4) and use the same names in both APIs:
 
 | # | Endpoint | Need | P |
 |---|---|---|---|
+| C136 | `POST /profile/password` | Answers `ROUTE_NOT_FOUND` although the docs list it. Which is the change-password route (the app uses the documented one)? | P2 |
 | C56, C24 | `GET /devices` | It lists push registrations, not signed-in sessions. Needed: `GET /sessions` (`id, deviceName, platform, model, appVersion, lastSeenAt, current`), `DELETE /sessions/{id}`, and sign out all others. | P2 |
 | C23 | `/profile` | `photo` on the profile, and an upload endpoint. | P3 |
 | C47 | `POST /profile/email`, `/profile/phone` | The app doesn't let a verified email or mobile be changed (the member contacts support). Should the API refuse it too? | P3 |
@@ -171,6 +173,7 @@ Please confirm this list (C4) and use the same names in both APIs:
 
 | # | Endpoint | Need | P |
 |---|---|---|---|
+| C133 | quotation-request notices | Say "Cleany will confirm your arrival time" whatever the company, and write times in 24-hour form. Please name the booking's company and write times as the app does ("2:00 PM"). | P3 |
 | C59, C20 | `GET /notifications` | A `group` on each item; the design's filters are `bookings`, `offers`, `support`, `shop` (the query enum has `messages`, not `offers`); unread count per group; the list of `kind` values. | P2 |
 | C60, C20 | `GET /notifications` `data` | Document the keys used to open a screen, the same as the push payload: `bookingId`, `orderId`, `supportRequestId`, `updateId`, `ref`, `screen`. | P2 |
 | C48 | `GET /notifications` | Add `pages`, like every other list. | P3 |
@@ -231,6 +234,7 @@ Served now and used by the app (15 Nov): `include=types,providers`, `families`, 
 
 | # | Endpoint | Need | P |
 |---|---|---|---|
+| C135 | seed `CLN-40011` | Its text reads "Ask tQA test booking". Please clean the seed. | P3 |
 | C128 | seed `CLN-40010` | Its events show the inspection before the site visit. Please re-seed it in order. | P3 |
 | C85–C87 | `GET /bookings/{id}` | See section 1. | P1 |
 | C16, C84 | `GET /bookings` rows | `companyId` and company `{id, kind, name}` (today `company` is a name string), `types`, `hours`, `workers`, address summary, `reviewed`, `completedAt`, `endAt`, `arrivedAt`, `cancelRequest.status`, counts per tab. | P2 |
@@ -258,6 +262,7 @@ Served now and used by the app (15 Nov): `include=types,providers`, `families`, 
 
 | # | Endpoint | Need | P |
 |---|---|---|---|
+| C132 | `GET /shop/orders*` `status` | The first status is `placed`, which the spec doesn't list (the app's tracking page crashed on it; fixed). Please document the full list (`placed`, `confirmed`, `packed`, `out_for_delivery`, `delivered`, `cancelled`, any others) and send a `statusLabel` for any new one. | P2 |
 | C95 | (new) | Shop order receipt: `GET /shop/orders/{id}/receipt`. | P2 |
 | C96 | `GET /shop/orders/{id}` | `payment {amount, cardBrand, cardLast4, txn, paidAt, refundedAt, receiptNo}` and its `status` values; `history[] {status, at, by}`, including a moved delivery. | P2 |
 | C32 | `GET /shop/orders` | Rows need their items (or a summary). | P2 |
@@ -327,6 +332,15 @@ Already in the API and used: `GET /orders?tab=`, `GET /orders/{id}`, `/accept`, 
 | P26 | **Arabic names.** `jobTitleAr` on `/team`, `/candidates`, `/staff/me`; the admin's `nameAr`. | P3 |
 | P27 | **Notices for removed features.** Admins get notices about wallet transfers and the 15 % order fee; the app has neither: don't send them to partner logins. | P3 |
 | P28 | **`login.employeeId` on `/team`**: document it (the app reads it there). | P3 |
+| P38 | `/orders/{id}/candidates` | Add `employeeId` to each candidate so the admin's employee search can match IDs (today only name and job title). | P3 |
+| P39 | `/team` | Add `q` (search) and paging for companies with many employees. | P3 |
+| P40 | `/shop/orders/{id}/candidates` | Add `employeeId` to each member, so the driver search can match IDs (today name, job title, phone). | P3 |
+| P41 | `/staff/deliveries/{id}/delivered` | No cash amount: `collected` is all or nothing (the app asks "collected QAR X? yes / no"). Confirm; if part payments must be allowed, take `amount`. | P2 |
+| P42 | `/shop/orders*`, `/staff/deliveries/*` | Document `delivery.visit` (with-visit orders): the app reads `{bookingId, ref, start}`. | P3 |
+| P43 | Shop products | Live orders CS-2026-0141…0144 have `items[].photo: null`: add the product photos. | P3 |
+| P44 | `GET /me` | A flag that the company runs Cleany Shop (e.g. `company.shop: true`); today the app probes `GET /shop/orders` and hides the Shop on `CLEANY_ONLY`. | P3 |
+| P45 | Shop payment | Cash only for now, but CS-2026-0141 has `payment.method: card_on_delivery`: stop offering card on delivery at checkout until the gateway (the app always records cash). | P2 |
+| P46 | `/staff/jobs` delivery rows | Add `customer.phone` and `delivery.type` to the rows (the row needs a detail call to call the customer). | P3 |
 | P29 | **`can.scheduleVisit` after booking** stays `true` on `visit_scheduled`: set it false (or document it as "change the visit"); and give `/orders` rows the visit time (`visitAt`), today the app uses `startAt`. | P3 |
 | P30 | **Validation messages** on `/final-quote` should name the material row (`materials[1].price`) and come in Arabic with `Accept-Language: ar`. | P3 |
 | P31 | **Max quotation total.** `/final-quote` took a total of 1,000,000,000: set and document a maximum. The app shows the total large on a confirmation sheet before sending. | P2 |
@@ -334,6 +348,8 @@ Already in the API and used: `GET /orders?tab=`, `GET /orders/{id}`, `/accept`, 
 | P33 | **Quotation sums.** `quotes.final` amount 357 vs lines 340 with `vatRate` 0: send `subtotal`, `vat`, `vatRate` and `total` that agree. | P2 |
 | P34 | **Re-seed the demo data:** received orders (cleaning and a quotation service), a `visit_scheduled` order, a job startable today, unread notices for admins and employees. | P2 |
 | P35 | **`GET /me` has two language fields:** keep one (`user.lang`). | P3 |
+| P36 | **Slots for a booked quotation.** `/orders/{id}/slots` for a `quote_accepted` order (CLN-40010) ignores the customer's preferred day and time of day (no today, `window: null`): offer their day and window, as for a new order. | P2 |
+| P37 | **Immediate orders' slots.** An `immediate` order is offered times outside its morning window: confirm intended and document it. | P3 |
 
 
 ### 3.1 Partner screens and the data each one sends and shows

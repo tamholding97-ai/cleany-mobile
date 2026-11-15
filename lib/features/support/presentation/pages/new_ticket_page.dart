@@ -110,9 +110,7 @@ class _NewTicketPageState extends ConsumerState<NewTicketPage> {
       _phone.text = qatarLocalDigits(phone);
     }
     final all = ref.watch(accountBookingsProvider).value ?? const [];
-    final recent = ([
-      ...all,
-    ]..sort((a, b) => b.start.compareTo(a.start))).take(4).toList();
+    final recent = supportBookingChoices(all, DateTime.now());
     final selected = _selected(recent);
     void pick(String? id) => setState(() {
       _picked = true;
@@ -307,4 +305,42 @@ class _TypeTile extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// The visits a support request is most likely about, up to 4: active ones
+/// first, then today's, then completed in the last two weeks, then the
+/// next upcoming; never cancelled ones (QA r4).
+List<AccountBooking> supportBookingChoices(
+  List<AccountBooking> all,
+  DateTime now,
+) {
+  const closed = {'cancelled', 'unable', 'declined', 'quote_declined'};
+  const active = {'in_progress', 'on_the_way', 'arrived'};
+  bool sameDay(DateTime d) =>
+      d.year == now.year && d.month == now.month && d.day == now.day;
+  int rank(AccountBooking b) {
+    if (active.contains(b.status)) return 0;
+    if (sameDay(b.start)) return 1;
+    if (b.status == 'completed' &&
+        now.difference(b.start) <= const Duration(days: 14)) {
+      return 2;
+    }
+    if (b.start.isAfter(now)) return 3;
+    return 4;
+  }
+
+  final list =
+      [
+        for (final b in all)
+          if (!closed.contains(b.status)) b,
+      ]..sort((a, b) {
+        final r = rank(a).compareTo(rank(b));
+        if (r != 0) return r;
+        // Nearest to now first.
+        return a.start
+            .difference(now)
+            .abs()
+            .compareTo(b.start.difference(now).abs());
+      });
+  return list.take(4).toList();
 }

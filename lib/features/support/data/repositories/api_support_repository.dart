@@ -1,3 +1,5 @@
+import '../../../../core/utils/qatar_phone.dart';
+
 import 'dart:async';
 import 'dart:io';
 
@@ -68,7 +70,10 @@ Ticket ticketFromJson(Map<String, dynamic> j, {List<String>? photos}) {
     type: _str(j['type']) ?? '',
     description: '${j['description'] ?? ''}',
     photos: photos ?? const [],
-    contactPhone: _str(j['contactPhone']),
+    // Shown as +974 5512 3456.
+    contactPhone: _str(j['contactPhone']) == null
+        ? null
+        : normQatarMobile(j['contactPhone']) ?? _str(j['contactPhone']),
     status: status,
     createdAt: created,
     history: history,

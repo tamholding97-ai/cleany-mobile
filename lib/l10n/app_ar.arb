@@ -1055,6 +1055,7 @@
   "npPush": "الإشعارات الفورية",
   "npSms": "الرسائل النصية",
   "npEmail": "البريد الإلكتروني",
+  "npAlwaysOn": "مفعّل دائمًا",
   "npNote": "تحديثات الحجز ضرورية لتنفيذ موعدك، لذا تبقى مفعّلة.",
   "deletionRequestedToast": "تم طلب الحذف",
   "deleteT": "حذف حسابك",
@@ -1594,7 +1595,7 @@
   "manageOffers": "إشعارات العروض",
   "takePhoto": "التقط صورة",
   "choosePhotos": "اختر صورًا",
-  "photosHint": "حتى {max} صور، تساعد الفريق على فهم المشكلة قبل وصوله.",
+  "photosHint": "حتى {max} صور، فهي تساعدنا على فهم المشكلة.",
   "@photosHint": {
     "placeholders": {
       "max": {}
@@ -1882,7 +1883,7 @@
     }
   },
   "bfAttachVideo": "أضف فيديو",
-  "bfAttachCount": "{n} من {max} ملفات",
+  "bfAttachCount": "{n} من {max} صور",
   "@bfAttachCount": {
     "placeholders": {
       "n": {},
@@ -2619,6 +2620,8 @@
       "when": {}
     }
   },
+  "spStPlaced": "تم تقديم الطلب",
+  "spStUpdated": "تم تحديث الطلب",
   "spStConfirmed": "تم تأكيد الطلب",
   "spStPacked": "تم التجهيز",
   "spStOutForDelivery": "في الطريق إليك",
@@ -3050,7 +3053,7 @@
   "upErrPhotoBig": "هذه الصورة كبيرة جدًا.",
   "upErrVideoBig": "هذا الفيديو كبير جدًا.",
   "upErrTotalBig": "حجم الملفات معًا كبير جدًا.",
-  "upErrType": "لا يمكن إرسال هذا النوع من الملفات. استخدم صورة JPG أو PNG أو WebP، أو فيديو MP4 أو MOV أو M4V أو WebM.",
+  "upErrType": "لا يمكن إرسال هذا النوع من الملفات. استخدم صورة JPG أو PNG أو WebP.",
   "upErrClosed": "لا يمكن إضافة ملفات بعد بدء العمل.",
   "upErrFailed": "تعذّر الإرسال. تحقق من اتصالك وحاول مجددًا.",
   "upFailedT": "{n, plural, =1{لم يُرسل ملف واحد} =2{لم يُرسل ملفان} few{لم تُرسل {n} ملفات} other{لم يُرسل {n} ملفًا}}",

@@ -25,19 +25,12 @@ import '../widgets/shop_text.dart';
 import '../../../../app/providers/refresh_actions.dart';
 
 const _stepIcon = {
+  ShopStatus.placed: AppIcon.receipt,
   ShopStatus.confirmed: AppIcon.checkBold,
   ShopStatus.packed: AppIcon.package,
   ShopStatus.out: AppIcon.truck,
   ShopStatus.delivered: AppIcon.home,
   ShopStatus.cancelled: AppIcon.xcircle,
-};
-
-const _progress = {
-  ShopStatus.confirmed: 18,
-  ShopStatus.packed: 46,
-  ShopStatus.out: 76,
-  ShopStatus.delivered: 100,
-  ShopStatus.cancelled: 100,
 };
 
 /// `ShopOrder`: tracking an order.
@@ -250,7 +243,7 @@ class _Tracking extends ConsumerWidget {
                       label: l.spHelp,
                       onPressed: () => showContactSheet(context),
                     ),
-                    if (o.status == ShopStatus.confirmed) ...[
+                    if (o.canCancel) ...[
                       Gaps.y12,
                       Text(
                         l.spCancelUntil,
@@ -320,7 +313,7 @@ class _EtaCard extends StatelessWidget {
                 ),
                 if (!cancelled) ...[
                   Gaps.y10,
-                  ShopProgressBar(value: _progress[order.status]! / 100),
+                  ShopProgressBar(value: ShopStatus.progressOf(order.status)),
                 ],
               ],
             ),
@@ -382,7 +375,7 @@ class _Timeline extends StatelessWidget {
                   ? l.spStDeliveredVisit
                   : context.t('sp_st_${steps[i]}'),
               sub: _sub(context, steps[i]),
-              icon: _stepIcon[steps[i]]!,
+              icon: _stepIcon[steps[i]] ?? AppIcon.dots,
               state: i < cur || (i == cur && steps[i] != ShopStatus.out)
                   ? _Step.done
                   : i == cur
@@ -584,7 +577,7 @@ class _ReceiptRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '${context.productsLabel(o.itemCount)} · ${fmt.money(o.total, exact: true)}',
+                    '${context.productsLabel(o.productCount)} · ${fmt.money(o.total, exact: true)}',
                     style: type.rowTitle,
                   ),
                   const SizedBox(height: 2),

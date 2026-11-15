@@ -215,7 +215,7 @@ void main() {
     expect(o.payment.method, ShopPay.cash);
     expect(o.payment.amount, 46);
     expect(o.history.map((h) => h.status), [
-      ShopStatus.confirmed,
+      ShopStatus.placed,
       ShopStatus.packed,
       ShopStatus.out,
     ]);
@@ -450,6 +450,44 @@ void main() {
       final r = await repo.buyAgain('o1');
       expect(r.dataOrNull?.added, 1);
       expect(r.dataOrNull?.skipped, ['p2']);
+    });
+  });
+
+  group('order statuses (QA r4: placed crashed the tracking page)', () {
+    test('placed is the first step; it can be cancelled', () {
+      final o = shopOrderFromJson({
+        ..._order,
+        'status': 'placed',
+        'can': {'cancel': true, 'buyAgain': false},
+      });
+      expect(o.status, ShopStatus.placed);
+      expect(ShopStatus.steps.first, ShopStatus.placed);
+      expect(o.canCancel, isTrue);
+      expect(ShopStatus.progressOf('placed'), greaterThan(0));
+      expect(
+        ShopStatus.progressOf('placed'),
+        lessThan(ShopStatus.progressOf('confirmed')),
+      );
+    });
+
+    test('an unknown status renders safely, with the server\'s label', () {
+      final o = shopOrderFromJson({
+        ..._order,
+        'status': 'on_hold',
+        'statusLabel': 'On hold',
+      });
+      expect(ShopStatus.isKnown(o.status), isFalse);
+      expect(ShopStatus.progressOf(o.status), greaterThan(0));
+      expect(o.statusLabel, 'On hold');
+    });
+
+    test('the server\'s can.cancel decides', () {
+      final o = shopOrderFromJson({
+        ..._order,
+        'status': 'confirmed',
+        'can': {'cancel': false},
+      });
+      expect(o.canCancel, isFalse);
     });
   });
 }

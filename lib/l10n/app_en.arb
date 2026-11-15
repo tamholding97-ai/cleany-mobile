@@ -1055,6 +1055,7 @@
   "npPush": "Push notifications",
   "npSms": "SMS",
   "npEmail": "Email",
+  "npAlwaysOn": "Always on",
   "npNote": "Booking updates are needed to run your appointment, so they stay on.",
   "deletionRequestedToast": "Deletion requested",
   "deleteT": "Delete your account",
@@ -1594,7 +1595,7 @@
   "manageOffers": "Offer notifications",
   "takePhoto": "Take a photo",
   "choosePhotos": "Choose photos",
-  "photosHint": "Up to {max} photos. They help the team understand the issue before they arrive.",
+  "photosHint": "Up to {max} photos. They help us understand the issue.",
   "@photosHint": {
     "placeholders": {
       "max": {}
@@ -1882,7 +1883,7 @@
     }
   },
   "bfAttachVideo": "Add a video",
-  "bfAttachCount": "{n} of {max} files",
+  "bfAttachCount": "{n} of {max} photos",
   "@bfAttachCount": {
     "placeholders": {
       "n": {},
@@ -2619,6 +2620,8 @@
       "when": {}
     }
   },
+  "spStPlaced": "Order placed",
+  "spStUpdated": "Order updated",
   "spStConfirmed": "Order confirmed",
   "spStPacked": "Packed",
   "spStOutForDelivery": "Out for delivery",
@@ -3095,7 +3098,7 @@
   "upErrPhotoBig": "This photo is too large.",
   "upErrVideoBig": "This video is too large.",
   "upErrTotalBig": "The files together are too large.",
-  "upErrType": "This kind of file can't be sent. Use a JPG, PNG or WebP photo, or an MP4, MOV, M4V or WebM video.",
+  "upErrType": "This kind of file can't be sent. Use a JPG, PNG or WebP photo.",
   "upErrClosed": "Files can't be added once the work has started.",
   "upErrFailed": "It couldn't be sent. Check your connection and try again.",
   "upFailedT": "{n, plural, =1{1 file wasn't sent} other{{n} files weren't sent}}",

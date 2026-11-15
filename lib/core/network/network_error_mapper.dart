@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
 
 import 'network_exception.dart';
@@ -27,6 +29,15 @@ abstract final class NetworkErrorMapper {
           fieldErrors: _extractFieldErrors(error.response?.data),
         );
       case DioExceptionType.unknown:
+        // The first try after the network comes back often fails before
+        // reaching the server (no DNS yet, a dropped connection): that's
+        // still "no internet", not "something went wrong" (QA r4).
+        final cause = error.error;
+        if (cause is SocketException ||
+            cause is HttpException ||
+            cause is HandshakeException) {
+          return const NoInternetException();
+        }
         return const UnknownException();
     }
   }
