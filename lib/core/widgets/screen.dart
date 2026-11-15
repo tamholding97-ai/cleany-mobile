@@ -301,38 +301,43 @@ class AppNavBar extends StatelessWidget {
               child: AnimatedOpacity(
                 opacity: nb ? 1 : 0,
                 duration: const Duration(milliseconds: 200),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (title != null)
-                      Text(
-                        title!,
-                        textAlign: TextAlign.center,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: type
-                            .bodyFont(
-                              size: 16,
-                              weight: 600,
-                              height: type.baseHeight,
-                            )
-                            .copyWith(color: fg),
-                      ),
-                    if (sub != null)
-                      Text(
-                        sub!,
-                        textAlign: TextAlign.center,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: type.bodyFont(
-                          size: 11.5,
-                          weight: 500,
-                          height: type.baseHeight,
-                          color: CustomColors.ink3,
+                // The bar is 54 high: a title and a line under it fit up to
+                // text 1.15 (Arabic's taller lines included).
+                child: MediaQuery.withClampedTextScaling(
+                  maxScaleFactor: 1.15,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (title != null)
+                        Text(
+                          title!,
+                          textAlign: TextAlign.center,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: type
+                              .bodyFont(
+                                size: 16,
+                                weight: 600,
+                                height: type.baseHeight,
+                              )
+                              .copyWith(color: fg),
                         ),
-                      ),
-                  ],
+                      if (sub != null)
+                        Text(
+                          sub!,
+                          textAlign: TextAlign.center,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: type.bodyFont(
+                            size: 11.5,
+                            weight: 500,
+                            height: type.baseHeight,
+                            color: CustomColors.ink3,
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ),

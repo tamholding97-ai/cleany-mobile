@@ -80,80 +80,88 @@ class ShopBanner extends StatelessWidget {
               alignment: AlignmentDirectional.centerStart,
               child: Padding(
                 padding: const EdgeInsetsDirectional.only(start: 18),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    rtl
-                        ? Eyebrow(l.spBannerE, onDark: true, inline: false)
-                        : _BannerEyebrow(l.spBannerE),
-                    const SizedBox(height: 7),
-                    Text(
-                      l.spBannerT1,
-                      style: type.displayFont(
-                        size: 24,
-                        weight: 650,
-                        em: -0.02,
-                        height: 1.04,
-                        color: CustomColors.white,
-                      ),
-                    ),
-                    GoldText(
-                      l.shopT,
-                      style: type.displayFont(
-                        size: 24,
-                        weight: 650,
-                        em: -0.02,
-                        height: 1.04,
-                      ),
-                    ),
-                    const SizedBox(height: 7),
-                    Text(
-                      l.shopSub,
-                      style: type.bodyFont(
-                        size: 13,
-                        height: 1.35,
-                        color: CustomColors.nightFg2,
-                      ),
-                    ),
-                    const SizedBox(height: 11),
-                    CssBox(
-                      height: 36,
-                      gradient: CustomColors.champBtn,
-                      radius: pillR,
-                      shadows: const [
-                        CssShadow(
-                          y: 10,
-                          blur: 22,
-                          spread: -14,
-                          color: Color(0xE6C9A86A),
+                child: // A fixed-height banner: its words grow up to 1.1 (no overflow at 1.3).
+                MediaQuery.withClampedTextScaling(
+                  maxScaleFactor: 1.1,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      rtl
+                          ? Eyebrow(l.spBannerE, onDark: true, inline: false)
+                          : _BannerEyebrow(l.spBannerE),
+                      const SizedBox(height: 7),
+                      Text(
+                        l.spBannerT1,
+                        style: type.displayFont(
+                          size: 24,
+                          weight: 650,
+                          em: -0.02,
+                          height: 1.04,
+                          color: CustomColors.white,
                         ),
-                        CssShadow(y: 1, color: Color(0x80FFFFFF), inset: true),
-                      ],
-                      padding: const EdgeInsets.symmetric(horizontal: 15),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            l.spShopNow,
-                            style: type.bodyFont(
-                              size: 13.5,
-                              weight: 650,
-                              height: type.baseHeight,
-                              color: const Color(0xFF2A1F12),
-                            ),
+                      ),
+                      GoldText(
+                        l.shopT,
+                        style: type.displayFont(
+                          size: 24,
+                          weight: 650,
+                          em: -0.02,
+                          height: 1.04,
+                        ),
+                      ),
+                      const SizedBox(height: 7),
+                      Text(
+                        l.shopSub,
+                        style: type.bodyFont(
+                          size: 13,
+                          height: 1.35,
+                          color: CustomColors.nightFg2,
+                        ),
+                      ),
+                      const SizedBox(height: 11),
+                      CssBox(
+                        height: 36,
+                        gradient: CustomColors.champBtn,
+                        radius: pillR,
+                        shadows: const [
+                          CssShadow(
+                            y: 10,
+                            blur: 22,
+                            spread: -14,
+                            color: Color(0xE6C9A86A),
                           ),
-                          const SizedBox(width: 6),
-                          const Ic(
-                            AppIcon.arrow,
-                            size: 13.5,
-                            color: Color(0xFF2A1F12),
-                            flip: true,
+                          CssShadow(
+                            y: 1,
+                            color: Color(0x80FFFFFF),
+                            inset: true,
                           ),
                         ],
+                        padding: const EdgeInsets.symmetric(horizontal: 15),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              l.spShopNow,
+                              style: type.bodyFont(
+                                size: 13.5,
+                                weight: 650,
+                                height: type.baseHeight,
+                                color: const Color(0xFF2A1F12),
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            const Ic(
+                              AppIcon.arrow,
+                              size: 13.5,
+                              color: Color(0xFF2A1F12),
+                              flip: true,
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

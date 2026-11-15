@@ -192,23 +192,32 @@ class PickedBox extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         child,
+        // The remove button: 26 dp to see, 36 dp to tap (same place).
         PositionedDirectional(
-          top: 5,
-          end: 5,
+          top: 0,
+          end: 0,
           child: Semantics(
             button: true,
             label: removeLabel,
             child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
               onTap: onRemove,
-              child: const Glass(
-                blur: 6,
-                radius: BorderRadius.all(Radius.circular(13)),
-                child: CssBox(
-                  width: 26,
-                  height: 26,
-                  color: Color(0x9E17120E),
-                  alignment: Alignment.center,
-                  child: Ic(AppIcon.close, size: 14, color: CustomColors.white),
+              child: const Padding(
+                padding: EdgeInsets.all(5),
+                child: Glass(
+                  blur: 6,
+                  radius: BorderRadius.all(Radius.circular(13)),
+                  child: CssBox(
+                    width: 26,
+                    height: 26,
+                    color: Color(0x9E17120E),
+                    alignment: Alignment.center,
+                    child: Ic(
+                      AppIcon.close,
+                      size: 14,
+                      color: CustomColors.white,
+                    ),
+                  ),
                 ),
               ),
             ),

@@ -287,11 +287,19 @@ void _closeSheets() {
   if (ctx != null) closeAllSheets(ctx);
 }
 
-Future<void> _run(WidgetTester t, _Who who, String lang, Size size) async {
+Future<void> _run(
+  WidgetTester t,
+  _Who who,
+  String lang,
+  Size size, {
+  double textScale = 1,
+}) async {
   await t.runAsync(_loadFonts);
   t.view.physicalSize = size * 3;
   t.view.devicePixelRatio = 3;
+  t.platformDispatcher.textScaleFactorTestValue = textScale;
   addTearDown(t.view.reset);
+  addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
 
   final problems = <String>[];
   var where = 'startup';
@@ -410,6 +418,14 @@ Future<void> _run(WidgetTester t, _Who who, String lang, Size size) async {
 }
 
 void main() {
+  // A 360 dp phone with large text (1.3): nothing overflows (QA r4).
+  for (final lang in const ['en', 'ar']) {
+    testWidgets(
+      'member $lang 360x780 text 1.3',
+      (t) => _run(t, _Who.member, lang, const Size(360, 780), textScale: 1.3),
+      timeout: const Timeout(Duration(minutes: 6)),
+    );
+  }
   for (final who in _Who.values) {
     for (final lang in const ['en', 'ar']) {
       for (final size in const [Size(390, 844), Size(320, 568)]) {

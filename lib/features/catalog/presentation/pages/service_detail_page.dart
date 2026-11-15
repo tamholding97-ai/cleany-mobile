@@ -267,45 +267,53 @@ class _SdBody extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.end,
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            ll.fromLabel,
-                            style: ty.small.copyWith(color: CustomColors.ink3),
-                          ),
-                          GoldText(
-                            fmt.money(rate),
-                            style: ty.displayFont(
-                              size: 36,
-                              weight: 700,
-                              em: -0.035,
-                              height: 1.05,
-                              color: CustomColors.ink,
+                      Flexible(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              ll.fromLabel,
+                              style: ty.small.copyWith(
+                                color: CustomColors.ink3,
+                              ),
                             ),
-                          ),
-                          Text(
-                            ll.perHourCleaner,
-                            style: ty.small.copyWith(color: CustomColors.ink3),
-                          ),
-                        ],
-                      ),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          _Fact(
-                            icon: AppIcon.timer,
-                            text: ll.minHours(s.minHours),
-                          ),
-                          // api_rem C71: no team size in the API yet.
-                          if (policy.maxCleaners case final n?) ...[
-                            Gaps.y6,
-                            _Fact(
-                              icon: AppIcon.users,
-                              text: ll.cleanersRange(n),
+                            GoldText(
+                              fmt.money(rate),
+                              style: ty.displayFont(
+                                size: 36,
+                                weight: 700,
+                                em: -0.035,
+                                height: 1.05,
+                                color: CustomColors.ink,
+                              ),
+                            ),
+                            Text(
+                              ll.perHourCleaner,
+                              style: ty.small.copyWith(
+                                color: CustomColors.ink3,
+                              ),
                             ),
                           ],
-                        ],
+                        ),
+                      ),
+                      Flexible(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            _Fact(
+                              icon: AppIcon.timer,
+                              text: ll.minHours(s.minHours),
+                            ),
+                            // api_rem C71: no team size in the API yet.
+                            if (policy.maxCleaners case final n?) ...[
+                              Gaps.y6,
+                              _Fact(
+                                icon: AppIcon.users,
+                                text: ll.cleanersRange(n),
+                              ),
+                            ],
+                          ],
+                        ),
                       ),
                     ],
                   ),
@@ -489,9 +497,13 @@ class _Fact extends StatelessWidget {
     children: [
       Ic(icon, size: 13, color: CustomColors.goldInk),
       Gaps.x6,
-      Text(
-        text,
-        style: context.type.bodyFont(size: 13, color: CustomColors.ink2),
+      Flexible(
+        child: Text(
+          text,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: context.type.bodyFont(size: 13, color: CustomColors.ink2),
+        ),
       ),
     ],
   );

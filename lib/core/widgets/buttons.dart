@@ -68,7 +68,7 @@ class AppButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (
+    var (
       Color? fill,
       Gradient? gradient,
       Color fg,
@@ -106,6 +106,15 @@ class AppButton extends StatelessWidget {
       ),
     };
 
+    // Disabled: a flat, readable paper button (not the faded gold, whose
+    // label fell under 2:1 and hid what to do).
+    final off = onPressed == null && !loading && !onDark;
+    if (off) {
+      fill = CustomColors.paper3;
+      gradient = null;
+      fg = CustomColors.ink3;
+      shadows = const <CssShadow>[];
+    }
     final style = context.type
         .bodyFont(size: _fontSize, weight: 600, em: -0.005)
         .copyWith(color: fg);
@@ -159,7 +168,7 @@ class AppButton extends StatelessWidget {
               child: FittedBox(fit: BoxFit.scaleDown, child: content),
             ),
           ),
-          if (variant == ButtonVariant.gold)
+          if (variant == ButtonVariant.gold && !off)
             const Positioned.fill(child: _Sheen()),
           if (loading)
             Spinner(
@@ -179,7 +188,7 @@ class AppButton extends StatelessWidget {
       button: true,
       enabled: !disabled,
       child: AnimatedOpacity(
-        opacity: disabled ? 0.42 : 1,
+        opacity: disabled && !off ? 0.42 : 1,
         duration: const Duration(milliseconds: 200),
         child: PressScale(
           scale: 0.975,

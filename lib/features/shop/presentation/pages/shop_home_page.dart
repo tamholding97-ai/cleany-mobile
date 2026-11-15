@@ -401,29 +401,33 @@ class _Promo extends StatelessWidget {
             child: Row(
               children: [
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        l.spCollection,
-                        style: type.displayFont(
-                          size: 16,
-                          weight: 650,
-                          height: 1.15,
-                          color: CustomColors.white,
+                  child: // A fixed-height card: its words grow up to 1.1 (no overflow at 1.3).
+                  MediaQuery.withClampedTextScaling(
+                    maxScaleFactor: 1.1,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          l.spCollection,
+                          style: type.displayFont(
+                            size: 16,
+                            weight: 650,
+                            height: 1.15,
+                            color: CustomColors.white,
+                          ),
                         ),
-                      ),
-                      Gaps.y4,
-                      Text(
-                        l.spFreeOver(context.fmt.money(freeOver)),
-                        style: type.bodyFont(
-                          size: 12.5,
-                          height: type.baseHeight,
-                          color: CustomColors.nightFg2,
+                        Gaps.y4,
+                        Text(
+                          l.spFreeOver(context.fmt.money(freeOver)),
+                          style: type.bodyFont(
+                            size: 12.5,
+                            height: type.baseHeight,
+                            color: CustomColors.nightFg2,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
                 Gaps.x12,

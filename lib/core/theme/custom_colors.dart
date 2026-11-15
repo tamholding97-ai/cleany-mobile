@@ -13,7 +13,9 @@ abstract final class CustomColors {
 
   static const ink = Color(0xFF1E1914);
   static const ink2 = Color(0xFF5A4F45);
-  static const ink3 = Color(0xFF85796D);
+  /// Secondary text: 4.5:1 or more on paper, card, paper2/3 and goldSoft
+  /// (WCAG AA for small text; was #85796D, 3.4–4.2:1).
+  static const ink3 = Color(0xFF6F6357);
   static const ink4 = Color(0xFFB3A798);
   static const line = Color(0x141E1914);
   static const line2 = Color(0x261E1914);

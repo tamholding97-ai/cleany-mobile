@@ -164,16 +164,22 @@ class CompanyCard extends StatelessWidget {
                             children: [
                               Rating(value: stats.rating, count: stats.reviews),
                               Gaps.x8,
-                              Text(
-                                from != null
-                                    ? l.fromRate(fmt.money(from))
-                                    : l.freeInspection,
-                                maxLines: 1,
-                                softWrap: false,
-                                style: type.bodyFont(
-                                  size: 12.5,
-                                  weight: 650,
-                                  color: CustomColors.goldInk,
+                              // Shrinks with an ellipsis at 360 dp / text
+                              // 1.3, never past the edge.
+                              Flexible(
+                                child: Text(
+                                  from != null
+                                      ? l.fromRate(fmt.money(from))
+                                      : l.freeInspection,
+                                  maxLines: 1,
+                                  softWrap: false,
+                                  overflow: TextOverflow.ellipsis,
+                                  textAlign: TextAlign.end,
+                                  style: type.bodyFont(
+                                    size: 12.5,
+                                    weight: 650,
+                                    color: CustomColors.goldInk,
+                                  ),
                                 ),
                               ),
                             ],
