@@ -83,4 +83,49 @@ void main() {
     expect(input.hasAnyClients, isTrue);
     expect(input.isVisible, isTrue);
   });
+
+  for (final where in ['the text line', 'the box padding']) {
+    testWidgets('the first tap on a fresh screen opens the keyboard and '
+        'nothing hides it ($where)', (tester) async {
+      final a = FocusNode();
+      addTearDown(a.dispose);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light(isArabic: false),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                children: [AppTextInput(focusNode: a, placeholder: 'first')],
+              ),
+            ),
+          ),
+        ),
+      );
+      final input = tester.testTextInput;
+      input.log.clear();
+      if (where == 'the text line') {
+        await tester.tap(find.byType(EditableText));
+      } else {
+        final box = tester.getRect(find.byType(AppTextInput));
+        await tester.tapAt(Offset(box.left + 8, box.bottom - 6));
+      }
+      // Well past the ~130 ms when the device saw HIDE_SOFT_INPUT.
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(a.hasFocus, isTrue);
+      expect(input.isVisible, isTrue);
+      final calls = [for (final c in input.log) c.method];
+      expect(calls, contains('TextInput.show'));
+      expect(
+        calls.skipWhile((m) => m != 'TextInput.show'),
+        isNot(contains('TextInput.hide')),
+        reason: 'the focusing tap is not "outside"',
+      );
+      expect(calls, isNot(contains('TextInput.clearClient')));
+    });
+  }
 }

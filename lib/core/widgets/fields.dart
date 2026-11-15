@@ -212,41 +212,21 @@ class _InputBoxState extends State<_InputBox> {
       height: widget.height,
       radius: widget.radius,
       padding: widget.padding,
-      // The whole box is the field. The text line is only ~24 px of the
-      // 54, so a tap on the space around it used to fall through to the
-      // app's "tap outside closes the keyboard" and needed a second try.
-      // That space now focuses the field and opens the keyboard. It sits
-      // *behind* the field, so a tap on the text still goes to the text
-      // field itself (cursor placement, selection).
-      child: widget.onTap != null
-          ? widget.child
-          : Stack(
-              fit: StackFit.passthrough,
-              children: [
-                Positioned.fill(
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    excludeFromSemantics: true,
-                    onTap: _focusField,
-                  ),
-                ),
-                widget.child,
-              ],
-            ),
+      child: widget.child,
     );
-    // The icon, the prefix and a trailing button count as the field: a
-    // tap on them isn't "outside" (it doesn't close the keyboard).
-    final region = TextFieldTapRegion(child: box);
-    // A read-only field (a picker): the whole box opens it.
-    if (widget.onTap != null) {
-      return GestureDetector(
+    // The whole box is the field (the text line is only ~24 px of the 54):
+    // a tap anywhere on it, its padding included, focuses the field and
+    // opens the keyboard. The text field's own taps (caret, selection)
+    // still win on the text. Inside the text fields' tap region, so the
+    // focusing tap's up-event is never "outside".
+    return TextFieldTapRegion(
+      child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         excludeFromSemantics: true,
-        onTap: widget.onTap,
-        child: region,
-      );
-    }
-    return region;
+        onTap: widget.onTap ?? _focusField,
+        child: box,
+      ),
+    );
   }
 }
 
