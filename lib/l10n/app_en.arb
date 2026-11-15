@@ -146,6 +146,12 @@
   "reportProblem": "Report a problem",
   "reportIssue": "Report an issue",
   "friday": "Friday",
+  "plateZ": "Zone {v}",
+  "@plateZ": {"placeholders": {"v": {}}},
+  "plateS": "Street {v}",
+  "@plateS": {"placeholders": {"v": {}}},
+  "plateB": "Bldg {v}",
+  "@plateB": {"placeholders": {"v": {}}},
   "plateLine": "Zone {z} · Street {s} · Bldg {b}",
   "@plateLine": {
     "placeholders": {
@@ -242,6 +248,7 @@
   "errSignedOut": "Your session ended. Sign in again.",
   "errArea": "Choose your area.",
   "errOutside": "Cleany doesn't serve this area yet.",
+  "mobilePh": "8-digit mobile number",
   "errZone": "Enter the zone.",
   "errTooLong": "Up to {n} characters.",
   "@errTooLong": {"placeholders": {"n": {}}},
@@ -263,8 +270,8 @@
   "ob2T": "Pick a day, a time and the hours.",
   "ob2B": "Book one or several services in one visit, and see the full price before you confirm.",
   "ob3E": "Relax",
-  "ob3T": "Pay your way. Track every visit.",
-  "ob3B": "Pay online now, pay later, or cash on delivery, with updates from booking to done.",
+  "ob3T": "Pay in cash. Track every visit.",
+  "ob3B": "Pay in cash when the job is done, with updates from booking to done.",
   "continueGuest": "Continue as guest",
   "signInAs": "Sign in as",
   "asCustomer": "Customer",
@@ -1838,6 +1845,11 @@
   "bfDiscardB": "You’ll leave the booking form and what you entered won’t be kept.",
   "bfDiscard": "Discard",
   "bfKeepEditing": "Keep editing",
+  "bfQuoteAcceptT": "Accept this quotation?",
+  "bfQuoteAcceptB": "{amount}, paid in cash to the team after the visit.",
+  "@bfQuoteAcceptB": {"placeholders": {"amount": {}}},
+  "bfConfirmNoteCo": "{company} confirms the exact arrival time within your time of day.",
+  "@bfConfirmNoteCo": {"placeholders": {"company": {}}},
   "bfFull": "Full",
   "bfClosed": "Closed",
   "bfSoon": "Too soon",
@@ -1847,7 +1859,8 @@
       "when": {}
     }
   },
-  "bfEarliestNone": "No team is free in the next two weeks. Pick a date instead.",
+  "bfEarliestNone": "No team is free in the next {n} days. Pick a date instead.",
+  "@bfEarliestNone": {"placeholders": {"n": {}}},
   "bfAltAdd": "Add an alternative date",
   "bfAltRemove": "Remove the alternative date",
   "bfAltNone": "None",
@@ -2303,7 +2316,7 @@
       "company": {}
     }
   },
-  "gtkPartnerT": "{company}'s own team",
+  "gtkPartnerT": "{company} team",
   "@gtkPartnerT": {
     "placeholders": {
       "company": {}
@@ -2418,12 +2431,8 @@
   "spClosedT": "The shop is closed for now",
   "spClosedB": "Cleany Shop opens again soon. Your orders are in Profile › My orders.",
   "spCart": "Your cart",
-  "spCartN": "Your cart, {n} items",
-  "@spCartN": {
-    "placeholders": {
-      "n": {}
-    }
-  },
+  "spCartN": "{n, plural, =1{Your cart, 1 item} other{Your cart, {n} items}}",
+  "@spCartN": {"placeholders": {"n": {"type": "int"}}},
   "spAddName": "Add {name} to the cart",
   "@spAddName": {
     "placeholders": {
@@ -2531,7 +2540,7 @@
   "spPayCardB": "Pay by card to the driver when your order arrives.",
   "spPayCardVisitB": "Pay by card to your team when they bring your order.",
   "spPayCashB": "Pay in cash when your order arrives.",
-  "spTermsNote": "You can cancel until your order is packed. Online payments are refunded to your card.",
+  "spTermsNote": "You can cancel until your order is packed. You pay in cash on delivery.",
   "spPlace": "Place order · {v}",
   "@spPlace": {
     "placeholders": {

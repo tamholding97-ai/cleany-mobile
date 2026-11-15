@@ -44,20 +44,25 @@ class _SecurityPageState extends ConsumerState<SecurityPage> {
 
   Future<void> _change() async {
     final l = context.l10n;
-    final check = _cur.text.isEmpty
-        ? l.errPasswordEmpty
-        : Validators.password(_next.text) != null
+    // Each check under the field it's about (QA r3), not in a box.
+    final curErr = _cur.text.isEmpty ? l.errPasswordEmpty : null;
+    final nextErr = Validators.password(_next.text) != null
         ? l.errPassword
         : _next.text == _cur.text
         ? l.errPasswordSame
         : null;
-    if (check != null) {
-      setState(() => _err = check);
+    if (curErr != null || nextErr != null) {
+      setState(() {
+        _curErr = curErr;
+        _nextErr = nextErr;
+        _err = null;
+      });
       return;
     }
     setState(() {
       _busy = true;
       _err = null;
+      _curErr = _nextErr = null;
     });
     final r = await ref
         .read(accountStoreProvider.notifier)

@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/providers/auth_session_provider.dart';
+import '../../../../app/providers/boot_provider.dart';
 import '../../../auth/presentation/viewmodels/current_user_viewmodel.dart';
 import '../../../booking/presentation/providers/booking_providers.dart';
 import '../../../catalog/domain/entities/kit_entities.dart';
@@ -21,12 +22,23 @@ class NextFreeTimesController {
 
   /// Skipped silently if anything needed isn't there yet.
   Future<void> maybeShow(BuildContext context) async {
+    // Not over the splash: only once the app is on screen.
+    if (ref.read(bootProvider) != BootPhase.done) return;
     final config = await ref.read(dashboardConfigProvider.future);
     // Who's here and their bookings can arrive after Home does; asked too
     // early, a member with a visit booked looks like they have none.
     try {
       await ref.read(currentUserProvider.future);
-      await ref.read(bookingRepositoryProvider.future);
+      final repo = await ref.read(bookingRepositoryProvider.future);
+      // The bookings themselves, not just the repository: before they're
+      // in, a member with visits booked looks like they have none (QA r3:
+      // shown to a customer with 5 upcoming).
+      if (!repo.loaded) {
+        repo.list();
+        await repo.changes
+            .firstWhere((_) => repo.loaded)
+            .timeout(const Duration(seconds: 20));
+      }
     } catch (_) {
       return;
     }

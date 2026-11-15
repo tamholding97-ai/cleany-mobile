@@ -141,6 +141,7 @@ Please confirm this list (C4) and use the same names in both APIs:
 
 | # | Endpoint | Need | P |
 |---|---|---|---|
+| C129 | `POST /auth/register` | Accepts a mobile like `+974 1xxxxxxx`. Please accept Qatar mobiles only (8 digits from 3, 5, 6 or 7), as the app now checks. | P2 |
 | C49 | spec intro vs `/auth/forgot-password/verify` | The intro says codes last **1 minute**; forgot-password says **10 minutes**. Which is right for each code (sign-up, sign-in, reset, email/phone change)? | P2 |
 | C51 | `/auth/login`, `/register/verify`, `/otp/verify` | `deviceName` is accepted but never returned anywhere (see C56). | P3 |
 
@@ -203,6 +204,8 @@ Served now and used by the app (15 Nov): `include=types,providers`, `families`, 
 
 | # | Endpoint | Need | P |
 |---|---|---|---|
+| C126 | `POST /estimate`, `/availability` | For a short Cleany visit with several services, `autoWorkers` gives a team of 2, but Cleany has no team of 2: every time is `no_team`, so such a booking can't be made. Please size the team to who is available (or let one worker take it). | P1 |
+| C127 | `/availability` `promo`, `POST /estimate`, `POST /bookings` | An Immediate booking was priced with the morning offer (115) but saved without it (125). The app no longer sends a date or window to `/estimate` for Immediate; please make the three agree on when the offer applies. | P2 |
 | C76 | `GET /availability`, `POST /estimate` | Take the customer's `area` or `addressId`. Today the app can offer times for a company that doesn't serve the customer, and the booking fails only at the end (`AREA_NOT_SERVED`). | P2 |
 | C77 | `GET /availability` | Take the form's answers (`rooms`, `bathrooms`, `size`, `workers`, `hours {}`) so the server works out hours and team. Document the default when `types` is missing. Use one name: `teamSize` here, `workers` in `/estimate`. Add `no_team` to `reason`. A per-window `promo` flag. | P2 |
 | C78, C25 | `POST /estimate` | A body schema: `hours` (`{typeKey: h}`, range), `workers` (`"auto"` or 1..?), `materials` (`company` / `customer`), `size` unit. The `quote` reason values, `discount.kind` values, and the rate limit (the app calls it on each form change). | P2 |
@@ -211,6 +214,7 @@ Served now and used by the app (15 Nov): `include=types,providers`, `families`, 
 
 | # | Endpoint | Need | P |
 |---|---|---|---|
+| C130 | `/booking/form` `text.confirm_note` | Says "Cleany confirms the exact arrival time…" for every company. Please add a `{company}` placeholder (the app names a partner itself meanwhile). | P3 |
 | C80–C82 | `POST /bookings` | See section 1. | P1 |
 | C111 | `/booking/form` `options` | Suggestions for **access instructions** (step 3: "Call me on arrival", "Key with the concierge"…) and the cleaning **requests** (step 5): the app had them built in; with the API only the free text shows now. Please add them as option lists with names. | P3 |
 | C125 | `/booking/form` attachments | **Photos only** (owner, 15 Nov): customers no longer send videos. Please rename the field "Photos or videos" to "Photos" (EN/AR) and accept only images on `POST /bookings/{id}/files` (drop `video_mb` / `video_types`). | P3 |
@@ -227,6 +231,7 @@ Served now and used by the app (15 Nov): `include=types,providers`, `families`, 
 
 | # | Endpoint | Need | P |
 |---|---|---|---|
+| C128 | seed `CLN-40010` | Its events show the inspection before the site visit. Please re-seed it in order. | P3 |
 | C85–C87 | `GET /bookings/{id}` | See section 1. | P1 |
 | C16, C84 | `GET /bookings` rows | `companyId` and company `{id, kind, name}` (today `company` is a name string), `types`, `hours`, `workers`, address summary, `reviewed`, `completedAt`, `endAt`, `arrivedAt`, `cancelRequest.status`, counts per tab. | P2 |
 | C88 | `GET /bookings/{id}` | `team[] {id, name, photo, role, phone}`; `checklist[] {label, state: done / skipped, reason}`; `address.buildingName`, `address.floor`, `notes.parking`; `cancelRequest {id, reason, note, at, fee, refund, free, status}` and `cancel {reason, at, fee}`; `can.review` and `reviewUntil` (please confirm the window: the server says 30 days). | P2 |

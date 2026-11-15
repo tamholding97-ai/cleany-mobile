@@ -710,6 +710,24 @@ abstract class AppLocalizations {
   /// **'Friday'**
   String get friday;
 
+  /// No description provided for @plateZ.
+  ///
+  /// In en, this message translates to:
+  /// **'Zone {v}'**
+  String plateZ(Object v);
+
+  /// No description provided for @plateS.
+  ///
+  /// In en, this message translates to:
+  /// **'Street {v}'**
+  String plateS(Object v);
+
+  /// No description provided for @plateB.
+  ///
+  /// In en, this message translates to:
+  /// **'Bldg {v}'**
+  String plateB(Object v);
+
   /// No description provided for @plateLine.
   ///
   /// In en, this message translates to:
@@ -1064,6 +1082,12 @@ abstract class AppLocalizations {
   /// **'Cleany doesn\'t serve this area yet.'**
   String get errOutside;
 
+  /// No description provided for @mobilePh.
+  ///
+  /// In en, this message translates to:
+  /// **'8-digit mobile number'**
+  String get mobilePh;
+
   /// No description provided for @errZone.
   ///
   /// In en, this message translates to:
@@ -1187,13 +1211,13 @@ abstract class AppLocalizations {
   /// No description provided for @ob3T.
   ///
   /// In en, this message translates to:
-  /// **'Pay your way. Track every visit.'**
+  /// **'Pay in cash. Track every visit.'**
   String get ob3T;
 
   /// No description provided for @ob3B.
   ///
   /// In en, this message translates to:
-  /// **'Pay online now, pay later, or cash on delivery, with updates from booking to done.'**
+  /// **'Pay in cash when the job is done, with updates from booking to done.'**
   String get ob3B;
 
   /// No description provided for @continueGuest.
@@ -5792,6 +5816,24 @@ abstract class AppLocalizations {
   /// **'Keep editing'**
   String get bfKeepEditing;
 
+  /// No description provided for @bfQuoteAcceptT.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept this quotation?'**
+  String get bfQuoteAcceptT;
+
+  /// No description provided for @bfQuoteAcceptB.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount}, paid in cash to the team after the visit.'**
+  String bfQuoteAcceptB(Object amount);
+
+  /// No description provided for @bfConfirmNoteCo.
+  ///
+  /// In en, this message translates to:
+  /// **'{company} confirms the exact arrival time within your time of day.'**
+  String bfConfirmNoteCo(Object company);
+
   /// No description provided for @bfFull.
   ///
   /// In en, this message translates to:
@@ -5819,8 +5861,8 @@ abstract class AppLocalizations {
   /// No description provided for @bfEarliestNone.
   ///
   /// In en, this message translates to:
-  /// **'No team is free in the next two weeks. Pick a date instead.'**
-  String get bfEarliestNone;
+  /// **'No team is free in the next {n} days. Pick a date instead.'**
+  String bfEarliestNone(Object n);
 
   /// No description provided for @bfAltAdd.
   ///
@@ -6899,7 +6941,7 @@ abstract class AppLocalizations {
   /// No description provided for @gtkPartnerT.
   ///
   /// In en, this message translates to:
-  /// **'{company}\'s own team'**
+  /// **'{company} team'**
   String gtkPartnerT(Object company);
 
   /// No description provided for @gtkPartnerB.
@@ -7331,8 +7373,8 @@ abstract class AppLocalizations {
   /// No description provided for @spCartN.
   ///
   /// In en, this message translates to:
-  /// **'Your cart, {n} items'**
-  String spCartN(Object n);
+  /// **'{n, plural, =1{Your cart, 1 item} other{Your cart, {n} items}}'**
+  String spCartN(int n);
 
   /// No description provided for @spAddName.
   ///
@@ -7607,7 +7649,7 @@ abstract class AppLocalizations {
   /// No description provided for @spTermsNote.
   ///
   /// In en, this message translates to:
-  /// **'You can cancel until your order is packed. Online payments are refunded to your card.'**
+  /// **'You can cancel until your order is packed. You pay in cash on delivery.'**
   String get spTermsNote;
 
   /// No description provided for @spPlace.

@@ -265,9 +265,13 @@ class BookingMoney {
     this.paymentStatus,
     this.collected,
     this.balance,
+    this.materials,
   });
 
   final double? subtotal, discount, vat, total, collected, balance;
+
+  /// The cleaning materials (`materials`), when the server names them.
+  final double? materials;
   final String? discountKind, paymentMethod, paymentStatus;
 }
 

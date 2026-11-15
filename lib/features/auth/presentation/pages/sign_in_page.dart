@@ -30,10 +30,8 @@ class _SignInPageState extends ConsumerState<SignInPage> {
   void initState() {
     super.initState();
     // Straight here without Welcome: the notification question still comes
-    // once per install.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) unawaited(ref.read(notificationPromptProvider).maybeAsk());
-    });
+    // once per install, once this screen is visible.
+    askNotificationsWhenVisible(ref, () => mounted);
   }
 
   final _identifier = TextEditingController();

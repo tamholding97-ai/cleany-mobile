@@ -524,6 +524,27 @@ abstract final class BK {
   static bool locationRequired(String k) =>
       ruleOn(_map(_map(kit['common'])['location'])[k], null);
 
+  /// The answers without those whose server condition (`when`) is off now:
+  /// a size typed for an office, then Apartment chosen, mustn't make the
+  /// estimate, the free times or the request (QA r3).
+  static BookingPayload prune(BookingPayload p) {
+    if (_conditions.isEmpty) return p;
+    final famRaw = family(_catOf(p));
+    final form = _map(_map(kit['form'])[famRaw.isEmpty ? 'cleaning' : famRaw]);
+    final common = _map(kit['common']);
+    BookingPayload? out;
+    for (final step in [...form.values, ...common.values]) {
+      for (final e in _map(step).entries) {
+        final rule = e.value;
+        if (rule is! String || !_conditions.containsKey(rule)) continue;
+        if (ruleOn(rule, p) || _section[e.key] == null) continue;
+        if (get(p, e.key) == null) continue;
+        set(out ??= clonePayload(p), e.key, null);
+      }
+    }
+    return out ?? p;
+  }
+
   /// Fields of one step for this payload, in display order.
   static List<({String k, bool req})> fields(String step, BookingPayload? p) {
     final famRaw = family(_catOf(p));
@@ -586,7 +607,8 @@ abstract final class BK {
       }(),
   ];
 
-  static KitEstimate estimate(BookingPayload p, [Map<String, int>? rates]) {
+  static KitEstimate estimate(BookingPayload raw, [Map<String, int>? rates]) {
+    final p = prune(raw);
     final e = estimateRules;
     final fam = family(_catOf(p));
     final types = typesIn(p);

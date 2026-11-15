@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '../../app/providers/app_providers.dart';
+import '../../app/providers/boot_provider.dart';
 import '../storage/hive_service.dart';
 import '../storage/local_storage_keys.dart';
 
@@ -62,3 +63,19 @@ final notificationPromptProvider = Provider<NotificationPrompt>(
     },
   ),
 );
+
+/// Asks [notificationPromptProvider] once the screen is really visible:
+/// after the splash has revealed the app, and a moment later, never over
+/// a screen that hasn't drawn yet (QA r3). Call from `initState`.
+void askNotificationsWhenVisible(WidgetRef ref, bool Function() mounted) {
+  var done = false;
+  late final ProviderSubscription<BootPhase> sub;
+  sub = ref.listenManual<BootPhase>(bootProvider, (_, phase) {
+    if (done || phase != BootPhase.done) return;
+    done = true;
+    Future<void>.delayed(const Duration(milliseconds: 900), () {
+      sub.close();
+      if (mounted()) ref.read(notificationPromptProvider).maybeAsk();
+    });
+  }, fireImmediately: true);
+}

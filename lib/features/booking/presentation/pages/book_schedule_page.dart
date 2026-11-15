@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../catalog/domain/entities/catalog.dart';
 import '../../../../app/router/app_page.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../core/widgets/buttons.dart';
@@ -132,7 +133,10 @@ class _BookSchedulePageState extends ConsumerState<BookSchedulePage>
                                   ),
                                 ),
                               )
-                            : l.bfEarliestNone)
+                            // As far ahead as the form books (`daysAhead`).
+                            : l.bfEarliestNone(
+                                '${BK.hours['days_ahead'] ?? ''}',
+                              ))
                       : BK.L(o, lang, 'sub'),
                 ),
               if (bookingType == 'immediate')
@@ -166,9 +170,7 @@ class _BookSchedulePageState extends ConsumerState<BookSchedulePage>
                 ),
               // Every day: no team for these services (not booked up).
               // Other companies may do them (guide §4.1).
-              if (days.isNotEmpty &&
-                  days.every((x) => !x.any) &&
-                  days.any((x) => x.noTeam))
+              if (days.any((x) => x.noTeam))
                 Padding(
                   padding: const EdgeInsets.only(top: 10),
                   child: Note(
@@ -234,8 +236,14 @@ class _BookSchedulePageState extends ConsumerState<BookSchedulePage>
                 onPick: (k) => d.setP('window', k),
               ),
               ErrLine(E('window')),
+              // The server's note names Cleany; a partner's booking names
+              // the partner (QA r3).
               TinyMuted(
-                BK.text('confirm_note', lang),
+                Catalog.isCleany(pid)
+                    ? BK.text('confirm_note', lang)
+                    : context.l10n.bfConfirmNoteCo(
+                        context.fmt.l(data.catalog.companyById(pid).name),
+                      ),
                 margin: const EdgeInsets.fromLTRB(2, 2, 2, 0),
               ),
             ],

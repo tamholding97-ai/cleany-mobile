@@ -112,16 +112,16 @@ List<HomeAddress> homeAddressesOf(Ref ref, List<SavedAddress> list) {
         id: a.id!,
         label: a.label.isNotEmpty
             ? a.label
-            : a.kind == 'work'
-            ? l.addrWork
-            : a.kind == 'other'
-            ? l.addrOther
-            : l.addrHome,
+            : switch (a.kind) {
+                'work' => l.addrWork,
+                'home' => l.addrHome,
+                // Unlabelled: its building, else its area (not "Other").
+                _ when a.buildingName.isNotEmpty => a.buildingName,
+                _ => BK.optLabel('areas', areaToKit(a.area) ?? a.area, lang),
+              },
         line: [
           a.buildingName,
-          lang == 'ar'
-              ? serviceAreaById(a.area)?.name.ar ?? ''
-              : serviceAreaById(a.area)?.name.en ?? '',
+          BK.optLabel('areas', areaToKit(a.area) ?? a.area, lang),
         ].where((x) => x.isNotEmpty).join(l.listSep),
         propertyType: a.propertyType,
       ),

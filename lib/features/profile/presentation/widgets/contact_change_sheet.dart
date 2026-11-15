@@ -243,7 +243,7 @@ class _ContactChangeState extends ConsumerState<_ContactChange> {
                   controller: _value,
                   icon: widget.email ? AppIcon.mail : null,
                   prefix: widget.email ? null : '+974',
-                  placeholder: widget.email ? null : '5566 7788',
+                  placeholder: widget.email ? null : context.l10n.mobilePh,
                   ltr: true,
                   keyboardType: widget.email
                       ? TextInputType.emailAddress

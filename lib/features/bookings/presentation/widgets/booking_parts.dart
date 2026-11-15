@@ -733,6 +733,15 @@ class _QuoteCardState extends ConsumerState<QuoteCard> {
       );
       return;
     }
+    // One tap mustn't commit: the amount and how it's paid, then accept.
+    final ok = await showConfirm(
+      context,
+      title: l.bfQuoteAcceptT,
+      message: l.bfQuoteAcceptB(context.fmt.money(q.amount, exact: true)),
+      confirmLabel: l.bfQuoteAccept,
+      icon: AppIcon.check,
+    );
+    if (!ok || !mounted) return;
     setState(() => _busy = true);
     final r = await data.repo.acceptQuote(b.id);
     if (!mounted) return;

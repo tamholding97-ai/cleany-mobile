@@ -562,7 +562,7 @@ Map<String, List<AnswerRow>> answerRows(
       AnswerRow(fl('units'), str(BK.get(p, 'units'))),
       AnswerRow(fl('frequency'), opt('frequency', BK.get(p, 'frequency'))),
       AnswerRow(l.bfLocationT, BK.addressText(p, lg)),
-      AnswerRow(fl('map'), str(BK.get(p, 'map')), ltr: true, mapLink: true),
+      // The pin is the address's own (no "Google Maps location" row).
       AnswerRow(fl('access'), str(BK.get(p, 'access'))),
     ],
     'schedule': [

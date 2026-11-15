@@ -104,11 +104,17 @@ extension ShopText on BuildContext {
   /// `addrLabel`.
   String addrLabel(ShopAddress a) => a.label.isNotEmpty
       ? a.label
-      : (a.kind == 'work'
-            ? l10n.addrWork
-            : a.kind == 'other'
-            ? l10n.addrOther
-            : l10n.addrHome);
+      : switch (a.kind) {
+          'work' => l10n.addrWork,
+          'home' => l10n.addrHome,
+          // Unlabelled: its building, else its area (not "Other").
+          _ when a.buildingName.isNotEmpty => a.buildingName,
+          _ => BK.optLabel(
+            'areas',
+            areaToKit(a.area) ?? a.area,
+            fmt.isAr ? 'ar' : 'en',
+          ),
+        };
 
   /// `addrLine`.
   String addrLine(ShopAddress a) => [

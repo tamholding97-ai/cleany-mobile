@@ -342,6 +342,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get friday => 'الجمعة';
 
   @override
+  String plateZ(Object v) {
+    return 'منطقة $v';
+  }
+
+  @override
+  String plateS(Object v) {
+    return 'شارع $v';
+  }
+
+  @override
+  String plateB(Object v) {
+    return 'مبنى $v';
+  }
+
+  @override
   String plateLine(Object z, Object s, Object b) {
     return 'منطقة $z · شارع $s · مبنى $b';
   }
@@ -538,6 +553,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get errOutside => 'لا تغطي كليني هذه المنطقة بعد.';
 
   @override
+  String get mobilePh => 'رقم جوال من 8 أرقام';
+
+  @override
   String get errZone => 'أدخل رقم المنطقة.';
 
   @override
@@ -603,11 +621,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get ob3E => 'استرخِ';
 
   @override
-  String get ob3T => 'ادفع بطريقتك وتابع كل زيارة.';
+  String get ob3T => 'ادفع نقدًا وتابع كل زيارة.';
 
   @override
   String get ob3B =>
-      'ادفع الآن إلكترونيًا أو لاحقًا أو نقدًا عند الاستلام، مع تحديثات من الحجز حتى الإنجاز.';
+      'ادفع نقدًا عند انتهاء العمل، مع تحديثات من الحجز حتى الإنجاز.';
 
   @override
   String get continueGuest => 'المتابعة كضيف';
@@ -1942,7 +1960,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get gHelp => 'المساعدة';
 
   @override
-  String get myRequests => 'طلباتي';
+  String get myRequests => 'طلبات الدعم';
 
   @override
   String get contactCleany => 'تواصل مع كليني';
@@ -2200,7 +2218,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get requestNote =>
-      'ستحصل على رقم مرجعي ويمكنك متابعة الحالة من طلباتي.';
+      'ستحصل على رقم مرجعي ويمكنك متابعة الحالة من طلبات الدعم.';
 
   @override
   String get reviewThanks => 'شكرًا لتقييمك';
@@ -3322,6 +3340,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get bfKeepEditing => 'متابعة التعديل';
 
   @override
+  String get bfQuoteAcceptT => 'هل تقبل عرض السعر هذا؟';
+
+  @override
+  String bfQuoteAcceptB(Object amount) {
+    return '$amount، تُدفع نقدًا للفريق بعد الزيارة.';
+  }
+
+  @override
+  String bfConfirmNoteCo(Object company) {
+    return 'تؤكد $company موعد الوصول بالضبط ضمن الفترة التي اخترتها.';
+  }
+
+  @override
   String get bfFull => 'مكتمل';
 
   @override
@@ -3336,8 +3367,9 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get bfEarliestNone =>
-      'لا يتوفر فريق خلال الأسبوعين القادمين، فاختر تاريخًا بدلًا من ذلك.';
+  String bfEarliestNone(Object n) {
+    return 'لا يتوفر فريق خلال الأيام الـ$n القادمة، فاختر تاريخًا بدلًا من ذلك.';
+  }
 
   @override
   String get bfAltAdd => 'أضف تاريخًا بديلًا';
@@ -4274,8 +4306,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get spCart => 'سلتك';
 
   @override
-  String spCartN(Object n) {
-    return 'سلتك، $n عناصر';
+  String spCartN(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'سلتك، $n عنصرًا',
+      few: 'سلتك، $n عناصر',
+      two: 'سلتك، عنصران',
+      one: 'سلتك، عنصر واحد',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -4446,7 +4486,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get spTermsNote =>
-      'يمكنك الإلغاء حتى يتم تجهيز طلبك، وتُعاد المبالغ المدفوعة إلكترونيًا إلى بطاقتك.';
+      'يمكنك الإلغاء حتى يتم تجهيز طلبك. تدفع نقدًا عند الاستلام.';
 
   @override
   String spPlace(Object v) {

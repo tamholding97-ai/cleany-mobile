@@ -236,7 +236,11 @@ class ApiCatalogRepository implements CatalogRepository {
       _guard(() async {
         if (serviceId.isEmpty) return null;
         final type = serviceId;
-        final json = await _remote.availability(types: [type], days: 14);
+        // As far ahead as booking goes (`booking.daysAhead`).
+        final root = _root ??= await _remote.catalog();
+        final ahead = _int(_map(root['booking'])['daysAhead']);
+        if (ahead == null || ahead <= 0) return null;
+        final json = await _remote.availability(types: [type], days: ahead);
         final next = _list(json['next']);
         if (next.isEmpty) return null;
         final n = _map(next.first);

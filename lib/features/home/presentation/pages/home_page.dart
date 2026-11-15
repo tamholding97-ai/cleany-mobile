@@ -102,9 +102,17 @@ class _HomePageState extends ConsumerState<HomePage> {
     _isTop = top;
     _popup?.cancel();
     if (!top) return;
-    _popup = Timer(const Duration(milliseconds: 1100), () {
-      if (mounted) ref.read(nextFreeTimesControllerProvider).maybeShow(context);
-    });
+    _popup = Timer(const Duration(milliseconds: 1100), _tryPopup);
+  }
+
+  /// Not over the splash: once the app is revealed (tried again until).
+  void _tryPopup() {
+    if (!mounted || !_isTop) return;
+    if (ref.read(bootProvider) != BootPhase.done) {
+      _popup = Timer(const Duration(milliseconds: 500), _tryPopup);
+      return;
+    }
+    ref.read(nextFreeTimesControllerProvider).maybeShow(context);
   }
 
   String _greeting() {

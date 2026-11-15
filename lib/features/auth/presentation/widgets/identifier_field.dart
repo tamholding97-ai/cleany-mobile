@@ -5,6 +5,7 @@ import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/network/network_exception.dart';
 import '../../../../core/utils/app_message.dart';
 import '../../../../core/utils/i18n.dart';
+import '../../../../core/utils/qatar_phone.dart';
 import '../../../../core/widgets/fields.dart';
 import '../../../../l10n/app_localizations.dart';
 
@@ -19,9 +20,10 @@ String mobileDigits(String value) {
   return d;
 }
 
-/// The check for a Qatar mobile: 8 digits. Null when it passes.
+/// The check for a Qatar mobile: 8 digits from 3, 5, 6 or 7. Null when it
+/// passes.
 String? mobileError(AppLocalizations l, String value) =>
-    mobileDigits(value).length == 8 ? null : l.errPhone;
+    isQatarMobile(mobileDigits(value)) ? null : l.errPhone;
 
 /// The prototype's `errText` for the sign-in screens.
 String? authErrorText(BuildContext context, AppException? e) {
@@ -54,7 +56,8 @@ class MobileInput extends StatelessWidget {
   Widget build(BuildContext context) => AppTextInput(
     controller: controller,
     prefix: '+974',
-    placeholder: '5512 3456',
+    // A neutral example, never a real number (QA r3).
+    placeholder: context.l10n.mobilePh,
     keyboardType: TextInputType.phone,
     // Western or Arabic digits, 8 of them.
     inputFormatters: [

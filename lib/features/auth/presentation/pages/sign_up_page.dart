@@ -37,10 +37,8 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
   void initState() {
     super.initState();
     // Straight here without Welcome: the notification question still comes
-    // once per install.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) unawaited(ref.read(notificationPromptProvider).maybeAsk());
-    });
+    // once per install, once this screen is visible.
+    askNotificationsWhenVisible(ref, () => mounted);
   }
 
   final _name = TextEditingController();
@@ -183,7 +181,7 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
               child: AppTextInput(
                 controller: _phone,
                 prefix: '+974',
-                placeholder: '5566 7788',
+                placeholder: l.mobilePh,
                 keyboardType: TextInputType.phone,
                 autofillHints: const [AutofillHints.telephoneNumberNational],
                 error: _fe['phone'] != null,

@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart' show visibleForTesting;
+
 import 'dart:async';
 import 'dart:convert';
 
@@ -689,13 +691,26 @@ class ApiBookingRepository implements BookingRepository {
       Catalog.isCleany(providerId) ? null : providerId;
 
   /// `POST /estimate`'s body for the form's answers.
-  Map<String, dynamic> _estimateBody(
+  /// [_estimateBody], for the tests.
+  @visibleForTesting
+  Map<String, dynamic> estimateBodyForTest(
     BookingPayload p,
     String providerId, {
     String? day,
     String? window,
+  }) => _estimateBody(p, providerId, day: day, window: window);
+
+  Map<String, dynamic> _estimateBody(
+    BookingPayload raw,
+    String providerId, {
+    String? day,
+    String? window,
   }) {
+    final p = BK.prune(raw);
     final hours = _map(_map(p['schedule'])['hours']);
+    final immediate =
+        BK.family(BK.get(p, 'category')) != 'facility' &&
+        BK.get(p, 'booking_type') == 'immediate';
     return {
       'companyId': ?_companyParam(providerId),
       'category': BK.get(p, 'category'),
@@ -711,8 +726,9 @@ class ApiBookingRepository implements BookingRepository {
       'materials': BK.get(p, 'materials') == 'customer'
           ? 'customer'
           : 'company',
-      'date': ?day,
-      'window': ?window,
+      // Immediate: no date or window, as POST /bookings sends it, so no
+      // morning offer the booking won't get (QA r3: 115 shown, 125 saved).
+      if (!immediate) ...{'date': ?day, 'window': ?window},
       'wantsQuote': BK.get(p, 'pricing') == 'quote',
     };
   }
@@ -833,9 +849,10 @@ class ApiBookingRepository implements BookingRepository {
 
   /// The visit's length and team for `GET /availability`.
   ({List<String> types, double hours, int team}) _visit(
-    BookingPayload p,
+    BookingPayload raw,
     String providerId,
   ) {
+    final p = BK.prune(raw);
     final lines = formLines(_db, p, providerId);
     final hours = lines.fold<double>(0, (s, l) => s + l.hours);
     return (
@@ -895,7 +912,10 @@ class ApiBookingRepository implements BookingRepository {
             // Not read yet: shown as taken until it arrives.
             reason: ok ? null : _str(x?['reason']) ?? 'full',
             start: _ms(x?['start']),
-            promo: _promo(dayKey, w.k),
+            // The server's own offer on this time (`promo`, null: none).
+            promo: x == null
+                ? _promo(dayKey, w.k)
+                : x['promo'] != null && x['promo'] != false,
           );
         }(),
     ];
@@ -931,18 +951,7 @@ class ApiBookingRepository implements BookingRepository {
     for (final day in BK.days(_now))
       () {
         final ws = of(day);
-        return DayInfo(
-          day: day,
-          any: ws.any((w) => w.ok),
-          promo: ws.any((w) => w.ok && w.promo),
-          noTeam:
-              ws.isNotEmpty &&
-              !ws.any((w) => w.ok) &&
-              ws
-                  .where((w) => w.reason != 'past' && w.reason != 'closed')
-                  .every((w) => w.reason == 'no_team') &&
-              ws.any((w) => w.reason == 'no_team'),
-        );
+        return dayInfoOf(day, ws);
       }(),
   ];
 
@@ -1027,7 +1036,9 @@ class ApiBookingRepository implements BookingRepository {
   /// address with its pin, building name, floor and property type (or
   /// `addressId` for a saved one), and every answer of the form as its own
   /// top-level field. `instructions` is only the customer's notes.
-  Map<String, dynamic> submitBody(BookingPayload p, SubmitOptions o) {
+  Map<String, dynamic> submitBody(BookingPayload raw, SubmitOptions o) {
+    // Only the answers that apply now (QA r3).
+    final p = BK.prune(raw);
     final loc = _map(p['location']);
     final customer = _map(p['customer']);
     final immediate =
@@ -1672,6 +1683,17 @@ class ApiBookingRepository implements BookingRepository {
     final money = b.money;
     if (money != null && money.total != null) {
       final d0 = money.discount ?? 0;
+      // Every money line the server sends: the services' and the cleaning
+      // materials (the subtotal's rest when it doesn't name them; QA r3:
+      // 111 + 265 shown, 96 of materials left out).
+      final linesSum = lines.fold<double>(
+        0,
+        (s, l) => s + (_num(_map(l)['amount']) ?? 0),
+      );
+      final rest = (money.subtotal ?? money.total!) - linesSum;
+      final materialsAmount =
+          money.materials ??
+          (lines.isNotEmpty && rest > 0.005 ? round2(rest) : 0.0);
       b.price = BookingPrice(
         providerId: b.providerId,
         kind: b.pricing == 'quote' ? 'quote' : 'estimate',
@@ -1688,6 +1710,7 @@ class ApiBookingRepository implements BookingRepository {
         ],
         hours: b.hours,
         cleaners: b.cleaners,
+        supplies: materialsAmount,
         subtotal: money.subtotal ?? money.total!,
         discount: d0 > 0
             ? PriceDiscount(
@@ -1966,6 +1989,7 @@ BookingMoney bookingMoneyFromJson(Map<String, dynamic> m) => BookingMoney(
   paymentStatus: _str(m['paymentStatus']),
   collected: _num(m['collected']),
   balance: _num(m['balance']),
+  materials: _num(m['materials'] ?? m['materialsAmount'] ?? m['supplies']),
 );
 
 /// `due { amount, reason: outstanding · late_fee, expiresAt }`, or null.
@@ -2203,3 +2227,12 @@ String uploadReason(String? code) => switch (code) {
   'FILES_CLOSED' => 'closed',
   _ => 'failed',
 };
+
+/// A day from its windows: open when one is; "no team" when none is open
+/// and the team is why for at least one (others may be full).
+DayInfo dayInfoOf(String day, List<WindowInfo> ws) => DayInfo(
+  day: day,
+  any: ws.any((w) => w.ok),
+  promo: ws.any((w) => w.ok && w.promo),
+  noTeam: !ws.any((w) => w.ok) && ws.any((w) => w.reason == 'no_team'),
+);

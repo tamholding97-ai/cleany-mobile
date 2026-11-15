@@ -335,6 +335,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get friday => 'Friday';
 
   @override
+  String plateZ(Object v) {
+    return 'Zone $v';
+  }
+
+  @override
+  String plateS(Object v) {
+    return 'Street $v';
+  }
+
+  @override
+  String plateB(Object v) {
+    return 'Bldg $v';
+  }
+
+  @override
   String plateLine(Object z, Object s, Object b) {
     return 'Zone $z · Street $s · Bldg $b';
   }
@@ -534,6 +549,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errOutside => 'Cleany doesn\'t serve this area yet.';
 
   @override
+  String get mobilePh => '8-digit mobile number';
+
+  @override
   String get errZone => 'Enter the zone.';
 
   @override
@@ -599,11 +617,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ob3E => 'Relax';
 
   @override
-  String get ob3T => 'Pay your way. Track every visit.';
+  String get ob3T => 'Pay in cash. Track every visit.';
 
   @override
   String get ob3B =>
-      'Pay online now, pay later, or cash on delivery, with updates from booking to done.';
+      'Pay in cash when the job is done, with updates from booking to done.';
 
   @override
   String get continueGuest => 'Continue as guest';
@@ -3303,6 +3321,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bfKeepEditing => 'Keep editing';
 
   @override
+  String get bfQuoteAcceptT => 'Accept this quotation?';
+
+  @override
+  String bfQuoteAcceptB(Object amount) {
+    return '$amount, paid in cash to the team after the visit.';
+  }
+
+  @override
+  String bfConfirmNoteCo(Object company) {
+    return '$company confirms the exact arrival time within your time of day.';
+  }
+
+  @override
   String get bfFull => 'Full';
 
   @override
@@ -3317,8 +3348,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get bfEarliestNone =>
-      'No team is free in the next two weeks. Pick a date instead.';
+  String bfEarliestNone(Object n) {
+    return 'No team is free in the next $n days. Pick a date instead.';
+  }
 
   @override
   String get bfAltAdd => 'Add an alternative date';
@@ -4008,7 +4040,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String gtkPartnerT(Object company) {
-    return '$company\'s own team';
+    return '$company team';
   }
 
   @override
@@ -4261,8 +4293,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get spCart => 'Your cart';
 
   @override
-  String spCartN(Object n) {
-    return 'Your cart, $n items';
+  String spCartN(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Your cart, $n items',
+      one: 'Your cart, 1 item',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -4434,7 +4472,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get spTermsNote =>
-      'You can cancel until your order is packed. Online payments are refunded to your card.';
+      'You can cancel until your order is packed. You pay in cash on delivery.';
 
   @override
   String spPlace(Object v) {

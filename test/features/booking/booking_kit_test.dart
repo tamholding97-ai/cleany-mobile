@@ -98,6 +98,25 @@ void main() {
       );
     });
 
+    test('an answer whose condition is off is dropped (QA r3: size for an '
+        'office, then Apartment)', () {
+      useLiveServerKit();
+      final p = cleaning();
+      BK.set(p, 'property_type', 'office');
+      BK.set(p, 'size', '5000');
+      BK.set(p, 'property_type', 'apartment');
+      BK.set(p, 'rooms', 2);
+      BK.set(p, 'bathrooms', 1);
+      final clean = BK.prune(p);
+      expect(BK.get(clean, 'size'), isNull);
+      expect(BK.get(clean, 'rooms'), 2);
+      // The stale size neither makes it a quotation nor changes the hours.
+      final withStale = BK.estimate(p);
+      final without = BK.estimate(clean);
+      expect(withStale.quote, isNull);
+      expect(withStale.hours, without.hours);
+    });
+
     test('no Google Maps link field: the address\'s pin is the place', () {
       useLiveServerKit();
       final keys = BK.fields('property', cleaning()).map((f) => f.k);

@@ -132,12 +132,16 @@ class _AddressCardState extends ConsumerState<_AddressCard> {
     final a = address;
     final l = context.l10n;
     final type = context.type;
+    // An unlabelled "other" address: its building, else its area (not a
+    // bare "Other", QA r3).
     final label = a.label.isNotEmpty
         ? a.label
         : switch (a.kind) {
             'work' => l.addrWork,
-            'other' => l.addrOther,
-            _ => l.addrHome,
+            'home' => l.addrHome,
+            _ when a.buildingName.isNotEmpty => a.buildingName,
+            _ when context.fmt.l(a.area).isNotEmpty => context.fmt.l(a.area),
+            _ => l.addrOther,
           };
     final line = [
       if (a.buildingName.isNotEmpty) iso(a.buildingName),
@@ -201,7 +205,8 @@ class _AddressCardState extends ConsumerState<_AddressCard> {
                   Padding(
                     padding: const EdgeInsets.only(top: 2),
                     child: Text(
-                      '${l.plateLine(a.zone, a.street, a.building)}$unit',
+                      // Only the parts it has (not "Zone  ·").
+                      '${[if (a.zone.isNotEmpty) l.plateZ(a.zone), if (a.street.isNotEmpty) l.plateS(a.street), if (a.building.isNotEmpty) l.plateB(a.building)].join(' · ')}$unit',
                       style: CustomTextStyles.tabular(type.rowSub),
                     ),
                   ),

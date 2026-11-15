@@ -103,6 +103,47 @@ void main() {
     });
   });
 
+  test('a day with no window open: "no team" when the team is why for any '
+      '(mixed with full ones, QA r3)', () {
+    WindowInfo w(bool ok, String? reason) => WindowInfo(
+      k: 'x',
+      span: const [0, 60],
+      ok: ok,
+      reason: reason,
+      promo: false,
+    );
+    final mixed = dayInfoOf('2026-11-16', [
+      w(false, 'full'),
+      w(false, 'no_team'),
+    ]);
+    expect([mixed.any, mixed.noTeam], [false, true]);
+    final full = dayInfoOf('2026-11-16', [w(false, 'full'), w(false, 'full')]);
+    expect(full.noTeam, isFalse);
+    final open = dayInfoOf('2026-11-16', [w(true, null), w(false, 'no_team')]);
+    expect([open.any, open.noTeam], [true, false]);
+  });
+
+  test('an Immediate booking is priced without a date or window (no '
+      'morning offer the booking won\'t get, QA r3)', () {
+    final p = form();
+    (p['schedule'] as Map)['booking_type'] = 'immediate';
+    final body = repo.estimateBodyForTest(
+      p,
+      'cleany',
+      day: '2026-11-16',
+      window: 'morning',
+    );
+    expect(body.containsKey('date'), isFalse);
+    expect(body.containsKey('window'), isFalse);
+    final later = repo.estimateBodyForTest(
+      form(),
+      'cleany',
+      day: '2026-11-16',
+      window: 'morning',
+    );
+    expect([later['date'], later['window']], ['2026-11-16', 'morning']);
+  });
+
   test('the form maps onto POST /bookings', () {
     final body = repo.submitBody(form(), const SubmitOptions(idem: 'idem_1'));
     expect(body['category'], 'residential_cleaning');
@@ -758,7 +799,8 @@ void main() {
             'nameEn': 'Deep cleaning',
             'hours': 4,
             'rate': 65,
-            'amount': 520,
+            // 440 of services in a 520 subtotal: 80 of materials.
+            'amount': 440,
             'done': true,
           },
         ],
@@ -846,6 +888,8 @@ void main() {
     expect(b.price?.total, 468);
     expect(b.price?.discount?.amount, 52);
     expect(b.price?.lines.single.rate, 65);
+    // Every money line: the materials (the subtotal's rest) too (QA r3).
+    expect(b.price?.supplies, 80);
     expect(b.money?.collected, 400);
     expect(b.money?.balance, 68);
     expect(repo.dueFor(b)?.amount, 68);
@@ -969,7 +1013,10 @@ void main() {
     );
     expect(live.amount, 357);
     expect(live.detail!.vat, 17);
-    expect(live.lines.map((l) => l.amount).fold<double>(0, (a, b) => a + b), 340);
+    expect(
+      live.lines.map((l) => l.amount).fold<double>(0, (a, b) => a + b),
+      340,
+    );
   });
 
   test(

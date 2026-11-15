@@ -1,3 +1,4 @@
+import '../../../../core/utils/qatar_phone.dart';
 import '../../domain/entities/user_entity.dart';
 
 class UserModel extends UserEntity {
@@ -23,7 +24,10 @@ class UserModel extends UserEntity {
     id: '${json['id'] ?? ''}',
     name: json['name']?.toString() ?? '',
     email: json['email']?.toString() ?? '',
-    phone: json['phone']?.toString(),
+    // Shown as `+974 5512 3456` (the API sends `+97455123456`).
+    phone: json['phone'] == null
+        ? null
+        : normQatarMobile(json['phone']) ?? json['phone'].toString(),
     profilePhoto: json['profilePhoto']?.toString(),
     isActive: (json['status'] ?? 'active') == 'active',
     isEmailVerified: json['emailVerified'] == true,

@@ -323,22 +323,23 @@ class _BookPropertyPageState extends ConsumerState<BookPropertyPage>
       for (final x in list) {
         if (x.id == draft.addressId) a = x;
       }
-      a ??= list.isEmpty ? null : list.first;
+      // The customer's default address only; never just the first one
+      // (QA r3: the Office address got picked by itself).
+      a ??= list.where((x) => x.isDefault).firstOrNull;
       if (a != null) {
         _fill(a);
-      } else {
+      } else if (list.isEmpty) {
         draft.update((d) => d.addrMode = 'new');
       }
     });
   }
 
-  /// `fillFromSaved`; the access instructions stay the customer's.
+  /// `fillFromSaved`: this address's own place and access notes, nothing
+  /// left from the one before (QA r3).
   void _fill(SavedAddress a) {
     final ar = context.lang == 'ar';
     draft.patch((p) {
-      final loc = p['location'] as Map;
       p['location'] = <String, dynamic>{
-        ...loc,
         'area': areaToKit(a.area) ?? a.area,
         'zone': a.zone,
         'street': a.street,
@@ -350,10 +351,8 @@ class _BookPropertyPageState extends ConsumerState<BookPropertyPage>
         ].join(ar ? '، ' : ', '),
         // The saved address's own pin.
         'map': a.lat != null && a.lng != null ? '${a.lat},${a.lng}' : '',
-        // The address's standing access notes, when this visit has none.
-        if ('${loc['access'] ?? ''}'.trim().isEmpty &&
-            a.accessNotes.trim().isNotEmpty)
-          'access': a.accessNotes.trim(),
+        // This address's own access notes.
+        'access': a.accessNotes.trim(),
       };
       if (BK.get(p, 'property_type') == null && a.propertyType.isNotEmpty) {
         BK.set(
@@ -371,11 +370,8 @@ class _BookPropertyPageState extends ConsumerState<BookPropertyPage>
 
   void _pickNew() {
     Haptics.select();
-    draft.patch((x) {
-      x['location'] = <String, dynamic>{
-        'access': (x['location'] as Map)['access'] ?? '',
-      };
-    });
+    // A new place: nothing of the saved one (its notes included).
+    draft.patch((x) => x['location'] = <String, dynamic>{});
     draft.update((d) {
       d.addressId = null;
       d.addrMode = 'new';

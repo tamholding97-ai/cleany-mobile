@@ -185,7 +185,7 @@ class _NewTicketPageState extends ConsumerState<NewTicketPage> {
                   child: AppTextInput(
                     controller: _phone,
                     prefix: '+974',
-                    placeholder: '5512 3456',
+                    placeholder: l.mobilePh,
                     keyboardType: TextInputType.phone,
                     autofillHints: const [
                       AutofillHints.telephoneNumberNational,
