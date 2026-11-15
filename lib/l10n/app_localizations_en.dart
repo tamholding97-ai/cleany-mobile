@@ -3777,6 +3777,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stReceived => 'Request received';
 
   @override
+  String get stUpdated => 'Updated';
+
+  @override
+  String stLongUpdated(Object company) {
+    return '$company updated this booking. Pull down to see the latest.';
+  }
+
+  @override
   String get stReviewing => 'Under review';
 
   @override

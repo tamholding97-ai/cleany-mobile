@@ -100,7 +100,7 @@ class BookingTimeline extends StatelessWidget {
           ),
           _TlItem(
             state: 'bad',
-            title: context.t('st_${b.status}'),
+            title: statusTitle(context, b),
             sub:
                 context.ago(msToDate(last.at)) +
                 (reason != null ? ' · $reason' : ''),
@@ -312,7 +312,7 @@ class BookingTimeline extends StatelessWidget {
             ),
           _TlItem(
             state: 'bad',
-            title: context.t('st_${b.status}'),
+            title: statusTitle(context, b),
             // The company's reason when it couldn't do it (`cancelReason`).
             sub:
                 context.ago(msToDate(b.cancelledAt ?? b.history.last.at)) +
@@ -1701,7 +1701,10 @@ class BookingCard extends ConsumerWidget {
                           runSpacing: 8,
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            StatusPill(status: b.status),
+                            StatusPill(
+                              status: b.status,
+                              label: statusTitle(context, b),
+                            ),
                             if (b.status == 'assigned' && b.arrivedAt != null)
                               AppPill(
                                 label: l.bkArrived,

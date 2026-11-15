@@ -2123,6 +2123,13 @@
   "catCleaningNote": "Tick several types of one service: one team does them in one visit, with one total.",
   "catMaintNote": "Describe the problem and add photos. Cleany sends you a quotation, and nothing is done before you accept it.",
   "stReceived": "Request received",
+  "stUpdated": "Updated",
+  "stLongUpdated": "{company} updated this booking. Pull down to see the latest.",
+  "@stLongUpdated": {
+    "placeholders": {
+      "company": {}
+    }
+  },
   "stReviewing": "Under review",
   "stQuoteSent": "Quotation sent",
   "stQuoteAccepted": "Quotation accepted",

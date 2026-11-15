@@ -170,16 +170,24 @@ class _DotState extends State<_Dot> with SingleTickerProviderStateMixin {
 
 /// The prototype's `StatusPill`: `status` as in the API (`in_progress`).
 class StatusPill extends StatelessWidget {
-  const StatusPill({super.key, required this.status, this.live = false});
+  const StatusPill({
+    super.key,
+    required this.status,
+    this.live = false,
+    this.label,
+  });
 
   final String status;
   final bool live;
+
+  /// The server's own name for a status the app doesn't know.
+  final String? label;
 
   @override
   Widget build(BuildContext context) {
     final (bg, fg) = _statusTone(status);
     return AppPill(
-      label: context.t('st_$status'),
+      label: label ?? context.t('st_$status'),
       background: bg,
       foreground: fg,
       dot: true,

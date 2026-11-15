@@ -781,6 +781,10 @@ class Booking {
   List<TeamMember> team = const [];
   int? reviewUntil;
   String? cancelReason;
+
+  /// The server's own name for the status (`statusLabel`), shown for a
+  /// status the app doesn't know (`updated`).
+  String? statusLabel;
   int? timeConfirmedAt, cancelledAt;
   bool? canAcceptQuote, canDeclineQuote;
 

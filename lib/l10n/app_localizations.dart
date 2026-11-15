@@ -6542,6 +6542,18 @@ abstract class AppLocalizations {
   /// **'Request received'**
   String get stReceived;
 
+  /// No description provided for @stUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated'**
+  String get stUpdated;
+
+  /// No description provided for @stLongUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'{company} updated this booking. Pull down to see the latest.'**
+  String stLongUpdated(Object company);
+
   /// No description provided for @stReviewing.
   ///
   /// In en, this message translates to:

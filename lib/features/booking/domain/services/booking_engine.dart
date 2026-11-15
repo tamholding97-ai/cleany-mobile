@@ -188,6 +188,8 @@ String bookingTab(Booking b, int t) {
     return 'active';
   }
   if (upcomingStatuses.contains(st) && b.end > t) return 'upcoming';
+  // A status the app doesn't know yet (`updated`, A-10): by its time.
+  if (st == 'updated' && b.end > t) return 'upcoming';
   return 'past';
 }
 

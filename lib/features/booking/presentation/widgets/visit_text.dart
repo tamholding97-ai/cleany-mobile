@@ -85,6 +85,13 @@ String whenFull(BuildContext context, Booking b) => b.tentative
           '${BK.windowText(b.when!.date, b.when!.window, context.lang)}'
     : '${context.fmt.date(b.startAt)}, ${context.fmt.time(b.startAt)}';
 
+/// A booking's status in a word: the server's `statusLabel` for one the
+/// app doesn't know (`updated`), else the app's own.
+String statusTitle(BuildContext context, Booking b) =>
+    b.status == 'updated' && (b.statusLabel ?? '').isNotEmpty
+    ? b.statusLabel!
+    : context.t('st_${b.status}');
+
 String statusText(
   BuildContext context,
   Booking b, {
@@ -92,6 +99,9 @@ String statusText(
   required String time,
   required String company,
 }) {
+  if (b.status == 'updated' && (b.statusLabel ?? '').isNotEmpty) {
+    return b.statusLabel!;
+  }
   final k = b.status == 'received' && b.pricing == 'quote'
       ? 'reviewing'
       : b.status;

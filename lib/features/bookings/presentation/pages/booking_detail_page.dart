@@ -167,7 +167,10 @@ class _Detail extends ConsumerWidget {
                     runSpacing: 8,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      StatusPill(status: b.status),
+                      StatusPill(
+                        status: b.status,
+                        label: statusTitle(context, b),
+                      ),
                       _RefMini(text: b.ref),
                     ],
                   ),

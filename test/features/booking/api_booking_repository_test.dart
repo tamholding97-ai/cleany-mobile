@@ -674,7 +674,26 @@ void main() {
     expect(appStatus('visit_approved'), 'visit_approved');
     expect(appStatus('confirmed'), 'confirmed');
     expect(appStatus('quote_declined'), 'quote_declined');
-    expect(appStatus('something_new'), 'received');
+    // Unknown: a neutral "Updated", never "Request received" (A-10).
+    expect(appStatus('something_new'), 'updated');
+    expect(appStatus(null), 'received');
+  });
+
+  test('an unknown status keeps the server\'s statusLabel (A-10)', () {
+    final b = repo.detailForTest({
+      'booking': {
+        'id': 'bx',
+        'ref': 'CLN-49999',
+        'status': 'on_hold',
+        'statusLabel': 'On hold',
+        'pricing': 'estimate',
+        'category': {'key': 'residential_cleaning'},
+        'preferredDate': '2026-11-20',
+        'timeWindow': 'morning',
+      },
+    });
+    expect(b.status, 'updated');
+    expect(b.statusLabel, 'On hold');
   });
 
   test('a Bookings tab reads its own pages, by the API\'s tab', () async {

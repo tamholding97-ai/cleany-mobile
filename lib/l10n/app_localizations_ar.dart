@@ -3787,6 +3787,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get stReceived => 'تم استلام الطلب';
 
   @override
+  String get stUpdated => 'تم التحديث';
+
+  @override
+  String stLongUpdated(Object company) {
+    return 'حدّثت $company هذا الحجز. اسحب للأسفل لرؤية آخر المستجدات.';
+  }
+
+  @override
   String get stReviewing => 'قيد المراجعة';
 
   @override

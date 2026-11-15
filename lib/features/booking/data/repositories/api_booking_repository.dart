@@ -49,7 +49,9 @@ int? _ms(Object? iso) =>
 /// app's vocabulary (`booking_engine`'s `requestedStatuses` /
 /// `pastStatuses`). The site-visit steps keep their own names, so the
 /// customer is told when the visit is booked and when it was done
-/// (guide §5.3); anything unknown reads as a request just received.
+/// (guide §5.3). A status the app doesn't know yet is `updated`: a neutral
+/// "Updated" with the server's `statusLabel` when sent, never "Request
+/// received" (A-10).
 String appStatus(String? s) => switch (s) {
   'received' || 'new' || 'requested' => 'received',
   'reviewing' || 'under_review' => 'reviewing',
@@ -67,7 +69,8 @@ String appStatus(String? s) => switch (s) {
   'completed' || 'done' => 'completed',
   'cancelled' || 'canceled' => 'cancelled',
   'declined' || 'rejected' || 'expired' || 'unable' || 'no_show' => 'unable',
-  _ => 'received',
+  null || '' => 'received',
+  _ => 'updated',
 };
 
 /// The API's error codes in the ones the pages branch on (`slot_taken`,
@@ -1663,6 +1666,7 @@ class ApiBookingRepository implements BookingRepository {
       ..timeConfirmedAt = _ms(j['timeConfirmedAt']) ?? was?.timeConfirmedAt
       ..cancelledAt = _ms(j['cancelledAt']) ?? was?.cancelledAt
       ..rescheduled = (_num(j['rescheduled']) ?? was?.rescheduled ?? 0).round()
+      ..statusLabel = _str(j['statusLabel'] ?? j['statusName'])
       ..cancelReason = _str(j['cancelReason']) ?? was?.cancelReason
       ..cancelRequest =
           cancelRequestFromJson(j['cancelRequest'] ?? j['cancellation']) ??
