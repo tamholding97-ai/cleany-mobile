@@ -17,6 +17,7 @@ import '../../data/repositories/sample_catalog_repository.dart';
 import '../../domain/entities/catalog.dart';
 import '../../domain/entities/catalog_activity.dart';
 import '../../domain/entities/catalog_entities.dart';
+import '../../../booking/domain/kit/booking_kit.dart';
 import '../../domain/entities/dashboard_config.dart';
 import '../../domain/entities/kit_entities.dart';
 import '../../domain/repositories/catalog_repository.dart';
@@ -31,10 +32,16 @@ final catalogRepositoryProvider = Provider<CatalogRepository>(
               ref.mounted &&
               (await ref.read(currentUserProvider.future))?.id == '1',
         )
-      : ApiCatalogRepository(
-          CatalogRemoteDataSource(ref.watch(dioClientProvider)),
-        ),
+      : _api(ref),
 );
+
+/// API mode: the booking form starts empty, never from the demo kit (A-9).
+CatalogRepository _api(Ref ref) {
+  BK.useEmptyServerKit();
+  return ApiCatalogRepository(
+    CatalogRemoteDataSource(ref.watch(dioClientProvider)),
+  );
+}
 
 /// Kept on the device with the API (the pop-up's last showing survives a
 /// restart); in memory in sample mode and the tests.

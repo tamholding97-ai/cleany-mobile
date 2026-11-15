@@ -79,4 +79,17 @@ void main() {
       contains('There are pets at home'),
     );
   });
+
+  test('API mode starts from an empty form, never the demo kit (A-9)', () {
+    BK.useEmptyServerKit();
+    expect(BK.serverRules, isTrue);
+    expect(BK.steps, isEmpty);
+    expect(BK.opts('workers'), isEmpty);
+    expect(BK.maxWorkers, isNull);
+    expect(BK.suggestions('access_suggestions', 'en'), isEmpty);
+    // The server's form, once in, isn't replaced by an empty one.
+    useLiveServerKit(latest: true);
+    BK.useEmptyServerKit();
+    expect(BK.steps, isNotEmpty);
+  });
 }

@@ -252,6 +252,14 @@ abstract final class BK {
   /// Back to the kit's own demo values (sample mode, tests).
   static void useSampleRules() => _kit = bookingKitData;
 
+  /// API mode before `GET /booking/form` is in: an empty server form, so
+  /// nothing of the demo kit (rates, texts, areas, 5 workers, chips) can
+  /// show while it loads or if it fails (A-9); the form shows its
+  /// skeleton or the error until [useServerKit] runs.
+  static void useEmptyServerKit() {
+    if (!serverRules) _kit = serverKit(form: const {}, catalog: const {});
+  }
+
   // ---------------------------------------------------------- labels
   static String L(Object? o, String lang, [String? key]) {
     if (o == null) return '';

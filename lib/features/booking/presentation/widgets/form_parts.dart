@@ -410,7 +410,8 @@ class FormShellSkeleton extends ConsumerWidget {
     final failed = bookingLoadError(ref);
     final l = context.l10n;
     final type = context.type;
-    final step = BK.steps[n - 1];
+    // No form yet (API mode before /booking/form): no step name.
+    final step = BK.steps.elementAtOrNull(n - 1);
     return Screen(
       children: [
         AppNavBar(title: l.bfTitle, sub: l.bfStep(n), titleAlways: true),
@@ -520,7 +521,8 @@ class FormShell extends ConsumerWidget {
     final l = context.l10n;
     final type = context.type;
     final co = data.catalog.companyById(draft.providerId);
-    final step = BK.steps[n - 1];
+    // No form yet (API mode before /booking/form): no step name.
+    final step = BK.steps.elementAtOrNull(n - 1);
     final last = n == 6;
     final AppButton action = AppButton(
       variant: variant,
