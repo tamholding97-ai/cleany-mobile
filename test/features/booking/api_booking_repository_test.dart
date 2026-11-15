@@ -18,12 +18,14 @@ import 'package:mocktail/mocktail.dart';
 
 class _Remote extends Mock implements BookingRemoteDataSource {}
 
-Catalog _catalog() {
+Catalog _catalog({Map<String, dynamic>? policy}) {
   final live = jsonDecode(
     File('test/fixtures/api/catalog_live_2026-11-11.json').readAsStringSync(),
   ) as Map<String, dynamic>;
+  final root = live['catalog'] as Map<String, dynamic>;
+  if (policy != null) (root['booking'] as Map)['policy'] = policy;
   return buildCatalog(
-    root: live['catalog'] as Map<String, dynamic>,
+    root: root,
     details: [
       for (final d in live['categories'] as List) d as Map<String, dynamic>,
     ],
@@ -575,6 +577,97 @@ void main() {
     expect(list, hasLength(1));
     expect(list.single.amount, 150);
     expect(list.single.status, 'collected');
+  });
+
+  test('availability asks for the visit the server prices, not the kit\'s '
+      'team (A-1: Cleany res_move 1 × 6 h, not 2 × 4 h)', () async {
+    when(() => remote.estimate(any())).thenAnswer(
+      (_) async => {
+        'pricing': 'estimate',
+        'lines': [
+          {'k': 'res_move', 'h': 6, 'n': 1, 'rate': 65, 'amount': 390},
+        ],
+        'workers': 1,
+        'maxWorkers': 1,
+        'hours': 6,
+        'services': 390,
+        'materials': 0,
+        'vat': 0,
+        'total': 390,
+      },
+    );
+    when(
+      () => remote.availability(
+        companyId: any(named: 'companyId'),
+        types: any(named: 'types'),
+        hours: any(named: 'hours'),
+        teamSize: any(named: 'teamSize'),
+        days: any(named: 'days'),
+      ),
+    ).thenAnswer((_) async => {'days': <Object>[]});
+    final p = form();
+    (p['service'] as Map)['types'] = ['res_move'];
+    (p['property'] as Map)['rooms'] = 3;
+    // Until the estimate is in, nothing is asked and the times wait.
+    expect(repo.availabilityPending(p, 'cleany'), isTrue);
+    expect(repo.windows(p, '2026-11-16', 'cleany'), isEmpty);
+    verifyNever(
+      () => remote.availability(
+        companyId: any(named: 'companyId'),
+        types: any(named: 'types'),
+        hours: any(named: 'hours'),
+        teamSize: any(named: 'teamSize'),
+        days: any(named: 'days'),
+      ),
+    );
+    await _settle();
+    repo.windows(p, '2026-11-16', 'cleany');
+    await _settle();
+    verify(
+      () => remote.availability(
+        companyId: null,
+        types: ['res_move'],
+        hours: 6,
+        teamSize: 1,
+        days: any(named: 'days'),
+      ),
+    ).called(1);
+    expect(repo.availabilityPending(p, 'cleany'), isFalse);
+  });
+
+  test('a quoted repair asks for the site visit\'s length from the policy '
+      '(A-7)', () async {
+    when(
+      () => remote.availability(
+        companyId: any(named: 'companyId'),
+        types: any(named: 'types'),
+        hours: any(named: 'hours'),
+        teamSize: any(named: 'teamSize'),
+        days: any(named: 'days'),
+      ),
+    ).thenAnswer((_) async => {'days': <Object>[]});
+    final r = ApiBookingRepository(
+      remote: remote,
+      catalog: _catalog(policy: {'siteVisitMinutes': 45}),
+      customerId: () => 'u_m1',
+      now: () => now,
+    );
+    final p = BK.blank()
+      ..['service'] = {
+        'category': 'plumbing',
+        'types': ['pl_leak'],
+      };
+    r.windows(p, '2026-11-16', 'cleany');
+    await _settle();
+    verify(
+      () => remote.availability(
+        companyId: null,
+        types: ['pl_leak'],
+        hours: 0.75,
+        teamSize: 1,
+        days: any(named: 'days'),
+      ),
+    ).called(1);
   });
 
   test('API statuses map to the app\'s', () {

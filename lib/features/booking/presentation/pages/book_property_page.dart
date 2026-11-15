@@ -402,10 +402,26 @@ class _BookPropertyPageState extends ConsumerState<BookPropertyPage>
     toggleChipText('${BK.get(draft.p, 'access') ?? ''}', text),
   );
 
+  /// The server's priced visit (hours, team) for [p], or null while it's
+  /// read or when it failed; the same request as the price bar's.
+  BookingPrice? _teamOf(BookingPayload p, String providerId) {
+    final data = ref.read(bookingDataProvider);
+    if (data == null) return null;
+    final when = whenOf(data, p, providerId);
+    final price = data.repo
+        .price(p, providerId, day: when?.day, window: when?.window)
+        .price;
+    return price != null && price.hours > 0 && price.cleaners > 0
+        ? price
+        : null;
+  }
+
   @override
   Widget build(BuildContext context) {
     final d = ref.watch(bookingDraftProvider);
     ref.watch(bookingAddressesProvider);
+    // The server's estimate, for the team note: rebuilt when it lands.
+    ref.watch(bookingDataProvider);
     return ListenableBuilder(
       listenable: d,
       builder: (context, _) => _build(context, d),
@@ -428,6 +444,12 @@ class _BookPropertyPageState extends ConsumerState<BookPropertyPage>
     Object? v(String k) => BK.get(p, k);
     String s(String k) => '${v(k) ?? ''}';
     final est = fam == 'cleaning' ? BK.estimate(p) : null;
+    // The team and hours the server prices (`POST /estimate`, within the
+    // company's maxWorkers), not the form's own guess (A-2: "4 hours with 2
+    // workers" while the review said 6 h × 1). Hidden until it's in.
+    final team = est != null && est.quote == null && BK.typesIn(p).isNotEmpty
+        ? _teamOf(p, d.providerId)
+        : null;
     final sized = has('size') ? 'size' : 'total_area';
     final numeric = FilteringTextInputFormatter.allow(RegExp(r'[\d.]'));
     Widget numField(String k) => ErrMark(
@@ -625,7 +647,7 @@ class _BookPropertyPageState extends ConsumerState<BookPropertyPage>
                   ],
                 ],
               ),
-            if (est != null && est.quote == null)
+            if (team != null)
               CssBox(
                 color: CustomColors.goldSoft,
                 radius: const BorderRadius.all(Radius.circular(14)),
@@ -640,9 +662,9 @@ class _BookPropertyPageState extends ConsumerState<BookPropertyPage>
                     Expanded(
                       child: Text(
                         BK.text(
-                          est.workers > 1 ? 'est_team' : 'est_team_1',
+                          team.cleaners > 1 ? 'est_team' : 'est_team_1',
                           lang,
-                          {'h': est.hours, 'n': est.workers},
+                          {'h': team.hours, 'n': team.cleaners},
                         ),
                         style: context.type.bodyFont(
                           size: 13.5,

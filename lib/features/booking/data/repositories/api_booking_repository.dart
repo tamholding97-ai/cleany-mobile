@@ -556,7 +556,9 @@ class ApiBookingRepository implements BookingRepository {
   @override
   bool availabilityPending(BookingPayload p, String providerId) {
     if (BK.typesIn(p).isEmpty) return false;
+    // The estimate that sizes the visit isn't in yet: pending too.
     final v = _visit(p, providerId);
+    if (v == null) return true;
     return _pending(providerId, v.types, v.hours, v.team);
   }
 
@@ -904,20 +906,71 @@ class ApiBookingRepository implements BookingRepository {
     );
   }
 
-  /// The visit's length and team for `GET /availability`.
-  ({List<String> types, double hours, int team}) _visit(
+  /// The visit's length and team for `GET /availability`: the ones the
+  /// server prices, from `POST /estimate` (its `hours` and `workers`, within
+  /// the company's `maxWorkers`); null while that is being read. The kit's
+  /// own team asked Cleany (one worker per type) for 2 × 4 h and every day
+  /// read "No team" while the server priced 1 × 6 h with free times (A-1).
+  /// A quoted repair or maintenance visit is the site visit
+  /// (`booking.policy.siteVisitMinutes`).
+  ({List<String> types, double hours, int team})? _visit(
     BookingPayload raw,
+    String providerId, {
+    bool fetch = true,
+  }) {
+    final p = BK.prune(raw);
+    final types = BK.typesIn(p);
+    if (BK.family(BK.get(p, 'category')) != 'cleaning') {
+      return (
+        types: types,
+        hours: _siteVisitHours,
+        team: formTeam(_db, p, providerId),
+      );
+    }
+    if (BK.pricing(p) == 'quote') return _kitVisit(p, providerId);
+    final body = _estimateBody(p, providerId);
+    // [fetch] false: only an estimate already read (no new request).
+    final e = fetch ? _estimate(body) : _estimates[jsonEncode([_owner, body])];
+    if (e == null) {
+      if (!fetch) return null;
+      // The estimate failed: the form says why; the times still show.
+      return _estimateErrors.containsKey(jsonEncode([_owner, body]))
+          ? _kitVisit(p, providerId)
+          : null;
+    }
+    final hours = _num(e['hours']);
+    if (e['pricing'] == 'quote' || hours == null || hours <= 0) {
+      return _kitVisit(p, providerId);
+    }
+    final workers = (_num(e['workers']) ?? 1).round();
+    return (
+      types: types,
+      hours: hours.toDouble(),
+      team: workers < 1 ? 1 : workers,
+    );
+  }
+
+  /// The visit as the form's own answers size it: only when the server's
+  /// estimate can't say (a quote, or `/estimate` failed).
+  ({List<String> types, double hours, int team}) _kitVisit(
+    BookingPayload p,
     String providerId,
   ) {
-    final p = BK.prune(raw);
     final lines = formLines(_db, p, providerId);
     final hours = lines.fold<double>(0, (s, l) => s + l.hours);
     return (
       types: BK.typesIn(p),
-      hours: hours > 0 ? hours : techVisitHours.toDouble(),
+      hours: hours > 0 ? hours : _siteVisitHours,
       team: formTeam(_db, p, providerId),
     );
   }
+
+  /// A site visit's length: `booking.policy.siteVisitMinutes` (A-7), the
+  /// engine's planning value only when the server didn't say.
+  double get _siteVisitHours => switch (_catalog.policy.siteVisitMinutes) {
+    final m? when m > 0 => m / 60,
+    _ => techVisitHours.toDouble(),
+  };
 
   /// The free times for a visit, day by day: from the cache, fetched when
   /// missing or older than a minute.
@@ -995,6 +1048,7 @@ class ApiBookingRepository implements BookingRepository {
       ];
     }
     final v = _visit(p, providerId);
+    if (v == null) return const [];
     final days = _daysOf(
       providerId: providerId,
       types: v.types,
@@ -1850,7 +1904,9 @@ class ApiBookingRepository implements BookingRepository {
   ) {
     final loc = _map(p['location']);
     final customer = _map(p['customer']);
-    final v = _visit(p, o.providerId);
+    final v =
+        _visit(p, o.providerId, fetch: false) ??
+        _kitVisit(BK.prune(p), o.providerId);
     final b = _fromJson({
       ...r,
       'categoryKey': BK.get(p, 'category'),
