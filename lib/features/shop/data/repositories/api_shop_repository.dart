@@ -4,6 +4,8 @@ import '../../../../core/network/api_result.dart';
 import '../../../../core/network/network_exception.dart';
 import '../../../../core/network/paged.dart';
 import '../../../../core/utils/i18n.dart' show Bilingual;
+import '../../../booking/data/repositories/api_booking_repository.dart'
+    show remoteFileFromJson;
 import '../../../booking/domain/kit/booking_areas.dart' show areaToApp;
 import '../../domain/entities/shop_entities.dart';
 import '../../domain/repositories/shop_repository.dart';
@@ -342,6 +344,7 @@ DeliveryOptions deliveryFromJson(
 
 const _steps = {
   'placed': ShopStatus.placed,
+  'accepted': ShopStatus.confirmed,
   'confirmed': ShopStatus.confirmed,
   'packed': ShopStatus.packed,
   'out': ShopStatus.out,
@@ -356,7 +359,13 @@ ShopOrder shopOrderFromJson(
   Map<String, dynamic> j, {
   Map<String, (String, String)> slots = const {},
 }) {
-  final times = _map(j['times']);
+  final times = {
+    // `steps[]` (`{key, at}`) first, then `times`.
+    for (final st in _list(j['steps']))
+      if (_str(_map(st)['key']) case final k?) k: _map(st)['at'],
+    for (final e in _map(j['times']).entries)
+      if (e.value != null) e.key: e.value,
+  };
   final placedAt = _time(times['placed']) ?? _time(j['createdAt']);
   final d = _map(j['delivery']);
   final type = '${d['type'] ?? 'window'}';
@@ -419,8 +428,10 @@ ShopOrder shopOrderFromJson(
     status: status,
     history: [
       for (final e in _steps.entries)
+        // `accepted` and `confirmed` are one step: the first one sent.
         if (_time(times[e.key]) case final at?)
-          OrderStep(status: e.value, at: at, by: 'system'),
+          if (!(e.key == 'confirmed' && _time(times['accepted']) != null))
+            OrderStep(status: e.value, at: at, by: 'system'),
     ],
     placedAt: fallback,
     deliveredAt: _time(times['delivered']),
@@ -429,6 +440,13 @@ ShopOrder shopOrderFromJson(
     cancellable: _map(j['can'])['cancel'] is bool
         ? _map(j['can'])['cancel'] as bool
         : null,
+    driverName: _str(_map(j['driver'])['name']),
+    etaMin: _int(_map(j['tracking'])['etaMin']),
+    deliveryPhotos: [
+      for (final f in _list(j['deliveryPhotos']))
+        if (remoteFileFromJson(_map(f)) case final r?) r,
+    ],
+    cancelReason: _str(_map(j['cancel'])['reason']),
   );
 }
 
@@ -482,7 +500,12 @@ const _signedOut = BadRequestException(
 /// its way, see `ShopStore`): a change fires [events]. No card gateway
 /// yet ([supportsOnlinePayment] false).
 class ApiShopRepository implements ShopRepository {
-  ApiShopRepository(this._remote, {this.visitLookup});
+  ApiShopRepository(this._remote, {this.visitLookup, this.language});
+
+  /// The app's language (the requests' `Accept-Language`): the orders kept
+  /// are worded in it, so they're read again after a switch.
+  final String Function()? language;
+  String? _ordersLanguage;
 
   final ShopRemoteDataSource _remote;
 
@@ -713,6 +736,11 @@ class ApiShopRepository implements ShopRepository {
   }
 
   Future<List<ShopOrder>> _ordersOf(List<Map<String, dynamic>> rows) async {
+    final lang = language?.call();
+    if (lang != _ordersLanguage) {
+      _orders.clear();
+      _ordersLanguage = lang;
+    }
     final out = <ShopOrder>[];
     for (final row in rows) {
       final id = '${row['id']}';

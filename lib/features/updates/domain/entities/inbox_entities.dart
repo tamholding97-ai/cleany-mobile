@@ -23,9 +23,17 @@ class AppNotification {
     this.title,
     this.body,
     this.data = const {},
+    this.group,
   });
 
+  /// The bell's filters, as the API names them (`InboxItem.group`).
+  static const groups = {'bookings', 'offers', 'support', 'shop'};
+
   final String id, kind;
+
+  /// The API's filter for it (`group`): `bookings`, `offers`, `support`
+  /// or `shop`; null for the sample's events.
+  final String? group;
 
   /// Worded by the server (`GET /notifications`), in the app's language;
   /// null for the sample's events, worded when shown.
@@ -43,7 +51,10 @@ class AppNotification {
 
   /// `notifCategory`.
   String get category {
+    if (group case final g? when groups.contains(g)) return g;
     if (title != null) {
+      // Without a group: the spec's kinds (`shop_*`: shop).
+      if (orderId != null || kind.startsWith('shop_')) return 'shop';
       // The API's kinds: `admin_message` (from the dashboard) or one the
       // project adds.
       if (bookingId != null || kind.startsWith('booking')) return 'bookings';
@@ -81,6 +92,7 @@ class AppNotification {
     title: title,
     body: body,
     data: data,
+    group: group,
   );
 }
 

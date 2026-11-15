@@ -256,10 +256,12 @@ void main() {
   group('the repository', () {
     late _Remote remote;
     late ApiShopRepository repo;
+    var language = 'en';
 
     setUp(() {
+      language = 'en';
       remote = _Remote();
-      repo = ApiShopRepository(remote);
+      repo = ApiShopRepository(remote, language: () => language);
     });
 
     tearDown(() => repo.dispose());
@@ -437,6 +439,12 @@ void main() {
       clearInteractions(remote);
       await repo.orders();
       verifyNever(() => remote.order('o1'));
+
+      // QA D9: after switching language, read again (its names are in the
+      // request's language), not the old language's copy.
+      language = 'ar';
+      await repo.orders();
+      verify(() => remote.order('o1')).called(1);
     });
 
     test('buy again: added and skipped, the cart kept', () async {
@@ -488,6 +496,52 @@ void main() {
         'can': {'cancel': false},
       });
       expect(o.canCancel, isFalse);
+    });
+  });
+
+  group('tracking (QA shop E2E: no driver, ETA or photos)', () {
+    test('on its way: the driver and the minutes left', () {
+      final o = shopOrderFromJson({
+        ..._order,
+        'status': 'out_for_delivery',
+        'driver': {'name': 'Ana Reyes', 'phone': null, 'plate': null},
+        'tracking': {'phase': 'driving', 'etaMin': 14},
+      });
+      expect(o.driverName, 'Ana Reyes');
+      expect(o.etaMin, 14);
+    });
+
+    test('delivered: the driver\'s photos, private files', () {
+      final o = shopOrderFromJson({
+        ..._order,
+        'status': 'delivered',
+        'deliveryPhotos': [
+          {
+            'id': 'f1',
+            'kind': 'image',
+            'url': '/api/v1/shop/orders/o1/files/f1',
+          },
+          {'id': 'f2', 'url': '/api/v1/shop/orders/o1/files/f2'},
+        ],
+      });
+      expect(o.deliveryPhotos.map((f) => f.url), [
+        '/api/v1/shop/orders/o1/files/f1',
+        '/api/v1/shop/orders/o1/files/f2',
+      ]);
+    });
+
+    test('cancelled: the reason when sent; confirmed: times.accepted', () {
+      final o = shopOrderFromJson({
+        ..._order,
+        'status': 'cancelled',
+        'cancel': {'by': 'cleany', 'reason': 'Out of stock', 'at': null},
+        'times': {
+          ...(_order['times']! as Map),
+          'accepted': '2026-11-20T09:00:00.000Z',
+        },
+      });
+      expect(o.cancelReason, 'Out of stock');
+      expect(o.timeOf(ShopStatus.confirmed), DateTime.utc(2026, 11, 20, 9));
     });
   });
 }

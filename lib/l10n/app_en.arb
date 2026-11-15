@@ -3125,5 +3125,44 @@
   "mediaCount": "{n} of {max}",
   "@mediaCount": {"placeholders": {"n": {"type": "int"}, "max": {"type": "int"}}},
   "mediaMaxReached": "Up to {max}: only the first ones were added.",
-  "@mediaMaxReached": {"placeholders": {"max": {"type": "int"}}}
+  "@mediaMaxReached": {"placeholders": {"max": {"type": "int"}}},
+  "spDriverOnWay": "{name} is on the way",
+  "@spDriverOnWay": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "spDriverEta": "{name} is on the way · about {min} min",
+  "@spDriverEta": {
+    "placeholders": {
+      "name": {},
+      "min": {}
+    }
+  },
+  "spEtaByDriver": "Delivered by {name} to {where}",
+  "@spEtaByDriver": {
+    "placeholders": {
+      "name": {},
+      "where": {}
+    }
+  },
+  "spDeliveryPhotos": "Delivery photos",
+  "spPayDue": "Payment due {v}",
+  "@spPayDue": {
+    "placeholders": {
+      "v": {}
+    }
+  },
+  "spPayDueCash": "Payment due {v} in cash",
+  "@spPayDueCash": {
+    "placeholders": {
+      "v": {}
+    }
+  },
+  "spCancelReason": "Reason: {reason}",
+  "@spCancelReason": {
+    "placeholders": {
+      "reason": {}
+    }
+  }
 }

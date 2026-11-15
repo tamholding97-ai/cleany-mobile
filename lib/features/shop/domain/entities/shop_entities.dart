@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '../../../../core/utils/i18n.dart' show Bilingual;
+import '../../../booking/domain/entities/booking_entities.dart' show RemoteFile;
 
 /// The shop's rules: `SHOP_RULES` in `data/shopCatalog.js`. The sample
 /// shop's only: against the API every one of them is the server's
@@ -576,9 +577,25 @@ class ShopOrder extends Equatable {
     this.cancelledAt,
     this.statusLabel,
     this.cancellable,
+    this.driverName,
+    this.etaMin,
+    this.deliveryPhotos = const [],
+    this.cancelReason,
   });
 
   final String id, ref;
+
+  /// The driver's name (`driver.name`), sent once one is assigned.
+  final String? driverName;
+
+  /// Minutes until arrival (`tracking.etaMin`), while on the way.
+  final int? etaMin;
+
+  /// The driver's photos at the door (`deliveryPhotos`), private files.
+  final List<RemoteFile> deliveryPhotos;
+
+  /// Why it was cancelled (`cancel.reason`), when sent.
+  final String? cancelReason;
 
   /// The server's own name for the status (`statusLabel`), when sent.
   final String? statusLabel;
@@ -641,10 +658,23 @@ class ShopOrder extends Equatable {
     cancelledAt: cancelledAt ?? this.cancelledAt,
     statusLabel: status == null ? statusLabel : null,
     cancellable: status == null ? cancellable : null,
+    driverName: driverName,
+    etaMin: status == null ? etaMin : null,
+    deliveryPhotos: deliveryPhotos,
+    cancelReason: cancelReason,
   );
 
   @override
-  List<Object?> get props => [id, status, delivery, payment];
+  List<Object?> get props => [
+    id,
+    status,
+    delivery,
+    payment,
+    driverName,
+    etaMin,
+    deliveryPhotos.length,
+    cancelReason,
+  ];
 }
 
 class BuyAgainResult extends Equatable {

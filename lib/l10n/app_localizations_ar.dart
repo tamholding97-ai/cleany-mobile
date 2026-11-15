@@ -5621,4 +5621,37 @@ class AppLocalizationsAr extends AppLocalizations {
   String mediaMaxReached(int max) {
     return 'الحد الأقصى $max: أُضيفت الأولى فقط.';
   }
+
+  @override
+  String spDriverOnWay(Object name) {
+    return '$name في الطريق إليك';
+  }
+
+  @override
+  String spDriverEta(Object name, Object min) {
+    return '$name في الطريق إليك · حوالي $min دقيقة';
+  }
+
+  @override
+  String spEtaByDriver(Object name, Object where) {
+    return 'يوصله $name إلى $where';
+  }
+
+  @override
+  String get spDeliveryPhotos => 'صور التوصيل';
+
+  @override
+  String spPayDue(Object v) {
+    return 'المبلغ المستحق $v';
+  }
+
+  @override
+  String spPayDueCash(Object v) {
+    return 'المبلغ المستحق $v نقدًا';
+  }
+
+  @override
+  String spCancelReason(Object reason) {
+    return 'السبب: $reason';
+  }
 }

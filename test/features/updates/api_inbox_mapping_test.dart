@@ -32,4 +32,53 @@ void main() {
     expect(s.unread, 7);
     expect(s.copyWith(unreadTotal: () => 0).unread, 0);
   });
+
+  // QA D3/D4: a Shop notification sat under Offers and opened nothing.
+  test('a Shop notification: under Shop, opens its order', () {
+    final n = notificationFromJson({
+      'id': 'n1',
+      'kind': 'shop_delivered',
+      'group': 'shop',
+      'title': 'Delivered',
+      'body': 'CS-2026-0142 was delivered.',
+      'data': {
+        'screen': 'shop_order',
+        'shopOrderId': 'o142',
+        'ref': 'CS-2026-0142',
+      },
+      'read': false,
+      'createdAt': '2026-11-15T09:00:00.000Z',
+    });
+    expect(n.category, 'shop');
+    expect(n.orderId, 'o142');
+    expect(n.markRead().category, 'shop');
+    expect(n.markRead().orderId, 'o142');
+  });
+
+  test('without a group: the kind, then the data', () {
+    AppNotification of(String kind, Map<String, String> data) =>
+        notificationFromJson({
+          'id': 'n',
+          'kind': kind,
+          'title': 't',
+          'data': data,
+          'createdAt': '2026-11-15T09:00:00.000Z',
+        });
+    expect(of('shop_out', const {}).category, 'shop');
+    expect(of('admin_message', const {}).category, 'offers');
+    expect(of('support_request', const {}).category, 'support');
+    expect(of('team_assigned', const {'bookingId': 'b1'}).category, 'bookings');
+    expect(of('admin_message', const {'shopOrderId': 'o1'}).orderId, 'o1');
+  });
+
+  test('the group wins over the kind', () {
+    final n = notificationFromJson({
+      'id': 'n',
+      'kind': 'admin_message',
+      'group': 'support',
+      'title': 't',
+      'createdAt': '2026-11-15T09:00:00.000Z',
+    });
+    expect(n.category, 'support');
+  });
 }

@@ -27,6 +27,8 @@ Thank you — the new code is live on both servers and the test accounts work. B
 |---|---|---|---|
 | P51 | partner | `POST /orders/{id}/assign`, Shop driver assign | **P1: not safe against simultaneous requests.** Two parallel assigns of one employee to overlapping visits both succeed (CLN-40014 + CLN-40018, Joy Mendoza, 22 Nov 13–15); one after the other is refused (`MEMBER_NOT_FREE`). Make the check + write atomic (lock/transaction per staff member or an exclusion constraint). Driver assign: last write wins, the other answer is stale. |
 | P52 | partner | repeated steps | A step already done (accept, picked-up) answers 400 `WRONG_STEP` "…Refresh the page…"; answer 200 with the order when the state already holds; no web wording. |
+| P53 | partner | `/shop/orders/{id}/candidates` | Carry each member's employee code (`employeeId`, as P40): the app now joins it from `GET /team` (`login.employeeId`) by id, one extra call per picker; same for `/orders/{id}/candidates` and `/visit-candidates` (P38). |
+| P54 | partner | Shop: delivered, not paid | After `/delivered {collected: false}` (CS-2026-0144) the order stays `delivered` with `payment.status: due` and there is no way to record the cash later. Add a collect-later step (e.g. `POST /staff/deliveries/{id}/payment {method: cash}` for the driver and/or the admin) and `can.collect`; the app shows "Not paid · QAR X due" meanwhile. |
 | C141 | customer | `POST /shop/orders` | Clears the whole cart, also items added during placement: remove only the ordered lines. |
 | C142 | customer | Shop cancel | On a cancelled order: `TOO_LATE` "It's packed already" → `ALREADY_CANCELLED` or 200. |
 | C137 | customer | plumbing availability | `pl_fixtures` (and C131's types) `no_team` in every window. |
@@ -58,6 +60,9 @@ Thank you — the new code is live on both servers and the test accounts work. B
 | C139 | `/booking/form` texts | Document the placeholders (`{company}` in `confirm_note`, `est_note`; `h`, `n`, `rate`…). | P3 |
 | C140 | `/booking/form` `limits.files` | Serve 4 (owner rule), not 6. | P2 |
 | C132 | Shop order `status` | `placed` (the first status) isn't documented. Document the full list; send `statusLabel` for any new one. | P2 |
+| C144 | `GET /shop/orders/{id}` `cancel` | A rejected or cancelled order answers `cancel: null` to the customer, while the partner API has `cancel {by, reason}`. Send the customer `cancel {by, reason, at}` (the reason worded for the customer); the order page shows "Reason: …" when it's there. | P2 |
+| C145 | `GET /shop/orders/{id}` `driver` | `driver` stays `null` until the order is out for delivery. Send `driver {name, phone}` as soon as one is assigned (packed), so the page can say who brings it; the app shows "{name} is on the way · about {etaMin} min" while out and "Delivered by {name}". | P3 |
+| C146 | `GET /shop/orders/{id}` late | No late state: when the delivery window has passed and it isn't delivered, `status` and `tracking` don't change (`etaMin` stays as it was). Add a late flag (e.g. `tracking.late: true` or `phase: late`) with a new `eta`/`etaMin`; today the app works out "Running late" from the window end on its own. | P3 |
 | C130 | `/booking/form` `text.confirm_note` | Says "Cleany confirms…" for every company; add a `{company}` placeholder. | P3 |
 | C103 | `POST /bookings` `problemLocation` | The repair form picks **several** places; please accept an array (today we send the first and list all in `description`). | P2 |
 | C104 | `POST /bookings` with `addressId` | Allow `address.notes` (gate code, parking for this visit) next to `addressId`; today they go in `instructions`. | P2 |
@@ -93,7 +98,7 @@ Thank you — the new code is live on both servers and the test accounts work. B
 | P40 | `/shop/orders/{id}/candidates` | Add `employeeId` to each member, so the driver search can match IDs (today name, job title, phone). | P3 |
 | P41 | `/staff/deliveries/{id}/delivered` | No cash amount: `collected` is all or nothing (the app asks "collected QAR X? yes / no"). Confirm; if part payments must be allowed, take `amount`. | P2 |
 | P42 | `/shop/orders*`, `/staff/deliveries/*` | Document `delivery.visit` (with-visit orders): the app reads `{bookingId, ref, start}`. | P3 |
-| P43 | Shop products | Live orders CS-2026-0141…0144 have `items[].photo: null`: add the product photos. | P3 |
+| P43 | Shop item photos | Live orders CS-2026-0141…0144 have `items[].photo: null`. Send each item's product image URL (`photo {small, medium, large}`) on `GET /shop/orders/{id}` and `GET /staff/deliveries/{id}` items (and the visit job's `shopOrders[]` if possible): the admin's order detail and the driver's delivery page show it as a thumbnail, full size on tap. A public CDN URL, or an API file URL the signed-in token can read. | P2 |
 | P44 | `GET /me` | A flag that the company runs Cleany Shop (e.g. `company.shop: true`); today the app probes `GET /shop/orders` and hides the Shop on `CLEANY_ONLY`. | P3 |
 | P45 | Shop payment | Cash only for now, but CS-2026-0141 has `payment.method: card_on_delivery`: stop offering card on delivery at checkout until the gateway (the app always records cash). | P2 |
 | P46 | `/staff/jobs` delivery rows | Add `customer.phone` and `delivery.type` to the rows (the row needs a detail call to call the customer). | P3 |

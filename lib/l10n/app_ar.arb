@@ -3076,5 +3076,12 @@
   "mediaGallery": "المعرض",
   "mediaVideo": "فيديو",
   "mediaCount": "{n} من {max}",
-  "mediaMaxReached": "الحد الأقصى {max}: أُضيفت الأولى فقط."
+  "mediaMaxReached": "الحد الأقصى {max}: أُضيفت الأولى فقط.",
+  "spDriverOnWay": "{name} في الطريق إليك",
+  "spDriverEta": "{name} في الطريق إليك · حوالي {min} دقيقة",
+  "spEtaByDriver": "يوصله {name} إلى {where}",
+  "spDeliveryPhotos": "صور التوصيل",
+  "spPayDue": "المبلغ المستحق {v}",
+  "spPayDueCash": "المبلغ المستحق {v} نقدًا",
+  "spCancelReason": "السبب: {reason}"
 }

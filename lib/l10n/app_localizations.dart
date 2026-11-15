@@ -9535,6 +9535,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Up to {max}: only the first ones were added.'**
   String mediaMaxReached(int max);
+
+  /// No description provided for @spDriverOnWay.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is on the way'**
+  String spDriverOnWay(Object name);
+
+  /// No description provided for @spDriverEta.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is on the way · about {min} min'**
+  String spDriverEta(Object name, Object min);
+
+  /// No description provided for @spEtaByDriver.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered by {name} to {where}'**
+  String spEtaByDriver(Object name, Object where);
+
+  /// No description provided for @spDeliveryPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery photos'**
+  String get spDeliveryPhotos;
+
+  /// No description provided for @spPayDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment due {v}'**
+  String spPayDue(Object v);
+
+  /// No description provided for @spPayDueCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment due {v} in cash'**
+  String spPayDueCash(Object v);
+
+  /// No description provided for @spCancelReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason: {reason}'**
+  String spCancelReason(Object reason);
 }
 
 class _AppLocalizationsDelegate

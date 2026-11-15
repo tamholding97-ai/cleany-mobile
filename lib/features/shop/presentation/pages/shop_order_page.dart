@@ -15,6 +15,8 @@ import '../../../../core/widgets/pills.dart';
 import '../../../../core/widgets/screen.dart';
 import '../../../../core/widgets/sheets.dart';
 import '../../../../core/widgets/toast.dart';
+import '../../../bookings/presentation/widgets/booking_api_parts.dart'
+    show RemoteFilesCard;
 import '../../../support/presentation/widgets/contact_sheet.dart';
 import '../../domain/entities/shop_entities.dart';
 import '../viewmodels/shop_store.dart';
@@ -73,6 +75,10 @@ class _Tracking extends ConsumerWidget {
       'collected' =>
         o.payment.method == ShopPay.cash ? l.spPaidCash : l.spPaidCard,
       'void' => l.spPayVoid,
+      // Delivered and still due: the amount, plainly (QA shop E2E).
+      'due' when o.status == ShopStatus.delivered => l.spPayDue(
+        fmt.money(o.payment.amount, exact: true),
+      ),
       _ => o.payment.method == ShopPay.cash ? l.spPayCashDue : l.spPayCardDue,
     };
   }
@@ -153,6 +159,11 @@ class _Tracking extends ConsumerWidget {
         : l.spEta(context.orderWhen(o, inside: true));
     final payLine = _payLine(context);
     final cancelled = o.status == ShopStatus.cancelled;
+    final driver = o.driverName;
+    final due =
+        o.status == ShopStatus.delivered &&
+        o.payment.status == 'due' &&
+        o.payment.amount > 0;
     return ScrolledBuilder(
       threshold: 40,
       builder: (context, scrolled) => Screen(
@@ -198,8 +209,43 @@ class _Tracking extends ConsumerWidget {
                           ? payLine
                           : visit
                           ? l.spEtaVisitB(where)
+                          // The driver's name once one is assigned.
+                          : driver != null
+                          ? l.spEtaByDriver(driver, where)
                           : l.spEtaB(where),
                     ),
+                    if (driver != null &&
+                        o.status == ShopStatus.out &&
+                        !visit) ...[
+                      Gaps.y12,
+                      Note(
+                        icon: AppIcon.truck,
+                        text: o.etaMin != null && o.etaMin! > 0
+                            ? l.spDriverEta(driver, '${o.etaMin}')
+                            : l.spDriverOnWay(driver),
+                      ),
+                    ],
+                    if (due) ...[
+                      Gaps.y12,
+                      Note(
+                        icon: AppIcon.receipt,
+                        tone: NoteTone.warn,
+                        text: o.payment.method == ShopPay.cash
+                            ? l.spPayDueCash(
+                                fmt.money(o.payment.amount, exact: true),
+                              )
+                            : l.spPayDue(
+                                fmt.money(o.payment.amount, exact: true),
+                              ),
+                      ),
+                    ],
+                    if (cancelled && o.cancelReason != null) ...[
+                      Gaps.y12,
+                      Note(
+                        icon: AppIcon.info,
+                        text: l.spCancelReason(o.cancelReason!),
+                      ),
+                    ],
                     if (o.delivery.movedFrom != null) ...[
                       Gaps.y12,
                       Note(
@@ -212,6 +258,13 @@ class _Tracking extends ConsumerWidget {
                       ),
                     ],
                     if (!cancelled) ...[Gaps.y12, _Timeline(order: o)],
+                    if (o.deliveryPhotos.isNotEmpty) ...[
+                      Gaps.y12,
+                      RemoteFilesCard(
+                        title: l.spDeliveryPhotos,
+                        files: o.deliveryPhotos,
+                      ),
+                    ],
                     Gaps.y12,
                     _Items(order: o),
                     Gaps.y12,

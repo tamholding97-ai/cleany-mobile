@@ -68,6 +68,13 @@ class AppSheetRoute<T> extends PopupRoute<T> {
 
   @override
   Color? get barrierColor => null;
+
+  /// [locked]: the system Back doesn't close it either (the updated
+  /// terms stayed pending and came back at every start, QA).
+  @override
+  RoutePopDisposition get popDisposition =>
+      locked ? RoutePopDisposition.doNotPop : super.popDisposition;
+
   @override
   bool get barrierDismissible => false;
   @override

@@ -177,4 +177,18 @@ void main() {
     await _settle(t);
     expect(find.text('Please review our updated terms'), findsNothing);
   });
+
+  // QA: the updated-terms sheet closed with Back and came back at every
+  // start; Back must not close it (it stays until accepted).
+  testWidgets('the updated-terms sheet: Back doesn\'t close it', (t) async {
+    final legal = _Legal()
+      ..pendingList = const [PendingLegal(kind: 'terms', version: 2)];
+    await _pump(t, legal: legal, signedIn: true);
+    await _settle(t);
+    expect(find.text('Please review our updated terms'), findsOneWidget);
+    await t.binding.handlePopRoute();
+    await _settle(t);
+    expect(find.text('Please review our updated terms'), findsOneWidget);
+    expect(legal.accepted, isEmpty);
+  });
 }

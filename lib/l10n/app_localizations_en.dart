@@ -5622,4 +5622,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String mediaMaxReached(int max) {
     return 'Up to $max: only the first ones were added.';
   }
+
+  @override
+  String spDriverOnWay(Object name) {
+    return '$name is on the way';
+  }
+
+  @override
+  String spDriverEta(Object name, Object min) {
+    return '$name is on the way · about $min min';
+  }
+
+  @override
+  String spEtaByDriver(Object name, Object where) {
+    return 'Delivered by $name to $where';
+  }
+
+  @override
+  String get spDeliveryPhotos => 'Delivery photos';
+
+  @override
+  String spPayDue(Object v) {
+    return 'Payment due $v';
+  }
+
+  @override
+  String spPayDueCash(Object v) {
+    return 'Payment due $v in cash';
+  }
+
+  @override
+  String spCancelReason(Object reason) {
+    return 'Reason: $reason';
+  }
 }

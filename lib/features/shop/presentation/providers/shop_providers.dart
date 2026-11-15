@@ -1,8 +1,11 @@
+import 'dart:ui' show PlatformDispatcher;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/providers/api_mode_provider.dart';
 import '../../../../app/providers/app_providers.dart';
 import '../../../../app/providers/auth_session_provider.dart';
+import '../../../../app/providers/locale_provider.dart';
 import '../../../auth/presentation/viewmodels/current_user_viewmodel.dart';
 import '../../../booking/presentation/providers/booking_providers.dart';
 import '../../../booking/presentation/providers/booking_seams.dart';
@@ -67,6 +70,10 @@ final shopRepositoryProvider = Provider<ShopRepository>((ref) {
     final repo = ApiShopRepository(
       ShopRemoteDataSource(ref.watch(dioClientProvider)),
       visitLookup: ref.watch(shopVisitLookupProvider),
+      // Read per call, as the requests' header is (QA D9).
+      language: () =>
+          ref.read(localeProvider)?.languageCode ??
+          PlatformDispatcher.instance.locale.languageCode,
     );
     ref.onDispose(repo.dispose);
     return repo;

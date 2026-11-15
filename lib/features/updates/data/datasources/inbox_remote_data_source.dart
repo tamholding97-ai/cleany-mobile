@@ -130,6 +130,9 @@ AppNotification notificationFromJson(Map<dynamic, dynamic> json) {
     body: json['body']?.toString() ?? '',
     data: data,
     bookingId: data['bookingId'] ?? data['booking_id'],
+    // `screen: shop_order` opens the order (QA D4).
+    orderId: data['shopOrderId'],
     ref: data['ref'],
+    group: json['group']?.toString(),
   );
 }
