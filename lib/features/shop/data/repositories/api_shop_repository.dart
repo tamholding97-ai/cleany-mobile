@@ -446,8 +446,26 @@ ShopOrder shopOrderFromJson(
       for (final f in _list(j['deliveryPhotos']))
         if (remoteFileFromJson(_map(f)) case final r?) r,
     ],
-    cancelReason: _str(_map(j['cancel'])['reason']),
+    cancelReason: _cancelReason(j),
   );
+}
+
+/// Why the order was cancelled or rejected: `cancel.reason` (asked for in
+/// C144/B-4); the order reply has no `cancel` object today, so also the
+/// reason or note on its `history` entry for that status (A-8). Null: none
+/// sent, nothing shown.
+String? _cancelReason(Map<String, dynamic> j) {
+  final direct =
+      _str(_map(j['cancel'])['reason']) ??
+      _str(_map(j['cancellation'])['reason']);
+  if (direct != null) return direct;
+  for (final e in _list(j['history']).reversed) {
+    final m = _map(e);
+    if (m['status'] == 'cancelled' || m['status'] == 'rejected') {
+      return _str(m['reason']) ?? _str(m['note']);
+    }
+  }
+  return null;
 }
 
 /// The API's error codes in the ones the Shop's screens branch on

@@ -543,5 +543,37 @@ void main() {
       expect(o.cancelReason, 'Out of stock');
       expect(o.timeOf(ShopStatus.confirmed), DateTime.utc(2026, 11, 20, 9));
     });
+
+    test('cancelled: the reason from the reply\'s history when there\'s no '
+        'cancel object (A-8, CS-2026-0149 as the live reply has it)', () {
+      Map<String, dynamic> cancelled(Map<String, dynamic> extra) => {
+        ..._order,
+        'status': 'cancelled',
+        'statusLabel': 'Cancelled',
+        'history': [
+          {'kind': 'status', 'status': 'placed', 'at': '2026-11-15T11:53:30Z'},
+          {
+            'kind': 'status',
+            'status': 'cancelled',
+            'at': '2026-11-15T11:57:37Z',
+            'by': 'you',
+            ...extra,
+          },
+          {'kind': 'payment', 'status': 'void', 'at': '2026-11-15T11:57:37Z'},
+        ],
+      };
+      // Today: no reason anywhere, none shown.
+      expect(shopOrderFromJson(cancelled({})).cancelReason, isNull);
+      expect(
+        shopOrderFromJson(cancelled({'reason': 'Ordered by mistake'}))
+            .cancelReason,
+        'Ordered by mistake',
+      );
+      expect(
+        shopOrderFromJson(cancelled({'note': 'Item out of stock'}))
+            .cancelReason,
+        'Item out of stock',
+      );
+    });
   });
 }
