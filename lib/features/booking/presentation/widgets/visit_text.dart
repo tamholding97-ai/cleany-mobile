@@ -502,6 +502,11 @@ Map<String, List<AnswerRow>> answerRows(
   }
 
   String? str(Object? v) => v == null || v == '' ? null : '$v';
+  // The member's own words: isolated, so an English note in Arabic keeps
+  // its full stop on its own side.
+  String? said(Object? v) => v == null || v == '' ? null : iso('$v');
+  // A measure of 0 wasn't answered (QA: "Property size 0 m²").
+  String? measure(Object? v) => v == null || v == '' || v == 0 ? null : '$v';
   String? listOpt(String list, Object? v) =>
       v is List && v.isNotEmpty ? opt(list, v) : null;
 
@@ -529,7 +534,7 @@ Map<String, List<AnswerRow>> answerRows(
     'service': [
       AnswerRow(fl('category'), cat != null ? BK.L(cat, lg) : null),
       AnswerRow(fl('types'), BK.typesText(p, lg)),
-      AnswerRow(fl('description'), str(BK.get(p, 'description'))),
+      AnswerRow(fl('description'), said(BK.get(p, 'description'))),
       AnswerRow(fl('started'), opt('started', BK.get(p, 'started'))),
       AnswerRow(fl('urgency'), opt('urgency', BK.get(p, 'urgency'))),
       AnswerRow(
@@ -550,13 +555,13 @@ Map<String, List<AnswerRow>> answerRows(
       ),
       AnswerRow(
         fl('size'),
-        str(BK.get(p, 'size')) == null
+        measure(BK.get(p, 'size')) == null
             ? null
             : '${BK.get(p, 'size')} ${unit('size')}',
       ),
       AnswerRow(
         fl('total_area'),
-        str(BK.get(p, 'total_area')) == null
+        measure(BK.get(p, 'total_area')) == null
             ? null
             : '${BK.get(p, 'total_area')} ${unit('total_area')}',
       ),
@@ -568,13 +573,13 @@ Map<String, List<AnswerRow>> answerRows(
         fl('bathrooms'),
         fam == 'cleaning' ? str(BK.get(p, 'bathrooms')) : null,
       ),
-      AnswerRow(fl('floors'), str(BK.get(p, 'floors'))),
-      AnswerRow(fl('facility_units'), str(BK.get(p, 'facility_units'))),
-      AnswerRow(fl('units'), str(BK.get(p, 'units'))),
+      AnswerRow(fl('floors'), measure(BK.get(p, 'floors'))),
+      AnswerRow(fl('facility_units'), measure(BK.get(p, 'facility_units'))),
+      AnswerRow(fl('units'), measure(BK.get(p, 'units'))),
       AnswerRow(fl('frequency'), opt('frequency', BK.get(p, 'frequency'))),
       AnswerRow(l.bfLocationT, BK.addressText(p, lg)),
       // The pin is the address's own (no "Google Maps location" row).
-      AnswerRow(fl('access'), str(BK.get(p, 'access'))),
+      AnswerRow(fl('access'), said(BK.get(p, 'access'))),
     ],
     'schedule': [
       // The type under "Booking type" (Scheduled / Immediate), the day and
@@ -589,7 +594,7 @@ Map<String, List<AnswerRow>> answerRows(
       AnswerRow(fl('alt_date'), alt != null ? BK.dateText(alt, lg) : null),
     ],
     'extras': [
-      AnswerRow(fl('instructions'), str(BK.get(p, 'instructions'))),
+      AnswerRow(fl('instructions'), said(BK.get(p, 'instructions'))),
       // "The team brings it": right for Cleany and a partner company.
       AnswerRow(
         fl('equipment'),

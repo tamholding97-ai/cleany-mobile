@@ -2,7 +2,9 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/booking/data/repositories/api_address_repository.dart';
+import '../../features/booking/domain/repositories/booking_repository.dart';
 import '../../features/booking/presentation/providers/booking_providers.dart';
+import 'offline_recovery.dart';
 import '../../features/bookings/presentation/providers/bookings_list_providers.dart';
 import '../../features/profile/presentation/providers/account_providers.dart';
 import '../../features/shop/presentation/providers/shop_providers.dart';
@@ -18,7 +20,15 @@ ProviderContainer _c(BuildContext context) =>
 /// Bookings tabs.
 Future<void> refreshBookings(BuildContext context) async {
   final c = _c(context);
-  final repo = await c.read(bookingRepositoryProvider.future);
+  // Offline: say so; otherwise what failed (the catalogue, the
+  // repository) loads again too.
+  if (!await pullOnline(context)) return;
+  final BookingRepository repo;
+  try {
+    repo = await c.read(bookingRepositoryProvider.future);
+  } catch (_) {
+    return;
+  }
   await repo.refresh();
   for (final tab in const ['upcoming', 'active', 'past']) {
     c.invalidate(bookingsTabProvider(tab));
@@ -28,6 +38,7 @@ Future<void> refreshBookings(BuildContext context) async {
 /// The Shop: catalogue, cart, delivery and orders.
 Future<void> refreshShop(BuildContext context) async {
   final c = _c(context);
+  if (!await pullOnline(context)) return;
   await c.read(shopStoreProvider.notifier).refresh();
   c.invalidate(olderShopOrdersProvider);
 }

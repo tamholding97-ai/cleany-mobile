@@ -191,7 +191,10 @@ class Fmt {
 }
 
 /// `iso()`: text typed in either script, kept from reordering the sentence.
-String iso(String s) => s.isEmpty ? s : '\u2068$s\u2069';
+String iso(String s) =>
+    s.isEmpty || (s.startsWith('\u2068') && s.endsWith('\u2069'))
+    ? s
+    : '\u2068$s\u2069';
 
 /// 0–9 in place of Arabic-Indic digits typed by the member.
 String latinDigits(String s) => s.replaceAllMapped(RegExp('[٠-٩۰-۹]'), (m) {

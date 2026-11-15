@@ -31,6 +31,12 @@ num? _count(Object? v) {
   return d == null ? null : (d == d.roundToDouble() ? d.toInt() : d);
 }
 
+/// A measure that's only an answer above 0 (`size: 0` is "not asked").
+num? _measure(Object? v) {
+  final n = _count(v);
+  return n == null || n <= 0 ? null : n;
+}
+
 String? _str(Object? v) {
   final s = v?.toString();
   return s == null || s.isEmpty || s == 'null' ? null : s;
@@ -2256,15 +2262,15 @@ BookingPayload formFromAnswers(
       'property_type':
           ?_str(v('propertyType', 'property_type')) ??
           _str(addr['propertyType']),
-      'size': ?_count(v('size')),
+      'size': ?_measure(v('size')),
       'rooms': ?_count(v('rooms')),
       'bathrooms': ?_count(v('bathrooms')),
       'frequency': ?_str(v('frequency')),
-      'units': ?_count(v('units')),
+      'units': ?_measure(v('units')),
       'facility_type': ?_str(v('facilityType', 'facility_type')),
-      'total_area': ?_count(v('totalArea', 'total_area')),
-      'floors': ?_count(v('floors')),
-      'facility_units': ?_count(v('facilityUnits', 'facility_units')),
+      'total_area': ?_measure(v('totalArea', 'total_area')),
+      'floors': ?_measure(v('floors')),
+      'facility_units': ?_measure(v('facilityUnits', 'facility_units')),
     },
     'location': <String, dynamic>{
       'area': ?(() {

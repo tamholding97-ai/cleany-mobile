@@ -465,7 +465,7 @@ class _Detail extends ConsumerWidget {
                       b.address.building,
                     ),
                     if (b.address.unit.isNotEmpty) l.unitShort(b.address.unit),
-                  ].where((x) => x.isNotEmpty).join(sep),
+                  ].where((x) => x.isNotEmpty).map(iso).join(sep),
                 ),
                 if (b.address.map.isNotEmpty)
                   Padding(

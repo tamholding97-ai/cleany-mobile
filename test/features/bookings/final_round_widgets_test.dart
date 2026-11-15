@@ -132,4 +132,14 @@ void main() {
     );
     expect(find.byType(Text), findsNothing);
   });
+
+  // Last check: CLN-40033's quotation showed no VAT with `vat: 0`, while
+  // the booking and the receipt said "VAT (0%)".
+  testWidgets('a quotation with vat 0 shows its VAT line', (t) async {
+    await _pump(
+      t,
+      const QuoteDetailLines(detail: QuoteDetail(labour: 150, vat: 0)),
+    );
+    expect(find.textContaining('VAT'), findsOneWidget);
+  });
 }

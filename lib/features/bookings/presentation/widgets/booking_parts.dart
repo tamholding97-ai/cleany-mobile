@@ -299,7 +299,7 @@ class BookingTimeline extends StatelessWidget {
     String tail(String? extra) => extra != null ? ' · $extra' : '';
     // A step's own note from the timeline (`events[].note`).
     String noted(HistoryEntry? h) =>
-        h?.note != null && h!.note!.isNotEmpty ? ' · ${h.note}' : '';
+        h?.note != null && h!.note!.isNotEmpty ? ' · ${iso(h.note!)}' : '';
     if (closed) {
       final reason = b.cancelReason;
       return _Tl(
@@ -317,7 +317,7 @@ class BookingTimeline extends StatelessWidget {
             sub:
                 context.ago(msToDate(b.cancelledAt ?? b.history.last.at)) +
                 (reason != null && reason.isNotEmpty
-                    ? ' · ${l.cancelReasonLine(reason)}'
+                    ? ' · ${l.cancelReasonLine(iso(reason))}'
                     : noted(b.history.last)),
           ),
         ],
@@ -604,7 +604,7 @@ class CancelRequestCard extends StatelessWidget {
         l.crDeclinedT,
         l.crDeclinedB(company),
         r.answer != null && r.answer!.isNotEmpty && r.answer != 'started'
-            ? '“${r.answer}”'
+            ? '“${iso(r.answer!)}”'
             : null,
       ),
       _ => (
@@ -620,7 +620,7 @@ class CancelRequestCard extends StatelessWidget {
           null => l.crAcceptedNoTime(company),
         },
         // The company's note (`companyNote`).
-        r.answer != null && r.answer!.isNotEmpty ? '“${r.answer}”' : null,
+        r.answer != null && r.answer!.isNotEmpty ? '“${iso(r.answer!)}”' : null,
       ),
     };
     return FadeUp(

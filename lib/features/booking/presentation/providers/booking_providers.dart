@@ -98,6 +98,17 @@ final bookingRepositoryProvider = FutureProvider<BookingRepository>((
   return repo;
 });
 
+/// Why the bookings can't load (the catalogue or the repository failed,
+/// offline at start); null while they load or once they have.
+Object? bookingLoadError(WidgetRef ref) {
+  final repo = ref.watch(bookingRepositoryProvider);
+  final catalog = ref.watch(catalogProvider);
+  for (final v in [catalog, repo]) {
+    if (v.hasError && !v.isLoading && !v.hasValue) return v.error;
+  }
+  return null;
+}
+
 /// A snapshot handle: a new one after every change to the data, so whoever
 /// watches it reads the repository again.
 class BookingData {

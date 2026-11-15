@@ -113,7 +113,9 @@ class QuoteDetailLines extends StatelessWidget {
                 ? l.daysN(duration.round())
                 : hoursText(context, duration),
           ),
-        if (d.vat != null && d.vat! > 0)
+        // Whenever the API sends it, 0 too, as the booking and the
+        // receipt show it (QA).
+        if (d.vat != null)
           KV(
             k: BK.vatPct != null
                 ? BK.text('est_vat', context.lang, {'rate': BK.vatPct})

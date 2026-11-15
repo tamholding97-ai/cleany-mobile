@@ -510,7 +510,12 @@ class _BookReviewPageState extends ConsumerState<BookReviewPage> {
                       ? AppIcon.checkCircle
                       : AppIcon.invoice,
                   title: BK.L(o, lang),
-                  sub: BK.L(o, lang, 'sub'),
+                  // The booked company's, not "Cleany confirms…" (QA).
+                  sub: BK.forCompany(
+                    BK.L(o, lang, 'sub'),
+                    fmt.l(co.name),
+                    cleany: Catalog.isCleany(co.id),
+                  ),
                 ),
               ],
               if (pricing == 'estimate' && price != null)

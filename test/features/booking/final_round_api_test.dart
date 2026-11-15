@@ -211,4 +211,32 @@ void main() {
       );
     });
   });
+
+  // Last check: the rebooked review said "Property size 0 m²" (the API
+  // keeps `size: 0` when it wasn't asked).
+  test('a 0 size from the API isn\'t an answer', () {
+    final form = formFromAnswers(const {}, const {
+      'size': 0,
+      'rooms': 3,
+      'floors': 0,
+    }, category: 'residential_cleaning');
+    expect(BK.get(form, 'size'), isNull);
+    expect(BK.get(form, 'floors'), isNull);
+    expect(BK.get(form, 'rooms'), 3);
+  });
+
+  test('a partner\'s booking: its company, never "Cleany confirms"', () {
+    const live =
+        'Cleany confirms the arrival time; the price stays as estimated '
+        'unless the job turns out different';
+    expect(
+      BK.forCompany(live, 'Sidra Cleaning Services', cleany: false),
+      startsWith('Sidra Cleaning Services confirms the arrival time'),
+    );
+    expect(BK.forCompany(live, 'Cleany', cleany: true), live);
+    expect(
+      BK.forCompany('{company} confirms it.', 'Sidra', cleany: false),
+      'Sidra confirms it.',
+    );
+  });
 }

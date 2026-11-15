@@ -276,6 +276,22 @@ abstract final class BK {
       .replaceAll(RegExp(r' ([.,،])'), r'$1')
       .trim();
 
+  /// A server text about who confirms the visit, for [company]'s booking:
+  /// its `{company}` filled; a partner's booking never says "Cleany
+  /// confirms…" (the server's pricing subtitle names Cleany for every
+  /// company, C148): the company's name in its place.
+  static String forCompany(
+    String text,
+    String company, {
+    required bool cleany,
+  }) {
+    final filled = fill(text, {'company': company});
+    if (cleany || company.isEmpty) return filled;
+    return filled
+        .replaceAll(RegExp(r'\bCleany\b'), company)
+        .replaceAll('كليني', company);
+  }
+
   /// Whether the server's text [k] takes a `{name}` placeholder.
   static bool textTakes(String k, String name) =>
       L(_map(kit['text'])[k], 'en').contains('{$name}');

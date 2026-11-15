@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../app/providers/offline_recovery.dart';
 import '../../../../app/providers/boot_provider.dart';
 import '../../../../app/router/app_page.dart';
 import '../../../../app/router/app_routes.dart';
@@ -13,6 +14,7 @@ import '../../../../core/theme/css_paint.dart';
 import '../../../../core/theme/custom_colors.dart';
 import '../../../../core/theme/design_tokens.dart';
 import '../../../../core/utils/i18n.dart';
+import '../../../../core/widgets/app_error.dart';
 import '../../../../core/widgets/buttons.dart';
 import '../../../../core/widgets/controls.dart';
 import '../../../../core/widgets/icons.dart';
@@ -342,6 +344,20 @@ class _HomePageState extends ConsumerState<HomePage> {
                   ),
                 ),
               ],
+              // Offline at start: the shared error with Retry, not an
+              // empty Home (QA).
+              if (catalog == null &&
+                  !catalogValue.isLoading &&
+                  catalogValue.hasError)
+                Padding(
+                  padding: const EdgeInsets.only(top: 30),
+                  child: AppError(
+                    error: catalogValue.error,
+                    onRetry: () => retryFailed(
+                      ProviderScope.containerOf(context, listen: false),
+                    ),
+                  ),
+                ),
               if (catalog == null && catalogValue.isLoading)
                 Padding(
                   padding: EdgeInsets.only(

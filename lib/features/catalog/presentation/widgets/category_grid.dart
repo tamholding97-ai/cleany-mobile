@@ -161,8 +161,10 @@ class _KcTile extends StatelessWidget {
               Gaps.y8,
               Text(
                 context.l10n.catsNCo(catalog.partnersOf(k).length, ''),
+                // Down by the same factor as the name, so it never ends up
+                // bigger than the title (QA, text 1.3).
                 style: type.bodyFont(
-                  size: 11,
+                  size: 11 * nameSize / 13,
                   height: 1.3,
                   color: CustomColors.ink3,
                 ),

@@ -13,6 +13,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'app/app.dart';
 import 'app/providers/app_providers.dart';
 import 'app/providers/loaded_providers.dart';
+import 'app/providers/offline_recovery.dart';
 import 'app/providers/push_tap_provider.dart';
 import 'core/constants/app_config.dart';
 import 'core/services/crashlytics_error_reporter.dart';
@@ -58,6 +59,8 @@ Future<void> bootstrap(
   // A manually-created container (rather than `ProviderScope(overrides:)`)
   // so push notifications can be wired up before `runApp`.
   final container = ProviderContainer(
+    // Failures show at once; the app retries (offline_recovery.dart).
+    retry: noAutoRetry,
     // Knows what's loaded, so a session's end resets all of the member's
     // data (`session_reset_provider.dart`).
     observers: [LoadedProviders.instance],

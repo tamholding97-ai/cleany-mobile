@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../app/providers/offline_recovery.dart';
 import '../../../../app/providers/auth_session_provider.dart';
 import '../../../../app/router/app_page.dart';
 import '../../../../app/router/app_routes.dart';
@@ -45,6 +46,9 @@ class _BookingsPageState extends ConsumerState<BookingsPage> {
     final signedIn = ref.watch(authSessionProvider).value ?? false;
     final data = ref.watch(bookingDataProvider);
     final known = ref.watch(visitorKnownProvider);
+    // What it waits on failed (offline start: the catalogue, then the
+    // repository): the shared error, not a shimmer for ever (QA).
+    final failed = data == null ? bookingLoadError(ref) : null;
     // Only the open tab is read (`GET /bookings?tab=`); the badges are the
     // server's `counts`, which every page brings.
     final counts = data?.repo.tabCounts;
@@ -58,6 +62,19 @@ class _BookingsPageState extends ConsumerState<BookingsPage> {
           AppNavBar(back: false, title: l.tabBookings, scrolled: scrolled),
           if (!signedIn && known)
             _guest(context)
+          else if (failed != null)
+            AppScroll(
+              onRefresh: () => refreshBookings(context),
+              children: [
+                LargeTitleFlush(l.tabBookings),
+                AppError(
+                  error: failed,
+                  onRetry: () => retryFailed(
+                    ProviderScope.containerOf(context, listen: false),
+                  ),
+                ),
+              ],
+            )
           else if (data == null || !known)
             AppScroll(
               onRefresh: () => refreshBookings(context),
