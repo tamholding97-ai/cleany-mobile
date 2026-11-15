@@ -88,6 +88,8 @@ extension ShopText on BuildContext {
       'visit_unavailable' => l10n.spEVisitUnavailable,
       'cart_empty' => l10n.spECartEmpty,
       'too_late' => l10n.spETooLate,
+      'already_cancelled' => l10n.spEAlreadyCancelled,
+      'card_off' => l10n.spECardOff,
       'no_address' => l10n.spENoAddress,
       'outside_area' => l10n.spEOutsideArea,
       'card_declined' => l10n.spECardDeclined,

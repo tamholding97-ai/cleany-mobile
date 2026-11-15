@@ -9577,6 +9577,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reason: {reason}'**
   String spCancelReason(Object reason);
+
+  /// No description provided for @crAcceptedNoTime.
+  ///
+  /// In en, this message translates to:
+  /// **'{company} accepted your request.'**
+  String crAcceptedNoTime(Object company);
+
+  /// No description provided for @reschedCancelPending.
+  ///
+  /// In en, this message translates to:
+  /// **'You can reschedule once {company} answers your cancellation request.'**
+  String reschedCancelPending(Object company);
+
+  /// No description provided for @reschedClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'This booking can\'t be rescheduled at this stage. Customer care can help.'**
+  String get reschedClosed;
+
+  /// No description provided for @spEAlreadyCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'This order is already cancelled.'**
+  String get spEAlreadyCancelled;
+
+  /// No description provided for @spECardOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Card payment isn\'t available right now. Please pay in cash.'**
+  String get spECardOff;
+
+  /// No description provided for @payShopOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Cleany Shop order'**
+  String get payShopOrder;
+
+  /// No description provided for @rcptPaidParts.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid in {n} parts'**
+  String rcptPaidParts(Object n);
 }
 
 class _AppLocalizationsDelegate

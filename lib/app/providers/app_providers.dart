@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/cache/network_image_cache_manager.dart';
 import '../../core/constants/app_config.dart';
 import '../../core/network/dio_client.dart';
+import '../../core/network/interceptors/offline_interceptor.dart';
 import '../../core/network/interceptors/app_headers_interceptor.dart';
 import '../../core/network/interceptors/auth_interceptor.dart';
 import '../../core/network/interceptors/logging_interceptor.dart';
@@ -110,6 +111,10 @@ final dioClientProvider = Provider<DioClient>((ref) {
   );
 
   client.dio.interceptors.addAll([
+    // No network: "no internet" at once, not after the timeouts (QA A2).
+    OfflineInterceptor(
+      () => ref.read(connectivityServiceProvider).hasConnection(),
+    ),
     AppHeadersInterceptor(
       hiveService: ref.watch(hiveServiceProvider),
       // Read per request (not watched) so a language switch applies to the

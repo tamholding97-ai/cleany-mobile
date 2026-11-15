@@ -82,10 +82,11 @@ void main() {
         total: 472,
       ),
     );
-    final l = await AppLocalizations.delegate.load(const Locale('en'));
-    expect(find.text(l.kvSuppliesShort), findsOneWidget);
+    // The review's name for it (QA A9), and the VAT the API sent.
+    expect(find.text('Cleaning materials'), findsOneWidget);
     expect(find.textContaining('96'), findsWidgets);
     expect(find.textContaining('472'), findsWidgets);
+    expect(find.textContaining('VAT'), findsOneWidget);
   });
 
   testWidgets('CLN-40011: 100 + materials 25 = 125', (t) async {
@@ -98,8 +99,7 @@ void main() {
         total: 125,
       ),
     );
-    final l = await AppLocalizations.delegate.load(const Locale('en'));
-    expect(find.text(l.kvSuppliesShort), findsOneWidget);
+    expect(find.text('Cleaning materials'), findsOneWidget);
     expect(find.textContaining('25'), findsWidgets);
   });
 
@@ -115,8 +115,7 @@ void main() {
         total: 130,
       ),
     );
-    final l = await AppLocalizations.delegate.load(const Locale('en'));
-    expect(find.text(l.kvSuppliesShort), findsNothing);
+    expect(find.text('Cleaning materials'), findsNothing);
     expect(find.textContaining('130'), findsWidgets);
   });
 }

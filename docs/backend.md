@@ -137,6 +137,8 @@ Please confirm this list (C4) and use the same names in both APIs:
 
 ## 2. Customer app (`app-api.cleany.qa`)
 
+> **Done, customer, checked live 15 Nov (demo customer, read-only):** C130 `confirm_note`/`est_note` take `{company}` · C132 `statusLabel` on every Shop order ("On the way", "Cancelled") · C136 `POST /auth/change-password` (`CURRENT_PASSWORD_INCORRECT`, `WEAK_PASSWORD`; the app uses it) · C140 `limits.files: 4` · C142 cancelling a cancelled order answers `ALREADY_CANCELLED` (EN and AR message; the app words it) · P45 `values.shopPaymentMethods` (only cash `available`; the checkout follows it, `CARD_PAYMENT_OFF` worded) · P47 `money.services` + `money.materials` on the customer's booking (CLN-40036: 376 + 96 = 472; the app uses them). Not closed: C133 (see below), C141 (needs an order placed to check).
+
 ### 2.1 Sign-in, sign-up and codes
 
 | # | Endpoint | Need | P |
@@ -160,7 +162,6 @@ Please confirm this list (C4) and use the same names in both APIs:
 
 | # | Endpoint | Need | P |
 |---|---|---|---|
-| C136 | `POST /profile/password` | Answers `ROUTE_NOT_FOUND` although the docs list it. Which is the change-password route (the app uses the documented one)? | P2 |
 | C56, C24 | `GET /devices` | It lists push registrations, not signed-in sessions. Needed: `GET /sessions` (`id, deviceName, platform, model, appVersion, lastSeenAt, current`), `DELETE /sessions/{id}`, and sign out all others. | P2 |
 | C23 | `/profile` | `photo` on the profile, and an upload endpoint. | P3 |
 | C47 | `POST /profile/email`, `/profile/phone` | The app doesn't let a verified email or mobile be changed (the member contacts support). Should the API refuse it too? | P3 |
@@ -173,7 +174,7 @@ Please confirm this list (C4) and use the same names in both APIs:
 
 | # | Endpoint | Need | P |
 |---|---|---|---|
-| C133 | quotation-request notices | Say "Cleany will confirm your arrival time" whatever the company, and write times in 24-hour form. Please name the booking's company and write times as the app does ("2:00 PM"). | P3 |
+| C133 | quotation-request notices | **Company names done, thank you.** Times still have no AM/PM: CLN-40033 `booking_confirmed` (15 Nov 14:41) "Cleany arrives Tue 17 Nov, 12:00."; CLN-40036 "Sidra Cleaning Services arrives Thu 19 Nov, 12:00." Please write "12:00 PM" (and "12:00 م"). | P3 |
 | C59, C20 | `GET /notifications` | A `group` on each item; the design's filters are `bookings`, `offers`, `support`, `shop` (the query enum has `messages`, not `offers`); unread count per group; the list of `kind` values. | P2 |
 | C60, C20 | `GET /notifications` `data` | Document the keys used to open a screen, the same as the push payload: `bookingId`, `orderId`, `supportRequestId`, `updateId`, `ref`, `screen`. | P2 |
 | C48 | `GET /notifications` | Add `pages`, like every other list. | P3 |
@@ -220,8 +221,6 @@ Served now and used by the app (15 Nov): `include=types,providers`, `families`, 
 |---|---|---|---|
 | C138 | `/booking/form` `fields.mobile.placeholder` | It's a real account's number (the test customer's). Please use a neutral example (the app now shows "8-digit mobile number" when it looks real). | P3 |
 | C139 | `/booking/form` `text` | `confirm_note` and `est_note` now take `{company}` (C130, thanks): please document which placeholders each text takes (`company`, `h`, `n`, `rate`…). The app fills them and never shows braces. | P3 |
-| C140 | `/booking/form` `limits.files` | Serve **4** (the owner's rule for every photo picker), not 6. The app caps at 4 meanwhile. | P2 |
-| C130 | `/booking/form` `text.confirm_note` | Says "Cleany confirms the exact arrival time…" for every company. Please add a `{company}` placeholder (the app names a partner itself meanwhile). | P3 |
 | C80–C82 | `POST /bookings` | See section 1. | P1 |
 | C111 | `/booking/form` `options` | Suggestions for **access instructions** (step 3: "Call me on arrival", "Key with the concierge"…) and the cleaning **requests** (step 5): the app had them built in; with the API only the free text shows now. Please add them as option lists with names. | P3 |
 | C125 | `/booking/form` attachments | **Photos only** (owner, 15 Nov): customers no longer send videos. Please rename the field "Photos or videos" to "Photos" (EN/AR) and accept only images on `POST /bookings/{id}/files` (drop `video_mb` / `video_types`). | P3 |
@@ -267,12 +266,15 @@ Served now and used by the app (15 Nov): `include=types,providers`, `families`, 
 
 | # | Endpoint | Need | P |
 |---|---|---|---|
-| C141 | `POST /shop/orders` | Placing an order clears the **whole** cart, including items added while it was being placed. Remove only the lines that were ordered. | P2 |
-| C142 | `POST /shop/orders/{id}/cancel` | On an order already cancelled it answers `TOO_LATE` "It's packed already". Answer `ALREADY_CANCELLED` or 200 with the order. | P3 |
+| C141 | `POST /shop/orders` | Placing an order clears the **whole** cart, including items added while it was being placed. Remove only the lines that were ordered.  You say it's done; we couldn't check it without placing an order. | P2 |
 | C144 | `GET /shop/orders/{id}` `cancel` | A rejected or cancelled order answers `cancel: null` to the customer, while the partner API has `cancel {by, reason}`. Send the customer `cancel {by, reason, at}` (the reason worded for the customer); the order page shows "Reason: …" when it's there. | P2 |
+| C147 | `GET /support` FAQ | "How do I pay?" says "in cash or by card": payment is cash only for now. Please change the answer (EN/AR). | P2 |
+| C148 | `/booking/form` `options.pricing[0].subtitle` | "Cleany confirms the arrival time; …" shows for every company. Use `{company}` as in `confirm_note`. | P3 |
+| C149 | `POST /bookings/{id}/reschedule` | Rescheduling an **assigned** booking (CLN-40036, 15 Nov) set it back to `received` and removed the team. Is that intended? If so, please say so in the spec; the customer is told the company confirms the new time. | P3 |
+| C150 | `booking.cancelReason` | After the company answers a cancellation, `cancelReason` holds the company's note (CLN-40036: "QA final test clean-up: cancelled as asked.") instead of the customer's reason (`plans`). Keep the customer's reason; the note is in `cancellation.companyNote`. | P3 |
+| C151 | `GET /bookings/{id}/receipt` address | The address reads "Lusail, Qatar, Lusail" (the area twice). Send each part once. | P3 |
 | C145 | `GET /shop/orders/{id}` `driver` | `driver` stays `null` until the order is out for delivery. Send `driver {name, phone}` as soon as one is assigned (packed), so the page can say who brings it; the app shows "{name} is on the way · about {etaMin} min" while out and "Delivered by {name}". | P3 |
 | C146 | `GET /shop/orders/{id}` late | No late state: when the delivery window has passed and it isn't delivered, `status` and `tracking` don't change (`etaMin` stays as it was). Add a late flag (e.g. `tracking.late: true` or `phase: late`) with a new `eta`/`etaMin`; today the app works out "Running late" from the window end on its own. | P3 |
-| C132 | `GET /shop/orders*` `status` | The first status is `placed`, which the spec doesn't list (the app's tracking page crashed on it; fixed). Please document the full list (`placed`, `confirmed`, `packed`, `out_for_delivery`, `delivered`, `cancelled`, any others) and send a `statusLabel` for any new one. | P2 |
 | C95 | (new) | Shop order receipt: `GET /shop/orders/{id}/receipt`. | P2 |
 | C96 | `GET /shop/orders/{id}` | `payment {amount, cardBrand, cardLast4, txn, paidAt, refundedAt, receiptNo}` and its `status` values; `history[] {status, at, by}`, including a moved delivery. | P2 |
 | C32 | `GET /shop/orders` | Rows need their items (or a summary). | P2 |
@@ -296,6 +298,8 @@ Served now and used by the app (15 Nov): `include=types,providers`, `families`, 
 ---
 
 ## 3. Partner app (`partner-api.cleany.qa`)
+
+> **Done, partner, checked live 15 Nov (ops@cleany.qa, E1003, E1004; read-only):** P26 `jobTitleAr` · P38 `employeeId` on `/orders/{id}/candidates` · P39 `GET /team?q&page&pageSize` · P44 `company.shop` on `GET /me` · P47 `money.services` + `money.materials` · P48 `lines[].done` after completion. Adopted from the spec, not yet seen live: P40, P42, P49, P51, P52.
 
 The partner app only handles orders. It does **not** register companies, has **no wallet** and doesn't create or edit services. Two roles:
 
@@ -339,26 +343,20 @@ Already in the API and used: `GET /orders?tab=`, `GET /orders/{id}`, `/accept`, 
 | P23 | **Cash owed on My jobs rows.** A job ended with cash still owed moves to `tab=past` with no money on the row; the app reads each done job's detail to show "Still to collect". Confirm it belongs in Past, and add `balance` to the `/staff/jobs` rows. | P2 |
 | P24 | **Password rule on the server.** `PUT /staff/me/password` (and `POST /me/password`) accept `abcdefgh`: enforce 8–200 with a letter and a number, answer `WEAK_PASSWORD`. | P2 |
 | P25 | **Whole numbers.** `/final-quote` accepts decimals for `qty` and `duration.value`: should they be whole numbers? (The app sends whole numbers.) | P3 |
-| P26 | **Arabic names.** `jobTitleAr` on `/team`, `/candidates`, `/staff/me`; the admin's `nameAr`. | P3 |
 | P27 | **Notices for removed features.** Admins get notices about wallet transfers and the 15 % order fee; the app has neither: don't send them to partner logins. | P3 |
 | P28 | **`login.employeeId` on `/team`**: document it (the app reads it there). | P3 |
-| P38 | `/orders/{id}/candidates` | Add `employeeId` to each candidate so the admin's employee search can match IDs (today only name and job title). | P3 |
-| P39 | `/team` | Add `q` (search) and paging for companies with many employees. | P3 |
 | P40 | `/shop/orders/{id}/candidates` | Add `employeeId` to each member, so the driver search can match IDs (today name, job title, phone). | P3 |
 | P41 | `/staff/deliveries/{id}/delivered` | No cash amount: `collected` is all or nothing (the app asks "collected QAR X? yes / no"). Confirm; if part payments must be allowed, take `amount`. | P2 |
 | P42 | `/shop/orders*`, `/staff/deliveries/*` | Document `delivery.visit` (with-visit orders): the app reads `{bookingId, ref, start}`. | P3 |
 | P43 | Shop item photos | Live orders CS-2026-0141…0144 have `items[].photo: null`. Send each item's product image URL (`photo {small, medium, large}`) on `GET /shop/orders/{id}` and `GET /staff/deliveries/{id}` items (and the visit job's `shopOrders[]` if possible): the admin's order detail and the driver's delivery page show it as a thumbnail, full size on tap. A public CDN URL, or an API file URL the signed-in token can read. | P2 |
-| P44 | `GET /me` | A flag that the company runs Cleany Shop (e.g. `company.shop: true`); today the app probes `GET /shop/orders` and hides the Shop on `CLEANY_ONLY`. | P3 |
-| P45 | Shop payment | Cash only for now, but CS-2026-0141 has `payment.method: card_on_delivery`: stop offering card on delivery at checkout until the gateway (the app always records cash). | P2 |
 | P46 | `/staff/jobs` delivery rows | Add `customer.phone` and `delivery.type` to the rows (the row needs a detail call to call the customer). | P3 |
-| P47 | `/staff/jobs/{id}`, `/orders/{id}` `lines` | The lines' amounts don't add up to the total: CLN-40012 lines 376 vs total 472 (a materials / surcharge line is missing). Send every line, or `subtotal` + the extra lines, so they sum to `total`. | P2 |
-| P48 | `lines[].done` | After the job is completed the lines stay `done: false` / state `todo`: mark them done on `finish`. | P3 |
 | P49 | `/staff/jobs/{id}/payment` | Overpayment is accepted with no cap (CLN-40001 balance −18): cap the amount at the balance (`AMOUNT_TOO_HIGH`) or document an adjust / refund path. | P2 |
-| P50 | Notice texts | `title`/`body` use 24-hour times ("13:00"); the apps show 12-hour ("1:00 PM", "1:00 م"): use the request's language and 12-hour, or send the time in `data` only. | P3 |
+| P50 | Notice texts | **Still 24-hour (15 Nov):** E1003's `job_assigned` "CLN-40021, Sun 15 Nov, 15:45: you're on the team.", E1004's "CLN-40033, Tue 17 Nov, 12:00: …" (no AM/PM); Arabic mixes "15/11 15:45" and "الأحد، 15 نوفمبر، 09:00 ص". One 12-hour format per language with the day name, as the delivery notices ("Sun 15 Nov, 10 AM–2 PM"). | P3 |
 | P51 | `POST /orders/{id}/assign` (and the Shop driver assign) | **Not safe against simultaneous requests:** two parallel assigns of the same employee to overlapping visits both succeed (CLN-40014 + CLN-40018, Joy Mendoza, 22 Nov 13:00–15:00); one after the other is refused with `MEMBER_NOT_FREE`. Make the free check and the write one atomic step (a lock or transaction per staff member, or an exclusion constraint). The Shop driver assign is last-write-wins and the other admin's answer is stale. | P1 |
 | P52 | repeated steps (`accept`, `picked-up`…) | Repeating a step already done answers 400 `WRONG_STEP` "…Refresh the page…". When the state asked for already holds (a retry after a lost answer), answer 200 with the order; "Refresh the page" is web wording. | P2 |
 | P53 | `/shop/orders/{id}/candidates` | Carry each member's employee code (`employeeId`, as P40): the app now joins it from `GET /team` (`login.employeeId`) by id, one extra call per picker; same for `/orders/{id}/candidates` and `/visit-candidates` (P38). | P3 |
 | P54 | Shop: delivered, not paid | After `/delivered {collected: false}` (CS-2026-0144) the order stays `delivered` with `payment.status: due` and there is no way to record the cash later. Add a collect-later step (e.g. `POST /staff/deliveries/{id}/payment {method: cash}` for the driver and/or the admin) and `can.collect`; the app shows "Not paid · QAR X due" meanwhile. | P2 |
+| P55 | `/notices`, `/staff/notices` | Mark ONE notice read: `POST /notices/{id}/read` and `POST /staff/notices/{id}/read` (today only read-all). A tapped push opens its page; the app can't mark just that notice read without clearing the others. Send the notice's `id` in the push `data` (`noticeId`) too. | P2 |
 | P29 | **`can.scheduleVisit` after booking** stays `true` on `visit_scheduled`: set it false (or document it as "change the visit"); and give `/orders` rows the visit time (`visitAt`), today the app uses `startAt`. | P3 |
 | P30 | **Validation messages** on `/final-quote` should name the material row (`materials[1].price`) and come in Arabic with `Accept-Language: ar`. | P3 |
 | P31 | **Max quotation total.** `/final-quote` took a total of 1,000,000,000: set and document a maximum. The app shows the total large on a confirmation sheet before sending. | P2 |
@@ -404,6 +402,7 @@ Already in the API and used: `GET /orders?tab=`, `GET /orders/{id}`, `/accept`, 
 | B1 | **Push:** Firebase apps for `com.sayndtech.cleany` and `com.sayndtech.cleany.partner` (Android, plus the iOS APNs key). Device registration exists; push can't be tested until the apps are registered. | P1 |
 | B2 | Error codes per endpoint (see 2.12). | P2 |
 | B3 | Confirm the reply for maintenance mode and `APP_UPDATE_REQUIRED` on any call. | P2 |
+| B6 | **`jobTitleAr` empty for Grace Wanjiru** (with P26): the app shows the English title in Arabic; fill it for every member. | P3 |
 
 ---
 

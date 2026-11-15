@@ -3083,5 +3083,12 @@
   "spDeliveryPhotos": "صور التوصيل",
   "spPayDue": "المبلغ المستحق {v}",
   "spPayDueCash": "المبلغ المستحق {v} نقدًا",
-  "spCancelReason": "السبب: {reason}"
+  "spCancelReason": "السبب: {reason}",
+  "crAcceptedNoTime": "قبلت {company} طلبك.",
+  "reschedCancelPending": "يمكنك تغيير الموعد بعد أن ترد {company} على طلب الإلغاء.",
+  "reschedClosed": "لا يمكن تغيير موعد هذا الحجز في هذه المرحلة. يمكن لخدمة العملاء مساعدتك.",
+  "spEAlreadyCancelled": "هذا الطلب ملغى بالفعل.",
+  "spECardOff": "الدفع بالبطاقة غير متاح حاليًا. يُرجى الدفع نقدًا.",
+  "payShopOrder": "طلب من متجر كليني",
+  "rcptPaidParts": "دُفع على {n} دفعات"
 }

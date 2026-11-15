@@ -153,6 +153,21 @@ class ReceiptPage extends ConsumerWidget {
                                     k: l.date,
                                     v: '${fmt.dateYear(paidAt)} · ${fmt.time(paidAt)}',
                                   ),
+                                  // Each cash collection when it was paid
+                                  // in parts (QA A9).
+                                  if (p.parts.length > 1) ...[
+                                    KV(
+                                      k: l.rcptPaidParts(p.parts.length),
+                                      v: '',
+                                    ),
+                                    for (final x in p.parts)
+                                      KV(
+                                        k:
+                                            '${fmt.dateYear(msToDate(x.at))} · '
+                                            '${fmt.time(msToDate(x.at))}',
+                                        child: Money(x.amount, exact: true),
+                                      ),
+                                  ],
                                   KV(k: l.bookingRef, child: monoV(b.ref)),
                                   KV(
                                     k: l.providedBy,

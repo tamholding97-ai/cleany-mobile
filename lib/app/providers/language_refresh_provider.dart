@@ -18,6 +18,9 @@ import 'locale_provider.dart';
 final List<ProviderOrFamily> _publicLanguageDependent = [
   // The catalogue's names come in the request's language.
   catalogProvider,
+  // `/app/config` `values`: the cancellation and decline reasons, the
+  // payment methods' names (QA A6: stayed English).
+  dashboardConfigProvider,
   // The Shop's names and the companies' reviews.
   shopStoreProvider,
   shopCatalogProvider,

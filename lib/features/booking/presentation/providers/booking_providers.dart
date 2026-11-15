@@ -1,10 +1,13 @@
 import 'dart:async';
 
+import 'dart:ui' show PlatformDispatcher;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/providers/app_providers.dart';
+import '../../../../app/providers/locale_provider.dart';
 import '../../../auth/presentation/viewmodels/current_user_viewmodel.dart';
 import '../../../catalog/domain/entities/catalog.dart';
 import '../../../catalog/presentation/providers/catalog_providers.dart';
@@ -77,6 +80,10 @@ final bookingRepositoryProvider = FutureProvider<BookingRepository>((
       catalog: catalog,
       customerId: ref.watch(bookingCustomerIdProvider),
       now: ref.watch(bookingClockProvider),
+      // Read per call, as the requests' header is (QA A6).
+      language: () =>
+          ref.read(localeProvider)?.languageCode ??
+          PlatformDispatcher.instance.locale.languageCode,
     );
     ref.onDispose(api.dispose);
     return api;

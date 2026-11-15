@@ -131,6 +131,7 @@ class ApiBookingRepository implements BookingRepository {
     required Catalog catalog,
     required this._customerId,
     int Function()? now,
+    this.language,
   }) : _catalog = catalog,
        _nowFn = now ?? (() => DateTime.now().millisecondsSinceEpoch),
        _db = BookingDb(catalog: catalog, employees: const []);
@@ -139,6 +140,11 @@ class ApiBookingRepository implements BookingRepository {
   final Catalog _catalog;
   final String? Function() _customerId;
   final int Function() _nowFn;
+
+  /// The app's language (the requests' `Accept-Language`): the policies
+  /// kept are worded in it, so they're read again after a switch (QA A6).
+  final String Function()? language;
+  String? _policiesLanguage;
 
   /// Only for the interim estimate (no bookings in it).
   final BookingDb _db;
@@ -288,11 +294,29 @@ class ApiBookingRepository implements BookingRepository {
     if (known != null && _detailAt.containsKey(id)) {
       b = known;
       final status = appStatus(_str(j['status']));
-      if (status != b.status) b.serverTab = null;
+      if (status != b.status) {
+        b.serverTab = null;
+        _policies.remove(id);
+      }
       b.status = status;
       if (j['reviewed'] == true) b.reviewId ??= 'reviewed';
-      b.cancelRequest =
-          cancelRequestFromJson(j['cancelRequest']) ?? b.cancelRequest;
+      final was = b.cancelRequest;
+      final row = cancelRequestFromJson(j['cancelRequest']);
+      // A row's `cancelRequest` is often only `{status}`: the detail's
+      // times and note stay (QA A3: "accepted at 3:00 AM", time 0).
+      if (row != null && was != null && (row.id.isEmpty || row.id == was.id)) {
+        if (row.status != was.status) {
+          was.status = row.status;
+          was.decidedAt = row.decidedAt ?? was.decidedAt;
+          was.answer = row.answer ?? was.answer;
+          // The answer changes what's allowed: the detail and the policy
+          // are read again (QA A1).
+          _detailAt.remove(id);
+          _policies.remove(id);
+        }
+      } else if (row != null) {
+        b.cancelRequest = row;
+      }
     } else {
       b = _fromJson(j, known);
     }
@@ -459,7 +483,16 @@ class ApiBookingRepository implements BookingRepository {
       final before = _byId[id];
       final beforeStatus = before?.status;
       final beforeTab = before == null ? null : tabOf(before);
+      final beforeCancel = before?.cancelRequest?.status;
       final b = _fromDetail(d, before);
+      // Its status or the answer to a cancellation moved on: what's
+      // allowed now is the server's again (QA A1: Reschedule stayed off
+      // after the company declined).
+      if (before != null &&
+          (before.status != b.status ||
+              beforeCancel != b.cancelRequest?.status)) {
+        _policies.remove(id);
+      }
       if (before != null && before.status == b.status) {
         b.serverTab = before.serverTab;
       }
@@ -483,6 +516,10 @@ class ApiBookingRepository implements BookingRepository {
       _changed();
     }
   }
+
+  /// [_loadDetail], for the tests (the page's 20-second re-read).
+  @visibleForTesting
+  Future<void> loadDetailForTest(String id) => _loadDetail(id);
 
   Future<void> _loadPolicy(String id) async {
     final owner = _owner;
@@ -550,6 +587,11 @@ class ApiBookingRepository implements BookingRepository {
     if ((at == null && !_detailErrors.containsKey(id)) ||
         (at != null && _now - at > 20000)) {
       unawaited(_loadDetail(id));
+    }
+    final lang = language?.call();
+    if (lang != _policiesLanguage) {
+      _policies.clear();
+      _policiesLanguage = lang;
     }
     if (b != null &&
         upcomingStatuses.contains(b.status) &&
@@ -1710,8 +1752,14 @@ class ApiBookingRepository implements BookingRepository {
       final allPriced =
           lines.isNotEmpty &&
           lines.every((l) => _num(_map(l)['amount']) != null);
+      // The server's own split (`money.services` / `money.materials`)
+      // first; derived only without it.
+      final fromServices = money.services != null && money.subtotal != null
+          ? round2(money.subtotal! - money.services!)
+          : null;
       final materialsAmount =
           money.materials ??
+          fromServices ??
           (b.pricing != 'quote' && allPriced && rest > 0.005
               ? round2(rest)
               : 0.0);
@@ -1756,6 +1804,15 @@ class ApiBookingRepository implements BookingRepository {
             end: DateTime.tryParse('${visit['end'] ?? ''}'),
             status: '${visit['status'] ?? ''}',
             technician: '${visit['technician'] ?? ''}',
+            // The team member of that name's Arabic one (live: the visit
+            // names only the English).
+            technicianAr:
+                _str(visit['technicianAr']) ??
+                [
+                  for (final t in _list(d['team']))
+                    if (_map(t)['name'] == visit['technician'])
+                      ?_str(_map(t)['nameAr']),
+                ].firstOrNull,
             issue: '${visit['issue'] ?? ''}',
             findings: '${visit['findings'] ?? ''}',
             photos: [
@@ -1903,9 +1960,12 @@ List<Payment> paymentsFromJson(
       continue;
     }
     final bookingId = '${r['bookingId'] ?? ''}';
+    final shopOrderId = _str(r['shopOrderId']);
+    // A Shop order's payment is its own row (QA A9: left out).
+    final key = shopOrderId != null ? 'shop:$shopOrderId' : bookingId;
     // One entry per booking: every collected charge adds up (QA r5: three
     // cash collections of 100, 20 and 30 showed only the last, 30).
-    if (byBooking[bookingId] case final first?) {
+    if (byBooking[key] case final first?) {
       const doneSt = {'succeeded', 'paid', 'captured', 'collected'};
       if (doneSt.contains(r['status'])) {
         final more = _num(r['amount']) ?? 0;
@@ -1923,8 +1983,22 @@ List<Payment> paymentsFromJson(
           receiptNo: first.receiptNo ?? _str(r['ref']),
           paidAt: first.paidAt ?? _ms(r['createdAt']),
           createdAt: first.createdAt,
+          shopOrderId: first.shopOrderId,
+          ref: first.ref,
+          // Each collection, oldest first, for the receipt (QA A9).
+          parts: [
+            ...first.parts.isEmpty
+                ? [
+                    PaymentPart(
+                      at: first.paidAt ?? first.createdAt,
+                      amount: first.amount,
+                    ),
+                  ]
+                : first.parts,
+            PaymentPart(at: _ms(r['createdAt']) ?? 0, amount: more),
+          ]..sort((a, b) => a.at.compareTo(b.at)),
         );
-        byBooking[bookingId] = merged;
+        byBooking[key] = merged;
         out[out.indexOf(first)] = merged;
       }
       continue;
@@ -1954,12 +2028,18 @@ List<Payment> paymentsFromJson(
       receiptNo: done || status.contains('refund') ? _str(r['ref']) : null,
       paidAt: done ? at : null,
       createdAt: at,
+      shopOrderId: shopOrderId,
+      ref: _str(r['ref']),
     );
-    byBooking[bookingId] = p;
+    byBooking[key] = p;
     out.add(p);
   }
   for (final r in refunds) {
-    final p = byBooking['${r['bookingId'] ?? ''}'];
+    final p =
+        byBooking[switch (_str(r['shopOrderId'])) {
+          final shop? => 'shop:$shop',
+          null => '${r['bookingId'] ?? ''}',
+        }];
     if (p == null) continue;
     final at = _ms(r['createdAt']) ?? 0;
     final done = r['status'] == 'succeeded' || r['status'] == 'done';
@@ -2021,7 +2101,8 @@ CancelRequest? cancelRequestFromJson(Object? raw) {
       _ => 'pending',
     }
     ..decidedAt = _ms(c['decidedAt'])
-    ..answer = _str(c['answer'] ?? c['decisionNote']);
+    // The company's own words (`companyNote`, live 15 Nov).
+    ..answer = _str(c['companyNote'] ?? c['answer'] ?? c['decisionNote']);
 }
 
 /// `booking.money`.
@@ -2036,6 +2117,7 @@ BookingMoney bookingMoneyFromJson(Map<String, dynamic> m) => BookingMoney(
   collected: _num(m['collected']),
   balance: _num(m['balance']),
   materials: _num(m['materials'] ?? m['materialsAmount'] ?? m['supplies']),
+  services: _num(m['services']),
 );
 
 /// `due { amount, reason: outstanding · late_fee, expiresAt }`, or null.

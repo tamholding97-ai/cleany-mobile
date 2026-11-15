@@ -646,14 +646,7 @@ class _Detail extends ConsumerWidget {
                     )
                   : null,
             ),
-          if (active && !rr.allowed && rr.reason == 'late')
-            Text(
-              rr.minHours != null
-                  ? l.reschedLate(rr.minHours!)
-                  : l.reschedLateNoHours,
-              textAlign: TextAlign.center,
-              style: context.tinyMuted,
-            ),
+          if (active && !rr.allowed) RescheduleNote(rule: rr, company: company),
           if (const [
             'completed',
             'cancelled',

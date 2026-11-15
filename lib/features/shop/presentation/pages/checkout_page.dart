@@ -28,6 +28,7 @@ import '../../../../core/widgets/sheets.dart';
 import '../../../../core/widgets/surfaces.dart';
 import '../../../../core/widgets/toast.dart';
 import '../../../auth/presentation/viewmodels/current_user_viewmodel.dart';
+import '../../../catalog/presentation/providers/catalog_providers.dart';
 import '../../domain/entities/shop_entities.dart';
 import '../providers/shop_providers.dart';
 import '../viewmodels/shop_store.dart';
@@ -93,6 +94,32 @@ class _Checkout extends ConsumerStatefulWidget {
   ConsumerState<_Checkout> createState() => _CheckoutState();
 }
 
+/// The ways to pay the checkout offers: those `/app/config`
+/// `values.shopPaymentMethods` has `available` (every one when it sends
+/// none), within the app's own: cash only for now, online only with a
+/// gateway. Never empty: cash.
+List<String> shopPayOptions({
+  required List<Map<String, dynamic>> server,
+  required bool cashOnly,
+  required bool online,
+}) {
+  final on = {
+    for (final m in server)
+      if (m['available'] == true) '${m['key']}',
+  };
+  final out = [
+    for (final k in const [
+      ShopPay.online,
+      ShopPay.cardOnDelivery,
+      ShopPay.cash,
+    ])
+      if ((server.isEmpty || on.contains(k)) &&
+          (cashOnly ? k == ShopPay.cash : (online || k != ShopPay.online)))
+        k,
+  ];
+  return out.isEmpty ? const [ShopPay.cash] : out;
+}
+
 class _CheckoutState extends ConsumerState<_Checkout> {
   bool _visitMode = false;
   String? _day;
@@ -104,12 +131,19 @@ class _CheckoutState extends ConsumerState<_Checkout> {
       .supportsOnlinePayment;
   // Cash only for now against the API (the owner's decision).
   late final _cashOnly = ref.read(cashOnlyProvider);
+  // The server's (`values.shopPaymentMethods`), within the app's own.
   late final _payOptions = [
-    for (final p in _pays)
-      if (_cashOnly
-          ? p.$1 == ShopPay.cash
-          : (_online || p.$1 != ShopPay.online))
-        p,
+    for (final k in shopPayOptions(
+      server:
+          ref
+              .read(dashboardConfigProvider)
+              .value
+              ?.valuesOf('shopPaymentMethods') ??
+          const [],
+      cashOnly: _cashOnly,
+      online: _online,
+    ))
+      _pays.firstWhere((p) => p.$1 == k),
   ];
   late String _pay = _payOptions.first.$1;
   bool _busy = false;

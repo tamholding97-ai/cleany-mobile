@@ -106,15 +106,15 @@ class PaymentsList extends AsyncNotifier<PaginatedState<AccountPayment>>
         .read(accountBookingsSourceProvider)
         .paymentsPage(page: page, pageSize: pageSize);
     if (page == 1) return r;
+    String key(AccountPayment p) => p.shopOrderId ?? p.bookingId;
     final shown = {
-      for (final p in state.value?.items ?? const <AccountPayment>[])
-        p.bookingId,
+      for (final p in state.value?.items ?? const <AccountPayment>[]) key(p),
     };
     return r.map(
       (p) => Paged(
         items: [
           for (final x in p.items)
-            if (!shown.contains(x.bookingId)) x,
+            if (!shown.contains(key(x))) x,
         ],
         total: p.total,
         page: p.page,

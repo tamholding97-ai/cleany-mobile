@@ -464,6 +464,8 @@ String shopErrorCode(String code) => switch (code) {
   'AREA_NOT_FOUND' || 'AREA_NOT_SERVED' => 'outside_area',
   'PRICE_CHANGED' => 'price_changed',
   'TOO_LATE' => 'too_late',
+  'ALREADY_CANCELLED' => 'already_cancelled',
+  'CARD_PAYMENT_OFF' => 'card_off',
   _ => code.toLowerCase(),
 };
 

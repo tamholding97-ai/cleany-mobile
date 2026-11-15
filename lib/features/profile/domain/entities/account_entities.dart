@@ -239,9 +239,14 @@ class AccountPayment {
     this.collectedAt,
     this.paidVia,
     this.receiptNo,
+    this.shopOrderId,
+    this.ref,
   });
 
   final String id, bookingId, method, status;
+
+  /// A Cleany Shop order's payment, with the order's reference.
+  final String? shopOrderId, ref;
   final num amount;
   final DateTime createdAt;
   final DateTime? paidAt, collectedAt;

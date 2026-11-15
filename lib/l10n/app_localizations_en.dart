@@ -5655,4 +5655,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String spCancelReason(Object reason) {
     return 'Reason: $reason';
   }
+
+  @override
+  String crAcceptedNoTime(Object company) {
+    return '$company accepted your request.';
+  }
+
+  @override
+  String reschedCancelPending(Object company) {
+    return 'You can reschedule once $company answers your cancellation request.';
+  }
+
+  @override
+  String get reschedClosed =>
+      'This booking can\'t be rescheduled at this stage. Customer care can help.';
+
+  @override
+  String get spEAlreadyCancelled => 'This order is already cancelled.';
+
+  @override
+  String get spECardOff =>
+      'Card payment isn\'t available right now. Please pay in cash.';
+
+  @override
+  String get payShopOrder => 'Cleany Shop order';
+
+  @override
+  String rcptPaidParts(Object n) {
+    return 'Paid in $n parts';
+  }
 }

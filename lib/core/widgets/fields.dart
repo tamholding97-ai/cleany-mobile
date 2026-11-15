@@ -360,18 +360,51 @@ class _AppTextInputState extends State<AppTextInput> {
   TextEditingController get _text =>
       widget.controller ?? (_ownText ??= TextEditingController());
 
+  /// Without the page's own [AppTextInput.textInputAction]: Next while
+  /// another text field follows on the page, Done on the last (QA A7: the
+  /// booking form's first step showed Done everywhere).
+  TextInputAction? _auto;
+
+  void _findAction() {
+    if (!mounted || widget.textInputAction != null) return;
+    final scope = _focus.enclosingScope;
+    var seen = false;
+    var next = false;
+    for (final n in scope?.traversalDescendants ?? const <FocusNode>[]) {
+      if (identical(n, _focus)) {
+        seen = true;
+      } else if (seen &&
+          n.context?.findAncestorWidgetOfExactType<EditableText>() != null) {
+        next = true;
+        break;
+      }
+    }
+    final action = next ? TextInputAction.next : TextInputAction.done;
+    if (action != _auto) setState(() => _auto = action);
+  }
+
   @override
   void initState() {
     super.initState();
     _focus.addListener(_placeCaret);
+    _focus.addListener(_onFocus);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _findAction());
+  }
+
+  void _onFocus() {
+    if (_focus.hasFocus) _findAction();
   }
 
   @override
   void didUpdateWidget(covariant AppTextInput old) {
     super.didUpdateWidget(old);
     if (old.focusNode != widget.focusNode) {
-      (old.focusNode ?? _ownFocus)?.removeListener(_placeCaret);
-      _focus.addListener(_placeCaret);
+      (old.focusNode ?? _ownFocus)
+        ?..removeListener(_placeCaret)
+        ..removeListener(_onFocus);
+      _focus
+        ..addListener(_placeCaret)
+        ..addListener(_onFocus);
     }
   }
 
@@ -396,7 +429,9 @@ class _AppTextInputState extends State<AppTextInput> {
 
   @override
   void dispose() {
-    _focus.removeListener(_placeCaret);
+    _focus
+      ..removeListener(_placeCaret)
+      ..removeListener(_onFocus);
     _ownFocus?.dispose();
     _ownText?.dispose();
     super.dispose();
@@ -456,7 +491,7 @@ class _AppTextInputState extends State<AppTextInput> {
               onSubmitted: widget.onSubmitted,
               style: style,
               keyboardType: widget.keyboardType,
-              textInputAction: widget.textInputAction,
+              textInputAction: widget.textInputAction ?? _auto,
               autofillHints: widget.autofillHints,
               inputFormatters: widget.inputFormatters,
               obscureText: widget.obscureText,

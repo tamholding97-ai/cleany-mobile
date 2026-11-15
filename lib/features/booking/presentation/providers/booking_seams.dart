@@ -247,6 +247,8 @@ class BookingAccountSource implements AccountBookingsSource {
     collectedAt: p.collectedAt == null ? null : msToDate(p.collectedAt!),
     paidVia: p.paidVia,
     receiptNo: p.receiptNo,
+    shopOrderId: p.shopOrderId,
+    ref: p.ref,
   );
 
   @override

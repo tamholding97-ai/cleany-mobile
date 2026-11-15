@@ -5654,4 +5654,32 @@ class AppLocalizationsAr extends AppLocalizations {
   String spCancelReason(Object reason) {
     return 'السبب: $reason';
   }
+
+  @override
+  String crAcceptedNoTime(Object company) {
+    return 'قبلت $company طلبك.';
+  }
+
+  @override
+  String reschedCancelPending(Object company) {
+    return 'يمكنك تغيير الموعد بعد أن ترد $company على طلب الإلغاء.';
+  }
+
+  @override
+  String get reschedClosed =>
+      'لا يمكن تغيير موعد هذا الحجز في هذه المرحلة. يمكن لخدمة العملاء مساعدتك.';
+
+  @override
+  String get spEAlreadyCancelled => 'هذا الطلب ملغى بالفعل.';
+
+  @override
+  String get spECardOff => 'الدفع بالبطاقة غير متاح حاليًا. يُرجى الدفع نقدًا.';
+
+  @override
+  String get payShopOrder => 'طلب من متجر كليني';
+
+  @override
+  String rcptPaidParts(Object n) {
+    return 'دُفع على $n دفعات';
+  }
 }

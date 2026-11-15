@@ -9,7 +9,7 @@ Thank you — the new code is live on both servers and the test accounts work. B
 **Priority:** **P1** blocks testing · **P2** wrong or missing on a screen · **P3** small, or a question.
 
 
-> **Done and checked live (15 Nov):** C27 Terms and Privacy v2 · C117 support contact and 15 FAQs · C134 forgot password no longer reveals accounts · P34 demo data re-seeded · C120 cash only · C129 sign-up mobile prefix. Thank you!
+> **Done and checked live (15 Nov):** C27 Terms and Privacy v2 · C117 support contact and 15 FAQs · C134 forgot password no longer reveals accounts · P34 demo data re-seeded · C120 cash only · C129 sign-up mobile prefix. · **Customer, checked live 15 Nov:** C130 `{company}` in the form's notes · C132 Shop `statusLabel` · C136 `POST /auth/change-password` · C140 `limits.files: 4` · C142 `ALREADY_CANCELLED` · P45 `values.shopPaymentMethods` (cash only) · P47 `money.services` + `money.materials` on bookings. · **Partner, checked live 15 Nov (ops@cleany.qa, E1003, E1004; read-only):** P26 `jobTitleAr` on `/team`, `/orders/{id}` `team`, candidates and `/staff/me` · P38 `employeeId` on `/orders/{id}/candidates` · P39 `GET /team?q&page&pageSize` (`total`, `pages`) · P44 `company.shop` on `GET /me` · P47 `money.services` + `money.materials` add up to `subtotal` (CLN-40011: 100 + 25 = 125) · P48 `lines[].done: true` after completion (CLN-40011, CLN-40024). The app uses them all (the `/team` lookup for employee IDs and the Shop probe stay only as fallbacks). In the spec, adopted, not yet seen live (needs a write or data we don't have): P40 shop candidates' `employeeId`, P42 `delivery.visit {id, ref, status, startAt}`, P49 `AMOUNT_TOO_HIGH`, P51/P52 repeated steps answer 200. Thank you!
 
 ---
 
@@ -29,11 +29,10 @@ Thank you — the new code is live on both servers and the test accounts work. B
 | P52 | partner | repeated steps | A step already done (accept, picked-up) answers 400 `WRONG_STEP` "…Refresh the page…"; answer 200 with the order when the state already holds; no web wording. |
 | P53 | partner | `/shop/orders/{id}/candidates` | Carry each member's employee code (`employeeId`, as P40): the app now joins it from `GET /team` (`login.employeeId`) by id, one extra call per picker; same for `/orders/{id}/candidates` and `/visit-candidates` (P38). |
 | P54 | partner | Shop: delivered, not paid | After `/delivered {collected: false}` (CS-2026-0144) the order stays `delivered` with `payment.status: due` and there is no way to record the cash later. Add a collect-later step (e.g. `POST /staff/deliveries/{id}/payment {method: cash}` for the driver and/or the admin) and `can.collect`; the app shows "Not paid · QAR X due" meanwhile. |
-| C141 | customer | `POST /shop/orders` | Clears the whole cart, also items added during placement: remove only the ordered lines. |
-| C142 | customer | Shop cancel | On a cancelled order: `TOO_LATE` "It's packed already" → `ALREADY_CANCELLED` or 200. |
+| P55 | partner | `/notices`, `/staff/notices` | Mark ONE notice read: `POST /notices/{id}/read` and `POST /staff/notices/{id}/read` (today only read-all); send the notice `id` in the push `data` (`noticeId`), so a tapped push marks only its notice read. |
+| C141 | customer | `POST /shop/orders` | Clears the whole cart, also items added during placement: remove only the ordered lines. Reported done; not checked yet (needs an order). |
 | C137 | customer | plumbing availability | `pl_fixtures` (and C131's types) `no_team` in every window. |
-| C136 | customer | `POST /profile/password` | `ROUTE_NOT_FOUND` though documented. |
-| C133 | customer | quotation-request notices | "Cleany will confirm your arrival time" for every company; 24-hour times. Name the company; times like "2:00 PM". |
+| C133 | customer | quotation-request notices | Company names done. Times still without AM/PM: "Cleany arrives Tue 17 Nov, 12:00." (CLN-40033, 15 Nov 14:41). Write "12:00 PM" / "12:00 م". |
 | C135 | customer | seed `CLN-40011` | Text "Ask tQA test booking". |
 | C126 | customer | `POST /estimate`, `/availability` | Short Cleany visits with several services get a team of 2 (`autoWorkers`), but Cleany has no team of 2: every time is `no_team`, so such a booking can't be made. |
 | C127 | customer | morning offer | An Immediate booking was priced 115 with the morning offer (`/estimate`, `/availability` `promo`) and saved 125 by `POST /bookings`. Make them agree on when it applies (the app sends no date/window to `/estimate` for Immediate now). |
@@ -58,12 +57,14 @@ Thank you — the new code is live on both servers and the test accounts work. B
 |---|---|---|---|
 | C138 | `/booking/form` mobile placeholder | A real account's number; use a neutral example. | P3 |
 | C139 | `/booking/form` texts | Document the placeholders (`{company}` in `confirm_note`, `est_note`; `h`, `n`, `rate`…). | P3 |
-| C140 | `/booking/form` `limits.files` | Serve 4 (owner rule), not 6. | P2 |
-| C132 | Shop order `status` | `placed` (the first status) isn't documented. Document the full list; send `statusLabel` for any new one. | P2 |
 | C144 | `GET /shop/orders/{id}` `cancel` | A rejected or cancelled order answers `cancel: null` to the customer, while the partner API has `cancel {by, reason}`. Send the customer `cancel {by, reason, at}` (the reason worded for the customer); the order page shows "Reason: …" when it's there. | P2 |
+| C147 | `GET /support` FAQ | "How do I pay?" says "in cash or by card": payment is cash only for now. Please change the answer (EN/AR). | P2 |
+| C148 | `/booking/form` `options.pricing[0].subtitle` | "Cleany confirms the arrival time; …" shows for every company. Use `{company}` as in `confirm_note`. | P3 |
+| C149 | `POST /bookings/{id}/reschedule` | Rescheduling an **assigned** booking (CLN-40036, 15 Nov) set it back to `received` and removed the team. Is that intended? If so, please say so in the spec; the customer is told the company confirms the new time. | P3 |
+| C150 | `booking.cancelReason` | After the company answers a cancellation, `cancelReason` holds the company's note (CLN-40036: "QA final test clean-up: cancelled as asked.") instead of the customer's reason (`plans`). Keep the customer's reason; the note is in `cancellation.companyNote`. | P3 |
+| C151 | `GET /bookings/{id}/receipt` address | The address reads "Lusail, Qatar, Lusail" (the area twice). Send each part once. | P3 |
 | C145 | `GET /shop/orders/{id}` `driver` | `driver` stays `null` until the order is out for delivery. Send `driver {name, phone}` as soon as one is assigned (packed), so the page can say who brings it; the app shows "{name} is on the way · about {etaMin} min" while out and "Delivered by {name}". | P3 |
 | C146 | `GET /shop/orders/{id}` late | No late state: when the delivery window has passed and it isn't delivered, `status` and `tracking` don't change (`etaMin` stays as it was). Add a late flag (e.g. `tracking.late: true` or `phase: late`) with a new `eta`/`etaMin`; today the app works out "Running late" from the window end on its own. | P3 |
-| C130 | `/booking/form` `text.confirm_note` | Says "Cleany confirms…" for every company; add a `{company}` placeholder. | P3 |
 | C103 | `POST /bookings` `problemLocation` | The repair form picks **several** places; please accept an array (today we send the first and list all in `description`). | P2 |
 | C104 | `POST /bookings` with `addressId` | Allow `address.notes` (gate code, parking for this visit) next to `addressId`; today they go in `instructions`. | P2 |
 | C105 | `GET /bookings/{id}` | Type the keys of `booking.answers`, `booking.money` and `lines[]` in the spec. | P2 |
@@ -88,24 +89,17 @@ Thank you — the new code is live on both servers and the test accounts work. B
 | P23 | `/staff/jobs` | A job ended with cash still owed moves to `past` with no money on the row. Confirm it belongs in Past, and add `balance` to the rows. | P2 |
 | P30 | `/final-quote` errors | Name the material row (`materials[1].price`) and answer in Arabic with `Accept-Language: ar`. | P3 |
 | P25 | `/final-quote` | Decimals are accepted for `qty` and `duration.value`: should they be whole numbers? | P3 |
-| P26 | `/team`, `/staff/me` | Arabic: `jobTitleAr`, and the admin's `nameAr`. | P3 |
 | P20 | orders, jobs | Always send `createdAt`, `doneAt` (done jobs), `preferredDate` (orders). | P3 |
 | P21 | `/services`, orders | A service `icon` key; confirm money is always QAR and times are Qatar time. | P3 |
 | P22 | `/orders/{id}/slots` | How far ahead an order can be accepted when no days are listed. | P3 |
 | P28 | `/team` | Document `login.employeeId`. | P3 |
-| P38 | `/orders/{id}/candidates` | Add `employeeId` to each candidate so the admin's employee search can match IDs (today only name and job title). | P3 |
-| P39 | `/team` | Add `q` (search) and paging for companies with many employees. | P3 |
 | P40 | `/shop/orders/{id}/candidates` | Add `employeeId` to each member, so the driver search can match IDs (today name, job title, phone). | P3 |
 | P41 | `/staff/deliveries/{id}/delivered` | No cash amount: `collected` is all or nothing (the app asks "collected QAR X? yes / no"). Confirm; if part payments must be allowed, take `amount`. | P2 |
 | P42 | `/shop/orders*`, `/staff/deliveries/*` | Document `delivery.visit` (with-visit orders): the app reads `{bookingId, ref, start}`. | P3 |
 | P43 | Shop item photos | Live orders CS-2026-0141…0144 have `items[].photo: null`. Send each item's product image URL (`photo {small, medium, large}`) on `GET /shop/orders/{id}` and `GET /staff/deliveries/{id}` items (and the visit job's `shopOrders[]` if possible): the admin's order detail and the driver's delivery page show it as a thumbnail, full size on tap. A public CDN URL, or an API file URL the signed-in token can read. | P2 |
-| P44 | `GET /me` | A flag that the company runs Cleany Shop (e.g. `company.shop: true`); today the app probes `GET /shop/orders` and hides the Shop on `CLEANY_ONLY`. | P3 |
-| P45 | Shop payment | Cash only for now, but CS-2026-0141 has `payment.method: card_on_delivery`: stop offering card on delivery at checkout until the gateway (the app always records cash). | P2 |
 | P46 | `/staff/jobs` delivery rows | Add `customer.phone` and `delivery.type` to the rows (the row needs a detail call to call the customer). | P3 |
-| P47 | `/staff/jobs/{id}`, `/orders/{id}` `lines` | The lines' amounts don't add up to the total: CLN-40012 lines 376 vs total 472 (a materials / surcharge line is missing). Send every line, or `subtotal` + the extra lines, so they sum to `total`. | P2 |
-| P48 | `lines[].done` | After the job is completed the lines stay `done: false` / state `todo`: mark them done on `finish`. | P3 |
 | P49 | `/staff/jobs/{id}/payment` | Overpayment is accepted with no cap (CLN-40001 balance −18): cap the amount at the balance (`AMOUNT_TOO_HIGH`) or document an adjust / refund path. | P2 |
-| P50 | Notice texts | `title`/`body` use 24-hour times ("13:00"); the apps show 12-hour ("1:00 PM", "1:00 م"): use the request's language and 12-hour, or send the time in `data` only. | P3 |
+| P50 | Notice texts | **Still 24-hour, 15 Nov:** `GET /staff/notices` (E1003, `Accept-Language: en`) `job_assigned` "CLN-40021, Sun 15 Nov, 15:45: you're on the team."; E1004 "CLN-40033, Tue 17 Nov, 12:00: …" (no AM/PM); `ar` mixes formats: "CLN-40021، 15/11 15:45: …" and "CLN-40011، الأحد، 15 نوفمبر، 09:00 ص: …". Use one 12-hour format per language ("3:45 PM", "3:45 م") with the day name, as the delivery notices already do ("Sun 15 Nov, 10 AM–2 PM"). | P3 |
 
 ---
 
@@ -117,6 +111,7 @@ These fields exist in the API but are empty on the live server, so the apps hide
 |---|---|
 | C131 | **Train Cleany's team for every plumbing service it lists:** Taps/sinks, Water heater and Water pump have no trained Cleany team, so every day shows "No team" and they can't be booked. Either assign trained staff or hide these services. |
 | B1 | Firebase apps for `com.sayndtech.cleany` and `com.sayndtech.cleany.partner`, the iOS APNs key, and the service account on the server (push notifications) |
+| B6 | **Partner, with P26:** `jobTitleAr` is empty for Grace Wanjiru on `/team`, candidates and `/staff/me`: the app shows the English title in Arabic. Fill `jobTitleAr` for every member. |
 | C109 | Each service's summary, what's included / not included, and team size |
 | C37 | Photos: services, Shop products and categories |
 | C108 | A short line (and icon/photo) under each service family |

@@ -86,7 +86,55 @@ class PaymentsPage extends ConsumerWidget {
                     AppGroup(
                       children: [
                         for (final p in payments)
-                          if (byId[p.bookingId] case final b?)
+                          // A Cleany Shop order (QA A9: left out).
+                          if (p.shopOrderId case final order?)
+                            AppRow(
+                              icon: AppIcon.bag,
+                              title: l.payShopOrder,
+                              subWidget: Padding(
+                                padding: const EdgeInsets.only(top: 2),
+                                child: Text.rich(
+                                  TextSpan(
+                                    style: type.rowSub,
+                                    children: [
+                                      TextSpan(
+                                        text:
+                                            '${fmt.dateYear(p.paidAt ?? p.collectedAt ?? p.createdAt)}'
+                                            ' · ',
+                                      ),
+                                      TextSpan(
+                                        text: (p.ref ?? '').replaceAll(
+                                          '-',
+                                          '‑',
+                                        ),
+                                        style: CustomTextStyles.tabular(
+                                          type.rowSub,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              trail: Column(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  Money(
+                                    p.amount,
+                                    exact: true,
+                                    style: CustomTextStyles.tabular(
+                                      type
+                                          .bodyFont(size: 14, weight: 700)
+                                          .copyWith(color: CustomColors.ink),
+                                    ),
+                                  ),
+                                  Gaps.y4,
+                                  PayPill(status: p.status),
+                                ],
+                              ),
+                              onTap: () =>
+                                  context.pushTo(AppRoutes.shopOrderOf(order)),
+                            )
+                          else if (byId[p.bookingId] case final b?)
                             AppRow(
                               icon: payIconOf(p),
                               title: b.visitShort(fmt),

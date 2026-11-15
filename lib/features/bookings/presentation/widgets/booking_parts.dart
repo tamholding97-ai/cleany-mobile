@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/providers/api_mode_provider.dart';
+import '../../../../app/providers/app_providers.dart';
 import '../../../../core/utils/app_message.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -27,6 +28,7 @@ import '../../../../core/widgets/toast.dart';
 import '../../../auth/presentation/viewmodels/current_user_viewmodel.dart';
 import '../../../catalog/presentation/providers/catalog_providers.dart';
 import '../../../booking/domain/entities/booking_entities.dart';
+import '../../../booking/domain/repositories/booking_repository.dart';
 import '../../../booking/domain/kit/booking_areas.dart';
 import '../../../booking/domain/kit/booking_kit.dart';
 import '../../../booking/domain/services/booking_engine.dart';
@@ -183,7 +185,8 @@ class BookingTimeline extends StatelessWidget {
         ? null
         : [
             '${fmt.date(visitStart)}, ${fmt.time(visitStart)}',
-            if ((visit?.technician ?? '').isNotEmpty) visit!.technician,
+            if ((visit?.technician ?? '').isNotEmpty)
+              visit!.technicianIn(ar: context.lang == 'ar'),
           ].join(' · ');
     final inspectedNow =
         visit != null &&
@@ -195,7 +198,12 @@ class BookingTimeline extends StatelessWidget {
       'visit': () => l.tlNowVisit(company),
       'inspected': () => visitWhen ?? l.tlNowVisit(company),
       'quote': () => l.tlNowQuote(company),
-      'quote_accepted': () => l.tlNowAccept,
+      // Accepted: the company now sets the arrival time (QA A5: it said
+      // "Accept the quotation to go ahead" after accepting).
+      'quote_accepted': () =>
+          b.quote?.status == 'accepted' || b.status == 'quote_accepted'
+          ? l.tlNowConfirm(company)
+          : l.tlNowAccept,
       'confirmed': () => l.tlNowConfirm(company),
       'assigned': () => context.t(
         ownTeam ? 'tl_now_assign' : 'tl_now_own_team',
@@ -605,8 +613,14 @@ class CancelRequestCard extends StatelessWidget {
         CustomColors.ok,
         const Ic(AppIcon.checkBold, size: 19, color: CustomColors.ok) as Widget,
         l.crAcceptedT,
-        l.crAcceptedB(company, fmt.time(msToDate(r.decidedAt ?? r.at))),
-        null,
+        // The time it was answered; without one, no time (QA A3: a bare
+        // row showed 3:00 AM, time 0).
+        switch (r.decidedAt ?? (r.at > 0 ? r.at : null)) {
+          final at? => l.crAcceptedB(company, fmt.time(msToDate(at))),
+          null => l.crAcceptedNoTime(company),
+        },
+        // The company's note (`companyNote`).
+        r.answer != null && r.answer!.isNotEmpty ? '“${r.answer}”' : null,
       ),
     };
     return FadeUp(
@@ -1532,13 +1546,61 @@ class _CancelRequestSheetState extends State<CancelRequestSheet> {
 }
 
 /// `rebookOf`: an earlier booking's answers, or its services.
-void rebookOf(BuildContext context, WidgetRef ref, Booking b) {
+/// Why Reschedule is off, from the server's `reschedule.reason` (QA A9:
+/// it was only said when it was too late).
+class RescheduleNote extends StatelessWidget {
+  const RescheduleNote({super.key, required this.rule, required this.company});
+
+  final RescheduleRule rule;
+  final String company;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final text = switch (rule.reason) {
+      'late' =>
+        rule.minHours != null
+            ? l.reschedLate(rule.minHours!)
+            : l.reschedLateNoHours,
+      'cancel_pending' => l.reschedCancelPending(company),
+      'closed' => l.reschedClosed,
+      _ => null,
+    };
+    if (rule.allowed || text == null) return const SizedBox.shrink();
+    return Text(text, textAlign: TextAlign.center, style: context.tinyMuted);
+  }
+}
+
+/// The form's answers to book [b] again: a row of the list has none, so
+/// its detail is read first (QA A4: Book again dropped the rooms,
+/// bathrooms, frequency and materials).
+Future<BookingPayload?> rebookFormOf(BookingRepository repo, Booking b) async {
+  if (b.form != null) return b.form;
+  await repo.reload(b.id);
+  return repo.get(b.id)?.form;
+}
+
+Future<void> rebookOf(BuildContext context, WidgetRef ref, Booking b) async {
   final payLater = payLaterMethods.contains(b.payMethod) ? b.payMethod : null;
-  if (b.form != null) {
+  BookingPayload? form = b.form;
+  if (form == null && ref.read(useApiProvider)) {
+    // The answers are read first: the screen loader meanwhile.
+    final loader = ref.read(screenLoaderServiceProvider)..show();
+    try {
+      form = await rebookFormOf(
+        await ref.read(bookingRepositoryProvider.future),
+        b,
+      );
+    } finally {
+      loader.hide();
+    }
+  }
+  if (!context.mounted) return;
+  if (form != null) {
     ref
         .read(bookingDraftProvider)
         .start(
-          payload: payloadFor(earlier: b.form),
+          payload: payloadFor(earlier: form),
           provider: b.providerId,
           addressId: b.addressId,
           payLater: payLater ?? 'card_on_site',

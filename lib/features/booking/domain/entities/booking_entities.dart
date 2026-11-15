@@ -266,9 +266,13 @@ class BookingMoney {
     this.collected,
     this.balance,
     this.materials,
+    this.services,
   });
 
   final double? subtotal, discount, vat, total, collected, balance;
+
+  /// The services' part of the subtotal (`money.services`), when sent.
+  final double? services;
 
   /// The cleaning materials (`materials`), when the server names them.
   final double? materials;
@@ -546,9 +550,22 @@ class Payment {
     this.receiptNo,
     this.paidAt,
     required this.createdAt,
-  });
+    this.shopOrderId,
+    this.ref,
+    List<PaymentPart>? parts,
+  }) : parts = parts ?? [];
 
   final String id, bookingId, userId;
+
+  /// A Cleany Shop order's payment (`source: shop`), not a booking's.
+  final String? shopOrderId;
+
+  /// The booking's or order's reference (`ref`).
+  final String? ref;
+
+  /// Each collection when there were several (the cash taken in parts),
+  /// oldest first; empty for one.
+  final List<PaymentPart> parts;
 
   /// `online`, `cash`, `card_on_site` or `pay_link`.
   final String method;
@@ -568,6 +585,14 @@ class Payment {
   double fee = 0;
   final refunds = <Refund>[];
   final int createdAt;
+}
+
+/// One collection of a payment taken in parts.
+class PaymentPart {
+  const PaymentPart({required this.at, required this.amount});
+
+  final int at;
+  final double amount;
 }
 
 class BookingReview {
@@ -610,6 +635,7 @@ class SiteVisit {
     this.end,
     required this.status,
     this.technician = '',
+    this.technicianAr,
     this.issue = '',
     this.findings = '',
     this.photos = const [],
@@ -617,6 +643,14 @@ class SiteVisit {
 
   final DateTime? start, end;
   final String status, technician, issue;
+
+  /// The technician's Arabic name (`technicianAr`, or the team member's
+  /// `nameAr`), when known.
+  final String? technicianAr;
+
+  /// The technician's name in the app's language.
+  String technicianIn({required bool ar}) =>
+      ar && (technicianAr ?? '').isNotEmpty ? technicianAr! : technician;
 
   /// The inspection's notes and photos (`findings`, `photos`).
   final String findings;

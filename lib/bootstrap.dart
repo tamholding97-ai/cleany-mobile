@@ -17,6 +17,7 @@ import 'app/providers/push_tap_provider.dart';
 import 'core/constants/app_config.dart';
 import 'core/services/crashlytics_error_reporter.dart';
 import 'core/services/error_reporter.dart';
+import 'core/services/photo_picker_setup.dart';
 import 'core/storage/hive_service.dart';
 import 'core/storage/local_storage_keys.dart';
 import 'core/widgets/toast.dart';
@@ -49,6 +50,7 @@ Future<void> bootstrap(
   };
 
   await dotenv.load(fileName: envFile);
+  usePhotoPickerOnAndroid();
   final config = AppConfig.fromDotEnv();
 
   final hiveService = HiveService();

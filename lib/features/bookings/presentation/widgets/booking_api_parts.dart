@@ -190,9 +190,13 @@ class MoneyCard extends StatelessWidget {
                 value: x.subtotal,
               ),
           // The cleaning materials, as every money line the API sends.
+          // Named as on the review (the form's `est_materials`; QA A9).
           if ((price?.supplies ?? 0) != 0)
             KV(
-              k: l.kvSuppliesShort,
+              k: switch (BK.text('est_materials', lang)) {
+                '' => l.bfQuoteMaterials,
+                final t => t,
+              },
               child: Money(price!.supplies, exact: true),
             ),
           if (m.subtotal != null && m.subtotal != m.total)
@@ -203,7 +207,9 @@ class MoneyCard extends StatelessWidget {
               kind: KvKind.discount,
               v: '−${fmt.money(m.discount!, exact: true)}',
             ),
-          if ((m.vat ?? 0) > 0)
+          // The VAT whenever the API sends it, 0 too, as the review shows
+          // it (QA A9).
+          if (m.vat != null && b.pricing != 'quote')
             KV(
               k: BK.vatPct != null
                   ? BK.text('est_vat', lang, {'rate': BK.vatPct})
@@ -433,7 +439,9 @@ class SiteVisitCard extends StatelessWidget {
                     if (when != null) Text(when, style: context.smallMuted),
                     if (v.technician.isNotEmpty)
                       Text(
-                        l.siteVisitTech(v.technician),
+                        l.siteVisitTech(
+                          v.technicianIn(ar: context.lang == 'ar'),
+                        ),
                         style: context.tinyMuted,
                       ),
                   ],

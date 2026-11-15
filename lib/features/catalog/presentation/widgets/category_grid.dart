@@ -39,6 +39,20 @@ class CategoryGrid extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, box) {
           final textWidth = (box.maxWidth - 20) / 3 - 26;
+          // One size for every tile's name: the smallest any needs (QA A8:
+          // each fitted on its own, mixed sizes).
+          final nameSize = WordSafeText.fitSize(
+            context,
+            [
+              for (final k in keys)
+                switch (catalog.kitCat(k)) {
+                  final c? => context.fmt.l(c.name),
+                  null => k,
+                },
+            ],
+            _nameStyle(context),
+            textWidth,
+          );
           return Column(
             children: [
               for (final (ri, row) in rows.indexed) ...[
@@ -56,6 +70,7 @@ class CategoryGrid extends StatelessWidget {
                                   k: row[i],
                                   delayMs: indexOf[row[i]]! * 35,
                                   textWidth: textWidth,
+                                  nameSize: nameSize,
                                   onTap: () => onOpen(row[i]),
                                 )
                               : const SizedBox.shrink(),
@@ -73,6 +88,13 @@ class CategoryGrid extends StatelessWidget {
   }
 }
 
+TextStyle _nameStyle(BuildContext context) => context.type.bodyFont(
+  size: 13,
+  weight: 650,
+  height: 1.25,
+  color: CustomColors.ink,
+);
+
 class _KcTile extends StatelessWidget {
   const _KcTile({
     required this.catalog,
@@ -80,8 +102,10 @@ class _KcTile extends StatelessWidget {
     required this.delayMs,
     required this.onTap,
     required this.textWidth,
+    required this.nameSize,
   });
 
+  final double nameSize;
   final Catalog catalog;
   final String k;
   final int delayMs;
@@ -131,12 +155,7 @@ class _KcTile extends StatelessWidget {
                 child: WordSafeText(
                   c == null ? k : context.fmt.l(c.name),
                   maxWidth: textWidth,
-                  style: type.bodyFont(
-                    size: 13,
-                    weight: 650,
-                    height: 1.25,
-                    color: CustomColors.ink,
-                  ),
+                  style: _nameStyle(context).copyWith(fontSize: nameSize),
                 ),
               ),
               Gaps.y8,

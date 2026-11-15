@@ -47,4 +47,33 @@ void main() {
     );
     expect(t.widget<Text>(find.byType(Text)).style!.fontSize, 13);
   });
+
+  // QA A8: the Home tiles had mixed sizes, each name fitted on its own.
+  testWidgets('one size for a set of names: the smallest one needs', (t) async {
+    const style = TextStyle(fontSize: 13);
+    late double shared, longOne;
+    await t.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) {
+            shared = WordSafeText.fitSize(
+              context,
+              const ['Pest Control', 'Residential Cleaning', 'AC'],
+              style,
+              60,
+            );
+            longOne = WordSafeText.fitSize(
+              context,
+              const ['Residential Cleaning'],
+              style,
+              60,
+            );
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+    expect(shared, lessThan(13));
+    expect(shared, longOne);
+  });
 }
