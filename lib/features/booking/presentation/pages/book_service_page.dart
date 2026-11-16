@@ -491,7 +491,11 @@ class _TypeRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final type = context.type;
+    // One node a screen reader reads as a ticked or unticked box (QA B
+    // #21: checked=false while the tick showed).
     return Semantics(
+      container: true,
+      checked: on,
       selected: on,
       button: true,
       child: PressScale(

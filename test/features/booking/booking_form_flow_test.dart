@@ -13,6 +13,7 @@ import 'package:cleany/features/bookings/bookings_routes.dart';
 import 'package:cleany/features/catalog/data/repositories/sample_catalog_repository.dart';
 import 'package:cleany/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -128,6 +129,18 @@ void main() {
 
     await next();
     expect(find.text('Select service'), findsOneWidget);
+    // The chosen service reads as checked to a screen reader (QA B #21).
+    final semantics = tester.ensureSemantics();
+    final node = tester.getSemantics(
+      find.ancestor(
+        of: find.text('Regular home cleaning').last,
+        matching: find.byWidgetPredicate(
+          (w) => w is Semantics && w.properties.checked != null,
+        ),
+      ),
+    );
+    expect(node.getSemanticsData().hasFlag(SemanticsFlag.isChecked), isTrue);
+    semantics.dispose();
     await next();
     expect(find.text('Property details'), findsOneWidget);
     // Stays on the step until what's required is answered.
