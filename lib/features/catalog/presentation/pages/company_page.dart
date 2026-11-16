@@ -937,7 +937,7 @@ class _AboutTab extends StatelessWidget {
     ).read(useApiProvider);
     final inhouse = p.badges.contains('inhouse');
     final hours = p.hoursLabel.isNotEmpty
-        ? p.hoursLabel
+        ? twelveHourText(fmt, p.hoursLabel)
         : Catalog.isCleany(p.id)
         ? serviceHoursText(fmt, catalog.hours)
         : null;
@@ -1081,3 +1081,18 @@ String? serviceHoursText(Fmt fmt, KitHours hours) {
                 '${g.text}',
   ].join(' · ');
 }
+
+/// The server's hours text with its 24-hour times in the app's 12-hour
+/// form ("Every day 08:00–20:00" → "Every day 8:00 AM–8:00 PM", QA B #18).
+String twelveHourText(Fmt fmt, String text) => text.replaceAllMapped(
+  RegExp(r'\b([01]?\d|2[0-3]):([0-5]\d)\b'),
+  (m) => fmt.time(
+    DateTime.utc(
+      2026,
+      1,
+      1,
+      int.parse(m[1]!),
+      int.parse(m[2]!),
+    ).subtract(const Duration(hours: 3)),
+  ),
+);
