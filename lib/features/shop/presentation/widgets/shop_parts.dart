@@ -734,25 +734,25 @@ class OrderRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  // The whole ref; the pill moves under it when both don't
+                  // fit (QA B #13: "CS-202…" at 360 dp and font 1.3).
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 8,
+                    runSpacing: 4,
                     children: [
-                      Flexible(
-                        child: Text(
-                          o.ref,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: mono(
-                            type.bodyFont(
-                              size: 13,
-                              weight: 650,
-                              height: type.baseHeight,
-                              color: CustomColors.ink,
-                            ),
+                      Text(
+                        o.ref,
+                        style: mono(
+                          type.bodyFont(
+                            size: 13,
+                            weight: 650,
+                            height: type.baseHeight,
+                            color: CustomColors.ink,
                           ),
                         ),
                       ),
-                      Gaps.x8,
                       ShopStatusPill(order: o),
                     ],
                   ),

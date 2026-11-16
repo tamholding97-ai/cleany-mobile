@@ -74,10 +74,15 @@ class UpcomingCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              // The pill moves under the label when both don't fit (QA B
+              // #13: "YOUR NEXT VI…" at 360 dp and font 1.3).
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                runSpacing: 6,
                 children: [
-                  Flexible(child: Eyebrow(l.nextClean, inline: false)),
+                  Eyebrow(l.nextClean, inline: false),
                   StatusPill(status: visit.status),
                 ],
               ),
