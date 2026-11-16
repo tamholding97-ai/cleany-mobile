@@ -285,17 +285,21 @@ For each form (sign-in, forgot, sign-up, code, booking steps 1–6, address, per
 
 ---
 
-## Results summary (fill in)
+## Results summary (final run, 16 Nov 2026)
+
+Release build of `new-design` on an Android emulator against the live API. Full per-item results: `docs/qa_results_A.md` (services, data audit), `docs/qa_results_B.md` (every screen), `docs/qa_results_final.md` (re-test). All defects found were fixed and re-checked; 604 automated tests pass.
 
 | Area | Pass | Fail | Blocked |
 |---|---|---|---|
-| 1 Every screen checks | | | |
-| 2 Screens | | | |
-| 3 Services | | | |
-| 4 States | | | |
-| 5 Forms | | | |
-| 6 Data audit | | | |
-| 7 Cross-app | | | |
+| 1 Every screen checks | 13 | 2 → fixed | 0 |
+| 2 Screens | 63 | 3 → fixed | 3 (no app versions in `/app/version`; wrong-code entry not run; push needs the server) |
+| 3 Services | 9 | 0 | 41 (no team on the server on any day: backend C152) |
+| 4 States | 16 | 2 → fixed | 4 (no booking in that state on the test account) |
+| 5 Forms | 6 | 1 → fixed | 0 |
+| 6 Data audit | 5 | 0 | 0 |
+| 7 Cross-app | run in the cross-app rounds (see the regression report) | | push blocked (backend B1) |
+
+**Verdict:** the customer app is ready for a QA build. Open items are on the backend (C152 services with no team, C153 Cleany team size, B1 push, Shop cancel reason, stale test data).
 
 ## Defects found
 
