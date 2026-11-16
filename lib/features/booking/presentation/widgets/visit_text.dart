@@ -113,9 +113,11 @@ String statusText(
 }
 
 String addrLabel(BuildContext context, SavedAddress a) {
-  if (a.label.isNotEmpty) return a.label;
+  final named = kindOfLabel(a.label);
+  if (a.label.isNotEmpty && named == null) return a.label;
   final l = context.l10n;
-  return switch (a.kind) {
+  return switch (named ?? a.kind) {
+    'office' => l.addrOffice,
     'work' => l.addrWork,
     'other' => l.addrOther,
     'home' => l.addrHome,

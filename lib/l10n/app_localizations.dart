@@ -770,6 +770,12 @@ abstract class AppLocalizations {
   /// **'Work'**
   String get addrWork;
 
+  /// No description provided for @addrOffice.
+  ///
+  /// In en, this message translates to:
+  /// **'Office'**
+  String get addrOffice;
+
   /// No description provided for @addrOther.
   ///
   /// In en, this message translates to:

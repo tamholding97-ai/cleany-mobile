@@ -108,11 +108,14 @@ extension ShopText on BuildContext {
   }
 
   /// `addrLabel`.
-  String addrLabel(ShopAddress a) => a.label.isNotEmpty
+  String addrLabel(ShopAddress a) =>
+      a.label.isNotEmpty && kindOfLabel(a.label) == null
       ? a.label
-      : switch (a.kind) {
+      : switch (kindOfLabel(a.label) ?? a.kind) {
           'work' => l10n.addrWork,
+          'office' => l10n.addrOffice,
           'home' => l10n.addrHome,
+          'other' when a.label.isNotEmpty => l10n.addrOther,
           // Unlabelled: its building, else its area (not "Other").
           _ when a.buildingName.isNotEmpty => a.buildingName,
           _ => BK.optLabel(

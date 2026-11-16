@@ -378,6 +378,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addrWork => 'Work';
 
   @override
+  String get addrOffice => 'Office';
+
+  @override
   String get addrOther => 'Other';
 
   @override

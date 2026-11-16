@@ -1,3 +1,4 @@
+import 'package:cleany/features/booking/domain/kit/booking_areas.dart';
 import 'package:cleany/features/booking/domain/kit/booking_kit.dart';
 import 'package:cleany/features/booking/presentation/widgets/visit_text.dart';
 import 'package:cleany/l10n/app_localizations.dart';
@@ -32,5 +33,14 @@ void main() {
     for (final part in text.split('، ')) {
       expect(part.startsWith(fsi), isTrue, reason: part);
     }
+  });
+
+  test('a label that is only a kind\'s name is translated (QA B #17)', () {
+    expect(kindOfLabel('Office'), 'office');
+    expect(kindOfLabel('Home'), 'home');
+    expect(kindOfLabel('المكتب'), 'office');
+    expect(kindOfLabel('Mum\'s flat'), isNull);
+    final ar = lookupAppLocalizations(const Locale('ar'));
+    expect(ar.addrOffice, 'المكتب');
   });
 }

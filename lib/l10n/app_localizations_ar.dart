@@ -385,6 +385,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get addrWork => 'العمل';
 
   @override
+  String get addrOffice => 'المكتب';
+
+  @override
   String get addrOther => 'أخرى';
 
   @override

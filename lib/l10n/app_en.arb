@@ -176,6 +176,7 @@
   },
   "addrHome": "Home",
   "addrWork": "Work",
+  "addrOffice": "Office",
   "addrOther": "Other",
   "addAddress": "Add a new address",
   "address": "Address",

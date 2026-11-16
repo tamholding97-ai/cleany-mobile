@@ -331,3 +331,16 @@ const supportAddress = Bilingual(
   'Marina Twins Tower A, Floor 23, No. 234, Lusail, Doha, Qatar',
   'برج مارينا توينز A، الطابق 23، رقم 234، لوسيل، الدوحة، قطر',
 );
+
+/// A saved address's label that is only a kind's name ("Home", "Office",
+/// "المنزل"…): that kind (`home`, `work`, `other`), so it's shown in the
+/// app's language; null for the customer's own words (QA B #17: "Office"
+/// stayed English while "Home" was translated).
+String? kindOfLabel(String label) => switch (label.trim().toLowerCase()) {
+  'home' || 'house' || 'المنزل' || 'البيت' => 'home',
+  'work' || 'العمل' => 'work',
+  // Not an API kind: a label word with its own translation.
+  'office' || 'المكتب' => 'office',
+  'other' || 'أخرى' || 'آخر' => 'other',
+  _ => null,
+};
