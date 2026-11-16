@@ -635,6 +635,48 @@ void main() {
     expect(repo.availabilityPending(p, 'cleany'), isFalse);
   });
 
+  test('C127: an Immediate booking asks /availability with bookingType '
+      'immediate (no morning promo then)', () async {
+    when(() => remote.estimate(any())).thenAnswer(
+      (_) async => {
+        'pricing': 'estimate',
+        'lines': <Object>[],
+        'workers': 1,
+        'hours': 3,
+        'services': 120,
+        'materials': 0,
+        'vat': 0,
+        'total': 120,
+      },
+    );
+    when(
+      () => remote.availability(
+        companyId: any(named: 'companyId'),
+        types: any(named: 'types'),
+        hours: any(named: 'hours'),
+        teamSize: any(named: 'teamSize'),
+        days: any(named: 'days'),
+        bookingType: any(named: 'bookingType'),
+      ),
+    ).thenAnswer((_) async => {'days': <Object>[]});
+    final p = form();
+    (p['schedule'] as Map)['booking_type'] = 'immediate';
+    repo.windows(p, '2026-11-16', 'cleany');
+    await _settle();
+    repo.windows(p, '2026-11-16', 'cleany');
+    await _settle();
+    verify(
+      () => remote.availability(
+        companyId: null,
+        types: ['res_regular'],
+        hours: 3,
+        teamSize: 1,
+        days: any(named: 'days'),
+        bookingType: 'immediate',
+      ),
+    ).called(1);
+  });
+
   test('a quoted repair asks for the site visit\'s length from the policy '
       '(A-7)', () async {
     when(

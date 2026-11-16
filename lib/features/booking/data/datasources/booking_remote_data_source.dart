@@ -48,10 +48,13 @@ class BookingRemoteDataSource {
     int? teamSize,
     String? from,
     int? days,
+    String? bookingType,
   }) => _dioClient.unwrap(
     () => _dioClient.get(
       ApiEndpoints.availability,
       queryParameters: {
+        // `immediate`: no morning `promo` (it's for Scheduled visits, C127).
+        'bookingType': ?bookingType,
         'company': ?companyId,
         if (types.isNotEmpty) 'types': types.join(','),
         'hours': ?hours,

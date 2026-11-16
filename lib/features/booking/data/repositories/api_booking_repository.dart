@@ -562,8 +562,22 @@ class ApiBookingRepository implements BookingRepository {
     // The estimate that sizes the visit isn't in yet: pending too.
     final v = _visit(p, providerId);
     if (v == null) return true;
-    return _pending(providerId, v.types, v.hours, v.team);
+    return _pending(
+      providerId,
+      v.types,
+      v.hours,
+      v.team,
+      bookingType: _bookingTypeOf(p),
+    );
   }
+
+  /// `immediate` for an Immediate booking (`/availability` then offers no
+  /// morning promo, C127: 115 shown, 125 saved); null for a Scheduled one.
+  static String? _bookingTypeOf(BookingPayload p) =>
+      BK.family(BK.get(p, 'category')) != 'facility' &&
+          BK.get(p, 'booking_type') == 'immediate'
+      ? 'immediate'
+      : null;
 
   @override
   bool bookingAvailabilityPending(String id) {
@@ -573,8 +587,14 @@ class ApiBookingRepository implements BookingRepository {
   }
 
   /// Asked for ([_daysOf] has started the read) and not in yet.
-  bool _pending(String providerId, List<String> types, double hours, int team) {
-    final key = jsonEncode([providerId, types, hours, team]);
+  bool _pending(
+    String providerId,
+    List<String> types,
+    double hours,
+    int team, {
+    String? bookingType,
+  }) {
+    final key = jsonEncode([providerId, types, hours, team, bookingType]);
     return _availabilityAt.containsKey(key) && !_availability.containsKey(key);
   }
 
@@ -983,8 +1003,9 @@ class ApiBookingRepository implements BookingRepository {
     required List<String> types,
     required double hours,
     required int team,
+    String? bookingType,
   }) {
-    final key = jsonEncode([providerId, types, hours, team]);
+    final key = jsonEncode([providerId, types, hours, team, bookingType]);
     final at = _availabilityAt[key];
     if (at == null || _now - at > 60000) {
       _availabilityAt[key] = _now;
@@ -997,6 +1018,7 @@ class ApiBookingRepository implements BookingRepository {
             hours: hours,
             teamSize: team,
             days: days,
+            bookingType: bookingType,
           );
           _changed();
         } on AppException {
@@ -1047,7 +1069,7 @@ class ApiBookingRepository implements BookingRepository {
             k: w['k'] as String,
             ok: BK.windowOpen(day, w['k'], _now),
             reason: BK.windowOpen(day, w['k'], _now) ? null : 'past',
-            promo: _promo(day, w['k'] as String),
+            promo: _bookingTypeOf(p) == null && _promo(day, w['k'] as String),
           ),
       ];
     }
@@ -1058,6 +1080,7 @@ class ApiBookingRepository implements BookingRepository {
       types: v.types,
       hours: v.hours,
       team: v.team,
+      bookingType: _bookingTypeOf(p),
     );
     return _windowsFrom(days[day], day);
   }
