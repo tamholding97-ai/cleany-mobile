@@ -2189,6 +2189,8 @@
   },
   "tlNowAccept": "وافق على عرض السعر للمتابعة.",
   "tlNowConfirm": "تحدد {company} موعد الوصول بالضبط.",
+  "tlArrives": "الوصول {when}",
+  "@tlArrives": {"placeholders": {"when": {"type": "String"}}},
   "@tlNowConfirm": {
     "placeholders": {
       "company": {}

@@ -3907,6 +3907,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String tlArrives(String when) {
+    return 'الوصول $when';
+  }
+
+  @override
   String tlNowAssign(Object company) {
     return 'تعيّن $company فريقك.';
   }

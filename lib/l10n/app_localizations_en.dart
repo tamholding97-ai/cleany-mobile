@@ -3899,6 +3899,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String tlArrives(String when) {
+    return 'Arrives $when';
+  }
+
+  @override
   String tlNowAssign(Object company) {
     return '$company is assigning your team.';
   }

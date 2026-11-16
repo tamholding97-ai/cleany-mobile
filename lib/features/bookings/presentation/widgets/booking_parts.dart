@@ -345,6 +345,13 @@ class BookingTimeline extends StatelessWidget {
             final String? sub;
             if (st == 'wait') {
               sub = null;
+            } else if (s.$1 == 'confirmed' &&
+                st == 'cur' &&
+                b.timeSet == true &&
+                s.$4 != null) {
+              // The time is set: say when, not that it's being chosen
+              // (QA B #15).
+              sub = l.tlArrives(s.$4!);
             } else {
               final head = s.$3 != null && st == 'done'
                   ? context.ago(msToDate(s.$3!.at))

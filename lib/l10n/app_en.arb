@@ -2189,6 +2189,8 @@
   },
   "tlNowAccept": "Accept the quotation to go ahead.",
   "tlNowConfirm": "{company} is choosing the exact arrival time.",
+  "tlArrives": "Arrives {when}",
+  "@tlArrives": {"placeholders": {"when": {"type": "String"}}},
   "@tlNowConfirm": {
     "placeholders": {
       "company": {}

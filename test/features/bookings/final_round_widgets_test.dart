@@ -151,6 +151,42 @@ void main() {
     );
   });
 
+  testWidgets('QA B #15: confirmed with a time: "Arrives …", not "choosing '
+      'the exact arrival time"', (t) async {
+    final catalog = _catalog();
+    final repo = ApiBookingRepository(
+      remote: _Remote(),
+      catalog: catalog,
+      customerId: () => 'u1',
+    );
+    addTearDown(repo.dispose);
+    // As live CLN-40031 (Sidra, confirmed).
+    final b = repo.detailForTest({
+      'booking': {
+        'id': 'b31',
+        'ref': 'CLN-40031',
+        'status': 'confirmed',
+        'pricing': 'estimate',
+        'source': 'app',
+        'category': {'key': 'residential_cleaning'},
+        'preferredDate': '2026-11-17',
+        'timeWindow': 'afternoon',
+        'startAt': '2026-11-17T10:00:00.000Z',
+        'endAt': '2026-11-17T13:00:00.000Z',
+      },
+      'events': [
+        {'status': 'received', 'createdAt': '2026-11-15T19:00:00Z'},
+        {'status': 'confirmed', 'createdAt': '2026-11-15T20:10:00Z'},
+      ],
+    });
+    await _pump(t, BookingTimeline(b: b, data: BookingData(repo, catalog, 0)));
+    expect(
+      find.textContaining('choosing the exact arrival time'),
+      findsNothing,
+    );
+    expect(find.textContaining('Arrives '), findsOneWidget);
+  });
+
   testWidgets('QA A9: Reschedule off says why, as the server does', (t) async {
     final l = await AppLocalizations.delegate.load(const Locale('en'));
     for (final (reason, text) in [

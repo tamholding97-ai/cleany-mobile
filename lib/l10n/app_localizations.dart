@@ -6734,6 +6734,12 @@ abstract class AppLocalizations {
   /// **'{company} is choosing the exact arrival time.'**
   String tlNowConfirm(Object company);
 
+  /// No description provided for @tlArrives.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrives {when}'**
+  String tlArrives(String when);
+
   /// No description provided for @tlNowAssign.
   ///
   /// In en, this message translates to:
