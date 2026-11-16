@@ -198,6 +198,13 @@ class _BookReviewPageState extends ConsumerState<BookReviewPage> {
   void _onSendError(AppException x) {
     final l = context.l10n;
     setState(() => _busy = false);
+    // Offline or too slow: say so, on screen; the answers stay (QA B #3).
+    if (x is NoInternetException || x is NetworkTimeoutException) {
+      final m = localizedAppMessage(context, x.message);
+      AppToast.show(m, icon: AppIcon.warning);
+      setState(() => _err = m);
+      return;
+    }
     if (x.errorCode == 'slot_taken') {
       AppToast.show(l.bfESlotTaken, icon: AppIcon.warning);
       context.popToPath(AppRoutes.bookSchedule);

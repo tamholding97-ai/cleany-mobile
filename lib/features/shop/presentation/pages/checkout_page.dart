@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_page.dart';
 import '../../../../app/router/app_routes.dart';
+import '../../../../core/utils/app_message.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/network/network_exception.dart';
 import '../../../../core/theme/css_paint.dart';
@@ -189,9 +190,15 @@ class _CheckoutState extends ConsumerState<_Checkout> {
 
   void _fail(AppException e) {
     Haptics.tap();
+    // Offline or too slow: "No internet connection", on screen (QA B #3).
+    final offline = e is NoInternetException || e is NetworkTimeoutException;
+    final m = offline
+        ? localizedAppMessage(context, e.message)
+        : context.shopError(e);
+    if (offline) AppToast.show(m, icon: AppIcon.warning);
     setState(() {
       _busy = false;
-      _err = context.shopError(e);
+      _err = m;
     });
     if (e.errorCode == 'price_changed') {
       AppToast.show(context.l10n.spEPriceChanged, icon: AppIcon.info);

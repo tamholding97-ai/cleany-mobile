@@ -710,15 +710,47 @@ class _ShakeState extends State<Shake> with SingleTickerProviderStateMixin {
   );
 }
 
-/// The prototype's `FormError`: null shows nothing.
-class FormError extends StatelessWidget {
+/// The prototype's `FormError`: null shows nothing. A new message scrolls
+/// itself into view: below a long form it went unseen and the screen
+/// looked unchanged (QA B #3).
+class FormError extends StatefulWidget {
   const FormError({super.key, this.message});
 
   final String? message;
 
   @override
+  State<FormError> createState() => _FormErrorState();
+}
+
+class _FormErrorState extends State<FormError> {
+  @override
+  void initState() {
+    super.initState();
+    _reveal();
+  }
+
+  @override
+  void didUpdateWidget(FormError old) {
+    super.didUpdateWidget(old);
+    if (old.message != widget.message) _reveal();
+  }
+
+  void _reveal() {
+    if ((widget.message ?? '').isEmpty) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || Scrollable.maybeOf(context) == null) return;
+      Scrollable.ensureVisible(
+        context,
+        alignment: 0.5,
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOut,
+      );
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final msg = message;
+    final msg = widget.message;
     if (msg == null || msg.isEmpty) return const SizedBox.shrink();
     return Shake(
       trigger: msg,
