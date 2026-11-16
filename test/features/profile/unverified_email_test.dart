@@ -81,7 +81,7 @@ void main() {
     expect(find.text('Send email again'), findsOneWidget);
   });
 
-  testWidgets('a confirmed email has no confirm actions', (t) async {
+  testWidgets('a confirmed email is locked, with no actions', (t) async {
     await _open(
       t,
       const UserEntity(
@@ -98,9 +98,8 @@ void main() {
     expect(find.text('Send email again'), findsNothing);
   });
 
-  testWidgets('verified mobile and email change with a code (QA B #9)', (
-    t,
-  ) async {
+  testWidgets('verified mobile and email stay locked: contact support, no '
+      'Change (owner, 16 Nov)', (t) async {
     await _open(
       t,
       const UserEntity(
@@ -112,12 +111,8 @@ void main() {
         isEmailVerified: true,
       ),
     );
-    expect(find.textContaining('contact support'), findsNothing);
-    expect(find.text('Change'), findsNWidgets(2));
-    expect(
-      find.text("We'll send a code to confirm the new one."),
-      findsNWidgets(2),
-    );
+    expect(find.textContaining('contact support'), findsNWidgets(2));
+    expect(find.text('Change'), findsNothing);
   });
 
   testWidgets('confirmed with the email button: the profile is read again, '

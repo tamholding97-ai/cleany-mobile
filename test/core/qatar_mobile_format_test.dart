@@ -16,6 +16,8 @@ void main() {
     expect(type('٥٥١٢٣٤٥٦').text, '5512 3456');
     expect(type('551234567').text, '5512 3456');
     expect(localMobileText('+974 5512 3456'), '5512 3456');
+    // Letters and signs never get in (final QA #2).
+    expect(type('12345678.a-,').text, '1234 5678');
   });
 
   test('sent as before', () {

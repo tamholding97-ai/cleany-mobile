@@ -145,8 +145,7 @@ class _PersonalPageState extends ConsumerState<PersonalPage> {
     }
     final phone = user?.phone ?? '';
     final api = ref.watch(useApiProvider);
-    // Verified contacts show their seal; with the API each one changes
-    // with a code to the new one (`POST /profile/phone|email` + `/verify`).
+    // Verified contacts are locked: they can't be changed in the app.
     final phoneLocked = phone.isNotEmpty && (user?.isPhoneVerified ?? false);
     final email = (user?.email ?? '').trim();
     final emailLocked = email.isNotEmpty && (user?.isEmailVerified ?? false);
@@ -190,17 +189,17 @@ class _PersonalPageState extends ConsumerState<PersonalPage> {
                 else ...[
                   Field(
                     label: l.mobile,
-                    hint: api
-                        ? l.contactChangeHint
-                        : phoneLocked
+                    hint: phoneLocked
                         ? l.contactLockedHint
+                        : api
+                        ? l.contactChangeHint
                         : l.phoneChangeHint,
                     child: _VerifiedPhone(
                       phone: formatPhone(phone),
                       locked: phoneLocked,
                     ),
                   ),
-                  if (api)
+                  if (api && !phoneLocked)
                     Align(
                       alignment: AlignmentDirectional.centerStart,
                       child: LinkButton(
@@ -232,22 +231,12 @@ class _PersonalPageState extends ConsumerState<PersonalPage> {
                           showContactChangeSheet(context, email: true),
                     ),
                   )
-                else if (emailLocked) ...[
+                else if (emailLocked)
                   Field(
                     label: l.email,
-                    hint: api ? l.contactChangeHint : l.contactLockedHint,
+                    hint: l.contactLockedHint,
                     child: _VerifiedPhone(phone: user!.email, locked: true),
-                  ),
-                  if (api)
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: LinkButton(
-                        label: l.change,
-                        onPressed: () =>
-                            showContactChangeSheet(context, email: true),
-                      ),
-                    ),
-                ]
+                  )
                 else
                   Field(
                     label: l.email,

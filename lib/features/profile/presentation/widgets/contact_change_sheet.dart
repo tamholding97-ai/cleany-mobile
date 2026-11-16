@@ -139,7 +139,11 @@ class _ContactChangeState extends ConsumerState<_ContactChange> {
     });
     final r = await ref
         .read(accountStoreProvider.notifier)
-        .requestContactChange(email: widget.email, value: _value.text);
+        .requestContactChange(
+          email: widget.email,
+          // The digits, as before (the field shows "5512 3456").
+          value: widget.email ? _value.text : qatarLocalDigits(_value.text),
+        );
     if (!mounted) return;
     setState(() {
       _busy = false;
@@ -248,6 +252,10 @@ class _ContactChangeState extends ConsumerState<_ContactChange> {
                   keyboardType: widget.email
                       ? TextInputType.emailAddress
                       : TextInputType.phone,
+                  // Digits only, 8 at most, as "5512 3456" (final QA #2).
+                  inputFormatters: widget.email
+                      ? null
+                      : const [QatarMobileFormatter()],
                   error: _err != null,
                 ),
               ),
