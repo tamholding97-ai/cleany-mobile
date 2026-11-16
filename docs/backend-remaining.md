@@ -14,8 +14,7 @@ We checked every customer item again on the live customer API on 16 November (af
 
 | | # | Checked live | What's needed |
 |---|---|---|---|
-| 🔴 | **B1** | Can't be seen from the API: the device is registered (`GET /devices`: `pushEnabled: true`). | Configure FCM (service account for `cleany-ea0f7`, iOS APNs key) and send a push for every notice; tell us when, and we test on a phone. |
-| 🟠 | **C153** | Partly. Long Cleany visits now fit a morning (res_regular + res_move 8.5 h × 1 and deep_home + deep_kitchen 8.5 h × 1: 10 free mornings each). But Cleany is still `maxWorkers: 1`, so a big home is priced as one very long visit: res_regular + res_move, 4 rooms / 3 baths → `/estimate` 15 h × 1 worker, and `/availability` with those hours answers `VALIDATION_ERROR` "Hours ≤ 12" (the catalog's `maxVisitHours` is 10). | More than one Cleany cleaner per type (so `/estimate` splits the hours), or have `/estimate` keep within `maxVisitHours` (or answer "quotation") instead of pricing a visit no day can take. |
+| 🟡 | **B1** | Push is configured (FCM for `cleany-ea0f7`, iOS APNs key uploaded; the device registers with `pushEnabled: true`). | Nothing for now: we are testing on real phones and will report what we see. |
 | 🟠 | **C150** | Partly. A newly answered request is right (CLN-40016, decided 16 Nov 08:17: `cancelReason` "mistake"). Older ones still carry the company's words: CLN-40042 and CLN-40043 (chose `plans`, `cancelReason` "Cancelled as asked - QA …"), CLN-40036, CLN-40037 / CLN-40047 ("Cancelled at the customer's request"), CLN-40014, 40017, 40018, 40019 ("QA concurrency test"). | Fix the bookings cancelled before the change: the customer's reason in `cancelReason`, the company's words only in `cancellation.companyNote`. |
 | 🟡 | **C156** | Partly. The old stale bookings are gone; CLN-40058 is still `quote_sent` for a 15 Nov visit (yesterday). | Close or move it. |
 | 🟡 | **C159** | Not fixed, new rows: CLN-40048 `completedAt` 8 Nov but its `completed` event is 4 Nov; CLN-40049 14 Nov vs event 10 Nov. | Seed `events[]` with the booking's own times. |
@@ -47,7 +46,7 @@ We checked every partner item again on the live partner API on 16 November (afte
 | 🟡 | **P62** | Not fixed: CLN-40036 has `rescheduled: 1` on `GET /orders/{id}`, but its `/orders` row has neither `rescheduled` nor `movedFrom`. | Add `rescheduled` and `movedFrom` to the rows. |
 | 🟡 | **P61** | Not fixed: `declineReasonName` is not in the spec (nor `declineReasonKey`). No declined quotation on the live server to look at. | Send `declineReasonName {en, ar}` with the key, as `cancellation.reasonName`, and document both. |
 | 🟡 | **P50** | Partly. New notices are 12-hour ("CLN-40040, Wed 18 Nov, 4:00 PM", "4:00 م"). Notices made before 16 Nov keep 24-hour English ("CLN-40036, Thu 19 Nov, 12:00", "CLN-40010, Mon 16 Nov, 16:00"), and their Arabic has a leading zero ("04:00 م", new ones "2:00 م"). | Re-word or remove the older notices. |
-| 🔴 | **B1** | Can't check from the API. The spec now says every notice is pushed within a minute, with `noticeId` in the push `data`. | Tell us when it's live; we test on a phone (admin and team logins). |
+| 🟡 | **B1** | Push is configured; the spec says every notice is pushed within a minute with `noticeId`. | Nothing for now: we are testing on real phones (admin and team logins) and will report. |
 | 🟡 | **P51** | Can't check without two parallel writes. The spec now says accept, assign and site-visit booking run one at a time per company. | Nothing; we'll test it on the next test round. |
 | 🟡 | **P52** | Can't check without repeating a write. The spec says a repeated step answers 200; `WRONG_STEP` now reads "This step isn't open for this order now." (no web wording). | Nothing; we'll test it on the next test round. |
 | 🟡 | **P49** | Can't check without recording a payment. `AMOUNT_TOO_HIGH` is in the spec. | Nothing; we'll test it on the next job. |
@@ -61,8 +60,6 @@ We re-checked these on the live servers on 16 November. Full details for each nu
 
 | | # | What to do | Why it matters |
 |---|---|---|---|
-| 🔴 | **B1** | **Push notifications are not sent.** Both apps register their device with Firebase project `cleany-ea0f7` (apps `com.sayndtech.cleany` and `com.sayndtech.cleanypartner`); the customer's device shows `pushEnabled: true` on `GET /devices`, and the server creates every notice, but no FCM message is sent. Add the Firebase service account (Project settings → Service accounts → Generate new private key) to the server and send FCM for every notice; upload the iOS APNs key (.p8) in Firebase → Cloud Messaging. | Neither app receives push notifications |
-| 🟠 | **C153** | Cleany has one skilled worker per cleaning type (`maxWorkers: 1`): a big home is priced as one visit longer than `/availability` accepts. | Big Cleany cleanings can't be booked |
 | 🟠 | **P57** | 14 partner notices open the wrong order (re-seeding reused booking ids); delete them. | Tapping a notice opens another order |
 | 🟠 | **P60** | Shop driver candidates have no `jobTitleAr`. | Arabic shows English job titles |
 | 🟡 | **C109, C116, C37, C108, C110, C118** | Dashboard content for Cleany's team: service summaries and what's included, area outlines, photos (services, products, Shop categories), family subtitles, the confirmation note, Cleany's "about". | Until filled, those parts of the apps stay hidden |
@@ -74,7 +71,6 @@ We re-checked these on the live servers on 16 November. Full details for each nu
 
 | # | Server | Needed |
 |---|---|---|
-| C153 | customer | **Cleany has one skilled worker per cleaning type** (`maxWorkers: 1` in every Cleany `/estimate`). Long visits now fit a morning (res_regular + res_move 8.5 h × 1: 10 free mornings in 14 days), but a big home is priced as one visit no day can take: res_regular + res_move, 4 rooms / 3 baths → `/estimate` 15 h × 1, and `/availability?hours=15` answers `VALIDATION_ERROR` "Hours: Number must be less than or equal to 12" (`booking.maxVisitHours` is 10). Add Cleany cleaners (so the hours are split over a team), or keep `/estimate` within `maxVisitHours` (or answer "quotation"). |
 
 ---
 
@@ -129,7 +125,6 @@ These fields exist in the API but are empty on the live server, so the apps hide
 |---|---|
 | C157 | Every one of the 50 types has an empty `summary`, `description`, `included`, `excluded`, `photo: null` and `teamSize: null` on `/catalog`, so a service page shows only its name (see C109, C37). |
 | C158 | **Owner action:** `GOOGLE_MAPS_KEY` ships inside the app. Restrict it in Google Cloud to the Android package `com.sayndtech.cleany` with the upload and Play signing SHA-1, and the iOS bundle id. |
-| B1 | **Push (P1):** both apps register FCM tokens (customer `GET /devices` shows the device, `pushEnabled: true`) and the server creates every notice (`order_new`, `booking_confirmed`, `cancel_requested`…), but no FCM message is sent. Configure the server's FCM service account for Firebase project `cleany-ea0f7` (apps `com.sayndtech.cleany`, `com.sayndtech.cleanypartner`) and the iOS APNs key. |
 | C109 | Each service's summary, what's included / not included, and team size |
 | C37 | Photos: services (0 of 50), Shop products (0 of 18) and Shop categories (0 of 6). The 11 service categories have theirs, thank you. |
 | C108 | A short line (and icon/photo) under each service family |
