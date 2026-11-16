@@ -485,7 +485,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get stLongUnable =>
-      'تعذّر توفير فريق في هذا الموعد، ويُعاد أي مبلغ مدفوع كاملًا.';
+      'تعذّر توفير فريق في هذا الموعد، ولا يوجد ما تدفعه.';
 
   @override
   String get payPaid => 'مدفوع';
@@ -2463,7 +2463,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String nBookingUnableB(Object company, Object when) {
-    return 'لا يتوفر فريق لدى $company في $when، ويُعاد أي مبلغ مدفوع كاملًا.';
+    return 'لا يتوفر فريق لدى $company في $when، ولا يوجد ما تدفعه.';
   }
 
   @override
@@ -3040,6 +3040,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get payCod => 'نقدًا بعد الزيارة';
+
+  @override
+  String get payNothing => 'لا يوجد ما تدفعه';
 
   @override
   String payCodV(Object v) {

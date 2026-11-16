@@ -222,7 +222,7 @@
   "stLongInProgress": "Your cleaning is under way.",
   "stLongCompleted": "All done. Thank you for choosing Cleany.",
   "stLongCancelled": "This booking was cancelled.",
-  "stLongUnable": "We couldn't find a team for this time. Any payment is refunded in full.",
+  "stLongUnable": "We couldn't find a team for this time. There's nothing to pay.",
   "payPaid": "Paid",
   "payDue": "Due",
   "payCollected": "Collected",
@@ -1294,7 +1294,7 @@
     }
   },
   "nBookingUnableT": "We can't make this time",
-  "nBookingUnableB": "No team at {company} is free for {when}. Any payment is refunded in full.",
+  "nBookingUnableB": "No team at {company} is free for {when}. There's nothing to pay.",
   "@nBookingUnableB": {
     "placeholders": {
       "company": {},
@@ -1665,6 +1665,7 @@
   "pmCod": "Cash after the visit",
   "pmCodB": "Cash to the team when done",
   "payCod": "Cash after the visit",
+  "payNothing": "Nothing to pay",
   "payCodV": "Pay {v} in cash to the team when the job is done",
   "@payCodV": {
     "placeholders": {

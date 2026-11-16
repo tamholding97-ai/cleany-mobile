@@ -480,7 +480,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stLongUnable =>
-      'We couldn\'t find a team for this time. Any payment is refunded in full.';
+      'We couldn\'t find a team for this time. There\'s nothing to pay.';
 
   @override
   String get payPaid => 'Paid';
@@ -2445,7 +2445,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String nBookingUnableB(Object company, Object when) {
-    return 'No team at $company is free for $when. Any payment is refunded in full.';
+    return 'No team at $company is free for $when. There\'s nothing to pay.';
   }
 
   @override
@@ -3020,6 +3020,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get payCod => 'Cash after the visit';
+
+  @override
+  String get payNothing => 'Nothing to pay';
 
   @override
   String payCodV(Object v) {

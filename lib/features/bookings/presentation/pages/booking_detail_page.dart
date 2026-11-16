@@ -1038,7 +1038,11 @@ class _PaymentCard extends StatelessWidget {
     final lang = context.lang;
     final x = price;
     final v = fmt.money(p.amount, exact: true);
+    // Cancelled or the company couldn't do it, and nothing was taken:
+    // nothing to pay, not "Cash after the visit" (final QA #4).
+    final nothing = nothingToPay(b.status, p.status);
     final afterDue =
+        !nothing &&
         isAfterVisit(p.method) &&
         p.status == 'due' &&
         b.status != 'cancelled' &&
@@ -1066,7 +1070,10 @@ class _PaymentCard extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(payLine(context, p), style: context.strong),
+                          Text(
+                            nothing ? l.payNothing : payLine(context, p),
+                            style: context.strong,
+                          ),
                           Text(
                             afterDue
                                 ? (p.method == 'cash'
@@ -1081,8 +1088,7 @@ class _PaymentCard extends StatelessWidget {
                   ],
                 ),
               ),
-              Gaps.x10,
-              PayPill(status: p.status),
+              if (!nothing) ...[Gaps.x10, PayPill(status: p.status)],
             ],
           ),
           Container(
@@ -1201,3 +1207,14 @@ String progressText(BuildContext context, Booking b, int now) {
           context.hoursMinutes(total),
         );
 }
+
+/// A booking cancelled, or one the company couldn't do, where nothing was
+/// taken: "Nothing to pay", not "Cash after the visit" (final QA #4).
+bool nothingToPay(String bookingStatus, String paymentStatus) =>
+    (bookingStatus == 'cancelled' || bookingStatus == 'unable') &&
+    !const [
+      'collected',
+      'paid',
+      'refunded',
+      'refund_pending',
+    ].contains(paymentStatus);

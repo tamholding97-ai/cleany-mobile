@@ -959,7 +959,7 @@ abstract class AppLocalizations {
   /// No description provided for @stLongUnable.
   ///
   /// In en, this message translates to:
-  /// **'We couldn\'t find a team for this time. Any payment is refunded in full.'**
+  /// **'We couldn\'t find a team for this time. There\'s nothing to pay.'**
   String get stLongUnable;
 
   /// No description provided for @payPaid.
@@ -4355,7 +4355,7 @@ abstract class AppLocalizations {
   /// No description provided for @nBookingUnableB.
   ///
   /// In en, this message translates to:
-  /// **'No team at {company} is free for {when}. Any payment is refunded in full.'**
+  /// **'No team at {company} is free for {when}. There\'s nothing to pay.'**
   String nBookingUnableB(Object company, Object when);
 
   /// No description provided for @nRefundStartedT.
@@ -5305,6 +5305,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cash after the visit'**
   String get payCod;
+
+  /// No description provided for @payNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to pay'**
+  String get payNothing;
 
   /// No description provided for @payCodV.
   ///

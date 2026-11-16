@@ -222,7 +222,7 @@
   "stLongInProgress": "التنظيف جارٍ الآن.",
   "stLongCompleted": "اكتمل العمل. شكرًا لاختيارك كليني.",
   "stLongCancelled": "تم إلغاء هذا الحجز.",
-  "stLongUnable": "تعذّر توفير فريق في هذا الموعد، ويُعاد أي مبلغ مدفوع كاملًا.",
+  "stLongUnable": "تعذّر توفير فريق في هذا الموعد، ولا يوجد ما تدفعه.",
   "payPaid": "مدفوع",
   "payDue": "مستحق",
   "payCollected": "تم التحصيل",
@@ -1294,7 +1294,7 @@
     }
   },
   "nBookingUnableT": "تعذّر تنفيذ هذا الموعد",
-  "nBookingUnableB": "لا يتوفر فريق لدى {company} في {when}، ويُعاد أي مبلغ مدفوع كاملًا.",
+  "nBookingUnableB": "لا يتوفر فريق لدى {company} في {when}، ولا يوجد ما تدفعه.",
   "@nBookingUnableB": {
     "placeholders": {
       "company": {},
@@ -1665,6 +1665,7 @@
   "pmCod": "نقدًا بعد الزيارة",
   "pmCodB": "نقدًا للفريق عند الانتهاء",
   "payCod": "نقدًا بعد الزيارة",
+  "payNothing": "لا يوجد ما تدفعه",
   "payCodV": "ادفع {v} نقدًا للفريق عند انتهاء العمل",
   "@payCodV": {
     "placeholders": {
