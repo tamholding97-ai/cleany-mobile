@@ -108,6 +108,9 @@ final sessionResetProvider = Provider<void>((ref) {
     )) {
       if (!_appProviders.contains(provider) && !keep.contains(provider)) {
         ref.invalidate(provider);
+        // Nothing of it is left to retry: it builds again only for a
+        // screen that reads it, with the new member.
+        LoadedProviders.instance.forget(ref.container, provider);
       }
     }
   }

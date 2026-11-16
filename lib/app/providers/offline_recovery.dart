@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 
 import '../../core/extensions/context_extensions.dart';
 import '../../core/utils/reloadable.dart';
@@ -26,7 +25,9 @@ Duration? noAutoRetry(int retryCount, Object error) => null;
 void retryFailed(ProviderContainer container) {
   for (final p in LoadedProviders.instance.inContainer(container)) {
     try {
-      final v = container.read(p as ProviderListenable<Object?>);
+      // Its last reported value, never a read: a reset provider would
+      // build again here, the previous member's included.
+      final v = LoadedProviders.instance.lastValue(container, p);
       if (v is AsyncValue && !v.isLoading && _failed(v)) {
         container.invalidate(p);
       } else if (v is Reloadable && v.loadError != null) {
@@ -51,7 +52,7 @@ bool _failed(AsyncValue<Object?> v) =>
 bool anyFailed(ProviderContainer container) {
   for (final p in LoadedProviders.instance.inContainer(container)) {
     try {
-      final v = container.read(p as ProviderListenable<Object?>);
+      final v = LoadedProviders.instance.lastValue(container, p);
       if (v is AsyncValue && !v.isLoading && _failed(v)) return true;
       if (v is Reloadable && v.loadError != null) return true;
     } catch (_) {
