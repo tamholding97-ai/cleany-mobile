@@ -494,9 +494,12 @@ class AnswerRow {
 /// `answerRows`: every answer, for the review step and the booking page.
 Map<String, List<AnswerRow>> answerRows(
   BuildContext context,
-  BookingPayload p, [
+  BookingPayload raw, [
   List<BookingAttachment> attachments = const [],
 ]) {
+  // Only the answers that still apply, as the request sends them (final
+  // QA #1: "Property size 150 m²" after switching Office → Apartment).
+  final p = BK.prune(raw);
   final lg = context.lang;
   final l = context.l10n;
   final fam = BK.family(BK.get(p, 'category'));
