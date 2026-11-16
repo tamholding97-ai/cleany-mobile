@@ -71,7 +71,10 @@ List<_GtkRow> _goodToKnow(
     ] else if (fam == 'facility')
       _GtkRow(AppIcon.buildings, l.gtkSurveyT, l.gtkSurveyB)
     else ...[
-      _GtkRow(AppIcon.seal, l.gtkQuoteT, l.gtkQuoteB),
+      // "A free inspection, then a quotation": the API says nothing of a
+      // free inspection, so only the sample says it (QA B #19); the
+      // category's own tips (the API's) are above.
+      if (!BK.serverRules) _GtkRow(AppIcon.seal, l.gtkQuoteT, l.gtkQuoteB),
       // Photos only where they can be sent (the sample; no upload in the
       // API yet).
       if (BK.photoLimit case final n?)
