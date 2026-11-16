@@ -9,7 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// reviews) is one isolated run, so it neither splits the line nor moves
 /// its full stop.
 void main() {
-  const fsi = '⁨', pdi = '⁩';
+  const fsi = '\u2068', pdi = '\u2069';
 
   test('the plate: each part, and each typed value, one run', () {
     final l = lookupAppLocalizations(const Locale('ar'));

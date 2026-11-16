@@ -66,6 +66,7 @@ void main() {
     );
     expect(find.text('المعاينة'), findsOneWidget);
     expect(find.text('تمت المعاينة'), findsOneWidget);
-    expect(find.text('Blocked drain line'), findsOneWidget);
+    // Typed text as one isolated run (QA B #16).
+    expect(find.text('\u2068Blocked drain line\u2069'), findsOneWidget);
   });
 }

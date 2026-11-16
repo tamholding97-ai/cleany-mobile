@@ -241,8 +241,9 @@ Served now and used by the app (15 Nov): `include=types,providers`, `families`, 
 
 | # | Endpoint | Need | P |
 |---|---|---|---|
+| C159 | `GET /bookings/{id}` `events` | Seed CLN-40024: the completed event's `createdAt` is 3 Nov but `completedAt` is 7 Nov, so the timeline shows "Completed 3 Nov". Make `events[]` agree with the booking's own times (the app dates each step from its event). | P3 |
 | C156 | live data | **Stale test data:** CLN-40034 is `quote_sent` for a 14 Nov visit; CLN-40021, CLN-40022 and CLN-40027 are still `assigned` for 15 Nov (they show under Active); CLN-40026 is `in_progress` since 15 Nov 09:05. Please close or move them. | P3 |
-| C143 | live data | **Clean-up:** void CS-2026-0148 (QA test, packed, on E1003's list for Sat 21 Nov, QAR 80: can't be cancelled or rejected) and accept or void CLN-40016's pending cancellation (Najma, QA test; no Najma admin login). | P1 |
+| C143 | live data | **Clean-up:** void CS-2026-0148 (QA test, packed, on E1003's list for Sat 21 Nov, QAR 80: can't be cancelled or rejected) and accept or void CLN-40016's pending cancellation (Najma, QA test; no Najma admin login). Also close SR-1002 (QA support request "The app", please close it) and accept CLN-40039's pending cancellation (Najma, QA test, "Booked by mistake"). | P1 |
 | C135 | seed `CLN-40011` | Its text reads "Ask tQA test booking". Please clean the seed. | P3 |
 | C128 | seed `CLN-40010` | Its events show the inspection before the site visit. Please re-seed it in order. | P3 |
 | C85–C87 | `GET /bookings/{id}` | See section 1. | P1 |

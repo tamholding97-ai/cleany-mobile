@@ -1,6 +1,6 @@
 # Cleany apps — what's still needed from the backend
 
-**For:** the backend team · **From:** the mobile team · **Date:** 15 November 2026
+**For:** the backend team · **From:** the mobile team · **Date:** 16 November 2026
 
 Thank you — the new code is live on both servers and the test accounts work. Both apps now run fully on your APIs (no built-in data), and we have tested them end to end on release builds. This is everything still open, in order. Numbers match our full list (`backend.md`), so you can reply per item.
 
@@ -11,13 +11,37 @@ Thank you — the new code is live on both servers and the test accounts work. B
 
 > **Done and checked live (15 Nov):** C27 Terms and Privacy v2 · C117 support contact and 15 FAQs · C134 forgot password no longer reveals accounts · P34 demo data re-seeded · C120 cash only · C129 sign-up mobile prefix. · **Customer, checked live 15 Nov:** C130 `{company}` in the form's notes · C132 Shop `statusLabel` · C136 `POST /auth/change-password` · C140 `limits.files: 4` · C142 `ALREADY_CANCELLED` · P45 `values.shopPaymentMethods` (cash only) · P47 `money.services` + `money.materials` on bookings. · **Partner, checked live 15 Nov (ops@cleany.qa, E1003, E1004; read-only):** P26 `jobTitleAr` on `/team`, `/orders/{id}` `team`, candidates and `/staff/me` · P38 `employeeId` on `/orders/{id}/candidates` · P39 `GET /team?q&page&pageSize` (`total`, `pages`) · P44 `company.shop` on `GET /me` · P47 `money.services` + `money.materials` add up to `subtotal` (CLN-40011: 100 + 25 = 125) · P48 `lines[].done: true` after completion (CLN-40011, CLN-40024). The app uses them all (the `/team` lookup for employee IDs and the Shop probe stay only as fallbacks). In the spec, adopted, not yet seen live (needs a write or data we don't have): P40 shop candidates' `employeeId`, P42 `delivery.visit {id, ref, status, startAt}`, P49 `AMOUNT_TOO_HIGH`, P51/P52 repeated steps answer 200. Thank you!
 
+
+## Start here: the most important items
+
+We re-checked these on the live servers on 16 November. Full details for each number are in the sections below.
+
+| | # | What to do | Why it matters |
+|---|---|---|---|
+| 🔴 | **B1** | **Push notifications are not sent.** Both apps register their device with Firebase project `cleany-ea0f7` (apps `com.sayndtech.cleany` and `com.sayndtech.cleanypartner`); the customer's device shows `pushEnabled: true` on `GET /devices`, and the server creates every notice, but no FCM message is sent. Add the Firebase service account (Project settings → Service accounts → Generate new private key) to the server and send FCM for every notice; upload the iOS APNs key (.p8) in Firebase → Cloud Messaging. | Neither app receives push notifications |
+| 🔴 | **C152** | 41 of the 50 types answer `no_team` on every day for every company, even with a team of 1 (list in C152). | Most services can never be booked |
+| 🔴 | **C153** | Cleany has one skilled worker per cleaning type (`maxWorkers: 1`), so long visits (8 h after-finishing, 9.5 h for two services) never fit a day. | Long Cleany cleanings can never be booked |
+| 🔴 | **C126** | Short Cleany visits with several services get a team of 2 (`autoWorkers`), but Cleany has no team of 2, so every time shows "No team". | Customers can't book several services together with Cleany |
+| 🔴 | **C131, C137** | No trained Cleany technician for Taps/sinks, Water heater and Water pump (`pl_fixtures` and the others answer `no_team` in every window). Assign trained staff or hide these services. | These services can never be booked |
+| 🟠 | **C147** | The FAQ "How do I pay?" still says "in cash or by card" (checked 16 Nov). Change it to cash only. | Contradicts cash only |
+| 🟠 | **C133, P50** | Notice texts use 24-hour times ("Tue 17 Nov, 12:00"); please use 12-hour with AM/PM ("12:00 PM") in English and Arabic. | Times read wrong in notifications |
+| 🟠 | **C127** | The morning discount is shown in `/estimate` and `/availability` but not applied by `POST /bookings` for Immediate bookings. Make them agree. | The offered price and the saved price differ |
+| 🟠 | **C149** | Rescheduling an assigned booking resets it to "received" and removes the team, so the company must accept and assign again. Please confirm this is intended. | The team loses the job silently |
+| 🟠 | **C143** | Clean up test leftovers: void CS-2026-0148 (out for delivery by mistake) and close CLN-40016 (Najma, pending cancellation; we have no Najma login). Also close SR-1002 (QA support request) and CLN-40039 (Najma, pending cancellation). | Test data in the live system |
+| 🟠 | **P54** | No way to record cash later for a delivered Shop order that wasn't paid; add a collect step and `can.collect`. | The driver can't record the payment afterwards |
+| 🟡 | **C109, C116, C37, C108, C110, C118** | Dashboard content for Cleany's team: service summaries and what's included, area outlines, photos (services, products, categories), family subtitles, the confirmation note, Cleany's company page. | Until filled, those parts of the apps stay hidden |
+| 🟡 | the rest | About 55 smaller items: documentation, field limits, wording, Arabic names (sections 2–4). | Polish and clarity |
+
+
 ---
 
 ## 1. Blocking our testing (P1)
 
 | # | Server | Needed |
 |---|---|---|
-| C143 | live server | **Clean-up:** CS-2026-0148 (QA test, packed, on E1003's list for Sat 21 Nov, QAR 80) can't be cancelled or rejected: please void it. CLN-40016 (Najma, QA test) has a pending cancellation and no Najma admin login: please accept or void it. |
+| C152 | customer | **41 of the 50 types can never be booked for a date.** `GET /availability` answers `no_team` on every day of the next 31 for every company that offers them, even with a team of 1 (QA 16 Nov): res_postfinish, com_shop, com_restaurant, com_building, com_facade, com_hospital, deep_upholstery, off_regular, off_deep, fm_integrated, fm_soft, fm_hard, fm_pools, ac_gas, ac_install, ac_duct, el_power, el_lights, el_sockets, el_wiring, pl_heater, pl_fixtures, pl_pump, gr_carpentry, gr_painting, gr_aluminium, gr_floors, gr_ceilings, gr_civil, gr_appliance, gr_other, pc_general, pc_bedbugs, pc_rodents, pc_termites, pc_flying, ot_hospitality, ot_carwash, ot_babysitting, ot_parking, ot_other. Bookable today: res_regular, res_move (Sidra; Cleany only 1 worker, C153), deep_home (Najma, Sidra; Cleany 1 worker), deep_kitchen, deep_bath, ac_service, ac_repair, pl_leak, pl_block. Give Cleany (and the partners) staff with these skills, or hide the types. |
+| C153 | customer | **Cleany has one skilled worker per cleaning type** (`maxWorkers: 1` in every Cleany `/estimate`), so long visits never fit a day: `res_postfinish` 8 h × 1 and `res_regular` + `res_move` 9.5 h × 1 are `full`/`no_team` every day. Add Cleany staff for cleaning (or allow a bigger team). The app now asks `/availability` with the estimate's own hours and team. |
+| C143 | live server | **Clean-up:** CS-2026-0148 (QA test, packed, on E1003's list for Sat 21 Nov, QAR 80) can't be cancelled or rejected: please void it. CLN-40016 (Najma, QA test) has a pending cancellation and no Najma admin login: please accept or void it. Also close SR-1002 (QA support request "The app", please close it) and accept CLN-40039's pending cancellation (Najma, QA test, "Booked by mistake"). |
 
 ---
 
@@ -30,6 +54,7 @@ Thank you — the new code is live on both servers and the test accounts work. B
 | P53 | partner | `/shop/orders/{id}/candidates` | Carry each member's employee code (`employeeId`, as P40): the app now joins it from `GET /team` (`login.employeeId`) by id, one extra call per picker; same for `/orders/{id}/candidates` and `/visit-candidates` (P38). |
 | P54 | partner | Shop: delivered, not paid | After `/delivered {collected: false}` (CS-2026-0144) the order stays `delivered` with `payment.status: due` and there is no way to record the cash later. Add a collect-later step (e.g. `POST /staff/deliveries/{id}/payment {method: cash}` for the driver and/or the admin) and `can.collect`; the app shows "Not paid · QAR X due" meanwhile. |
 | P55 | partner | `/notices`, `/staff/notices` | Mark ONE notice read: `POST /notices/{id}/read` and `POST /staff/notices/{id}/read` (today only read-all); send the notice `id` in the push `data` (`noticeId`), so a tapped push marks only its notice read. |
+| P56 | partner | `GET /orders/{id}` `cancellation.reason` | Sent as a key (`plans`, `mistake`, `time`, `price`, `other`): send `reasonName {en, ar}` too, so a new reason shows in words without an app update. |
 | C141 | customer | `POST /shop/orders` | Clears the whole cart, also items added during placement: remove only the ordered lines. Reported done; not checked yet (needs an order). |
 | C137 | customer | plumbing availability | `pl_fixtures` (and C131's types) `no_team` in every window. |
 | C133 | customer | quotation-request notices | Company names done. Times still without AM/PM: "Cleany arrives Tue 17 Nov, 12:00." (CLN-40033, 15 Nov 14:41). Write "12:00 PM" / "12:00 م". |
@@ -55,6 +80,10 @@ Thank you — the new code is live on both servers and the test accounts work. B
 
 | # | Endpoint | Needed | P |
 |---|---|---|---|
+| C159 | `GET /bookings/{id}` `events` | Seed CLN-40024: the completed event's `createdAt` is 3 Nov but `completedAt` is 7 Nov, so the timeline shows "Completed 3 Nov". Make `events[]` agree with the booking's own times (the app dates each step from its event). | P3 |
+| C154 | `/catalog` types | `com_facade`, `com_hospital` and `deep_upholstery` have no `estimate` (priced by quotation) although their categories are `pricing: estimate`. Please confirm that's intended; the app shows "Price by quotation" for them. | P3 |
+| C155 | `GET /shop/orders/{id}` | Shop orders have no cancel/reject reason and no `rejected` status (statuses: placed, confirmed, packed, out_for_delivery, delivered, cancelled; CS-2026-0143…0149). Send `cancel {by, reason, at}` (as C144), or the reason on the `history` entry; the app reads either. | P3 |
+| C156 | live data | **Stale test data:** CLN-40034 is `quote_sent` for a 14 Nov visit; CLN-40021, CLN-40022 and CLN-40027 are still `assigned` for 15 Nov (they show under Active); CLN-40026 is `in_progress` since 15 Nov 09:05. Please close or move them. | P3 |
 | C138 | `/booking/form` mobile placeholder | A real account's number; use a neutral example. | P3 |
 | C139 | `/booking/form` texts | Document the placeholders (`{company}` in `confirm_note`, `est_note`; `h`, `n`, `rate`…). | P3 |
 | C144 | `GET /shop/orders/{id}` `cancel` | A rejected or cancelled order answers `cancel: null` to the customer, while the partner API has `cancel {by, reason}`. Send the customer `cancel {by, reason, at}` (the reason worded for the customer); the order page shows "Reason: …" when it's there. | P2 |
@@ -109,8 +138,10 @@ These fields exist in the API but are empty on the live server, so the apps hide
 
 | # | Needed |
 |---|---|
+| C157 | Every one of the 50 types has an empty `summary`, `included`, `excluded`, `photo: null` and `teamSize: null` on `/catalog`, so a service page shows only its name (see C109, C37). |
+| C158 | **Owner action:** `GOOGLE_MAPS_KEY` ships inside the app. Restrict it in Google Cloud to the Android package `com.sayndtech.cleany` with the upload and Play signing SHA-1, and the iOS bundle id. |
 | C131 | **Train Cleany's team for every plumbing service it lists:** Taps/sinks, Water heater and Water pump have no trained Cleany team, so every day shows "No team" and they can't be booked. Either assign trained staff or hide these services. |
-| B1 | Firebase apps for `com.sayndtech.cleany` and `com.sayndtech.cleany.partner`, the iOS APNs key, and the service account on the server (push notifications) |
+| B1 | **Push (P1):** both apps register FCM tokens (customer `GET /devices` shows the device, `pushEnabled: true`) and the server creates every notice (`order_new`, `booking_confirmed`, `cancel_requested`…), but no FCM message is sent. Configure the server's FCM service account for Firebase project `cleany-ea0f7` (apps `com.sayndtech.cleany`, `com.sayndtech.cleanypartner`) and the iOS APNs key. |
 | B6 | **Partner, with P26:** `jobTitleAr` is empty for Grace Wanjiru on `/team`, candidates and `/staff/me`: the app shows the English title in Arabic. Fill `jobTitleAr` for every member. |
 | C109 | Each service's summary, what's included / not included, and team size |
 | C37 | Photos: services, Shop products and categories |
