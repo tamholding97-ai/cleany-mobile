@@ -714,9 +714,10 @@ class OrderRow extends StatelessWidget {
     final line2 = o.status == ShopStatus.delivered
         ? l.spDeliveredOn(fmt.dayMonth(o.deliveredAt ?? o.delivery.to))
         : o.status == ShopStatus.cancelled
+        // Who and why, as on the order's page (C144).
         ? [
             l.spCancelledOn(fmt.dayMonth(o.cancelledAt ?? o.placedAt)),
-            ?context.cancelledByText(o),
+            ?context.cancelLine(o),
           ].join(' · ')
         : o.isVisit
         ? l.spWithVisitWhen(context.relDay(o.delivery.from))

@@ -125,6 +125,12 @@ class _BookSchedulePageState extends ConsumerState<BookSchedulePage>
     return FormShell(
       n: 4,
       onNext: () {
+        // Too long for one visit: the note says why; no generic "Please
+        // fill this in" under it (C153).
+        if (tooLong) {
+          AppToast.show(l.bfTooLong(company), icon: AppIcon.warning);
+          return;
+        }
         if (check('schedule')) context.pushTo(AppRoutes.bookExtras);
       },
       children: [

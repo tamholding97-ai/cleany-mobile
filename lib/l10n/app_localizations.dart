@@ -8120,6 +8120,12 @@ abstract class AppLocalizations {
   /// **'The driver sets off {when}'**
   String spTlOutWhen(Object when);
 
+  /// No description provided for @spTlRunningLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Running late'**
+  String get spTlRunningLate;
+
   /// No description provided for @spTlWithTeam.
   ///
   /// In en, this message translates to:

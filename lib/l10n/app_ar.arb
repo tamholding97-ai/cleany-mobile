@@ -2703,6 +2703,7 @@
   "spTlDue": "الدفع عند الاستلام",
   "spTlPackedSoon": "في مستودع كليني",
   "spTlOutWhen": "ينطلق السائق {when}",
+  "spTlRunningLate": "متأخر عن موعده",
   "@spTlOutWhen": {
     "placeholders": {
       "when": {}

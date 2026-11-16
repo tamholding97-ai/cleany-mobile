@@ -146,6 +146,13 @@ void main() {
     await settle();
     expect(find.textContaining('Too long for one visit with'), findsOneWidget);
     expect(find.textContaining('No team is free'), findsNothing);
+    // Continue: no generic field error under the note.
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 600)),
+    );
+    await tester.tap(find.text('Continue').last, warnIfMissed: false);
+    await settle();
+    expect(find.text('Please fill this in'), findsNothing);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 5));
   });

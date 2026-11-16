@@ -412,6 +412,13 @@ class _Timeline extends StatelessWidget {
       return '${context.relDay(ts)}${l.comma} ${fmt.time(ts)}$paid';
     }
     if (s == ShopStatus.packed) return l.spTlPackedSoon;
+    // Late (`tracking.late`, or the window has ended): no promise of the
+    // window that has passed (C146).
+    final late =
+        !o.isVisit &&
+        (o.late || DateTime.now().isAfter(o.delivery.to)) &&
+        (s == ShopStatus.out || s == ShopStatus.delivered);
+    if (late) return l.spTlRunningLate;
     if (s == ShopStatus.out) {
       return o.isVisit
           ? l.spTlWithTeam(context.relDay(o.delivery.from))

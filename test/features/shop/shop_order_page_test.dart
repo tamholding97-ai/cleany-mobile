@@ -209,4 +209,23 @@ void main() {
     final l = await AppLocalizations.delegate.load(const Locale('en'));
     expect(find.text(l.spEtaLate), findsOneWidget);
   });
+
+  testWidgets('C146: late before it leaves: no "sets off" for a passed '
+      'window', (tester) async {
+    await _open(
+      tester,
+      _order({
+        'status': 'packed',
+        'driver': {'name': 'Ana Reyes', 'phone': null},
+        'tracking': {'phase': 'packed', 'late': true},
+        'times': {
+          'placed': '2026-11-15T06:00:00.000Z',
+          'accepted': '2026-11-15T06:20:00.000Z',
+          'packed': '2026-11-15T07:00:00.000Z',
+        },
+      }),
+    );
+    expect(find.textContaining('sets off'), findsNothing);
+    expect(find.text('Running late'), findsWidgets);
+  });
 }

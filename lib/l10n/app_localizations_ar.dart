@@ -4771,6 +4771,9 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get spTlRunningLate => 'متأخر عن موعده';
+
+  @override
   String spTlWithTeam(Object when) {
     return 'يستلمه فريقك للزيارة $when';
   }

@@ -2703,6 +2703,7 @@
   "spTlDue": "pay on delivery",
   "spTlPackedSoon": "At the Cleany warehouse",
   "spTlOutWhen": "The driver sets off {when}",
+  "spTlRunningLate": "Running late",
   "@spTlOutWhen": {
     "placeholders": {
       "when": {}
