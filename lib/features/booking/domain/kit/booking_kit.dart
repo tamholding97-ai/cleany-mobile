@@ -1085,7 +1085,7 @@ abstract final class BK {
       } else if (BookingLimits.max[k] case final most? when num_(v) > most) {
         // The spec's most (`POST /bookings`): under the field, not at Send.
         err[k] = 'too_big';
-      } else if (BookingLimits.length[k] case final most?
+      } else if (BookingLimits.lengthOf(k) case final most?
           when '$v'.trim().length > most) {
         err[k] = 'too_long';
       } else if (k == 'map' && !mapOk(v)) {

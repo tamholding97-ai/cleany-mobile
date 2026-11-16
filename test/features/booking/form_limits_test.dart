@@ -1,5 +1,7 @@
 import 'package:cleany/features/booking/domain/kit/booking_areas.dart';
 import 'package:cleany/features/booking/domain/kit/booking_kit.dart';
+import 'package:cleany/features/booking/presentation/widgets/form_parts.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../test_utils/live_api.dart';
@@ -91,5 +93,24 @@ void main() {
     useLiveServerKit(latest: true);
     BK.useEmptyServerKit();
     expect(BK.steps, isNotEmpty);
+  });
+
+  test('step 3\'s address fields: the saved address limits (QA B #5)', () {
+    useLiveServerKit(latest: true);
+    expect(BookingLimits.lengthOf('street'), 60);
+    expect(BookingLimits.lengthOf('zone'), 10);
+    expect(BookingLimits.lengthOf('building_number'), 20);
+    expect(BookingLimits.lengthOf('unit'), 40);
+    // Booking fields keep the booking limits.
+    expect(BookingLimits.lengthOf('description'), 2000);
+  });
+
+  test('a number stops at its most while typed (QA B #6)', () {
+    const f = AtMostFormatter(100000);
+    TextEditingValue v(String t) => TextEditingValue(text: t);
+    expect(f.formatEditUpdate(v('99999'), v('999999')).text, '99999');
+    expect(f.formatEditUpdate(v('1000'), v('10000')).text, '10000');
+    expect(f.formatEditUpdate(v('10000'), v('100000')).text, '100000');
+    expect(f.formatEditUpdate(v(''), v('')).text, '');
   });
 }

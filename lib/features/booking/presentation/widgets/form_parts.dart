@@ -142,7 +142,7 @@ mixin StepChecks<T extends ConsumerStatefulWidget> on ConsumerState<T> {
       'too_many' => BK.maxTypes,
       'short' => BK.limit('description_min'),
       'too_big' => BookingLimits.max[k],
-      'too_long' => BookingLimits.length[k],
+      'too_long' => BookingLimits.lengthOf(k),
       _ => null,
     },
   });
@@ -1549,4 +1549,25 @@ String toggleChipText(String cur, String text) {
 num numOr(Object? v, num d0) {
   if (v == null || v == '') return d0;
   return num.tryParse('$v') ?? d0;
+}
+
+/// Keeps a number field at or under [most]: a keystroke that would go
+/// over it is ignored (the form's `limits.fields` max).
+class AtMostFormatter extends TextInputFormatter {
+  const AtMostFormatter(this.most);
+
+  final num most;
+
+  /// Null when there's no limit.
+  static AtMostFormatter? of(num? most) =>
+      most == null ? null : AtMostFormatter(most);
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final v = num.tryParse(latinDigits(newValue.text));
+    return v != null && v > most ? oldValue : newValue;
+  }
 }

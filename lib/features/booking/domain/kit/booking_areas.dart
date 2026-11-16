@@ -187,6 +187,11 @@ abstract final class BookingLimits {
         if (_serverMax(k) case final m?) k: m,
   };
 
+  /// A field's longest text in the booking form. The address fields are
+  /// saved as an address (`POST /addresses`), so theirs are the saved
+  /// address limits (QA B #5: street took 120, the address allows 60).
+  static int? lengthOf(String k) => AddressLimits.ofField(k) ?? length[k];
+
   /// Each text's longest length.
   static Map<String, int> get length => {
     ..._length,
@@ -248,6 +253,19 @@ abstract final class AddressLimits {
   static int get floor => _of('floor', 10);
   static int get label => _of('label', 40);
   static int get accessNotes => _of('access', 500);
+
+  /// By the booking form's field key; null for a field that isn't part of
+  /// an address.
+  static int? ofField(String k) => switch (k) {
+    'zone' => zone,
+    'street' => street,
+    'building_number' => building,
+    'building_name' => buildingName,
+    'unit' => unit,
+    'floor' => floor,
+    'access' => accessNotes,
+    _ => null,
+  };
 }
 
 /// `ACCESS_CHIPS`.

@@ -468,7 +468,11 @@ class _BookPropertyPageState extends ConsumerState<BookPropertyPage>
         child: BoundInput(
           ltr: true,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          formatters: [numeric, LengthLimitingTextInputFormatter(_digits(k))],
+          formatters: [
+            numeric,
+            LengthLimitingTextInputFormatter(_digits(k)),
+            ?AtMostFormatter.of(BookingLimits.max[k]),
+          ],
           value: s(k),
           onChanged: (x) => d.setP(k, x),
           error: E(k) != null,
@@ -569,6 +573,8 @@ class _BookPropertyPageState extends ConsumerState<BookPropertyPage>
                     formatters: [
                       numeric,
                       LengthLimitingTextInputFormatter(_digits(sized)),
+                      // Stops at the most (QA B #6: 9,999,999 was taken).
+                      ?AtMostFormatter.of(BookingLimits.max[sized]),
                     ],
                     value: s(sized),
                     onChanged: (x) => d.setP(sized, x),
@@ -775,7 +781,7 @@ class _BookPropertyPageState extends ConsumerState<BookPropertyPage>
                         keyboardType: TextInputType.number,
                         formatters: [
                           FilteringTextInputFormatter.digitsOnly,
-                          LengthLimitingTextInputFormatter(6),
+                          _upTo('zone'),
                         ],
                         value: s('zone'),
                         onChanged: (x) => d.setP('zone', x),
@@ -795,7 +801,7 @@ class _BookPropertyPageState extends ConsumerState<BookPropertyPage>
                         keyboardType: TextInputType.number,
                         formatters: [
                           FilteringTextInputFormatter.digitsOnly,
-                          LengthLimitingTextInputFormatter(6),
+                          _upTo('building_number'),
                         ],
                         value: s('building_number'),
                         onChanged: (x) => d.setP('building_number', x),
@@ -936,7 +942,7 @@ class _SavedLines extends StatelessWidget {
 
 /// A field's length (`POST /bookings`), as an input formatter.
 TextInputFormatter _upTo(String k) =>
-    LengthLimitingTextInputFormatter(BookingLimits.length[k]);
+    LengthLimitingTextInputFormatter(BookingLimits.lengthOf(k));
 
 /// Room for a number up to the spec's most, with two decimals.
 int _digits(String k) => '${BookingLimits.max[k] ?? 9999999}'.length + 3;
