@@ -128,7 +128,7 @@ class _BookCustomerPageState extends ConsumerState<BookCustomerPage>
         final x = p['customer'] as Map;
         if (empty(x['name'])) x['name'] = me.name;
         // The local 8 digits, with or without the +974 (QA r2).
-        if (empty(x['mobile'])) x['mobile'] = qatarLocalDigits(me.phone);
+        if (empty(x['mobile'])) x['mobile'] = localMobileText(me.phone);
         if (empty(x['email'])) x['email'] = me.email;
       });
     }, fireImmediately: true);
@@ -192,7 +192,9 @@ class _BookCustomerPageState extends ConsumerState<BookCustomerPage>
                       prefix: '+974',
                       ltr: true,
                       keyboardType: TextInputType.phone,
-                      value: '${c['mobile'] ?? ''}',
+                      // `5512 3456` on screen; the digits are sent.
+                      value: localMobileText(c['mobile']),
+                      formatters: const [QatarMobileFormatter()],
                       onChanged: (v) => d.setP('mobile', v),
                       autofillHints: const [AutofillHints.telephoneNumber],
                       // The server's example looks like a real number (the
