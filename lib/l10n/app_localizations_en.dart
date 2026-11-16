@@ -256,6 +256,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signOut => 'Sign out';
 
   @override
+  String get signOutConfirmT => 'Sign out?';
+
+  @override
+  String get signOutConfirmB =>
+      'You\'ll need your mobile number and password to sign in again.';
+
+  @override
   String get createAccount => 'Create account';
 
   @override

@@ -109,6 +109,8 @@
   "tabProfile": "Profile",
   "signIn": "Sign in",
   "signOut": "Sign out",
+  "signOutConfirmT": "Sign out?",
+  "signOutConfirmB": "You'll need your mobile number and password to sign in again.",
   "createAccount": "Create account",
   "signedInToast": "Signed in",
   "bookCleaning": "Book a cleaning",

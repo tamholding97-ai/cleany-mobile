@@ -560,6 +560,18 @@ abstract class AppLocalizations {
   /// **'Sign out'**
   String get signOut;
 
+  /// No description provided for @signOutConfirmT.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out?'**
+  String get signOutConfirmT;
+
+  /// No description provided for @signOutConfirmB.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll need your mobile number and password to sign in again.'**
+  String get signOutConfirmB;
+
   /// No description provided for @createAccount.
   ///
   /// In en, this message translates to:

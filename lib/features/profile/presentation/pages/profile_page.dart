@@ -21,6 +21,7 @@ import '../../../../core/widgets/fields.dart';
 import '../../../../core/widgets/icons.dart';
 import '../../../../core/widgets/media.dart';
 import '../../../../core/widgets/screen.dart';
+import '../../../../core/widgets/sheets.dart';
 import '../../../../core/widgets/skeletons.dart';
 import '../../../../core/widgets/surfaces.dart';
 import '../../../../core/widgets/toast.dart';
@@ -50,7 +51,20 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
   /// brings them back to this tab.
   bool _returnHere = false;
 
-  Future<void> _signOut() => ref.read(authViewModelProvider.notifier).logout();
+  /// Asks first (QA B #10): signing out was one tap away.
+  Future<void> _signOut() async {
+    final l = context.l10n;
+    final ok = await showConfirm(
+      context,
+      title: l.signOutConfirmT,
+      message: l.signOutConfirmB,
+      confirmLabel: l.signOut,
+      cancelLabel: l.cancel,
+      destructive: true,
+    );
+    if (!ok || !mounted) return;
+    await ref.read(authViewModelProvider.notifier).logout();
+  }
 
   Future<void> _leaveGuest() => ref.read(guestSessionProvider.notifier).leave();
 

@@ -109,6 +109,8 @@
   "tabProfile": "حسابي",
   "signIn": "تسجيل الدخول",
   "signOut": "تسجيل الخروج",
+  "signOutConfirmT": "تسجيل الخروج؟",
+  "signOutConfirmB": "ستحتاج إلى رقم جوالك وكلمة المرور لتسجيل الدخول مرة أخرى.",
   "createAccount": "إنشاء حساب",
   "signedInToast": "تم تسجيل الدخول",
   "bookCleaning": "احجز تنظيفًا",

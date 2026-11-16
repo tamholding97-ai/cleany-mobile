@@ -254,6 +254,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get signOut => 'تسجيل الخروج';
 
   @override
+  String get signOutConfirmT => 'تسجيل الخروج؟';
+
+  @override
+  String get signOutConfirmB =>
+      'ستحتاج إلى رقم جوالك وكلمة المرور لتسجيل الدخول مرة أخرى.';
+
+  @override
   String get createAccount => 'إنشاء حساب';
 
   @override

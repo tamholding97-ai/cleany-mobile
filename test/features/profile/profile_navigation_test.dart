@@ -110,6 +110,20 @@ void main() {
     expect(find.text('page ${AppRoutes.personal}'), findsOneWidget);
   });
 
+  testWidgets('sign out asks first; Cancel keeps the member in (QA B #10)', (
+    t,
+  ) async {
+    await _open(t, const ProfilePage());
+    await t.tap(find.text(l.signOut));
+    await _settle(t);
+    expect(find.text(l.signOutConfirmT), findsOneWidget);
+    expect(find.text(l.signOutConfirmB), findsOneWidget);
+    await t.tap(find.text(l.cancel).last);
+    await _settle(t);
+    expect(find.text(l.signOutConfirmT), findsNothing);
+    expect(find.text('Noor Al-Mansouri'), findsOneWidget);
+  });
+
   testWidgets('a guest is asked to sign in for personal details', (t) async {
     await _open(t, const ProfilePage(), signedIn: false);
     expect(find.text(l.leaveGuest), findsOneWidget);
