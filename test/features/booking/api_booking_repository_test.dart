@@ -677,6 +677,37 @@ void main() {
     ).called(1);
   });
 
+  test('C153: longer than one visit (quote: big): no free times asked, '
+      'nothing pending', () async {
+    when(() => remote.estimate(any())).thenAnswer(
+      (_) async => {
+        'pricing': 'quote',
+        'quote': 'big',
+        'workers': 1,
+        'hours': 27,
+        'maxWorkers': 1,
+        'total': 0,
+      },
+    );
+    final p = form();
+    (p['service'] as Map)['types'] = ['res_regular', 'res_move'];
+    repo.price(p, 'cleany');
+    await _settle();
+    expect(repo.visitTooLong(p, 'cleany'), isTrue);
+    expect(repo.availabilityPending(p, 'cleany'), isFalse);
+    expect(repo.windows(p, '2026-11-16', 'cleany'), isEmpty);
+    verifyNever(
+      () => remote.availability(
+        companyId: any(named: 'companyId'),
+        types: any(named: 'types'),
+        hours: any(named: 'hours'),
+        teamSize: any(named: 'teamSize'),
+        days: any(named: 'days'),
+        bookingType: any(named: 'bookingType'),
+      ),
+    );
+  });
+
   test('a quoted repair asks for the site visit\'s length from the policy '
       '(A-7)', () async {
     when(

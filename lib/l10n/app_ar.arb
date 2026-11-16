@@ -1879,6 +1879,8 @@
     }
   },
   "bfEarliestNone": "لا يتوفر فريق خلال الأيام الـ{n} القادمة، فاختر تاريخًا بدلًا من ذلك.",
+  "bfTooLong": "المدة أطول من زيارة واحدة مع {company}. اختر خدمات أقل أو شركة أخرى.",
+  "@bfTooLong": {"placeholders": {"company": {"type": "String"}}},
   "@bfEarliestNone": {"placeholders": {"n": {}}},
   "bfAltAdd": "أضف تاريخًا بديلًا",
   "bfAltRemove": "إزالة التاريخ البديل",

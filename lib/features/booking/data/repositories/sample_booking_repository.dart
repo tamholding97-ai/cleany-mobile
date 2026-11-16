@@ -163,6 +163,9 @@ class SampleBookingRepository implements BookingRepository {
   bool availabilityPending(BookingPayload p, String providerId) => false;
 
   @override
+  bool visitTooLong(BookingPayload p, String providerId) => false;
+
+  @override
   bool bookingAvailabilityPending(String id) => false;
 
   @override

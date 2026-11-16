@@ -1879,6 +1879,8 @@
     }
   },
   "bfEarliestNone": "No team is free in the next {n} days. Pick a date instead.",
+  "bfTooLong": "Too long for one visit with {company}. Choose fewer services or another company.",
+  "@bfTooLong": {"placeholders": {"company": {"type": "String"}}},
   "@bfEarliestNone": {"placeholders": {"n": {}}},
   "bfAltAdd": "Add an alternative date",
   "bfAltRemove": "Remove the alternative date",

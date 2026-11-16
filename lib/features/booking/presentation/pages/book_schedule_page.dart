@@ -107,6 +107,10 @@ class _BookSchedulePageState extends ConsumerState<BookSchedulePage>
     final earliest = fam != 'facility' ? data.repo.earliest(p, pid) : null;
     // The free times aren't in yet: they would all read as taken.
     final pending = data.repo.availabilityPending(p, pid);
+    // More than one visit with this company can be (C153): say so, not
+    // "No team" or empty days.
+    final tooLong = data.repo.visitTooLong(p, pid);
+    final company = fmt.l(data.catalog.companyById(pid).name);
     if (window != null &&
         day != null &&
         wins.isNotEmpty &&
@@ -147,7 +151,7 @@ class _BookSchedulePageState extends ConsumerState<BookSchedulePage>
                           ),
                         )
                       : null,
-                  sub: o['k'] == 'immediate' && pending
+                  sub: o['k'] == 'immediate' && (pending || tooLong)
                       ? null
                       : o['k'] == 'immediate'
                       ? (earliest != null
@@ -182,7 +186,13 @@ class _BookSchedulePageState extends ConsumerState<BookSchedulePage>
                 fl('date'),
                 sub: day != null ? fmt.monthYear(BK.dayNoon(day)) : null,
               ),
-              if (pending)
+              if (tooLong)
+                Note(
+                  icon: AppIcon.warning,
+                  tone: NoteTone.warn,
+                  text: l.bfTooLong(company),
+                )
+              else if (pending)
                 ScheduleSkeleton(windows: has('window'))
               else
                 DayStrip(

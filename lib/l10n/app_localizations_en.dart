@@ -3408,6 +3408,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String bfTooLong(String company) {
+    return 'Too long for one visit with $company. Choose fewer services or another company.';
+  }
+
+  @override
   String get bfAltAdd => 'Add an alternative date';
 
   @override

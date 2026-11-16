@@ -559,6 +559,7 @@ class ApiBookingRepository implements BookingRepository {
   @override
   bool availabilityPending(BookingPayload p, String providerId) {
     if (BK.typesIn(p).isEmpty) return false;
+    if (visitTooLong(p, providerId)) return false;
     // The estimate that sizes the visit isn't in yet: pending too.
     final v = _visit(p, providerId);
     if (v == null) return true;
@@ -569,6 +570,19 @@ class ApiBookingRepository implements BookingRepository {
       v.team,
       bookingType: _bookingTypeOf(p),
     );
+  }
+
+  @override
+  bool visitTooLong(BookingPayload raw, String providerId) {
+    final p = BK.prune(raw);
+    if (BK.family(BK.get(p, 'category')) != 'cleaning') return false;
+    if (BK.typesIn(p).isEmpty || BK.pricing(p) == 'quote') return false;
+    final e = _estimates[jsonEncode([_owner, _estimateBody(p, providerId)])];
+    if (e == null) return false;
+    if (e['pricing'] == 'quote' && e['quote'] == 'big') return true;
+    final hours = _num(e['hours']);
+    final most = _catalog.policy.maxVisitHours;
+    return hours != null && most != null && hours > most;
   }
 
   /// `immediate` for an Immediate booking (`/availability` then offers no
@@ -1073,6 +1087,7 @@ class ApiBookingRepository implements BookingRepository {
           ),
       ];
     }
+    if (visitTooLong(p, providerId)) return const [];
     final v = _visit(p, providerId);
     if (v == null) return const [];
     final days = _daysOf(

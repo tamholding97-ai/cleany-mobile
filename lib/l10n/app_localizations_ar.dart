@@ -3425,6 +3425,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String bfTooLong(String company) {
+    return 'المدة أطول من زيارة واحدة مع $company. اختر خدمات أقل أو شركة أخرى.';
+  }
+
+  @override
   String get bfAltAdd => 'أضف تاريخًا بديلًا';
 
   @override

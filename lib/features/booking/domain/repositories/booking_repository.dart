@@ -37,6 +37,11 @@ abstract class BookingRepository {
   /// days and windows read as taken until they arrive.
   bool availabilityPending(BookingPayload p, String providerId);
 
+  /// The visit is longer than one visit with this company can be (the
+  /// server prices it as a quotation, `quote: big`, or over the catalogue's
+  /// `maxVisitHours`, C153): no free times are asked for it.
+  bool visitTooLong(BookingPayload p, String providerId);
+
   /// [availabilityPending] for moving booking [id].
   bool bookingAvailabilityPending(String id);
 

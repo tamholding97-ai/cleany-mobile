@@ -5954,6 +5954,12 @@ abstract class AppLocalizations {
   /// **'No team is free in the next {n} days. Pick a date instead.'**
   String bfEarliestNone(Object n);
 
+  /// No description provided for @bfTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Too long for one visit with {company}. Choose fewer services or another company.'**
+  String bfTooLong(String company);
+
   /// No description provided for @bfAltAdd.
   ///
   /// In en, this message translates to:

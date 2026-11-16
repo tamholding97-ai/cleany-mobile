@@ -50,9 +50,13 @@ class _Loading extends SampleBookingRepository {
   });
 
   bool loading = true;
+  bool tooLong = false;
 
   @override
   bool availabilityPending(BookingPayload p, String providerId) => loading;
+
+  @override
+  bool visitTooLong(BookingPayload p, String providerId) => tooLong;
 
   @override
   EarliestWindowInfo? earliest(BookingPayload p, String providerId) => null;
@@ -134,6 +138,14 @@ void main() {
     router.go(AppRoutes.bookSchedule);
     await settle();
     expect(find.textContaining('No team is free'), findsOneWidget);
+    // C153: too long for one visit: said plainly, no "No team".
+    repo.tooLong = true;
+    router.go(AppRoutes.bookExtras);
+    await settle();
+    router.go(AppRoutes.bookSchedule);
+    await settle();
+    expect(find.textContaining('Too long for one visit with'), findsOneWidget);
+    expect(find.textContaining('No team is free'), findsNothing);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 5));
   });
