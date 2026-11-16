@@ -187,6 +187,54 @@ void main() {
     expect(find.textContaining('Arrives '), findsOneWidget);
   });
 
+  testWidgets('final QA #3: a site visit still ahead is the current step, '
+      'not "Inspection done"', (t) async {
+    final catalog = _catalog();
+    final repo = ApiBookingRepository(
+      remote: _Remote(),
+      catalog: catalog,
+      customerId: () => 'u1',
+    );
+    addTearDown(repo.dispose);
+    // As live CLN-40029 (Sidra, visit_scheduled, visit Tue 17 Nov 10:00).
+    final b = repo.detailForTest({
+      'booking': {
+        'id': 'b29',
+        'ref': 'CLN-40029',
+        'status': 'visit_scheduled',
+        'pricing': 'quote',
+        'source': 'app',
+        'category': {'key': 'plumbing'},
+        'preferredDate': '2026-11-17',
+        'timeWindow': 'morning',
+      },
+      'siteVisit': {
+        'status': 'scheduled',
+        'start': '2026-11-17T07:00:00.000Z',
+        'end': '2026-11-17T07:45:00.000Z',
+        'technician': 'Joy Mendoza',
+        'issue': 'Kitchen sink drains slowly',
+      },
+      'events': [
+        {'status': 'received', 'createdAt': '2026-11-15T19:00:00Z'},
+        {'status': 'visit_scheduled', 'createdAt': '2026-11-15T20:10:00Z'},
+      ],
+    });
+    await _pump(t, BookingTimeline(b: b, data: BookingData(repo, catalog, 0)));
+    final l = await AppLocalizations.delegate.load(const Locale('en'));
+    expect(find.text(l.tlInspected), findsNothing);
+    expect(find.text(l.tlInspection), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (w) =>
+            w is Text &&
+            (w.data ?? '').startsWith(l.siteVisitT) &&
+            (w.data ?? '').contains('Joy'),
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('QA A9: Reschedule off says why, as the server does', (t) async {
     final l = await AppLocalizations.delegate.load(const Locale('en'));
     for (final (reason, text) in [

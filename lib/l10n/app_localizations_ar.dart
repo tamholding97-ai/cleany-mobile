@@ -5571,6 +5571,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tlInspected => 'تمت المعاينة';
 
   @override
+  String get tlInspection => 'المعاينة';
+
+  @override
   String tlNowVisit(String company) {
     return 'ستحجز $company زيارة معاينة';
   }

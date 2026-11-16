@@ -5572,6 +5572,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tlInspected => 'Inspection done';
 
   @override
+  String get tlInspection => 'Inspection';
+
+  @override
   String tlNowVisit(String company) {
     return '$company will book a site visit';
   }

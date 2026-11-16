@@ -3115,6 +3115,7 @@
   "@stLongInspected": {"placeholders": {"company": {"type": "String"}}},
   "tlVisitBooked": "Site visit booked",
   "tlInspected": "Inspection done",
+  "tlInspection": "Inspection",
   "tlNowVisit": "{company} will book a site visit",
   "@tlNowVisit": {"placeholders": {"company": {"type": "String"}}},
   "tlNowInspected": "{company} is preparing your quotation",

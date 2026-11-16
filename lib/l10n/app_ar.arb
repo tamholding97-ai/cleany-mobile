@@ -3074,6 +3074,7 @@
   "stLongInspected": "عاين الفني العمل، وتُعدّ {company} عرض السعر الآن.",
   "tlVisitBooked": "حجز زيارة المعاينة",
   "tlInspected": "تمت المعاينة",
+  "tlInspection": "المعاينة",
   "tlNowVisit": "ستحجز {company} زيارة معاينة",
   "tlNowInspected": "تُعدّ {company} عرض السعر",
   "siteVisitT": "زيارة المعاينة",

@@ -188,14 +188,21 @@ class BookingTimeline extends StatelessWidget {
             if ((visit?.technician ?? '').isNotEmpty)
               visit!.technicianIn(ar: context.lang == 'ar'),
           ].join(' · ');
+    // Booked, not yet done: the visit is still ahead (final QA #3: the
+    // current step read "Inspection done" the day before the visit).
+    final visitAhead =
+        b.status == 'visit_scheduled' ||
+        (visit != null && const ['scheduled', 'booked'].contains(visit.status));
     final inspectedNow =
         visit != null &&
+        !visitAhead &&
         (visit.issue.isNotEmpty ||
             visit.findings.isNotEmpty ||
             visit.photos.isNotEmpty);
     final now = <String, String Function()>{
       'reviewing': () => l.tlNowReviewing(company),
-      'visit': () => l.tlNowVisit(company),
+      // Booked: "Site visit · Tue 17 Nov, 10:00 AM · technician".
+      'visit': () => visitWhen != null ? l.siteVisitT : l.tlNowVisit(company),
       'inspected': () => visitWhen ?? l.tlNowVisit(company),
       'quote': () => l.tlNowQuote(company),
       // Accepted: the company now sets the arrival time (QA A5: it said
@@ -234,7 +241,7 @@ class BookingTimeline extends StatelessWidget {
         ),
         (
           'inspected',
-          l.tlInspected,
+          visitAhead ? l.tlInspection : l.tlInspected,
           last('inspected') ??
               (inspectedNow
                   ? HistoryEntry(
@@ -289,7 +296,8 @@ class BookingTimeline extends StatelessWidget {
     // The highlighted step is the booking's own status (QA r4: "Work in
     // progress" lit while it was Assigned); done: every step done.
     if (!closed) {
-      final at = steps.indexWhere((x) => x.$1 == b.status);
+      final key = b.status == 'visit_scheduled' ? 'visit' : b.status;
+      final at = steps.indexWhere((x) => x.$1 == key);
       if (b.status == 'completed') {
         cur = steps.length;
       } else if (at >= 0) {

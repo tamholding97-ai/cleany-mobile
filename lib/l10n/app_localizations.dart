@@ -9452,6 +9452,12 @@ abstract class AppLocalizations {
   /// **'Inspection done'**
   String get tlInspected;
 
+  /// No description provided for @tlInspection.
+  ///
+  /// In en, this message translates to:
+  /// **'Inspection'**
+  String get tlInspection;
+
   /// No description provided for @tlNowVisit.
   ///
   /// In en, this message translates to:
