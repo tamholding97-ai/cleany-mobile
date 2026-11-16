@@ -26,6 +26,7 @@ void main() {
       BK.set(p, 'property_type', 'apartment');
       BK.set(p, 'rooms', 2);
       BK.set(p, 'bathrooms', 2);
+      BK.set(p, 'materials', 'cleany');
       late Map<String, List<AnswerRow>> rows;
       await t.pumpWidget(
         MaterialApp(
@@ -34,7 +35,7 @@ void main() {
           supportedLocales: AppLocalizations.supportedLocales,
           home: Builder(
             builder: (context) {
-              rows = answerRows(context, p);
+              rows = answerRows(context, p, const [], 'Najma');
               return const SizedBox();
             },
           ),

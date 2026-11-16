@@ -1244,7 +1244,16 @@ class _AnswersCardState extends State<AnswersCard> {
     final lang = context.lang;
     final type = context.type;
     final b = widget.b;
-    final rows = answerRows(context, b.form!, b.attachments);
+    final data = ProviderScope.containerOf(
+      context,
+      listen: false,
+    ).read(bookingDataProvider);
+    final rows = answerRows(
+      context,
+      b.form!,
+      b.attachments,
+      data == null ? '' : companyName(context, data, b),
+    );
     final steps = {for (final x in BK.steps) x['k']: BK.L(x, lang)};
     final groups = [
       for (final k in const [

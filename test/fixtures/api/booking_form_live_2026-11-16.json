@@ -1051,7 +1051,7 @@
   "provider": [
    {
     "key": "cleany",
-    "name": "Cleany brings it"
+    "name": "{company} brings it"
    },
    {
     "key": "customer",
@@ -1061,7 +1061,7 @@
   "materials": [
    {
     "key": "cleany",
-    "name": "Cleany brings them",
+    "name": "{company} brings them",
     "subtitle": "+ QAR {rate} per worker-hour"
    },
    {
@@ -1072,7 +1072,7 @@
   "workers": [
    {
     "key": "auto",
-    "name": "Let Cleany decide"
+    "name": "Let {company} decide"
    },
    {
     "key": "1",
@@ -1099,7 +1099,7 @@
    {
     "key": "estimate",
     "name": "Accept the estimated price",
-    "subtitle": "Cleany confirms the arrival time; the price stays as estimated unless the job turns out different"
+    "subtitle": "{company} confirms the arrival time; the price stays as estimated unless the job turns out different"
    },
    {
     "key": "quote",

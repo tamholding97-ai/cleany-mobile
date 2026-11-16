@@ -273,7 +273,6 @@ class _BookExtrasPageState extends ConsumerState<BookExtrasPage>
   }
 
   Widget _build(BuildContext context, BookingDraft d) {
-    final l = context.l10n;
     final lang = context.lang;
     final fmt = context.fmt;
     final p = d.p;
@@ -292,6 +291,10 @@ class _BookExtrasPageState extends ConsumerState<BookExtrasPage>
         ? BK.suggestions('request_suggestions', lang)
         : [for (final c in requestChips) fmt.l(c)];
     final cleany = Catalog.isCleany(d.providerId);
+    final company = switch (ref.watch(bookingDataProvider)) {
+      final data? => fmt.l(data.catalog.companyById(d.providerId).name),
+      null => '',
+    };
     return FormShell(
       n: 5,
       onNext: () {
@@ -350,10 +353,13 @@ class _BookExtrasPageState extends ConsumerState<BookExtrasPage>
                       on: BK.get(p, 'equipment') == o['k'],
                       onTap: () => d.setP('equipment', o['k']),
                       icon: o['k'] == 'cleany' ? AppIcon.toolbox : AppIcon.home,
-                      // A partner company's team brings it, not Cleany.
-                      title: o['k'] == 'cleany' && !cleany
-                          ? l.bfTeamBringsIt
-                          : BK.L(o, lang),
+                      // The server's words with the booked company's name
+                      // (`{company} brings it`, C148).
+                      title: BK.forCompany(
+                        BK.L(o, lang),
+                        company,
+                        cleany: cleany,
+                      ),
                     ),
                 ],
               ),
@@ -372,9 +378,11 @@ class _BookExtrasPageState extends ConsumerState<BookExtrasPage>
                       on: BK.get(p, 'materials') == o['k'],
                       onTap: () => d.setP('materials', o['k']),
                       icon: o['k'] == 'cleany' ? AppIcon.spray : AppIcon.home,
-                      title: o['k'] == 'cleany' && !cleany
-                          ? l.bfTeamBringsThem
-                          : BK.L(o, lang),
+                      title: BK.forCompany(
+                        BK.L(o, lang),
+                        company,
+                        cleany: cleany,
+                      ),
                       // The company's own price (the API's), else the
                       // kit's demo rate; neither: no price line.
                       sub: o['k'] == 'cleany'

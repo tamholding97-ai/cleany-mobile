@@ -498,6 +498,7 @@ Map<String, List<AnswerRow>> answerRows(
   BuildContext context,
   BookingPayload raw, [
   List<BookingAttachment> attachments = const [],
+  String company = '',
 ]) {
   // Only the answers that still apply, as the request sends them (final
   // QA #1: "Property size 150 m²" after switching Office → Apartment).
@@ -508,14 +509,16 @@ Map<String, List<AnswerRow>> answerRows(
   final pt = BK.get(p, 'property_type');
   String fl(String k) => BK.fieldLabel(k, lg, fam, pt);
   String unit(String k) => BK.fieldLabel(k, lg, fam, pt, 'unit');
+  // The server's options name the company (`{company} brings it`, C148).
+  String named(String s) => BK.fill(s, {'company': company});
   String? opt(String list, Object? v) {
     if (v == null || v == '') return null;
     if (v is List) {
       return v
-          .map((x) => BK.optLabel(list, x, lg))
+          .map((x) => named(BK.optLabel(list, x, lg)))
           .join(lg == 'ar' ? '، ' : ', ');
     }
-    return BK.optLabel(list, v, lg);
+    return named(BK.optLabel(list, v, lg));
   }
 
   String? str(Object? v) => v == null || v == '' ? null : '$v';

@@ -113,4 +113,27 @@ void main() {
     expect(f.formatEditUpdate(v('10000'), v('100000')).text, '100000');
     expect(f.formatEditUpdate(v(''), v('')).text, '');
   });
+
+  test('C148: the options name the booked company', () {
+    useLiveServerKit(latest: true);
+    String label(String list, String k) => BK.forCompany(
+      BK.optLabel(list, k, 'en'),
+      'Sidra Cleaning Services',
+      cleany: false,
+    );
+    expect(label('provider', 'cleany'), 'Sidra Cleaning Services brings it');
+    expect(label('materials', 'cleany'), startsWith('Sidra Cleaning Services'));
+    expect(label('workers', 'auto'), 'Let Sidra Cleaning Services decide');
+    final pricing = BK.opts('pricing').first;
+    expect(
+      BK.forCompany(BK.L(pricing, 'en', 'sub'), 'Najma', cleany: false),
+      startsWith('Najma confirms'),
+    );
+    for (final list in ['provider', 'materials', 'workers', 'pricing']) {
+      for (final o in BK.opts(list)) {
+        final t = BK.forCompany(BK.L(o, 'en'), 'Najma', cleany: false);
+        expect(t, isNot(contains('{company}')), reason: '$list ${o['k']}');
+      }
+    }
+  });
 }

@@ -401,7 +401,7 @@ class _BookReviewPageState extends ConsumerState<BookReviewPage> {
     final pid = d.providerId;
     final co = data.catalog.companyById(pid);
     final fam = familyOf(p);
-    final rows = answerRows(context, p, d.attachments);
+    final rows = answerRows(context, p, d.attachments, fmt.l(co.name));
     final when = whenOf(data, p, pid);
     final pr = data.repo.price(p, pid, day: when?.day, window: when?.window);
     final est = fam == 'cleaning' ? BK.estimate(p) : null;
