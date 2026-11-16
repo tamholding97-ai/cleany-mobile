@@ -154,7 +154,7 @@ class _Tracking extends ConsumerWidget {
           )
         // The delivery time has passed and it isn't delivered: say so,
         // not "Arriving today, 10 AM–2 PM" (QA r5).
-        : DateTime.now().isAfter(o.delivery.to)
+        : DateTime.now().isAfter(o.delivery.to) || o.etaPassed(DateTime.now())
         ? l.spEtaLate
         : l.spEta(context.orderWhen(o, inside: true));
     final payLine = _payLine(context);
@@ -220,9 +220,11 @@ class _Tracking extends ConsumerWidget {
                       Gaps.y12,
                       Note(
                         icon: AppIcon.truck,
-                        text: o.etaMin != null && o.etaMin! > 0
-                            ? l.spDriverEta(driver, '${o.etaMin}')
-                            : l.spDriverOnWay(driver),
+                        // No minutes once the arrival time has passed.
+                        text: switch (o.etaMinutesAt(DateTime.now())) {
+                          final m? when m > 0 => l.spDriverEta(driver, '$m'),
+                          _ => l.spDriverOnWay(driver),
+                        },
                       ),
                     ],
                     if (due) ...[

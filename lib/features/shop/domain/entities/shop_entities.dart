@@ -579,6 +579,7 @@ class ShopOrder extends Equatable {
     this.cancellable,
     this.driverName,
     this.etaMin,
+    this.etaAt,
     this.deliveryPhotos = const [],
     this.cancelReason,
   });
@@ -590,6 +591,23 @@ class ShopOrder extends Equatable {
 
   /// Minutes until arrival (`tracking.etaMin`), while on the way.
   final int? etaMin;
+
+  /// When the driver should arrive (`tracking.eta`). Past it, [etaMin] is
+  /// stale (QA B #12: "about 5 min" hours later).
+  final DateTime? etaAt;
+
+  /// Minutes until arrival now: from [etaAt] when sent (null once it has
+  /// passed), else [etaMin].
+  int? etaMinutesAt(DateTime now) {
+    final at = etaAt;
+    if (at == null) return etaMin;
+    if (!at.isAfter(now)) return null;
+    return (at.difference(now).inSeconds / 60).ceil();
+  }
+
+  /// The driver's arrival time has passed and it isn't delivered.
+  bool etaPassed(DateTime now) =>
+      status == ShopStatus.out && etaAt != null && !etaAt!.isAfter(now);
 
   /// The driver's photos at the door (`deliveryPhotos`), private files.
   final List<RemoteFile> deliveryPhotos;
@@ -660,6 +678,7 @@ class ShopOrder extends Equatable {
     cancellable: status == null ? cancellable : null,
     driverName: driverName,
     etaMin: status == null ? etaMin : null,
+    etaAt: status == null ? etaAt : null,
     deliveryPhotos: deliveryPhotos,
     cancelReason: cancelReason,
   );
@@ -672,6 +691,7 @@ class ShopOrder extends Equatable {
     payment,
     driverName,
     etaMin,
+    etaAt,
     deliveryPhotos.length,
     cancelReason,
   ];

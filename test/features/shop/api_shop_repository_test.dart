@@ -530,6 +530,29 @@ void main() {
       ]);
     });
 
+    test('out for delivery: no minutes once tracking.eta has passed '
+        '(QA B #12)', () {
+      final o = shopOrderFromJson({
+        ..._order,
+        'status': 'out_for_delivery',
+        'driver': {'name': 'Ana Reyes'},
+        'tracking': {
+          'phase': 'out',
+          'eta': '2026-11-15T12:00:00Z',
+          'etaMin': 5,
+        },
+      });
+      expect(o.etaAt, DateTime.utc(2026, 11, 15, 12));
+      // 11 h later: stale, late.
+      final later = DateTime.utc(2026, 11, 15, 23);
+      expect(o.etaMinutesAt(later), isNull);
+      expect(o.etaPassed(later), isTrue);
+      // Before it: the minutes left.
+      final before = DateTime.utc(2026, 11, 15, 11, 52);
+      expect(o.etaMinutesAt(before), 8);
+      expect(o.etaPassed(before), isFalse);
+    });
+
     test('cancelled: the reason when sent; confirmed: times.accepted', () {
       final o = shopOrderFromJson({
         ..._order,

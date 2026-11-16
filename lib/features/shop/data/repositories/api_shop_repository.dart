@@ -442,6 +442,7 @@ ShopOrder shopOrderFromJson(
         : null,
     driverName: _str(_map(j['driver'])['name']),
     etaMin: _int(_map(j['tracking'])['etaMin']),
+    etaAt: _time(_map(j['tracking'])['eta']),
     deliveryPhotos: [
       for (final f in _list(j['deliveryPhotos']))
         if (remoteFileFromJson(_map(f)) case final r?) r,
