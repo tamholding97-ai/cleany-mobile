@@ -22,7 +22,7 @@ We checked every customer item again on the live customer API on 16 November (af
 | 🟡 | **C135** | Not fixed: CLN-40011 `instructions` = "Ask tQA test booking". | Fix the seed text. |
 | 🟡 | **C151** | Partly. The receipt's address is now sent in parts (no repeated area). Sidra's `company.address` still ends in lowercase: "Al Sadd Street, Building 12, doha". | Capitalise it ("Doha"). |
 | 🟡 | **C154** | No answer yet: com_facade, com_hospital and deep_upholstery still have no `estimate` while their categories are `pricing: estimate`. | Confirm they're priced by quotation on purpose. |
-| 🟡 | **C145, C146** | Can't check: none of the 14 Shop orders is accepted, packed or out for delivery. Seen: `driver {name}` on delivered orders; `tracking.late` is now sent (`false` on all), but isn't in the spec. | Nothing for now; add `tracking.late` (and the new `eta`) to the spec. We'll check on the next order. |
+| 🟡 | **C146** | `tracking.late` works live (seen `true` on 16 Nov), but it isn't in the spec. | Document `tracking.late` with the new `eta` / `etaMin`. |
 | 🟡 | **C141** | Can't check without placing an order. | Nothing for now. |
 | 🟡 | **C128** | Can't check: CLN-40010 is no longer on the test account. | Tell us if it was fixed or removed. |
 | 🟡 | **C109, C157** | 0 of 50 services have a `summary`, `description`, `included`, `excluded` or `teamSize`. | Dashboard content (Cleany's team). |
@@ -100,8 +100,7 @@ We re-checked these on the live servers on 16 November. Full details for each nu
 | C135 | seed `CLN-40011` | `instructions` still "Ask tQA test booking". | P3 |
 | C151 | `GET /bookings/{id}/receipt` | Address fixed. Sidra's `company.address` reads "Al Sadd Street, Building 12, doha": capitalise "Doha". | P3 |
 | C154 | `/catalog` types | `com_facade`, `com_hospital` and `deep_upholstery` have no `estimate` (priced by quotation) although their categories are `pricing: estimate`. Please confirm that's intended; the app shows "Price by quotation" for them. | P3 |
-| C145 | `GET /shop/orders/{id}` `driver` | Send `driver {name, phone}` as soon as one is assigned (packed). Not checked yet: no order is packed or out for delivery (delivered orders do show `driver.name`). | P3 |
-| C146 | `GET /shop/orders/{id}` late | `tracking.late` is now sent (`false` on all 14 orders) but isn't in the spec: document it with the new `eta`/`etaMin`. Not seen `true` yet (no order out for delivery). | P3 |
+| C146 | `GET /shop/orders/{id}` late | `tracking.late` works live (seen `true` on 16 Nov) but isn't in the spec: please document it with the new `eta` / `etaMin`. |
 | C141 | `POST /shop/orders` | Remove only the ordered lines from the cart. Reported done; not checked (needs an order). | P3 |
 | C128 | seed `CLN-40010` | Events showed the inspection before the site visit. CLN-40010 is no longer on the test account: tell us if it was fixed or removed. | P3 |
 
