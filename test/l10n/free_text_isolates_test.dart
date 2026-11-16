@@ -1,0 +1,36 @@
+import 'package:cleany/features/booking/domain/kit/booking_kit.dart';
+import 'package:cleany/features/booking/presentation/widgets/visit_text.dart';
+import 'package:cleany/l10n/app_localizations.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// QA B #16: in Arabic, English typed text (street names, findings,
+/// reviews) is one isolated run, so it neither splits the line nor moves
+/// its full stop.
+void main() {
+  const fsi = '⁨', pdi = '⁩';
+
+  test('the plate: each part, and each typed value, one run', () {
+    final l = lookupAppLocalizations(const Locale('ar'));
+    final plate = plateText(l, '66', 'Porto Arabia Drive', '12');
+    expect(plate, contains('${fsi}Porto Arabia Drive$pdi'));
+    for (final part in plate.split(' · ')) {
+      expect(part.startsWith(fsi) && part.endsWith(pdi), isTrue, reason: part);
+    }
+  });
+
+  test('the form\'s address line: each part one run', () {
+    final p = BK.blank()
+      ..['location'] = {
+        'area': 'the_pearl',
+        'street': 'QA B Street',
+        'zone': '66',
+        'building_number': '12',
+      };
+    final text = BK.addressText(p, 'ar');
+    expect(text, contains('${fsi}QA B Street$pdi'));
+    for (final part in text.split('، ')) {
+      expect(part.startsWith(fsi), isTrue, reason: part);
+    }
+  });
+}

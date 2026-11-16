@@ -74,7 +74,7 @@ class QuoteDetailLines extends StatelessWidget {
         if (d.issue.isNotEmpty) ...[
           Text(l.quoteIssue, style: head),
           Gaps.y4,
-          Text(d.issue, style: context.smallMuted),
+          Text(iso(d.issue), style: context.smallMuted),
         ],
         if (d.work.isNotEmpty) ...[
           Padding(
@@ -463,11 +463,12 @@ class SiteVisitCard extends StatelessWidget {
           ),
           if (v.issue.isNotEmpty) ...[
             Gaps.y12,
-            Text(v.issue, style: context.strong),
+            Text(iso(v.issue), style: context.strong),
           ],
           if (v.findings.isNotEmpty) ...[
             Gaps.y4,
-            Text(v.findings, style: context.smallMuted),
+            // Typed text as one run (QA B #16: ".pressure is low").
+            Text(iso(v.findings), style: context.smallMuted),
           ],
           if (v.photos.isNotEmpty) ...[
             Gaps.y12,

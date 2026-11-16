@@ -816,7 +816,9 @@ class _ReviewItem extends StatelessWidget {
     final type = context.type;
     final r = review;
     final name = fmt.l(r.name);
-    final text = fmt.l(r.text);
+    // A review's own words, as one run: an English review keeps its
+    // full stop at its end in Arabic (QA B #16).
+    final text = iso(fmt.l(r.text));
     return LineBox(
       color: CustomColors.card,
       radius: BorderRadius.circular(18),

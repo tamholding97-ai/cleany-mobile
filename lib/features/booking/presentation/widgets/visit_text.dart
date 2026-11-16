@@ -669,15 +669,16 @@ class AnswerValue extends StatelessWidget {
 /// "Zone  ·").
 String plateText(AppLocalizations l, String zone, String street, String bldg) =>
     [
-      if (zone.trim().isNotEmpty) l.plateZ(zone.trim()),
+      if (zone.trim().isNotEmpty) l.plateZ(iso(zone.trim())),
       // A name that already says "Street" isn't prefixed again (QA r5:
-      // "Street QA Kahraba Street").
+      // "Street QA Kahraba Street"). Each part one run: an English street
+      // name no longer splits the Arabic line (QA B #16).
       if (street.trim().isNotEmpty)
         RegExp(r'\bstreet\b|\bst\.|شارع', caseSensitive: false).hasMatch(street)
-            ? street.trim()
-            : l.plateS(street.trim()),
-      if (bldg.trim().isNotEmpty) l.plateB(bldg.trim()),
-    ].join(' · ');
+            ? iso(street.trim())
+            : l.plateS(iso(street.trim())),
+      if (bldg.trim().isNotEmpty) l.plateB(iso(bldg.trim())),
+    ].map(iso).join(' · ');
 
 /// A job title from the API ("Cleaner", "Team leader", "AC technician")
 /// in the app's language when it's a known role, as the partner app does;

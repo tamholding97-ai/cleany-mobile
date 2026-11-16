@@ -4,6 +4,7 @@
 import 'dart:math' as math;
 
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/utils/i18n.dart' show iso;
 import '../../../../core/utils/qatar_phone.dart';
 import 'booking_areas.dart';
 import 'booking_kit_data.dart';
@@ -977,7 +978,8 @@ abstract final class BK {
       if (str(l['zone']).isNotEmpty) '${ar ? 'منطقة ' : 'Zone '}${l['zone']}',
       area,
     ];
-    return parts.where((x) => x.isNotEmpty).join(ar ? '، ' : ', ');
+    // Each part one run (QA B #16: English street names split the line).
+    return parts.where((x) => x.isNotEmpty).map(iso).join(ar ? '، ' : ', ');
   }
 
   static String phoneDigits(Object? s) => qatarLocalDigits(s);
