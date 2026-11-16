@@ -52,27 +52,6 @@
                 android:resource="@style/NormalTheme"
                 />
 
-            <!-- Universal Links for Cleany.backteam.com -->
-            <intent-filter android:autoVerify="true">
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data
-                    android:scheme="https"
-                    android:host="Cleany.backteam.com"
-                    android:pathPrefix="/materials/" />
-            </intent-filter>
-
-            <!-- Handle all paths under Cleany.backteam.com -->
-            <intent-filter android:autoVerify="true">
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data
-                    android:scheme="https"
-                    android:host="Cleany.backteam.com" />
-            </intent-filter>
-
             <!-- Custom scheme for deep linking -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
