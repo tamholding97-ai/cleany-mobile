@@ -165,4 +165,16 @@ void main() {
     expect(find.text(l.errType), findsOneWidget);
     expect(find.text(l.errShort), findsOneWidget);
   });
+
+  testWidgets('the booking question shows only for a type about a booking, '
+      'nothing preselected (QA B #11)', (t) async {
+    await _open(t, const NewTicketPage());
+    expect(find.text(l.aboutBooking), findsNothing);
+    await t.tap(find.text('Something else'));
+    await _settle(t);
+    expect(find.text(l.aboutBooking), findsNothing);
+    await t.tap(find.text('Late arrival'));
+    await _settle(t);
+    expect(find.text(l.aboutBooking), findsOneWidget);
+  });
 }

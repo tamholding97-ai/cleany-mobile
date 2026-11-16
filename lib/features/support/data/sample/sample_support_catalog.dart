@@ -23,26 +23,31 @@ const sampleTicketTypes = <SupportRequestType>[
     key: 'quality',
     icon: 'broom',
     name: Bilingual('Quality of cleaning', 'جودة التنظيف'),
+    aboutBooking: true,
   ),
   SupportRequestType(
     key: 'late',
     icon: 'clock',
     name: Bilingual('Late arrival', 'التأخر في الوصول'),
+    aboutBooking: true,
   ),
   SupportRequestType(
     key: 'damage',
     icon: 'warning',
     name: Bilingual('Damage or loss', 'ضرر أو فقدان'),
+    aboutBooking: true,
   ),
   SupportRequestType(
     key: 'billing',
     icon: 'card',
     name: Bilingual('Billing or payment', 'الفواتير أو الدفع'),
+    aboutBooking: true,
   ),
   SupportRequestType(
     key: 'conduct',
     icon: 'users',
     name: Bilingual('Team conduct', 'سلوك الفريق'),
+    aboutBooking: true,
   ),
   SupportRequestType(
     key: 'other',

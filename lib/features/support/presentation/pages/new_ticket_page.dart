@@ -58,10 +58,16 @@ class _NewTicketPageState extends ConsumerState<NewTicketPage> {
     super.dispose();
   }
 
+  /// The booking it's about: only one the customer picked (or the one it
+  /// was opened from); none preselected (QA B #11: SR-1002 "The app" got
+  /// linked to the first booking).
   String? _selected(List<AccountBooking> recent) =>
-      _picked ? _bookingId : widget.bookingId ?? recent.firstOrNull?.id;
+      _picked ? _bookingId : widget.bookingId;
 
-  Future<void> _submit(List<AccountBooking> recent) async {
+  Future<void> _submit(
+    List<AccountBooking> recent, {
+    required bool aboutBooking,
+  }) async {
     final l = context.l10n;
     final f = <String, String>{
       if (_type == null) 'type': l.errType,
@@ -78,7 +84,8 @@ class _NewTicketPageState extends ConsumerState<NewTicketPage> {
     final r = await ref
         .read(supportStoreProvider.notifier)
         .create(
-          bookingId: _selected(recent),
+          // Only for a type about a booking (`requestTypes[].aboutBooking`).
+          bookingId: aboutBooking ? _selected(recent) : null,
           type: _type!,
           description: _desc.text,
           photos: _photos,
@@ -121,6 +128,8 @@ class _NewTicketPageState extends ConsumerState<NewTicketPage> {
     final all = ref.watch(accountBookingsProvider).value ?? const [];
     final recent = supportBookingChoices(all, DateTime.now());
     final selected = _selected(recent);
+    final aboutBooking =
+        types.where((x) => x.key == _type).firstOrNull?.aboutBooking ?? false;
     void pick(String? id) => setState(() {
       _picked = true;
       _bookingId = id;
@@ -134,39 +143,6 @@ class _NewTicketPageState extends ConsumerState<NewTicketPage> {
               gap: 20,
               padding: const EdgeInsets.fromLTRB(kGutter, 8, kGutter, 0),
               children: [
-                Field(
-                  label: l.aboutBooking,
-                  child: ChipsRow(
-                    children: [
-                      for (final b in recent)
-                        AppChip(
-                          // Two alike (same service, same day): the ref
-                          // tells them apart (QA r5).
-                          label: [
-                            '${b.visitShort(fmt)} · ${fmt.dayMonth(b.start)}',
-                            if (recent
-                                    .where(
-                                      (x) =>
-                                          x.visitShort(fmt) ==
-                                              b.visitShort(fmt) &&
-                                          fmt.dayMonth(x.start) ==
-                                              fmt.dayMonth(b.start),
-                                    )
-                                    .length >
-                                1)
-                              b.ref,
-                          ].join(' · '),
-                          on: selected == b.id,
-                          onTap: () => pick(b.id),
-                        ),
-                      AppChip(
-                        label: l.notBooking,
-                        on: selected == null,
-                        onTap: () => pick(null),
-                      ),
-                    ],
-                  ),
-                ),
                 Field(
                   label: l.whatHappened,
                   required: true,
@@ -187,6 +163,41 @@ class _NewTicketPageState extends ConsumerState<NewTicketPage> {
                           onChanged: (v) => setState(() => _type = v),
                         ),
                 ),
+                // Which booking: only for a type about one.
+                if (aboutBooking)
+                  Field(
+                    label: l.aboutBooking,
+                    child: ChipsRow(
+                      children: [
+                        for (final b in recent)
+                          AppChip(
+                            // Two alike (same service, same day): the ref
+                            // tells them apart (QA r5).
+                            label: [
+                              '${b.visitShort(fmt)} · ${fmt.dayMonth(b.start)}',
+                              if (recent
+                                      .where(
+                                        (x) =>
+                                            x.visitShort(fmt) ==
+                                                b.visitShort(fmt) &&
+                                            fmt.dayMonth(x.start) ==
+                                                fmt.dayMonth(b.start),
+                                      )
+                                      .length >
+                                  1)
+                                b.ref,
+                            ].join(' · '),
+                            on: selected == b.id,
+                            onTap: () => pick(b.id),
+                          ),
+                        AppChip(
+                          label: l.notBooking,
+                          on: selected == null,
+                          onTap: () => pick(null),
+                        ),
+                      ],
+                    ),
+                  ),
                 Field(
                   label: l.tellUsMore,
                   required: true,
@@ -243,7 +254,7 @@ class _NewTicketPageState extends ConsumerState<NewTicketPage> {
                 variant: ButtonVariant.ink,
                 loading: _busy,
                 label: l.sendRequest,
-                onPressed: () => _submit(recent),
+                onPressed: () => _submit(recent, aboutBooking: aboutBooking),
               ),
             ),
           ],
