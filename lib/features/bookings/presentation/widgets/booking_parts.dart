@@ -184,7 +184,7 @@ class BookingTimeline extends StatelessWidget {
     final visitWhen = visitStart == null
         ? null
         : [
-            '${fmt.date(visitStart)}, ${fmt.time(visitStart)}',
+            fmt.dateTime(visitStart),
             if ((visit?.technician ?? '').isNotEmpty)
               visit!.technicianIn(ar: context.lang == 'ar'),
           ].join(' · ');
@@ -271,9 +271,7 @@ class BookingTimeline extends StatelessWidget {
         'confirmed',
         l.tlConfirmed,
         b.timeSet == true ? last('confirmed') : null,
-        b.timeSet == true
-            ? '${fmt.date(b.startAt)}, ${fmt.time(b.startAt)}'
-            : null,
+        b.timeSet == true ? fmt.dateTime(b.startAt) : null,
       ),
       (
         'assigned',
@@ -1019,9 +1017,7 @@ class _QuoteCardState extends ConsumerState<QuoteCard> {
                           ? (detail != null
                                 ? l.quoteExpiredT
                                 : l.bfQuoteExpired)
-                          : l.bfQuoteValid(
-                              '${fmt.date(valid)}, ${fmt.time(valid)}',
-                            ),
+                          : l.bfQuoteValid(fmt.dateTime(valid)),
                       style: expired
                           ? context.tinyMuted.copyWith(color: CustomColors.err)
                           : context.tinyMuted,

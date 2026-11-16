@@ -275,10 +275,7 @@ class DueCard extends StatelessWidget {
                   style: context.smallMuted,
                 ),
                 if (until != null)
-                  Text(
-                    l.dueBy('${fmt.date(until)}, ${fmt.time(until)}'),
-                    style: context.tinyMuted,
-                  ),
+                  Text(l.dueBy(fmt.dateTime(until)), style: context.tinyMuted),
               ],
             ),
           ),

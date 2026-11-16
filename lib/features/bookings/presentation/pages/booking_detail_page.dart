@@ -373,7 +373,7 @@ class _Detail extends ConsumerWidget {
                           ? sub(
                               l.bfArrival(
                                 fmt.time(b.startAt),
-                                hoursText(context, b.hours),
+                                hoursText(context, b.hours, genitive: true),
                               ),
                             )
                           : Text(
@@ -435,7 +435,7 @@ class _Detail extends ConsumerWidget {
           AppRow(
             icon: tech ? AppIcon.toolbox : AppIcon.users,
             title: quoted
-                ? l.bfTimeOnSite(hoursText(context, b.hours))
+                ? l.bfTimeOnSite(hoursText(context, b.hours, genitive: true))
                 : b.lines.length > 1
                 ? l.visitOf(hoursText(context, b.hours))
                 : hoursText(context, b.hours),
@@ -677,15 +677,8 @@ class _Detail extends ConsumerWidget {
               ? l.cleanyNoCancelNote
               : cq.allowed && cq.free && deadline != null
               ? pct != null
-                    ? l.policyPartnerFree(
-                        company,
-                        '${fmt.date(deadline)}, ${fmt.time(deadline)}',
-                        pct,
-                      )
-                    : l.policyPartnerFreeNoPct(
-                        company,
-                        '${fmt.date(deadline)}, ${fmt.time(deadline)}',
-                      )
+                    ? l.policyPartnerFree(company, fmt.dateTime(deadline), pct)
+                    : l.policyPartnerFreeNoPct(company, fmt.dateTime(deadline))
               : cq.allowed && pct != null
               ? l.policyPartnerLate(company, pct)
               : cq.allowed && cq.fee > 0

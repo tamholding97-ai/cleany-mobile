@@ -19,8 +19,10 @@ import '../../domain/kit/booking_kit.dart';
 import '../providers/booking_providers.dart';
 import 'form_parts.dart';
 
-String hoursText(BuildContext context, num h) {
-  if (h == h.roundToDouble()) return context.fmt.hoursLabel(h.toInt());
+String hoursText(BuildContext context, num h, {bool genitive = false}) {
+  if (h == h.roundToDouble()) {
+    return context.fmt.hoursLabel(h.toInt(), genitive: genitive);
+  }
   return context.lang == 'ar' ? '${numText(h)} ساعة' : '${numText(h)} hours';
 }
 
@@ -83,7 +85,7 @@ String whenTime(BuildContext context, Booking b) => b.tentative
 String whenFull(BuildContext context, Booking b) => b.tentative
     ? '${context.fmt.date(BK.dayNoon(b.when!.date))} · '
           '${BK.windowText(b.when!.date, b.when!.window, context.lang)}'
-    : '${context.fmt.date(b.startAt)}, ${context.fmt.time(b.startAt)}';
+    : context.fmt.dateTime(b.startAt);
 
 /// A booking's status in a word: the server's `statusLabel` for one the
 /// app doesn't know (`updated`), else the app's own.

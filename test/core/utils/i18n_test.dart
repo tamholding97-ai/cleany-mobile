@@ -41,4 +41,14 @@ void main() {
     expect(latinDigits('٥٥١٢'), '5512');
     expect(iso('a'), '\u2068a\u2069');
   });
+
+  test('final QA #5: the Arabic comma in date and time; "نحو ساعتين"', () {
+    final t = DateTime.utc(2026, 11, 17, 12, 30);
+    expect(ar.dateTime(t), contains('، '));
+    expect(ar.dateTime(t), isNot(contains(', ')));
+    expect(en.dateTime(t), '${en.date(t)}, ${en.time(t)}');
+    expect(ar.hoursLabel(2), 'ساعتان');
+    expect(ar.hoursLabel(2, genitive: true), 'ساعتين');
+    expect(en.hoursLabel(2, genitive: true), '2 hours');
+  });
 }

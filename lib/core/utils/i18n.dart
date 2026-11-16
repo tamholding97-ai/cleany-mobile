@@ -112,8 +112,11 @@ class Fmt {
       ? _arForm(arForms, n)
       : (n == 1 ? enOne : enOther).replaceAll('{n}', '$n');
 
-  String hoursLabel(int n) =>
-      isAr ? _arForm(_hours, n) : '$n ${n == 1 ? 'hour' : 'hours'}';
+  /// [genitive]: after a preposition such as "نحو" the Arabic dual is
+  /// "ساعتين", not "ساعتان" (final QA #5).
+  String hoursLabel(int n, {bool genitive = false}) => isAr
+      ? (genitive && n == 2 ? 'ساعتين' : _arForm(_hours, n))
+      : '$n ${n == 1 ? 'hour' : 'hours'}';
 
   String hoursShort(int n) => isAr ? '$n س' : '$n hr${n == 1 ? '' : 's'}';
 
@@ -129,6 +132,10 @@ class Fmt {
   String time(DateTime t) => _f('h:mm a').format(qatar(t));
 
   String timeRange(DateTime a, DateTime b) => '${time(a)} – ${time(b)}';
+
+  /// `Tue 17 Nov, 3:30 PM`, with the Arabic comma in Arabic (final QA
+  /// #5: "17 نوفمبر, 3:30 م").
+  String dateTime(DateTime t) => '${date(t)}${isAr ? '، ' : ', '}${time(t)}';
 
   /// Thu 29 Oct · الخميس 29 أكتوبر.
   String date(DateTime t) => isAr

@@ -14,5 +14,5 @@ extension AccountBookingText on AccountBooking {
   /// `whenFull`.
   String whenFull(Fmt fmt) => window != null
       ? '${fmt.date(start)} · ${fmt.l(window)}'
-      : '${fmt.date(start)}, ${fmt.time(start)}';
+      : fmt.dateTime(start);
 }
