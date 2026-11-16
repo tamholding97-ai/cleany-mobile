@@ -2021,7 +2021,7 @@ abstract class AppLocalizations {
   /// No description provided for @quoteSheetSubCo.
   ///
   /// In en, this message translates to:
-  /// **'{company} · free inspection, then a quote'**
+  /// **'{company} · a technician visits first, then a quote'**
   String quoteSheetSubCo(Object company);
 
   /// No description provided for @quoteSheetTN.
@@ -2081,7 +2081,7 @@ abstract class AppLocalizations {
   /// No description provided for @requestInspection.
   ///
   /// In en, this message translates to:
-  /// **'Request free inspection'**
+  /// **'Request an inspection'**
   String get requestInspection;
 
   /// No description provided for @businessService.
@@ -4427,7 +4427,7 @@ abstract class AppLocalizations {
   /// No description provided for @nQuoteReceivedB.
   ///
   /// In en, this message translates to:
-  /// **'{company} will call you to arrange a free inspection: {quotes}.'**
+  /// **'{company} will call you to arrange a site visit: {quotes}.'**
   String nQuoteReceivedB(Object company, Object quotes);
 
   /// No description provided for @nQuoteUpdateT.
@@ -4601,7 +4601,7 @@ abstract class AppLocalizations {
   /// No description provided for @freeInspection.
   ///
   /// In en, this message translates to:
-  /// **'Free inspection'**
+  /// **'Inspection first'**
   String get freeInspection;
 
   /// No description provided for @companiesT.
@@ -4763,7 +4763,7 @@ abstract class AppLocalizations {
   /// No description provided for @coQuoteOnly.
   ///
   /// In en, this message translates to:
-  /// **'Quotes after a free inspection'**
+  /// **'Quotes after an inspection'**
   String get coQuoteOnly;
 
   /// No description provided for @pickCoService.
@@ -4925,7 +4925,7 @@ abstract class AppLocalizations {
   /// No description provided for @nServicesInspect.
   ///
   /// In en, this message translates to:
-  /// **'{n} services · free inspection'**
+  /// **'{n} services · inspection first'**
   String nServicesInspect(Object n);
 
   /// No description provided for @byCleany.
@@ -4943,7 +4943,7 @@ abstract class AppLocalizations {
   /// No description provided for @maintTickNote.
   ///
   /// In en, this message translates to:
-  /// **'Tick one or more services. One free inspection covers them all, then you get a clear quote.'**
+  /// **'Tick one or more services. One inspection covers them all, then you get a clear quote.'**
   String get maintTickNote;
 
   /// No description provided for @maintPickShort.
@@ -4985,7 +4985,7 @@ abstract class AppLocalizations {
   /// No description provided for @fQuotes.
   ///
   /// In en, this message translates to:
-  /// **'Free inspection'**
+  /// **'Inspection first'**
   String get fQuotes;
 
   /// No description provided for @coTickHint.
@@ -5681,7 +5681,7 @@ abstract class AppLocalizations {
   /// No description provided for @bfQuoteFree.
   ///
   /// In en, this message translates to:
-  /// **'Free inspection, then a quotation'**
+  /// **'A technician visits first, then you get a quotation'**
   String get bfQuoteFree;
 
   /// No description provided for @bfAcctNote.
@@ -6041,7 +6041,7 @@ abstract class AppLocalizations {
   /// No description provided for @bfQuoteReasonType.
   ///
   /// In en, this message translates to:
-  /// **'This service is priced after a free inspection or a review of your details.'**
+  /// **'This service is priced after an inspection or a review of your details.'**
   String get bfQuoteReasonType;
 
   /// No description provided for @bfQuoteReasonChosen.
@@ -6881,7 +6881,7 @@ abstract class AppLocalizations {
   /// No description provided for @showQuote.
   ///
   /// In en, this message translates to:
-  /// **'Free inspection, then a quotation'**
+  /// **'A technician visits first, then you get a quotation'**
   String get showQuote;
 
   /// No description provided for @catsE.
@@ -6941,7 +6941,7 @@ abstract class AppLocalizations {
   /// No description provided for @kcPriceQuote.
   ///
   /// In en, this message translates to:
-  /// **'Free inspection, then a quotation to accept'**
+  /// **'A technician visits first, then a quotation to accept'**
   String get kcPriceQuote;
 
   /// No description provided for @kcPriceSurvey.
@@ -6995,7 +6995,7 @@ abstract class AppLocalizations {
   /// No description provided for @gtkQuoteT.
   ///
   /// In en, this message translates to:
-  /// **'A free inspection, then a quotation'**
+  /// **'A technician visits first, then you get a quotation'**
   String get gtkQuoteT;
 
   /// No description provided for @gtkQuoteB.
@@ -9419,7 +9419,7 @@ abstract class AppLocalizations {
   /// No description provided for @stLongVisitApproval.
   ///
   /// In en, this message translates to:
-  /// **'{company} offers a free site visit. Approve it to go on.'**
+  /// **'{company} offers a site visit. Approve it to go on.'**
   String stLongVisitApproval(String company);
 
   /// No description provided for @stLongVisitApproved.
@@ -9431,7 +9431,7 @@ abstract class AppLocalizations {
   /// No description provided for @stLongVisitScheduled.
   ///
   /// In en, this message translates to:
-  /// **'{company} booked a free site visit to see the work and prepare your quotation.'**
+  /// **'{company} booked a site visit to see the work and prepare your quotation.'**
   String stLongVisitScheduled(String company);
 
   /// No description provided for @stLongInspected.
@@ -9455,7 +9455,7 @@ abstract class AppLocalizations {
   /// No description provided for @tlNowVisit.
   ///
   /// In en, this message translates to:
-  /// **'{company} will book a free site visit'**
+  /// **'{company} will book a site visit'**
   String tlNowVisit(String company);
 
   /// No description provided for @tlNowInspected.

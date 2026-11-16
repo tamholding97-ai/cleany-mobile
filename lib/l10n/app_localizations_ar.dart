@@ -1070,7 +1070,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String quoteSheetSubCo(Object company) {
-    return '$company · معاينة مجانية ثم عرض سعر';
+    return '$company · يزورك فني أولًا ثم عرض سعر';
   }
 
   @override
@@ -1110,7 +1110,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get describeJobPh => 'مثال: مكيف غرفة النوم يسرّب الماء';
 
   @override
-  String get requestInspection => 'اطلب معاينة مجانية';
+  String get requestInspection => 'اطلب معاينة';
 
   @override
   String get businessService => 'تنظيف الأعمال';
@@ -2513,7 +2513,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String nQuoteReceivedB(Object company, Object quotes) {
-    return 'ستتصل بك $company لترتيب معاينة مجانية: $quotes.';
+    return 'ستتصل بك $company لترتيب زيارة معاينة: $quotes.';
   }
 
   @override
@@ -2621,7 +2621,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get currencyShort => 'ر.ق';
 
   @override
-  String get freeInspection => 'معاينة مجانية';
+  String get freeInspection => 'معاينة أولًا';
 
   @override
   String get companiesT => 'الشركات الشريكة';
@@ -2710,7 +2710,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get coYourReview => 'تقييمك';
 
   @override
-  String get coQuoteOnly => 'عروض أسعار بعد معاينة مجانية';
+  String get coQuoteOnly => 'عروض أسعار بعد المعاينة';
 
   @override
   String get pickCoService => 'أي خدمة؟';
@@ -2806,7 +2806,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String nServicesInspect(Object n) {
-    return '$n خدمات · معاينة مجانية';
+    return '$n خدمات · معاينة أولًا';
   }
 
   @override
@@ -2817,7 +2817,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get maintTickNote =>
-      'اختر خدمة أو أكثر، فمعاينة مجانية واحدة تشملها كلها، ثم يصلك عرض سعر واضح.';
+      'اختر خدمة أو أكثر، فمعاينة واحدة تشملها كلها، ثم يصلك عرض سعر واضح.';
 
   @override
   String get maintPickShort => 'اختر الخدمات';
@@ -2850,7 +2850,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'الشركات الشريكة المعروضة هنا بيانات تجريبية إلى أن تنضم الشركات الفعلية عبر طلب الشراكة.';
 
   @override
-  String get fQuotes => 'معاينة مجانية';
+  String get fQuotes => 'معاينة أولًا';
 
   @override
   String get coTickHint =>
@@ -3269,7 +3269,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get bfQuote => 'عرض سعر';
 
   @override
-  String get bfQuoteFree => 'معاينة مجانية ثم عرض سعر';
+  String get bfQuoteFree => 'يزورك فني أولًا ثم يصلك عرض سعر';
 
   @override
   String get bfAcctNote => 'من بيانات حسابك، والتعديلات هنا تخص هذا الحجز فقط.';
@@ -3480,7 +3480,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get bfQuoteReasonType =>
-      'تُسعَّر هذه الخدمة بعد معاينة مجانية أو مراجعة التفاصيل.';
+      'تُسعَّر هذه الخدمة بعد معاينة أو مراجعة التفاصيل.';
 
   @override
   String get bfQuoteReasonChosen =>
@@ -4001,7 +4001,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get showBook => 'احجز';
 
   @override
-  String get showQuote => 'معاينة مجانية ثم عرض سعر';
+  String get showQuote => 'يزورك فني أولًا ثم يصلك عرض سعر';
 
   @override
   String get catsE => 'الفئات';
@@ -4043,7 +4043,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get kcPriceQuote => 'معاينة مجانية ثم عرض سعر للموافقة عليه';
+  String get kcPriceQuote => 'يزورك فني أولًا ثم عرض سعر للموافقة عليه';
 
   @override
   String get kcPriceSurvey => 'زيارة للموقع ثم عرض';
@@ -4085,7 +4085,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get gtkQuoteT => 'معاينة مجانية ثم عرض سعر';
+  String get gtkQuoteT => 'يزورك فني أولًا ثم يصلك عرض سعر';
 
   @override
   String get gtkQuoteB =>
@@ -5546,7 +5546,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String stLongVisitApproval(String company) {
-    return 'تعرض $company زيارة معاينة مجانية. وافق عليها للمتابعة.';
+    return 'تعرض $company زيارة معاينة. وافق عليها للمتابعة.';
   }
 
   @override
@@ -5556,7 +5556,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String stLongVisitScheduled(String company) {
-    return 'حجزت $company زيارة معاينة مجانية للاطلاع على العمل وإعداد عرض السعر.';
+    return 'حجزت $company زيارة معاينة للاطلاع على العمل وإعداد عرض السعر.';
   }
 
   @override
@@ -5572,7 +5572,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String tlNowVisit(String company) {
-    return 'ستحجز $company زيارة معاينة مجانية';
+    return 'ستحجز $company زيارة معاينة';
   }
 
   @override

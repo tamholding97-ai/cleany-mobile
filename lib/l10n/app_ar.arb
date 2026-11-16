@@ -465,7 +465,7 @@
   "bookService": "احجز هذه الخدمة",
   "supportServices": "الخدمات المساندة",
   "quoteSent": "تم إرسال الطلب، وسنتصل بك لترتيب المعاينة.",
-  "quoteSheetSubCo": "{company} · معاينة مجانية ثم عرض سعر",
+  "quoteSheetSubCo": "{company} · يزورك فني أولًا ثم عرض سعر",
   "@quoteSheetSubCo": {
     "placeholders": {
       "company": {}
@@ -487,7 +487,7 @@
   "prefFlexible": "أي وقت",
   "describeJob": "صف المطلوب",
   "describeJobPh": "مثال: مكيف غرفة النوم يسرّب الماء",
-  "requestInspection": "اطلب معاينة مجانية",
+  "requestInspection": "اطلب معاينة",
   "businessService": "تنظيف الأعمال",
   "homeService": "تنظيف المنازل",
   "bookTitle": "حجز {svc}",
@@ -1342,7 +1342,7 @@
       "ref": {}
     }
   },
-  "nQuoteReceivedB": "ستتصل بك {company} لترتيب معاينة مجانية: {quotes}.",
+  "nQuoteReceivedB": "ستتصل بك {company} لترتيب زيارة معاينة: {quotes}.",
   "@nQuoteReceivedB": {
     "placeholders": {
       "company": {},
@@ -1429,7 +1429,7 @@
   },
   "hourWord": "ساعة",
   "currencyShort": "ر.ق",
-  "freeInspection": "معاينة مجانية",
+  "freeInspection": "معاينة أولًا",
   "companiesT": "الشركات الشريكة",
   "companiesSub": "احجز من الشركة الشريكة عبر صفحتها، وكل الشركاء موثّقون ومتعاقدون مع كليني.",
   "searchCompanies": "الشركات",
@@ -1472,7 +1472,7 @@
     }
   },
   "coYourReview": "تقييمك",
-  "coQuoteOnly": "عروض أسعار بعد معاينة مجانية",
+  "coQuoteOnly": "عروض أسعار بعد المعاينة",
   "pickCoService": "أي خدمة؟",
   "byCompany": "من {name}",
   "@byCompany": {
@@ -1529,7 +1529,7 @@
       "n": {}
     }
   },
-  "nServicesInspect": "{n} خدمات · معاينة مجانية",
+  "nServicesInspect": "{n} خدمات · معاينة أولًا",
   "@nServicesInspect": {
     "placeholders": {
       "n": {}
@@ -1537,7 +1537,7 @@
   },
   "byCleany": "من كليني",
   "requestQuoteLong": "اطلب معاينة",
-  "maintTickNote": "اختر خدمة أو أكثر، فمعاينة مجانية واحدة تشملها كلها، ثم يصلك عرض سعر واضح.",
+  "maintTickNote": "اختر خدمة أو أكثر، فمعاينة واحدة تشملها كلها، ثم يصلك عرض سعر واضح.",
   "maintPickShort": "اختر الخدمات",
   "requestInspectionShort": "اطلب معاينة",
   "nServicesTicked": "{n, plural, =1{خدمة واحدة} =2{خدمتان} other{{n} خدمات}}",
@@ -1556,7 +1556,7 @@
     }
   },
   "sampleCompaniesNote": "الشركات الشريكة المعروضة هنا بيانات تجريبية إلى أن تنضم الشركات الفعلية عبر طلب الشراكة.",
-  "fQuotes": "معاينة مجانية",
+  "fQuotes": "معاينة أولًا",
   "coTickHint": "اختر خدمة أو أكثر، فتُنفَّذ الخدمات المتعددة في زيارة واحدة بإجمالي واحد.",
   "coTickFirst": "اختر الخدمات التي تريدها أولًا.",
   "coTickQuoteFirst": "اختر الخدمات التي تحتاج معاينتها.",
@@ -1806,7 +1806,7 @@
   "bfSendPay": "المتابعة إلى الدفع",
   "bfPrice": "السعر",
   "bfQuote": "عرض سعر",
-  "bfQuoteFree": "معاينة مجانية ثم عرض سعر",
+  "bfQuoteFree": "يزورك فني أولًا ثم يصلك عرض سعر",
   "bfAcctNote": "من بيانات حسابك، والتعديلات هنا تخص هذا الحجز فقط.",
   "bfPickCat": "ما الذي تحتاجه؟",
   "bfGrpCleaning": "التنظيف",
@@ -1926,7 +1926,7 @@
     }
   },
   "bfEdit": "تعديل",
-  "bfQuoteReasonType": "تُسعَّر هذه الخدمة بعد معاينة مجانية أو مراجعة التفاصيل.",
+  "bfQuoteReasonType": "تُسعَّر هذه الخدمة بعد معاينة أو مراجعة التفاصيل.",
   "bfQuoteReasonChosen": "طلبت عرض سعر، فنراجع التفاصيل ثم نرسله إليك للموافقة عليه.",
   "bfPayCardHow": "طريقة الدفع بالبطاقة",
   "bfPayOnlineNow": "يُدفع الآن بالبطاقة، ويُعاد كاملًا إذا تعذّر حضور كليني.",
@@ -2277,7 +2277,7 @@
     }
   },
   "showBook": "احجز",
-  "showQuote": "معاينة مجانية ثم عرض سعر",
+  "showQuote": "يزورك فني أولًا ثم يصلك عرض سعر",
   "catsE": "الفئات",
   "catsT": "ما الذي تحتاجه؟",
   "catsNCo": "{n, plural, =0{كليني} =1{كليني وشركة واحدة} =2{كليني وشركتان} other{كليني و{n} شركات}}",
@@ -2300,7 +2300,7 @@
       "v": {}
     }
   },
-  "kcPriceQuote": "معاينة مجانية ثم عرض سعر للموافقة عليه",
+  "kcPriceQuote": "يزورك فني أولًا ثم عرض سعر للموافقة عليه",
   "kcPriceSurvey": "زيارة للموقع ثم عرض",
   "kcTypes": "{n, plural, =0{{n} خدمات} =1{خدمة واحدة} =2{خدمتان} few{{n} خدمات} other{{n} خدمة}}",
   "@kcTypes": {
@@ -2326,7 +2326,7 @@
       "v": {}
     }
   },
-  "gtkQuoteT": "معاينة مجانية ثم عرض سعر",
+  "gtkQuoteT": "يزورك فني أولًا ثم يصلك عرض سعر",
   "gtkQuoteB": "صف العمل وأضف صورًا، ولا يُنفَّذ أي عمل قبل موافقتك على عرض السعر.",
   "gtkSurveyT": "زيارة للموقع ثم عرض",
   "gtkSurveyB": "لعمل لمرة واحدة أو لعقد شهري أو سنوي، ويُتفق معك على نطاق العمل أولًا.",
@@ -3068,13 +3068,13 @@
   "stVisitApproved": "تمت الموافقة على زيارة المعاينة",
   "stVisitScheduled": "تم حجز زيارة المعاينة",
   "stInspected": "تمت المعاينة",
-  "stLongVisitApproval": "تعرض {company} زيارة معاينة مجانية. وافق عليها للمتابعة.",
+  "stLongVisitApproval": "تعرض {company} زيارة معاينة. وافق عليها للمتابعة.",
   "stLongVisitApproved": "ستحجز {company} زيارة المعاينة وتخبرك بموعدها.",
-  "stLongVisitScheduled": "حجزت {company} زيارة معاينة مجانية للاطلاع على العمل وإعداد عرض السعر.",
+  "stLongVisitScheduled": "حجزت {company} زيارة معاينة للاطلاع على العمل وإعداد عرض السعر.",
   "stLongInspected": "عاين الفني العمل، وتُعدّ {company} عرض السعر الآن.",
   "tlVisitBooked": "حجز زيارة المعاينة",
   "tlInspected": "تمت المعاينة",
-  "tlNowVisit": "ستحجز {company} زيارة معاينة مجانية",
+  "tlNowVisit": "ستحجز {company} زيارة معاينة",
   "tlNowInspected": "تُعدّ {company} عرض السعر",
   "siteVisitT": "زيارة المعاينة",
   "siteVisitTech": "الفني: {name}",

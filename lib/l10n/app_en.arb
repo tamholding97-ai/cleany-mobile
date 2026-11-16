@@ -465,7 +465,7 @@
   "bookService": "Book this service",
   "supportServices": "Support services",
   "quoteSent": "Request sent. We will call you to arrange the inspection.",
-  "quoteSheetSubCo": "{company} · free inspection, then a quote",
+  "quoteSheetSubCo": "{company} · a technician visits first, then a quote",
   "@quoteSheetSubCo": {
     "placeholders": {
       "company": {}
@@ -487,7 +487,7 @@
   "prefFlexible": "I'm flexible",
   "describeJob": "Describe the job",
   "describeJobPh": "e.g. The bedroom AC is leaking water",
-  "requestInspection": "Request free inspection",
+  "requestInspection": "Request an inspection",
   "businessService": "Business cleaning",
   "homeService": "Home cleaning",
   "bookTitle": "Book {svc}",
@@ -1342,7 +1342,7 @@
       "ref": {}
     }
   },
-  "nQuoteReceivedB": "{company} will call you to arrange a free inspection: {quotes}.",
+  "nQuoteReceivedB": "{company} will call you to arrange a site visit: {quotes}.",
   "@nQuoteReceivedB": {
     "placeholders": {
       "company": {},
@@ -1429,7 +1429,7 @@
   },
   "hourWord": "hr",
   "currencyShort": "QAR",
-  "freeInspection": "Free inspection",
+  "freeInspection": "Inspection first",
   "companiesT": "Partner companies",
   "companiesSub": "Book a partner from its own page. Every partner is checked and signed up by Cleany.",
   "searchCompanies": "Companies",
@@ -1472,7 +1472,7 @@
     }
   },
   "coYourReview": "Your review",
-  "coQuoteOnly": "Quotes after a free inspection",
+  "coQuoteOnly": "Quotes after an inspection",
   "pickCoService": "Which service?",
   "byCompany": "by {name}",
   "@byCompany": {
@@ -1529,7 +1529,7 @@
       "n": {}
     }
   },
-  "nServicesInspect": "{n} services · free inspection",
+  "nServicesInspect": "{n} services · inspection first",
   "@nServicesInspect": {
     "placeholders": {
       "n": {}
@@ -1537,7 +1537,7 @@
   },
   "byCleany": "By Cleany",
   "requestQuoteLong": "Request an inspection",
-  "maintTickNote": "Tick one or more services. One free inspection covers them all, then you get a clear quote.",
+  "maintTickNote": "Tick one or more services. One inspection covers them all, then you get a clear quote.",
   "maintPickShort": "Tick services",
   "requestInspectionShort": "Request inspection",
   "nServicesTicked": "{n, plural, =1{{n} service} other{{n} services}}",
@@ -1556,7 +1556,7 @@
     }
   },
   "sampleCompaniesNote": "Partner companies shown here are sample data until real companies join through the partner application.",
-  "fQuotes": "Free inspection",
+  "fQuotes": "Inspection first",
   "coTickHint": "Tick one or more services. Several are done in one visit, with one total.",
   "coTickFirst": "Tick the services you want first.",
   "coTickQuoteFirst": "Tick the services you need an inspection for.",
@@ -1806,7 +1806,7 @@
   "bfSendPay": "Continue to payment",
   "bfPrice": "Price",
   "bfQuote": "Quotation",
-  "bfQuoteFree": "Free inspection, then a quotation",
+  "bfQuoteFree": "A technician visits first, then you get a quotation",
   "bfAcctNote": "From your account. Changes here apply to this booking only.",
   "bfPickCat": "What do you need?",
   "bfGrpCleaning": "Cleaning",
@@ -1926,7 +1926,7 @@
     }
   },
   "bfEdit": "Edit",
-  "bfQuoteReasonType": "This service is priced after a free inspection or a review of your details.",
+  "bfQuoteReasonType": "This service is priced after an inspection or a review of your details.",
   "bfQuoteReasonChosen": "You asked for a quotation. We review your details, then send it to you to accept.",
   "bfPayCardHow": "How you pay by card",
   "bfPayOnlineNow": "Paid now by card. Refunded in full if Cleany can't come.",
@@ -2277,7 +2277,7 @@
     }
   },
   "showBook": "Book",
-  "showQuote": "Free inspection, then a quotation",
+  "showQuote": "A technician visits first, then you get a quotation",
   "catsE": "Categories",
   "catsT": "What do you need?",
   "catsNCo": "{n, plural, =0{Cleany} =1{Cleany + {n} company} other{Cleany + {n} companies}}",
@@ -2300,7 +2300,7 @@
       "v": {}
     }
   },
-  "kcPriceQuote": "Free inspection, then a quotation to accept",
+  "kcPriceQuote": "A technician visits first, then a quotation to accept",
   "kcPriceSurvey": "Site survey, then a proposal",
   "kcTypes": "{n, plural, =1{{n} service} other{{n} services}}",
   "@kcTypes": {
@@ -2326,7 +2326,7 @@
       "v": {}
     }
   },
-  "gtkQuoteT": "A free inspection, then a quotation",
+  "gtkQuoteT": "A technician visits first, then you get a quotation",
   "gtkQuoteB": "Describe the job and add photos. Nothing is done before you accept the quotation.",
   "gtkSurveyT": "A site survey, then a proposal",
   "gtkSurveyB": "For one-time work or a monthly or yearly contract. The scope is agreed with you first.",
@@ -3105,17 +3105,17 @@
   "stVisitApproved": "Site visit approved",
   "stVisitScheduled": "Site visit booked",
   "stInspected": "Inspected",
-  "stLongVisitApproval": "{company} offers a free site visit. Approve it to go on.",
+  "stLongVisitApproval": "{company} offers a site visit. Approve it to go on.",
   "@stLongVisitApproval": {"placeholders": {"company": {"type": "String"}}},
   "stLongVisitApproved": "{company} will book the site visit and tell you when.",
   "@stLongVisitApproved": {"placeholders": {"company": {"type": "String"}}},
-  "stLongVisitScheduled": "{company} booked a free site visit to see the work and prepare your quotation.",
+  "stLongVisitScheduled": "{company} booked a site visit to see the work and prepare your quotation.",
   "@stLongVisitScheduled": {"placeholders": {"company": {"type": "String"}}},
   "stLongInspected": "The technician inspected the work. {company} is preparing your quotation.",
   "@stLongInspected": {"placeholders": {"company": {"type": "String"}}},
   "tlVisitBooked": "Site visit booked",
   "tlInspected": "Inspection done",
-  "tlNowVisit": "{company} will book a free site visit",
+  "tlNowVisit": "{company} will book a site visit",
   "@tlNowVisit": {"placeholders": {"company": {"type": "String"}}},
   "tlNowInspected": "{company} is preparing your quotation",
   "@tlNowInspected": {"placeholders": {"company": {"type": "String"}}},

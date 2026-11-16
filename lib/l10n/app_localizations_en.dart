@@ -1069,7 +1069,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String quoteSheetSubCo(Object company) {
-    return '$company · free inspection, then a quote';
+    return '$company · a technician visits first, then a quote';
   }
 
   @override
@@ -1103,7 +1103,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get describeJobPh => 'e.g. The bedroom AC is leaking water';
 
   @override
-  String get requestInspection => 'Request free inspection';
+  String get requestInspection => 'Request an inspection';
 
   @override
   String get businessService => 'Business cleaning';
@@ -2495,7 +2495,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String nQuoteReceivedB(Object company, Object quotes) {
-    return '$company will call you to arrange a free inspection: $quotes.';
+    return '$company will call you to arrange a site visit: $quotes.';
   }
 
   @override
@@ -2603,7 +2603,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get currencyShort => 'QAR';
 
   @override
-  String get freeInspection => 'Free inspection';
+  String get freeInspection => 'Inspection first';
 
   @override
   String get companiesT => 'Partner companies';
@@ -2692,7 +2692,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get coYourReview => 'Your review';
 
   @override
-  String get coQuoteOnly => 'Quotes after a free inspection';
+  String get coQuoteOnly => 'Quotes after an inspection';
 
   @override
   String get pickCoService => 'Which service?';
@@ -2790,7 +2790,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String nServicesInspect(Object n) {
-    return '$n services · free inspection';
+    return '$n services · inspection first';
   }
 
   @override
@@ -2801,7 +2801,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get maintTickNote =>
-      'Tick one or more services. One free inspection covers them all, then you get a clear quote.';
+      'Tick one or more services. One inspection covers them all, then you get a clear quote.';
 
   @override
   String get maintPickShort => 'Tick services';
@@ -2833,7 +2833,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Partner companies shown here are sample data until real companies join through the partner application.';
 
   @override
-  String get fQuotes => 'Free inspection';
+  String get fQuotes => 'Inspection first';
 
   @override
   String get coTickHint =>
@@ -3248,7 +3248,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bfQuote => 'Quotation';
 
   @override
-  String get bfQuoteFree => 'Free inspection, then a quotation';
+  String get bfQuoteFree =>
+      'A technician visits first, then you get a quotation';
 
   @override
   String get bfAcctNote =>
@@ -3462,7 +3463,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bfQuoteReasonType =>
-      'This service is priced after a free inspection or a review of your details.';
+      'This service is priced after an inspection or a review of your details.';
 
   @override
   String get bfQuoteReasonChosen =>
@@ -3993,7 +3994,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get showBook => 'Book';
 
   @override
-  String get showQuote => 'Free inspection, then a quotation';
+  String get showQuote => 'A technician visits first, then you get a quotation';
 
   @override
   String get catsE => 'Categories';
@@ -4034,7 +4035,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get kcPriceQuote => 'Free inspection, then a quotation to accept';
+  String get kcPriceQuote =>
+      'A technician visits first, then a quotation to accept';
 
   @override
   String get kcPriceSurvey => 'Site survey, then a proposal';
@@ -4073,7 +4075,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get gtkQuoteT => 'A free inspection, then a quotation';
+  String get gtkQuoteT => 'A technician visits first, then you get a quotation';
 
   @override
   String get gtkQuoteB =>
@@ -5545,7 +5547,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String stLongVisitApproval(String company) {
-    return '$company offers a free site visit. Approve it to go on.';
+    return '$company offers a site visit. Approve it to go on.';
   }
 
   @override
@@ -5555,7 +5557,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String stLongVisitScheduled(String company) {
-    return '$company booked a free site visit to see the work and prepare your quotation.';
+    return '$company booked a site visit to see the work and prepare your quotation.';
   }
 
   @override
@@ -5571,7 +5573,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String tlNowVisit(String company) {
-    return '$company will book a free site visit';
+    return '$company will book a site visit';
   }
 
   @override

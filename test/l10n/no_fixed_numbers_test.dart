@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:cleany/l10n/app_localizations.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -18,4 +21,20 @@ void main() {
       expect(l.plHow3(12), contains('12'));
     });
   }
+
+  test('no "free inspection" or "free site visit" claim: no API field says '
+      'it is free (QA B #19)', () {
+    for (final f in ['lib/l10n/app_en.arb', 'lib/l10n/app_ar.arb']) {
+      final arb = jsonDecode(File(f).readAsStringSync()) as Map;
+      for (final e in arb.entries) {
+        if (e.value is! String) continue;
+        final v = (e.value as String).toLowerCase();
+        expect(
+          RegExp(r'free (inspection|site visit)|معاينة مجانية').hasMatch(v),
+          isFalse,
+          reason: '$f ${e.key}: ${e.value}',
+        );
+      }
+    }
+  });
 }
