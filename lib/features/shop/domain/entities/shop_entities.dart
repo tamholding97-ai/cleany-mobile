@@ -582,6 +582,7 @@ class ShopOrder extends Equatable {
     this.etaAt,
     this.deliveryPhotos = const [],
     this.cancelReason,
+    this.cancelledBy,
   });
 
   final String id, ref;
@@ -614,6 +615,9 @@ class ShopOrder extends Equatable {
 
   /// Why it was cancelled (`cancel.reason`), when sent.
   final String? cancelReason;
+
+  /// Who cancelled it (`cancel.by`): `you` or `cleany` (C144).
+  final String? cancelledBy;
 
   /// The server's own name for the status (`statusLabel`), when sent.
   final String? statusLabel;
@@ -681,6 +685,7 @@ class ShopOrder extends Equatable {
     etaAt: status == null ? etaAt : null,
     deliveryPhotos: deliveryPhotos,
     cancelReason: cancelReason,
+    cancelledBy: cancelledBy,
   );
 
   @override
@@ -694,6 +699,7 @@ class ShopOrder extends Equatable {
     etaAt,
     deliveryPhotos.length,
     cancelReason,
+    cancelledBy,
   ];
 }
 

@@ -448,7 +448,20 @@ ShopOrder shopOrderFromJson(
         if (remoteFileFromJson(_map(f)) case final r?) r,
     ],
     cancelReason: _cancelReason(j),
+    cancelledBy: _cancelledBy(j),
   );
+}
+
+/// `cancel.by` (`you` · `cleany`, C144), else the cancelled step's `by` in
+/// `history`.
+String? _cancelledBy(Map<String, dynamic> j) {
+  final by =
+      _str(_map(j['cancel'])['by']) ??
+      [
+        for (final e in _list(j['history']).reversed)
+          if (_map(e)['status'] == 'cancelled') _str(_map(e)['by']),
+      ].firstOrNull;
+  return by == 'you' || by == 'cleany' ? by : null;
 }
 
 /// Why the order was cancelled or rejected: `cancel.reason` (asked for in

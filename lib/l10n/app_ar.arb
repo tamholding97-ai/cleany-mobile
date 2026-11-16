@@ -3110,6 +3110,8 @@
   "spPayDue": "المبلغ المستحق {v}",
   "spPayDueCash": "المبلغ المستحق {v} نقدًا",
   "spCancelReason": "السبب: {reason}",
+  "spCancelledByYou": "ألغيته أنت",
+  "spCancelledByCleany": "ألغته كليني",
   "crAcceptedNoTime": "قبلت {company} طلبك.",
   "reschedCancelPending": "يمكنك تغيير الموعد بعد أن ترد {company} على طلب الإلغاء.",
   "reschedClosed": "لا يمكن تغيير موعد هذا الحجز في هذه المرحلة. يمكن لخدمة العملاء مساعدتك.",

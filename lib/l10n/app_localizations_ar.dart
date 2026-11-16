@@ -5716,6 +5716,12 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get spCancelledByYou => 'ألغيته أنت';
+
+  @override
+  String get spCancelledByCleany => 'ألغته كليني';
+
+  @override
   String crAcceptedNoTime(Object company) {
     return 'قبلت $company طلبك.';
   }

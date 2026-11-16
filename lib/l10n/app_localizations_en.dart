@@ -5719,6 +5719,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get spCancelledByYou => 'Cancelled by you';
+
+  @override
+  String get spCancelledByCleany => 'Cancelled by Cleany';
+
+  @override
   String crAcceptedNoTime(Object company) {
     return '$company accepted your request.';
   }

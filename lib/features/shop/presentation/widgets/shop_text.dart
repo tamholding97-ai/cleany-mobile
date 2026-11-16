@@ -107,6 +107,23 @@ extension ShopText on BuildContext {
     return q == null ? null : int.tryParse(q);
   }
 
+  /// "Cancelled by you / by Cleany" (`cancel.by`, C144); null when the
+  /// server didn't say.
+  String? cancelledByText(ShopOrder o) => switch (o.cancelledBy) {
+    'you' => l10n.spCancelledByYou,
+    'cleany' => l10n.spCancelledByCleany,
+    _ => null,
+  };
+
+  /// "Cancelled by Cleany · Out of stock": who and why, as sent.
+  String? cancelLine(ShopOrder o) {
+    final parts = [
+      ?cancelledByText(o),
+      if ((o.cancelReason ?? '').isNotEmpty) iso(o.cancelReason!),
+    ];
+    return parts.isEmpty ? null : parts.join(' · ');
+  }
+
   /// `addrLabel`.
   String addrLabel(ShopAddress a) =>
       a.label.isNotEmpty && kindOfLabel(a.label) == null

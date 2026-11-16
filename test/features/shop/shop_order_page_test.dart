@@ -169,6 +169,10 @@ void main() {
         },
       }),
     );
-    expect(find.text('Reason: Out of stock'), findsOneWidget);
+    // Who and why (C144).
+    expect(
+      find.text('Cancelled by Cleany · \u2068Out of stock\u2069'),
+      findsOneWidget,
+    );
   });
 }

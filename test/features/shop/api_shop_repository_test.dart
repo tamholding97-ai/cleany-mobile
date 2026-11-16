@@ -565,6 +565,8 @@ void main() {
       });
       expect(o.cancelReason, 'Out of stock');
       expect(o.timeOf(ShopStatus.confirmed), DateTime.utc(2026, 11, 20, 9));
+      // C144: who cancelled it.
+      expect(o.cancelledBy, 'cleany');
     });
 
     test('cancelled: the reason from the reply\'s history when there\'s no '

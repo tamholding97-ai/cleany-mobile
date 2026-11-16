@@ -3186,6 +3186,8 @@
     }
   },
   "spCancelReason": "Reason: {reason}",
+  "spCancelledByYou": "Cancelled by you",
+  "spCancelledByCleany": "Cancelled by Cleany",
   "@spCancelReason": {
     "placeholders": {
       "reason": {}

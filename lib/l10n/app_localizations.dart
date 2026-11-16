@@ -9668,6 +9668,18 @@ abstract class AppLocalizations {
   /// **'Reason: {reason}'**
   String spCancelReason(Object reason);
 
+  /// No description provided for @spCancelledByYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled by you'**
+  String get spCancelledByYou;
+
+  /// No description provided for @spCancelledByCleany.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled by Cleany'**
+  String get spCancelledByCleany;
+
   /// No description provided for @crAcceptedNoTime.
   ///
   /// In en, this message translates to:

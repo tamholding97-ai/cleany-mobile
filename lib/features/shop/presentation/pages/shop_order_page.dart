@@ -241,13 +241,12 @@ class _Tracking extends ConsumerWidget {
                               ),
                       ),
                     ],
-                    if (cancelled && o.cancelReason != null) ...[
-                      Gaps.y12,
-                      Note(
-                        icon: AppIcon.info,
-                        text: l.spCancelReason(o.cancelReason!),
-                      ),
-                    ],
+                    // Who cancelled it and why (`cancel`, C144).
+                    if (cancelled)
+                      if (context.cancelLine(o) case final line?) ...[
+                        Gaps.y12,
+                        Note(icon: AppIcon.info, text: line),
+                      ],
                     if (o.delivery.movedFrom != null) ...[
                       Gaps.y12,
                       Note(
