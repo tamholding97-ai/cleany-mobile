@@ -422,7 +422,8 @@ class _BookReviewPageState extends ConsumerState<BookReviewPage> {
     final payNow = pricing == 'estimate' && payment == 'online';
     final consent = BK.get(p, 'consent') == true;
     final cleany = Catalog.isCleany(pid);
-    final consentErr = _errs['consent'] != null
+    // Cleared once ticked (QA B #4: it stayed until the next submit).
+    final consentErr = _errs['consent'] != null && !consent
         ? context.t('bf_e_${_errs['consent']}')
         : null;
     final price = pr.price;

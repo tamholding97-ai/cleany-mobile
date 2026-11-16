@@ -154,9 +154,12 @@ void main() {
     await tester.tap(find.text('Confirm booking request'), warnIfMissed: false);
     await settle();
     expect(find.text('Review & confirm'), findsOneWidget);
+    expect(find.text('Please fill this in'), findsWidgets);
 
+    // Ticking clears the error at once (QA B #4).
     draft.setP('consent', true);
     await settle();
+    expect(find.text('Please fill this in'), findsNothing);
     await realGap();
     await tester.tap(find.text('Confirm booking request'), warnIfMissed: false);
     await tester.runAsync(
