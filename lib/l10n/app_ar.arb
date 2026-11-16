@@ -788,6 +788,14 @@
     }
   },
   "getHelp": "المساعدة",
+  "durHM": "{h} س {m} د",
+  "@durHM": {"placeholders": {"h": {"type": "int"}, "m": {"type": "int"}}},
+  "durH": "{h} س",
+  "@durH": {"placeholders": {"h": {"type": "int"}}},
+  "durM": "{m} د",
+  "@durM": {"placeholders": {"m": {"type": "int"}}},
+  "progressOver": "بدأ الساعة {time} · مضى {el}، أكثر من المدة المحجوزة {total}",
+  "@progressOver": {"placeholders": {"time": {}, "el": {}, "total": {}}},
   "progressNote": "بدأ الساعة {time} · مضى {el} من {total}",
   "@progressNote": {
     "placeholders": {

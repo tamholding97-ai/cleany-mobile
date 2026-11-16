@@ -1630,6 +1630,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get getHelp => 'Get help';
 
   @override
+  String durHM(int h, int m) {
+    return '$h h $m min';
+  }
+
+  @override
+  String durH(int h) {
+    return '$h h';
+  }
+
+  @override
+  String durM(int m) {
+    return '$m min';
+  }
+
+  @override
+  String progressOver(Object time, Object el, Object total) {
+    return 'Started at $time · $el so far, over the booked $total';
+  }
+
+  @override
   String progressNote(Object time, Object el, Object total) {
     return 'Started at $time · $el of $total so far';
   }

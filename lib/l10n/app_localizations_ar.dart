@@ -1654,6 +1654,26 @@ class AppLocalizationsAr extends AppLocalizations {
   String get getHelp => 'المساعدة';
 
   @override
+  String durHM(int h, int m) {
+    return '$h س $m د';
+  }
+
+  @override
+  String durH(int h) {
+    return '$h س';
+  }
+
+  @override
+  String durM(int m) {
+    return '$m د';
+  }
+
+  @override
+  String progressOver(Object time, Object el, Object total) {
+    return 'بدأ الساعة $time · مضى $el، أكثر من المدة المحجوزة $total';
+  }
+
+  @override
   String progressNote(Object time, Object el, Object total) {
     return 'بدأ الساعة $time · مضى $el من $total';
   }

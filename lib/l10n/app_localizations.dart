@@ -2978,6 +2978,30 @@ abstract class AppLocalizations {
   /// **'Get help'**
   String get getHelp;
 
+  /// No description provided for @durHM.
+  ///
+  /// In en, this message translates to:
+  /// **'{h} h {m} min'**
+  String durHM(int h, int m);
+
+  /// No description provided for @durH.
+  ///
+  /// In en, this message translates to:
+  /// **'{h} h'**
+  String durH(int h);
+
+  /// No description provided for @durM.
+  ///
+  /// In en, this message translates to:
+  /// **'{m} min'**
+  String durM(int m);
+
+  /// No description provided for @progressOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Started at {time} · {el} so far, over the booked {total}'**
+  String progressOver(Object time, Object el, Object total);
+
   /// No description provided for @progressNote.
   ///
   /// In en, this message translates to:

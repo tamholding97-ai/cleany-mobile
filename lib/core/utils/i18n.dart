@@ -229,6 +229,16 @@ extension FmtContext on BuildContext {
   /// Today · 9:00 AM.
   String when(DateTime t) => '${relDay(t)} · ${fmt.time(t)}';
 
+  /// A length of time in words: `2 h 15 min`, `3 h`, `40 min` (QA B #14:
+  /// "17:35 of 3:00" read as clock times).
+  String hoursMinutes(Duration d) {
+    final m = d.isNegative ? 0 : d.inMinutes;
+    final h = m ~/ 60, r = m % 60;
+    if (h == 0) return l10n.durM(r);
+    if (r == 0) return l10n.durH(h);
+    return l10n.durHM(h, r);
+  }
+
   /// Just now / 5 min ago / 2 h ago / Yesterday / 29 Oct.
   String ago(DateTime t) {
     final f = fmt;

@@ -249,11 +249,7 @@ class _Detail extends ConsumerWidget {
             const SizedBox(height: 2),
             Text(
               b.status == 'in_progress' && b.startedAt != null
-                  ? l.progressNote(
-                      fmt.time(msToDate(b.startedAt!)),
-                      fmt.duration(Duration(milliseconds: now - b.startedAt!)),
-                      '${numText(b.hours)}:00',
-                    )
+                  ? progressText(context, b, now)
                   : b.status == 'confirmed' && !appTeam
                   ? l.bfTeamCompany(company)
                   : statusText(
@@ -1184,4 +1180,24 @@ class _PaymentCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// "Started at 9:05 AM · 2 h 10 min of 3 h so far", or past the booked
+/// time "… 17 h 35 min so far, over the booked 3 h" (QA B #14).
+String progressText(BuildContext context, Booking b, int now) {
+  final l = context.l10n;
+  final el = Duration(milliseconds: now - b.startedAt!);
+  final total = Duration(minutes: (b.hours * 60).round());
+  final start = context.fmt.time(msToDate(b.startedAt!));
+  return el > total
+      ? l.progressOver(
+          start,
+          context.hoursMinutes(el),
+          context.hoursMinutes(total),
+        )
+      : l.progressNote(
+          start,
+          context.hoursMinutes(el),
+          context.hoursMinutes(total),
+        );
 }

@@ -788,6 +788,14 @@
     }
   },
   "getHelp": "Get help",
+  "durHM": "{h} h {m} min",
+  "@durHM": {"placeholders": {"h": {"type": "int"}, "m": {"type": "int"}}},
+  "durH": "{h} h",
+  "@durH": {"placeholders": {"h": {"type": "int"}}},
+  "durM": "{m} min",
+  "@durM": {"placeholders": {"m": {"type": "int"}}},
+  "progressOver": "Started at {time} · {el} so far, over the booked {total}",
+  "@progressOver": {"placeholders": {"time": {}, "el": {}, "total": {}}},
   "progressNote": "Started at {time} · {el} of {total} so far",
   "@progressNote": {
     "placeholders": {
