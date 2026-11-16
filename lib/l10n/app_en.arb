@@ -3097,6 +3097,8 @@
   "finishPhotosT": "Photos of the finished work",
   "videoLabel": "Video",
   "cancelYourReason": "Your reason: {r}",
+  "cancelCompanyNote": "{company}'s note: {note}",
+  "@cancelCompanyNote": {"placeholders": {"company": {"type": "String"}, "note": {"type": "String"}}},
   "@cancelYourReason": {"placeholders": {"r": {"type": "String"}}},
   "cancelReasonLine": "Reason: {r}",
   "@cancelReasonLine": {"placeholders": {"r": {"type": "String"}}},

@@ -107,7 +107,7 @@ void main() {
     expect(find.textContaining('arrival time'), findsOneWidget);
   });
 
-  testWidgets('QA B #8: a cancelled booking shows the customer\'s reason '
+  testWidgets('QA B #8, C150: a cancelled booking shows the customer\'s reason '
       'next to the company\'s note', (t) async {
     final catalog = _catalog();
     final repo = ApiBookingRepository(
@@ -127,12 +127,14 @@ void main() {
         'category': {'key': 'residential_cleaning'},
         'preferredDate': '2026-11-18',
         'timeWindow': 'morning',
-        'cancelReason': 'Cancelled at the customer\'s request',
+        // C150: the customer's reason; the company's words separately.
+        'cancelReason': 'mistake',
       },
       'cancellation': {
         'status': 'accepted',
         'reason': 'mistake',
         'note': '',
+        'companyNote': 'Cancelled as you asked.',
         'requestedAt': '2026-11-15T20:00:00Z',
       },
       'events': [
@@ -146,9 +148,11 @@ void main() {
       findsOne,
     );
     expect(
-      find.textContaining('Cancelled at the customer\'s request'),
+      find.textContaining(RegExp(r"note: \S?Cancelled as you asked\.")),
       findsOne,
     );
+    // Not the key itself, not twice.
+    expect(find.textContaining('Reason: '), findsNothing);
   });
 
   testWidgets('QA B #15: confirmed with a time: "Arrives …", not "choosing '

@@ -307,15 +307,24 @@ class BookingTimeline extends StatelessWidget {
     String noted(HistoryEntry? h) =>
         h?.note != null && h!.note!.isNotEmpty ? ' · ${iso(h.note!)}' : '';
     if (closed) {
-      final reason = b.cancelReason;
-      // The customer's own reason (`cancellation.reason`), named as the
-      // server's list names it, next to the company's note (QA B #8).
-      final own = b.status == 'cancelled'
-          ? reasonsOf(context, 'cancelReasons', cancelReasons)
-                .where((r) => r.id == b.cancelRequest?.reason)
-                .map((r) => context.fmt.l(r.name))
-                .firstOrNull
+      // C150: on a cancelled booking `cancelReason` is the customer's own
+      // reason (a `cancelReasons` key, or their words) and the company's
+      // words are `cancellation.companyNote`; on `unable` it's the
+      // company's reason.
+      final cancelled = b.status == 'cancelled';
+      final reasons = reasonsOf(context, 'cancelReasons', cancelReasons);
+      String? named(String? key) => key == null || key.isEmpty
+          ? null
+          : reasons
+                    .where((r) => r.id == key)
+                    .map((r) => context.fmt.l(r.name))
+                    .firstOrNull ??
+                (reasons.any((r) => r.id == key) ? null : key);
+      final own = cancelled
+          ? named(b.cancelRequest?.reason) ?? named(b.cancelReason)
           : null;
+      final reason = cancelled ? null : b.cancelReason;
+      final note = cancelled ? b.cancelRequest?.answer : null;
       return _Tl(
         items: [
           for (final s in steps.take(cur))
@@ -331,9 +340,14 @@ class BookingTimeline extends StatelessWidget {
             sub:
                 context.ago(msToDate(b.cancelledAt ?? b.history.last.at)) +
                 (own != null ? ' · ${l.cancelYourReason(iso(own))}' : '') +
-                (reason != null && reason.isNotEmpty && reason != own
+                (note != null && note.isNotEmpty
+                    ? ' · ${l.cancelCompanyNote(company, iso(note))}'
+                    : '') +
+                (reason != null && reason.isNotEmpty
                     ? ' · ${l.cancelReasonLine(iso(reason))}'
-                    : noted(b.history.last)),
+                    : own == null && (note ?? '').isEmpty
+                    ? noted(b.history.last)
+                    : ''),
           ),
         ],
       );

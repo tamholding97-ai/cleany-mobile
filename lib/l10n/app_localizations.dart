@@ -9386,6 +9386,12 @@ abstract class AppLocalizations {
   /// **'Your reason: {r}'**
   String cancelYourReason(String r);
 
+  /// No description provided for @cancelCompanyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'{company}\'s note: {note}'**
+  String cancelCompanyNote(String company, String note);
+
   /// No description provided for @cancelReasonLine.
   ///
   /// In en, this message translates to:

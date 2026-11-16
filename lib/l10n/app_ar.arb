@@ -3062,6 +3062,8 @@
   "finishPhotosT": "صور العمل المنجز",
   "videoLabel": "فيديو",
   "cancelYourReason": "سببك: {r}",
+  "cancelCompanyNote": "ملاحظة {company}: {note}",
+  "@cancelCompanyNote": {"placeholders": {"company": {"type": "String"}, "note": {"type": "String"}}},
   "@cancelYourReason": {"placeholders": {"r": {"type": "String"}}},
   "cancelReasonLine": "السبب: {r}",
   "rateUntil": "يمكنك تقييم هذه الزيارة حتى {date}.",

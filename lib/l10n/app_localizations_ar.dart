@@ -5526,6 +5526,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String cancelCompanyNote(String company, String note) {
+    return 'ملاحظة $company: $note';
+  }
+
+  @override
   String cancelReasonLine(String r) {
     return 'السبب: $r';
   }
