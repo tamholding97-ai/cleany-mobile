@@ -8,10 +8,6 @@ Thank you — the new code is live on both servers and the test accounts work. B
 
 **Priority:** **P1** blocks testing · **P2** wrong or missing on a screen · **P3** small, or a question.
 
-
-> **Done and checked live (15 Nov):** P34 demo data re-seeded · P45 `values.shopPaymentMethods` (cash only) · P47 `money.services` + `money.materials` on bookings. · **Partner, checked live 15 Nov (ops@cleany.qa, E1003, E1004; read-only):** P26 `jobTitleAr` on `/team`, `/orders/{id}` `team`, candidates and `/staff/me` · P38 `employeeId` on `/orders/{id}/candidates` · P39 `GET /team?q&page&pageSize` (`total`, `pages`) · P44 `company.shop` on `GET /me` · P47 `money.services` + `money.materials` add up to `subtotal` (CLN-40011: 100 + 25 = 125) · P48 `lines[].done: true` after completion (CLN-40011, CLN-40024). The app uses them all (the `/team` lookup for employee IDs and the Shop probe stay only as fallbacks). **Partner, 16 Nov (QA part A):** P19 field limits now in the spec on every body (the app follows them; still open: the employee ID format) · P23 `money` on `/staff/jobs` rows. In the spec, adopted, not yet seen live (needs a write or data we don't have): P40 shop candidates' `employeeId`, P42 `delivery.visit {id, ref, status, startAt}`, P49 `AMOUNT_TOO_HIGH`, P51/P52 repeated steps answer 200. Thank you!
-
-
 ## Customer app: still not fixed (checked live, 16 Nov)
 
 We checked every customer item again on the live customer API on 16 November (afternoon, test customer, read-only). Only the items below are still open; everything else is done, thank you.
@@ -40,6 +36,27 @@ We checked every customer item again on the live customer API on 16 November (af
 | 🟡 | **C53** | `GET /app/version`: `minVersion`, `latestVersion` and `storeUrl` are null. | Set them once the apps are in the stores. |
 | 🟡 | **C158** | Owner action (Google Cloud), not visible from the API. | Restrict the Maps key. |
 
+## Partner app: still not fixed (checked live, 16 Nov)
+
+We checked every partner item again on the live partner API on 16 November (afternoon; ops@sidra.qa, desk@sidra.qa, ops@cleany.qa, E1001–E1004; read-only). Only the items below are still open; everything else is done, thank you.
+
+| | # | Checked live | What's needed |
+|---|---|---|---|
+| 🟠 | **P57** | Not fixed, and more of them: 14 notices in 5 logins name one order but carry another order's `bookingId` (re-seeding reused the ids). E.g. E1004 `quote_declined` "CLN-40008" → CLN-40058; E1004 `visit_assigned` / `quote_accepted` / `job_assigned` "CLN-40010" → CLN-40059; E1001 and E1002 `job_assigned` "CLN-40001" → CLN-40052 and "CLN-40002" → CLN-40055; ops@cleany.qa `quote_accepted` "CLN-40033" → CLN-40057; ops@sidra.qa `review_added` "CLN-40025" and "CLN-40005" → CLN-40049. Tapping them opens the wrong order. | Delete the stale notices (admins and team members), and keep ids unique when re-seeding. |
+| 🟠 | **P60** | Not fixed: `GET /shop/orders/{id}/candidates` (CS-2026-0155, 0153, 0148) has no `jobTitleAr` (Rahul Nair, Ana Reyes), while `/team` and `/orders/{id}/candidates` have it ("فني", "قائدة الفريق"). | Add `jobTitleAr` to the Shop driver candidates. |
+| 🟡 | **P58** | Not fixed: English `message` is still the raw validator text: `GET /orders?pageSize=500` → "pageSize: Number must be less than or equal to 100" (Arabic is fine: "pageSize: يجب ألا يزيد على 100"). `GET /orders/{id}/visit-candidates` without `start` → "Some information is missing or invalid." with no `field`. | Plain English ("Up to 100."), no field name in `message`; always send `field`. |
+| 🟡 | **P59** | Not fixed: the `/orders` row schema still lacks `cancelPending`, `paymentStatus`, `area`, `endAt`, `immediate` (all sent), and types `hours` and `total` as integer (CLN-40019 sends 2.5 and 122.5). | Add the fields; type `hours` and `total` as `number`. |
+| 🟡 | **P62** | Not fixed: CLN-40036 has `rescheduled: 1` on `GET /orders/{id}`, but its `/orders` row has neither `rescheduled` nor `movedFrom`. | Add `rescheduled` and `movedFrom` to the rows. |
+| 🟡 | **P61** | Not fixed: `declineReasonName` is not in the spec (nor `declineReasonKey`). No declined quotation on the live server to look at. | Send `declineReasonName {en, ar}` with the key, as `cancellation.reasonName`, and document both. |
+| 🟡 | **P50** | Partly. New notices are 12-hour ("CLN-40040, Wed 18 Nov, 4:00 PM", "4:00 م"). Notices made before 16 Nov keep 24-hour English ("CLN-40036, Thu 19 Nov, 12:00", "CLN-40010, Mon 16 Nov, 16:00"), and their Arabic has a leading zero ("04:00 م", new ones "2:00 م"). | Re-word or remove the older notices. |
+| 🔴 | **B1** | Can't check from the API. The spec now says every notice is pushed within a minute, with `noticeId` in the push `data`. | Tell us when it's live; we test on a phone (admin and team logins). |
+| 🟡 | **P51** | Can't check without two parallel writes. The spec now says accept, assign and site-visit booking run one at a time per company. | Nothing; we'll test it on the next test round. |
+| 🟡 | **P52** | Can't check without repeating a write. The spec says a repeated step answers 200; `WRONG_STEP` now reads "This step isn't open for this order now." (no web wording). | Nothing; we'll test it on the next test round. |
+| 🟡 | **P49** | Can't check without recording a payment. `AMOUNT_TOO_HIGH` is in the spec. | Nothing; we'll test it on the next job. |
+| 🟡 | **P30** | Can't check without sending a quotation. The spec says `field` (e.g. `materials[1].price`) and an Arabic `message`. | Nothing; we'll test it on the next quotation. |
+| 🟡 | **P36** | Can't check: no order is `quote_accepted` on the live server (CLN-40058 is `quote_sent`). The spec now describes the right days and window. | Nothing; we'll test it on the next accepted quotation. |
+| 🟡 | **P43** | Can't check: `items[].photo` is sent but `null` on every Shop order and delivery, because none of the 18 products has a photo (C37). | Add product photos (Cleany's team); we'll check after. |
+
 ## Start here: the most important items
 
 We re-checked these on the live servers on 16 November. Full details for each number are in the sections below.
@@ -49,12 +66,11 @@ We re-checked these on the live servers on 16 November. Full details for each nu
 | 🔴 | **B1** | **Push notifications are not sent.** Both apps register their device with Firebase project `cleany-ea0f7` (apps `com.sayndtech.cleany` and `com.sayndtech.cleanypartner`); the customer's device shows `pushEnabled: true` on `GET /devices`, and the server creates every notice, but no FCM message is sent. Add the Firebase service account (Project settings → Service accounts → Generate new private key) to the server and send FCM for every notice; upload the iOS APNs key (.p8) in Firebase → Cloud Messaging. | Neither app receives push notifications |
 | 🔴 | **C152** | 38 of the 50 types answer `no_team` on every day for every company (list in C152). | Most services can never be booked |
 | 🟠 | **C153** | Cleany has one skilled worker per cleaning type (`maxWorkers: 1`): a big home is priced as one visit longer than `/availability` accepts. | Big Cleany cleanings can't be booked |
-| 🟠 | **P50** | Partner notice texts use 24-hour times ("Tue 17 Nov, 12:00"); please use 12-hour with AM/PM ("12:00 PM") in English and Arabic. | Times read wrong in notifications |
 | 🟠 | **C143** | Clean up test leftovers: close SR-1002 (QA support request) and CLN-40039 (Najma, pending cancellation). | Test data in the live system |
-| 🟠 | **P54** | No way to record cash later for a delivered Shop order that wasn't paid; add a collect step and `can.collect`. | The driver can't record the payment afterwards |
+| 🟠 | **P57** | 14 partner notices open the wrong order (re-seeding reused booking ids); delete them. | Tapping a notice opens another order |
+| 🟠 | **P60** | Shop driver candidates have no `jobTitleAr`. | Arabic shows English job titles |
 | 🟡 | **C109, C116, C37, C108, C110, C118** | Dashboard content for Cleany's team: service summaries and what's included, area outlines, photos (services, products, Shop categories), family subtitles, the confirmation note, Cleany's "about". | Until filled, those parts of the apps stay hidden |
 | 🟡 | the rest | Smaller items: documentation, wording, seed data, Arabic names (sections 2–4). | Polish and clarity |
-
 
 ---
 
@@ -72,21 +88,9 @@ We re-checked these on the live servers on 16 November. Full details for each nu
 
 | # | Server | Endpoint | What happens → what's needed |
 |---|---|---|---|
-| P51 | partner | `POST /orders/{id}/assign`, Shop driver assign | **P1: not safe against simultaneous requests.** Two parallel assigns of one employee to overlapping visits both succeed (CLN-40014 + CLN-40018, Joy Mendoza, 22 Nov 13–15); one after the other is refused (`MEMBER_NOT_FREE`). Make the check + write atomic (lock/transaction per staff member or an exclusion constraint). Driver assign: last write wins, the other answer is stale. |
-| P52 | partner | repeated steps | A step already done (accept, picked-up) answers 400 `WRONG_STEP` "…Refresh the page…"; answer 200 with the order when the state already holds; no web wording. |
-| P53 | partner | `/shop/orders/{id}/candidates` | Carry each member's employee code (`employeeId`, as P40): the app now joins it from `GET /team` (`login.employeeId`) by id, one extra call per picker; same for `/orders/{id}/candidates` and `/visit-candidates` (P38). |
-| P54 | partner | Shop: delivered, not paid | After `/delivered {collected: false}` (CS-2026-0144) the order stays `delivered` with `payment.status: due` and there is no way to record the cash later. Add a collect-later step (e.g. `POST /staff/deliveries/{id}/payment {method: cash}` for the driver and/or the admin) and `can.collect`; the app shows "Not paid · QAR X due" meanwhile. |
-| P55 | partner | `/notices`, `/staff/notices` | Mark ONE notice read: `POST /notices/{id}/read` and `POST /staff/notices/{id}/read` (today only read-all); send the notice `id` in the push `data` (`noticeId`), so a tapped push marks only its notice read. |
-| P56 | partner | `GET /orders/{id}` `cancellation.reason` | Sent as a key (`plans`, `mistake`, `time`, `price`, `other`): send `reasonName {en, ar}` too, so a new reason shows in words without an app update. |
-| P24 | partner | `PUT /staff/me/password`, `POST /me/password` | Accepts `abcdefgh`. Enforce 8–200 with a letter and a number, answer `WEAK_PASSWORD`. |
-| P32 | partner | order `can.start` | `true` before `startOpensAt` (CLN-40001). Should be `false` until then. |
-| P33 | partner | `quotes.final` | CLN-40008: amount 357 but lines 340 with `vatRate` 0. Please send `subtotal`, `vat`, `vatRate`, `total` that agree, and say whether `parts` is a list or a number. |
-| P29 | partner | order `can.scheduleVisit` | Stays `true` after the visit is booked; set it `false` on `visit_scheduled`. Also give `/orders` rows the visit time (`visitAt`). |
-| P27 | partner | notices | Admins get notices about wallet transfers and the 15 % order fee. The app has neither: please don't send them to partner logins. |
-| P35 | partner | `GET /me` | Two language fields; keep one (`user.lang`). |
-| P31 | partner | `/final-quote` | Took a total of QAR 1,000,000,000. Please set and document a maximum. |
-| P36 | partner | `/orders/{id}/slots` | For a `quote_accepted` order (CLN-40010) the slots ignore the customer's preferred day and time of day (no today, `window: null`). Offer the customer's day and window, as for a new order. |
-| P37 | partner | `/orders/{id}/slots` | An `immediate` order is offered times outside its morning window: confirm intended (immediate = any time today?) and document it. |
+| P51 | partner | `POST /orders/{id}/assign`, Shop driver assign | **Not safe against simultaneous requests (15 Nov):** two parallel assigns of one employee to overlapping visits both succeeded (CLN-40014 + CLN-40018, Joy Mendoza, 22 Nov 13–15). The spec now says these run one at a time per company; not re-tested yet (needs parallel writes). |
+| P52 | partner | repeated steps | A step already done answered 400 `WRONG_STEP` "…Refresh the page…". The spec now says it answers 200 with the order, and the wording is plain now; not re-tested yet (needs a write). |
+| P36 | partner | `/orders/{id}/slots` | For a `quote_accepted` order (CLN-40010) the slots ignored the customer's day and time of day. The spec now describes the right days and window; no `quote_accepted` order on the live server to check. |
 
 ---
 
@@ -111,25 +115,16 @@ We re-checked these on the live servers on 16 November. Full details for each nu
 
 | # | Endpoint | Needed | P |
 |---|---|---|---|
-| P30 | `/final-quote` errors | Name the material row (`materials[1].price`) and answer in Arabic with `Accept-Language: ar`. | P3 |
-| P25 | `/final-quote` | Decimals are accepted for `qty` and `duration.value`: should they be whole numbers? | P3 |
-| P20 | orders, jobs | Always send `createdAt`, `doneAt` (done jobs), `preferredDate` (orders). | P3 |
-| P21 | `/services`, orders | A service `icon` key; confirm money is always QAR and times are Qatar time. | P3 |
-| P22 | `/orders/{id}/slots` | How far ahead an order can be accepted when no days are listed. | P3 |
-| P28 | `/team` | Document `login.employeeId`. | P3 |
-| P40 | `/shop/orders/{id}/candidates` | Add `employeeId` to each member, so the driver search can match IDs (today name, job title, phone). | P3 |
-| P41 | `/staff/deliveries/{id}/delivered` | No cash amount: `collected` is all or nothing (the app asks "collected QAR X? yes / no"). Confirm; if part payments must be allowed, take `amount`. | P2 |
-| P42 | `/shop/orders*`, `/staff/deliveries/*` | Document `delivery.visit` (with-visit orders): the app reads `{bookingId, ref, start}`. | P3 |
-| P43 | Shop item photos | Live orders CS-2026-0141…0144 have `items[].photo: null`. Send each item's product image URL (`photo {small, medium, large}`) on `GET /shop/orders/{id}` and `GET /staff/deliveries/{id}` items (and the visit job's `shopOrders[]` if possible): the admin's order detail and the driver's delivery page show it as a thumbnail, full size on tap. A public CDN URL, or an API file URL the signed-in token can read. | P2 |
-| P46 | `/staff/jobs` delivery rows | Add `customer.phone` and `delivery.type` to the rows (the row needs a detail call to call the customer). | P3 |
-| P49 | `/staff/jobs/{id}/payment` | Overpayment is accepted with no cap (CLN-40001 balance −18): cap the amount at the balance (`AMOUNT_TOO_HIGH`) or document an adjust / refund path. | P2 |
-| P50 | Notice texts | **Still 24-hour, 15 Nov:** `GET /staff/notices` (E1003, `Accept-Language: en`) `job_assigned` "CLN-40021, Sun 15 Nov, 15:45: you're on the team."; E1004 "CLN-40033, Tue 17 Nov, 12:00: …" (no AM/PM); `ar` mixes formats: "CLN-40021، 15/11 15:45: …" and "CLN-40011، الأحد، 15 نوفمبر، 09:00 ص: …". Use one 12-hour format per language ("3:45 PM", "3:45 م") with the day name, as the delivery notices already do ("Sun 15 Nov, 10 AM–2 PM"). | P3 |
-| P57 | notices (seed) | Two Cleany notices point at the wrong order: `quote_declined` "CLN-40008" and `quote_accepted` "CLN-40010" carry `bookingId`s (…8203-000000000008 / …0010) that now belong to CLN-40034 (quote_sent) and CLN-40035 (received): re-seeding reused the ids. Delete stale notices when re-seeding, or keep ids unique. | P3 |
-| P58 | validation messages (`VALIDATION_ERROR`) | English `message` is the raw validator text: "reason: String must contain at most 500 character(s)" (Arabic is fine: "reason: 500 حرفًا على الأكثر"). Plain words in English too ("Up to 500 characters."), without the field name (the app shows it under the field from `field`). | P3 |
-| P59 | `GET /orders` row schema | Rows send `cancelPending`, `paymentStatus`, `area`, `endAt` and `immediate`, which aren't in the row schema; `hours` and `total` are typed integer but 2.5 / 122.5 are sent. Add the fields and type them `number`. (The app reads them all.) | P3 |
+| P57 | notices (seed) | 14 notices in 5 logins name one order but carry another order's `bookingId` (re-seeding reused the ids): E1004 "CLN-40008" → CLN-40058, "CLN-40010" (3 notices) → CLN-40059, "CLN-40033" → CLN-40057; E1001/E1002 "CLN-40001" → CLN-40052, "CLN-40002" → CLN-40055; ops@cleany.qa "CLN-40033" → CLN-40057, "CLN-40004" → CLN-40050; ops@sidra.qa "CLN-40025", "CLN-40005" → CLN-40049. Delete stale notices when re-seeding, or keep ids unique. | P3 |
 | P60 | `/shop/orders/{id}/candidates` | Only `jobTitle` is sent: add `jobTitleAr`, as on `/orders/{id}/candidates` and `/team` (Arabic shows the English title in the driver picker). | P3 |
-| P61 | `quotes.final.declineReasonKey` | Sent as a key only (`price`, `time`, `other_co`, `not_needed`, `other`); the app words it with its own labels. Send the name too (`declineReasonName {en, ar}`), as P56 for cancellation reasons, so a new reason shows in words without an app update. | P3 |
-| P62 | `GET /orders` rows | No reschedule data on list rows (CLN-40036): the order page shows "Moved by the customer from …" from the detail, but the card can't. Add `rescheduled` (count) and `movedFrom` (the previous start or day) to the rows. | P3 |
+| P58 | validation messages (`VALIDATION_ERROR`) | English `message` is the raw validator text: "pageSize: Number must be less than or equal to 100" (Arabic is fine: "pageSize: يجب ألا يزيد على 100"). Plain words in English too ("Up to 100."), without the field name (the app shows it under the field from `field`). `GET /orders/{id}/visit-candidates` without `start` answers "Some information is missing or invalid." with no `field`. | P3 |
+| P59 | `GET /orders` row schema | Rows send `cancelPending`, `paymentStatus`, `area`, `endAt` and `immediate`, which aren't in the row schema; `hours` and `total` are typed integer but 2.5 / 122.5 are sent. Add the fields and type them `number`. (The app reads them all.) | P3 |
+| P62 | `GET /orders` rows | No reschedule data on list rows (CLN-40036: `rescheduled: 1` on the detail only): the card can't say "Moved by the customer". Add `rescheduled` (count) and `movedFrom` (the previous start or day) to the rows. | P3 |
+| P61 | `quotes.final.declineReasonKey` | Sent as a key only (`price`, `time`, `other_co`, `not_needed`, `other`), and not in the spec. Send the name too (`declineReasonName {en, ar}`), as `cancellation.reasonName`, so a new reason shows in words without an app update. | P3 |
+| P50 | Notice texts | New notices are 12-hour, thank you. Notices made before 16 Nov still read 24-hour in English ("CLN-40036, Thu 19 Nov, 12:00", "CLN-40010, Mon 16 Nov, 16:00") and have a leading zero in Arabic ("04:00 م"). Re-word or remove them. | P3 |
+| P49 | `/staff/jobs/{id}/payment` | `AMOUNT_TOO_HIGH` is in the spec; not checked live yet (needs a payment). | P2 |
+| P30 | `/final-quote` errors | The spec now promises `field` (`materials[1].price`) and Arabic; not checked live yet (needs a quotation). | P3 |
+| P43 | Shop item photos | `items[].photo` is sent but `null` on every Shop order and delivery, because no product has a photo yet (C37). We'll check once products have photos. | P2 |
 
 ---
 
@@ -142,7 +137,6 @@ These fields exist in the API but are empty on the live server, so the apps hide
 | C157 | Every one of the 50 types has an empty `summary`, `description`, `included`, `excluded`, `photo: null` and `teamSize: null` on `/catalog`, so a service page shows only its name (see C109, C37). |
 | C158 | **Owner action:** `GOOGLE_MAPS_KEY` ships inside the app. Restrict it in Google Cloud to the Android package `com.sayndtech.cleany` with the upload and Play signing SHA-1, and the iOS bundle id. |
 | B1 | **Push (P1):** both apps register FCM tokens (customer `GET /devices` shows the device, `pushEnabled: true`) and the server creates every notice (`order_new`, `booking_confirmed`, `cancel_requested`…), but no FCM message is sent. Configure the server's FCM service account for Firebase project `cleany-ea0f7` (apps `com.sayndtech.cleany`, `com.sayndtech.cleanypartner`) and the iOS APNs key. |
-| B6 | **Partner, with P26:** `jobTitleAr` is empty for Grace Wanjiru on `/team`, candidates and `/staff/me`: the app shows the English title in Arabic. Fill `jobTitleAr` for every member. |
 | C109 | Each service's summary, what's included / not included, and team size |
 | C37 | Photos: services (0 of 50), Shop products (0 of 18) and Shop categories (0 of 6). The 11 service categories have theirs, thank you. |
 | C108 | A short line (and icon/photo) under each service family |
