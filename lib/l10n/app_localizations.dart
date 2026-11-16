@@ -9332,6 +9332,12 @@ abstract class AppLocalizations {
   /// **'Video'**
   String get videoLabel;
 
+  /// No description provided for @cancelYourReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Your reason: {r}'**
+  String cancelYourReason(String r);
+
   /// No description provided for @cancelReasonLine.
   ///
   /// In en, this message translates to:

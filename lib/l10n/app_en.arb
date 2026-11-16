@@ -3083,6 +3083,8 @@
   "inspectionT": "Site inspection",
   "finishPhotosT": "Photos of the finished work",
   "videoLabel": "Video",
+  "cancelYourReason": "Your reason: {r}",
+  "@cancelYourReason": {"placeholders": {"r": {"type": "String"}}},
   "cancelReasonLine": "Reason: {r}",
   "@cancelReasonLine": {"placeholders": {"r": {"type": "String"}}},
   "rateUntil": "You can rate this visit until {date}.",

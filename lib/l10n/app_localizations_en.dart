@@ -5486,6 +5486,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get videoLabel => 'Video';
 
   @override
+  String cancelYourReason(String r) {
+    return 'Your reason: $r';
+  }
+
+  @override
   String cancelReasonLine(String r) {
     return 'Reason: $r';
   }

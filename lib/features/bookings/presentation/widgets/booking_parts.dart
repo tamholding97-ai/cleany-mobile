@@ -302,6 +302,14 @@ class BookingTimeline extends StatelessWidget {
         h?.note != null && h!.note!.isNotEmpty ? ' · ${iso(h.note!)}' : '';
     if (closed) {
       final reason = b.cancelReason;
+      // The customer's own reason (`cancellation.reason`), named as the
+      // server's list names it, next to the company's note (QA B #8).
+      final own = b.status == 'cancelled'
+          ? reasonsOf(context, 'cancelReasons', cancelReasons)
+                .where((r) => r.id == b.cancelRequest?.reason)
+                .map((r) => context.fmt.l(r.name))
+                .firstOrNull
+          : null;
       return _Tl(
         items: [
           for (final s in steps.take(cur))
@@ -316,7 +324,8 @@ class BookingTimeline extends StatelessWidget {
             // The company's reason when it couldn't do it (`cancelReason`).
             sub:
                 context.ago(msToDate(b.cancelledAt ?? b.history.last.at)) +
-                (reason != null && reason.isNotEmpty
+                (own != null ? ' · ${l.cancelYourReason(iso(own))}' : '') +
+                (reason != null && reason.isNotEmpty && reason != own
                     ? ' · ${l.cancelReasonLine(iso(reason))}'
                     : noted(b.history.last)),
           ),

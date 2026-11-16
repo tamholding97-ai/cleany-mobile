@@ -107,6 +107,50 @@ void main() {
     expect(find.textContaining('arrival time'), findsOneWidget);
   });
 
+  testWidgets('QA B #8: a cancelled booking shows the customer\'s reason '
+      'next to the company\'s note', (t) async {
+    final catalog = _catalog();
+    final repo = ApiBookingRepository(
+      remote: _Remote(),
+      catalog: catalog,
+      customerId: () => 'u1',
+    );
+    addTearDown(repo.dispose);
+    // As live CLN-40037 (15 Nov).
+    final b = repo.detailForTest({
+      'booking': {
+        'id': 'b37',
+        'ref': 'CLN-40037',
+        'status': 'cancelled',
+        'pricing': 'estimate',
+        'source': 'app',
+        'category': {'key': 'residential_cleaning'},
+        'preferredDate': '2026-11-18',
+        'timeWindow': 'morning',
+        'cancelReason': 'Cancelled at the customer\'s request',
+      },
+      'cancellation': {
+        'status': 'accepted',
+        'reason': 'mistake',
+        'note': '',
+        'requestedAt': '2026-11-15T20:00:00Z',
+      },
+      'events': [
+        {'status': 'received', 'createdAt': '2026-11-15T19:00:00Z'},
+        {'status': 'cancelled', 'createdAt': '2026-11-15T20:10:00Z'},
+      ],
+    });
+    await _pump(t, BookingTimeline(b: b, data: BookingData(repo, catalog, 0)));
+    expect(
+      find.textContaining(RegExp(r'Your reason: \S?I booked by mistake')),
+      findsOne,
+    );
+    expect(
+      find.textContaining('Cancelled at the customer\'s request'),
+      findsOne,
+    );
+  });
+
   testWidgets('QA A9: Reschedule off says why, as the server does', (t) async {
     final l = await AppLocalizations.delegate.load(const Locale('en'));
     for (final (reason, text) in [

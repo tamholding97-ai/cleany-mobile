@@ -3048,6 +3048,8 @@
   "inspectionT": "المعاينة",
   "finishPhotosT": "صور العمل المنجز",
   "videoLabel": "فيديو",
+  "cancelYourReason": "سببك: {r}",
+  "@cancelYourReason": {"placeholders": {"r": {"type": "String"}}},
   "cancelReasonLine": "السبب: {r}",
   "rateUntil": "يمكنك تقييم هذه الزيارة حتى {date}.",
   "stVisitApproval": "زيارة معاينة بانتظار موافقتك",
