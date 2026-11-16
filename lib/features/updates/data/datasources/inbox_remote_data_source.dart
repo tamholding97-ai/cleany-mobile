@@ -142,7 +142,8 @@ AppNotification notificationFromJson(Map<dynamic, dynamic> json) {
 /// and `group`), as its notice.
 AppNotification notificationFromPush(Map<String, dynamic> data) =>
     notificationFromJson({
-      'id': data['notificationId'] ?? '',
+      // The server sends `noticeId` (16 Nov); `notificationId` before.
+      'id': data['noticeId'] ?? data['notificationId'] ?? '',
       'kind': data['kind'],
       'group': data['group'],
       'data': data,

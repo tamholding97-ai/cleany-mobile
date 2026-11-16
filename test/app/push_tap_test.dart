@@ -144,6 +144,16 @@ void main() {
       expect(n.category, 'shop');
       expect(n.kind, 'shop_out');
     });
+
+    test('the server\'s noticeId (16 Nov) is the notice marked read', () {
+      final n = notificationFromPush({
+        'noticeId': 'n77',
+        'kind': 'booking_confirmed',
+        'bookingId': 'b1',
+      });
+      expect(n.id, 'n77');
+      expect(n.kind, 'booking_confirmed');
+    });
   });
 
   group('tapping a push', () {
