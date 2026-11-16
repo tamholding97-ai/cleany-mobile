@@ -5688,6 +5688,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String spDriverNamed(String name) {
+    return 'السائق: $name';
+  }
+
+  @override
   String spDriverEta(Object name, Object min) {
     return '$name في الطريق إليك · حوالي $min دقيقة';
   }

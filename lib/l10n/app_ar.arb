@@ -3104,6 +3104,8 @@
   "mediaCount": "{n} من {max}",
   "mediaMaxReached": "الحد الأقصى {max}: أُضيفت الأولى فقط.",
   "spDriverOnWay": "{name} في الطريق إليك",
+  "spDriverNamed": "السائق: {name}",
+  "@spDriverNamed": {"placeholders": {"name": {"type": "String"}}},
   "spDriverEta": "{name} في الطريق إليك · حوالي {min} دقيقة",
   "spEtaByDriver": "يوصله {name} إلى {where}",
   "spDeliveryPhotos": "صور التوصيل",

@@ -175,4 +175,38 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('C145: packed with a driver chosen: "Driver: <name>", no call', (
+    tester,
+  ) async {
+    await _open(
+      tester,
+      _order({
+        'status': 'packed',
+        'driver': {'name': 'Ana Reyes', 'phone': null, 'plate': null},
+        'tracking': {'phase': 'packed'},
+      }),
+    );
+    expect(find.text('Driver: Ana Reyes'), findsOneWidget);
+    expect(find.textContaining('Call'), findsNothing);
+  });
+
+  testWidgets('C146: tracking.late: Running late, no minutes', (tester) async {
+    await _open(
+      tester,
+      _order({
+        'driver': {'name': 'Ana Reyes', 'phone': null},
+        'tracking': {
+          'phase': 'out',
+          'late': true,
+          'eta': '2099-11-21T13:00:00.000Z',
+          'etaMin': 15,
+        },
+      }),
+    );
+    expect(find.text('Ana Reyes is on the way'), findsOneWidget);
+    expect(find.textContaining('about 15 min'), findsNothing);
+    final l = await AppLocalizations.delegate.load(const Locale('en'));
+    expect(find.text(l.spEtaLate), findsOneWidget);
+  });
 }

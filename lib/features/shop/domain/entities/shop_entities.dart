@@ -580,6 +580,7 @@ class ShopOrder extends Equatable {
     this.driverName,
     this.etaMin,
     this.etaAt,
+    this.late = false,
     this.deliveryPhotos = const [],
     this.cancelReason,
     this.cancelledBy,
@@ -597,9 +598,15 @@ class ShopOrder extends Equatable {
   /// stale (QA B #12: "about 5 min" hours later).
   final DateTime? etaAt;
 
+  /// `tracking.late`: the delivery time has ended and it isn't delivered
+  /// (C146); the server then moves `eta` 15 minutes ahead each read.
+  final bool late;
+
   /// Minutes until arrival now: from [etaAt] when sent (null once it has
   /// passed), else [etaMin].
   int? etaMinutesAt(DateTime now) {
+    // Late: the server's moving estimate isn't a promise (C146).
+    if (late) return null;
     final at = etaAt;
     if (at == null) return etaMin;
     if (!at.isAfter(now)) return null;
@@ -683,6 +690,7 @@ class ShopOrder extends Equatable {
     driverName: driverName,
     etaMin: status == null ? etaMin : null,
     etaAt: status == null ? etaAt : null,
+    late: status == null && late,
     deliveryPhotos: deliveryPhotos,
     cancelReason: cancelReason,
     cancelledBy: cancelledBy,
@@ -697,6 +705,7 @@ class ShopOrder extends Equatable {
     driverName,
     etaMin,
     etaAt,
+    late,
     deliveryPhotos.length,
     cancelReason,
     cancelledBy,

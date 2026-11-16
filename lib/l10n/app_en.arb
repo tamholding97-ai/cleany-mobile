@@ -3153,6 +3153,8 @@
   "mediaMaxReached": "Up to {max}: only the first ones were added.",
   "@mediaMaxReached": {"placeholders": {"max": {"type": "int"}}},
   "spDriverOnWay": "{name} is on the way",
+  "spDriverNamed": "Driver: {name}",
+  "@spDriverNamed": {"placeholders": {"name": {"type": "String"}}},
   "@spDriverOnWay": {
     "placeholders": {
       "name": {}

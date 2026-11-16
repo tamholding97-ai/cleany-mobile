@@ -5691,6 +5691,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String spDriverNamed(String name) {
+    return 'Driver: $name';
+  }
+
+  @override
   String spDriverEta(Object name, Object min) {
     return '$name is on the way · about $min min';
   }

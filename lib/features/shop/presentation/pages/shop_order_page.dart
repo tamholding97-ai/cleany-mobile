@@ -154,7 +154,11 @@ class _Tracking extends ConsumerWidget {
           )
         // The delivery time has passed and it isn't delivered: say so,
         // not "Arriving today, 10 AM–2 PM" (QA r5).
-        : DateTime.now().isAfter(o.delivery.to) || o.etaPassed(DateTime.now())
+        // The server's flag (C146); the window's end and a passed arrival
+        // time as fallback.
+        : o.late ||
+              DateTime.now().isAfter(o.delivery.to) ||
+              o.etaPassed(DateTime.now())
         ? l.spEtaLate
         : l.spEta(context.orderWhen(o, inside: true));
     final payLine = _payLine(context);
@@ -214,6 +218,15 @@ class _Tracking extends ConsumerWidget {
                           ? l.spEtaByDriver(driver, where)
                           : l.spEtaB(where),
                     ),
+                    // Chosen before it leaves (accepted or packed, C145): who
+                    // brings it. By name only: no number to call.
+                    if (driver != null &&
+                        !visit &&
+                        (o.status == ShopStatus.confirmed ||
+                            o.status == ShopStatus.packed)) ...[
+                      Gaps.y12,
+                      Note(icon: AppIcon.truck, text: l.spDriverNamed(driver)),
+                    ],
                     if (driver != null &&
                         o.status == ShopStatus.out &&
                         !visit) ...[

@@ -9632,6 +9632,12 @@ abstract class AppLocalizations {
   /// **'{name} is on the way'**
   String spDriverOnWay(Object name);
 
+  /// No description provided for @spDriverNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Driver: {name}'**
+  String spDriverNamed(String name);
+
   /// No description provided for @spDriverEta.
   ///
   /// In en, this message translates to:

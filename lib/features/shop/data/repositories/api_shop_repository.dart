@@ -443,6 +443,7 @@ ShopOrder shopOrderFromJson(
     driverName: _str(_map(j['driver'])['name']),
     etaMin: _int(_map(j['tracking'])['etaMin']),
     etaAt: _time(_map(j['tracking'])['eta']),
+    late: _map(j['tracking'])['late'] == true,
     deliveryPhotos: [
       for (final f in _list(j['deliveryPhotos']))
         if (remoteFileFromJson(_map(f)) case final r?) r,
