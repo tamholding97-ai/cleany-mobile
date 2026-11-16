@@ -7,6 +7,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../catalog/domain/entities/catalog.dart';
 import '../../../../app/router/app_page.dart';
 import '../../../../app/router/app_routes.dart';
+import '../../../../core/widgets/media.dart';
+import '../../../../core/widgets/skeletons.dart';
 import '../../../../core/widgets/buttons.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/css_paint.dart';
@@ -135,7 +137,19 @@ class _BookSchedulePageState extends ConsumerState<BookSchedulePage>
                       ? AppIcon.lightning
                       : AppIcon.calendar,
                   title: BK.L(o, lang),
-                  sub: o['k'] == 'immediate'
+                  // While the free times load: a placeholder, never "No
+                  // team is free…" before a real answer (QA B #2).
+                  child: o['k'] == 'immediate' && pending
+                      ? const SkeletonArea(
+                          child: Padding(
+                            padding: EdgeInsets.only(top: 5),
+                            child: Skeleton(width: 190, height: 12, radius: 6),
+                          ),
+                        )
+                      : null,
+                  sub: o['k'] == 'immediate' && pending
+                      ? null
+                      : o['k'] == 'immediate'
                       ? (earliest != null
                             ? l.bfEarliest(
                                 l.bfNextWindow(
