@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/providers/app_providers.dart';
+import '../../../../core/utils/app_message.dart';
 import '../../../../core/network/api_result.dart';
 import '../../../../app/router/app_page.dart';
 import '../../../../app/router/app_routes.dart';
@@ -127,7 +128,7 @@ class _AddressCardState extends ConsumerState<_AddressCard> {
         ref.invalidate(shopAddressesProvider);
         AppToast.show(l.addressRemoved);
       },
-      error: (_) => AppToast.show(l.errGeneric, icon: AppIcon.warning),
+      error: (e) => AppToast.error(apiErrorText(context, e)),
     );
   }
 

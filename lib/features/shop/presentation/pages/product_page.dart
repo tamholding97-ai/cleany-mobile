@@ -107,7 +107,7 @@ class _ProductState extends ConsumerState<_Product> {
     setState(() => _busy = false);
     r.when(
       success: (_) {},
-      error: (e) => AppToast.show(context.shopError(e), icon: AppIcon.info),
+      error: (e) => AppToast.error(context.shopError(e)),
     );
   }
 

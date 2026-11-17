@@ -43,7 +43,7 @@ class CartPage extends ConsumerWidget {
       },
       error: (e) {
         if (context.mounted) {
-          AppToast.show(context.shopError(e), icon: AppIcon.info);
+          AppToast.error(context.shopError(e));
         }
       },
     );

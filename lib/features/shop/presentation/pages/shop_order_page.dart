@@ -103,7 +103,7 @@ class _Tracking extends ConsumerWidget {
             success: (_) => AppToast.show(toasted),
             error: (e) {
               if (context.mounted) {
-                AppToast.show(context.shopError(e), icon: AppIcon.info);
+                AppToast.error(context.shopError(e));
               }
             },
           );
@@ -127,7 +127,7 @@ class _Tracking extends ConsumerWidget {
           AppToast.show(context.l10n.spEOut, icon: AppIcon.info);
         }
       },
-      error: (e) => AppToast.show(context.shopError(e), icon: AppIcon.info),
+      error: (e) => AppToast.error(context.shopError(e)),
     );
   }
 

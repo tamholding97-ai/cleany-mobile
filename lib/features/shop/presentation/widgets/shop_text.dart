@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/network/network_exception.dart';
+import '../../../../core/utils/app_message.dart';
 import '../../../../core/utils/i18n.dart';
 import '../../../booking/domain/kit/booking_areas.dart';
 import '../../../booking/domain/kit/booking_kit.dart';
@@ -70,6 +71,10 @@ extension ShopText on BuildContext {
 
   /// `errText`.
   String shopError(AppException e) {
+    // Offline or too slow: said so, not "Something went wrong".
+    if (e is NoInternetException || e is NetworkTimeoutException) {
+      return apiErrorText(this, e);
+    }
     final code = e.errorCode ?? '';
     if (code == 'out_of_stock') {
       final left = _leftInStock(e);
@@ -80,7 +85,8 @@ extension ShopText on BuildContext {
       'max_qty' => switch (_query(e, 'max')) {
         final max? => l10n.spEMaxQty(max),
         _ when !e.message.startsWith('t:') && e.message.isNotEmpty => e.message,
-        _ => l10n.errGeneric,
+        // Anything else: in the screens' words, else the server's.
+      _ => apiErrorText(this, e),
       },
       'shop_closed' => l10n.spEShopClosed,
       'price_changed' => l10n.spEPriceChanged,

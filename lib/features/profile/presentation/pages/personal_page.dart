@@ -125,10 +125,7 @@ class _PersonalPageState extends ConsumerState<PersonalPage> {
         });
         // Anything else: the server's reason, not silence (QA r2).
         if (e is! ValidationException || e.fieldErrors.isEmpty) {
-          AppToast.show(
-            localizedAppMessage(context, e.message),
-            icon: AppIcon.warning,
-          );
+          AppToast.error(apiErrorText(context, e));
         }
       },
     );
@@ -362,10 +359,7 @@ class _UnverifiedEmailState extends ConsumerState<_UnverifiedEmail> {
               )
             : l.emailResendWait(sent.resendAfterSeconds),
       ),
-      error: (e) => AppToast.show(
-        localizedAppMessage(context, e.message),
-        icon: AppIcon.warning,
-      ),
+      error: (e) => AppToast.error(apiErrorText(context, e)),
     );
   }
 

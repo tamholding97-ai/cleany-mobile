@@ -6,6 +6,7 @@ import '../extensions/context_extensions.dart';
 import '../theme/css_paint.dart';
 import '../theme/custom_colors.dart';
 import '../theme/design_tokens.dart';
+import '../network/network_exception.dart';
 import '../utils/app_message.dart';
 import '../utils/haptics.dart';
 import 'icons.dart';
@@ -74,7 +75,26 @@ abstract final class AppToast {
     });
   }
 
-  static void _show(String text, ToastType type, {AppIcon? icon}) {
+  /// [errorUnlessShown] for a failed call, in the words the screens use
+  /// for it ([apiErrorText]): the same text as the screen's own message.
+  static void failedUnlessShown(
+    AppException e, {
+    Duration wait = const Duration(milliseconds: 350),
+  }) {
+    final at = _asked;
+    Timer(wait, () {
+      if (_asked == at) {
+        _show(e.message, ToastType.error, resolve: (c) => apiErrorText(c, e));
+      }
+    });
+  }
+
+  static void _show(
+    String text,
+    ToastType type, {
+    AppIcon? icon,
+    String Function(BuildContext context)? resolve,
+  }) {
     _asked++;
     OverlayState? overlay;
     try {
@@ -88,7 +108,7 @@ abstract final class AppToast {
     entry = OverlayEntry(
       builder: (context) => _Toast(
         key: UniqueKey(),
-        text: localizedAppMessage(context, text),
+        text: resolve?.call(context) ?? localizedAppMessage(context, text),
         type: type,
         icon: icon,
         onDone: () {

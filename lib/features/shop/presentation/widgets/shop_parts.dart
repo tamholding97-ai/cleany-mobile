@@ -83,7 +83,7 @@ Future<bool> addToCart(
     },
     error: (e) {
       if (context.mounted) {
-        AppToast.show(context.shopError(e), icon: AppIcon.info);
+        AppToast.error(context.shopError(e));
       }
       return false;
     },
@@ -211,7 +211,7 @@ class _ProductCardState extends ConsumerState<ProductCard> {
     setState(() => _busy = false);
     r.when(
       success: (_) {},
-      error: (e) => AppToast.show(context.shopError(e), icon: AppIcon.info),
+      error: (e) => AppToast.error(context.shopError(e)),
     );
   }
 

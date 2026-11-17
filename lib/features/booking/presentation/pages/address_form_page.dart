@@ -139,9 +139,7 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
         } else {
           // TOO_MANY_ADDRESSES, an area not served…: the server's words.
           AppToast.show(
-            e.message.isEmpty
-                ? l.errGeneric
-                : localizedAppMessage(context, e.message),
+            e.message.isEmpty ? l.errGeneric : apiErrorText(context, e),
             icon: AppIcon.warning,
           );
         }
@@ -176,7 +174,7 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
         AppToast.show(l.addressRemoved);
         context.back();
       },
-      error: (_) => AppToast.show(l.errGeneric, icon: AppIcon.warning),
+      error: (e) => AppToast.error(apiErrorText(context, e)),
     );
   }
 

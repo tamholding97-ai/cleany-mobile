@@ -808,9 +808,10 @@ class _QuoteCardState extends ConsumerState<QuoteCard> {
     setState(() => _busy = false);
     r.when(
       success: (_) => AppToast.show(l.bfQuoteAcceptedToast),
-      error: (AppException e) => AppToast.show(
-        e.errorCode == 'quote_expired' ? l.bfQuoteExpired : l.errGeneric,
-        icon: AppIcon.warning,
+      error: (AppException e) => AppToast.error(
+        e.errorCode == 'quote_expired'
+            ? l.bfQuoteExpired
+            : apiErrorText(context, e),
       ),
     );
   }
@@ -854,8 +855,8 @@ class _QuoteCardState extends ConsumerState<QuoteCard> {
                 final r = await widget.data.repo.approveVisit(b.id);
                 if (!mounted) return;
                 setState(() => _busy = false);
-                if (r.isError) {
-                  AppToast.show(l.errGeneric, icon: AppIcon.warning);
+                if (r.errorOrNull case final e?) {
+                  AppToast.error(apiErrorText(context, e));
                 }
               },
             ),
@@ -1178,7 +1179,10 @@ class _DeclineQuoteSheetState extends State<_DeclineQuoteSheet> {
     if (!mounted) return;
     setState(() => _busy = false);
     if (r.isError as bool) {
-      AppToast.show(l.errGeneric, icon: AppIcon.warning);
+      final e = r.errorOrNull;
+      AppToast.error(
+        e is AppException ? apiErrorText(context, e) : l.errGeneric,
+      );
       return;
     }
     widget.close();

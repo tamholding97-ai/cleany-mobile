@@ -113,7 +113,7 @@ final dioClientProvider = Provider<DioClient>((ref) {
 
   // Every failed write shows a toast (owner, 17 Nov): the server's message,
   // or "No internet connection"; a screen's own toast takes its place.
-  client.onWriteError = (e) => AppToast.errorUnlessShown(e.message);
+  client.onWriteError = AppToast.failedUnlessShown;
 
   client.dio.interceptors.addAll([
     // No network: "no internet" at once, not after the timeouts (QA A2).
