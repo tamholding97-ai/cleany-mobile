@@ -144,6 +144,8 @@ class AuthRemoteDataSource {
     () => _dioClient.post(
       ApiEndpoints.devicesRegister,
       data: {'fcmToken': fcmToken},
+      // In the background: never a toast.
+      options: DioClient.silent(),
     ),
   );
 
@@ -151,7 +153,8 @@ class AuthRemoteDataSource {
   Future<void> logout(String refreshToken) => _dioClient.post(
     ApiEndpoints.logout,
     data: {'refreshToken': refreshToken},
-    options: _public,
+    // Signing out goes on anyway: no toast.
+    options: DioClient.silent(_public),
   );
 
   /// `DELETE /profile`; [password] is required when the account has one.

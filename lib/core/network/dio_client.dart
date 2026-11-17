@@ -36,12 +36,52 @@ class DioClient {
 
   final Dio dio;
 
+  /// Told about every failed write (POST, PUT, PATCH, DELETE) with the
+  /// message to show: the server's, or "No internet connection" and the
+  /// like (owner, 17 Nov: every failed write shows a toast). Not for a
+  /// write marked [silent], a session that ended (401: the sign-out says
+  /// it), a cancelled request, or maintenance / update-required (the
+  /// shell shows those). The app wires it to the toast.
+  void Function(AppException error)? onWriteError;
+
+  /// `options` for a background write that must never toast (device
+  /// registration, marking a notice read, recent searches, the price
+  /// estimate).
+  static Options silent([Options? options]) => (options ?? Options()).copyWith(
+    extra: {...?options?.extra, silentKey: true},
+  );
+
+  static const silentKey = 'silentWrite';
+
+  static const _noticeCodes = {'MAINTENANCE', 'APP_UPDATE_REQUIRED'};
+  static const _sessionCodes = {
+    'TOKEN_EXPIRED',
+    'AUTH_REQUIRED',
+    'TOKEN_INVALID',
+    'UNAUTHORIZED',
+  };
+
+  void _reportWrite(AppException e, {bool signedIn = false}) {
+    // A signed-in call refused 401: the session ended and the sign-out
+    // says so. A sign-in's own 401 (wrong password) is a failed write.
+    if (e is UnauthorizedException && signedIn) return;
+    if (e.message == 'Request was cancelled') return;
+    final code = e.errorCode;
+    if (code != null &&
+        (_noticeCodes.contains(code) || _sessionCodes.contains(code))) {
+      return;
+    }
+    onWriteError?.call(e);
+  }
+
   Future<Response<dynamic>> get(
     String path, {
     Map<String, dynamic>? queryParameters,
     Options? options,
     CancelToken? cancelToken,
   }) => _run(
+    write: false,
+    options: options,
     () => dio.get(
       path,
       queryParameters: queryParameters,
@@ -58,6 +98,8 @@ class DioClient {
     CancelToken? cancelToken,
     ProgressCallback? onSendProgress,
   }) => _run(
+    write: true,
+    options: options,
     () => dio.post(
       path,
       data: data,
@@ -75,6 +117,8 @@ class DioClient {
     Options? options,
     CancelToken? cancelToken,
   }) => _run(
+    write: true,
+    options: options,
     () => dio.put(
       path,
       data: data,
@@ -91,6 +135,8 @@ class DioClient {
     Options? options,
     CancelToken? cancelToken,
   }) => _run(
+    write: true,
+    options: options,
     () => dio.patch(
       path,
       data: data,
@@ -107,6 +153,8 @@ class DioClient {
     Options? options,
     CancelToken? cancelToken,
   }) => _run(
+    write: true,
+    options: options,
     () => dio.delete(
       path,
       data: data,
@@ -116,15 +164,41 @@ class DioClient {
     ),
   );
 
-  Future<T> _run<T>(Future<T> Function() request) async {
+  Future<Response<dynamic>> _run(
+    Future<Response<dynamic>> Function() request, {
+    required bool write,
+    Options? options,
+  }) async {
+    final report = write && options?.extra?[silentKey] != true;
     try {
-      return await request();
+      final response = await request();
+      // Some failures answer 200 with `success: false`.
+      final body = response.data;
+      if (report && body is Map && body['success'] == false) {
+        _reportWrite(
+          UnknownException(
+            body['message']?.toString() ?? 'Something went wrong',
+            body['code']?.toString(),
+          ),
+        );
+      }
+      return response;
     } on DioException catch (e) {
-      throw NetworkErrorMapper.fromDioException(e);
-    } on AppException {
+      final error = NetworkErrorMapper.fromDioException(e);
+      if (report) {
+        _reportWrite(
+          error,
+          signedIn: e.requestOptions.headers.containsKey('Authorization'),
+        );
+      }
+      throw error;
+    } on AppException catch (e) {
+      if (report) _reportWrite(e);
       rethrow;
     } catch (e) {
-      throw UnknownException(e.toString());
+      final error = UnknownException(e.toString());
+      if (report) _reportWrite(error);
+      throw error;
     }
   }
 }

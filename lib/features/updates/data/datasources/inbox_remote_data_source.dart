@@ -49,7 +49,11 @@ class InboxRemoteDataSource {
       );
 
   Future<void> read(String id) => _dioClient.unwrapVoid(
-    () => _dioClient.post(ApiEndpoints.notificationRead(id)),
+    // Marking a notice read is in the background: never a toast.
+    () => _dioClient.post(
+      ApiEndpoints.notificationRead(id),
+      options: DioClient.silent(),
+    ),
   );
 
   Future<void> readAll() => _dioClient.unwrapVoid(
@@ -69,7 +73,12 @@ class InboxRemoteDataSource {
 
   /// Offers & news was opened: `unseen` back to 0.
   Future<void> updatesSeen() =>
-      _dioClient.unwrapVoid(() => _dioClient.post(ApiEndpoints.updatesSeen));
+      _dioClient.unwrapVoid(
+        () => _dioClient.post(
+          ApiEndpoints.updatesSeen,
+          options: DioClient.silent(),
+        ),
+      );
 }
 
 /// `GET /updates`' items as feed cards, each with when it went out.

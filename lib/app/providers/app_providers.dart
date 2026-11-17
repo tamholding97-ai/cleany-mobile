@@ -2,6 +2,7 @@ import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/widgets/toast.dart';
 import '../../core/cache/network_image_cache_manager.dart';
 import '../../core/constants/app_config.dart';
 import '../../core/network/dio_client.dart';
@@ -109,6 +110,10 @@ final dioClientProvider = Provider<DioClient>((ref) {
     config: ref.watch(appConfigProvider),
     interceptors: const [],
   );
+
+  // Every failed write shows a toast (owner, 17 Nov): the server's message,
+  // or "No internet connection"; a screen's own toast takes its place.
+  client.onWriteError = (e) => AppToast.errorUnlessShown(e.message);
 
   client.dio.interceptors.addAll([
     // No network: "no internet" at once, not after the timeouts (QA A2).

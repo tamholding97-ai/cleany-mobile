@@ -36,7 +36,13 @@ class BookingRemoteDataSource {
   /// The price of a visit with one company. Sign-in optional (the token
   /// gets the first-booking discount).
   Future<Json> estimate(Json body) => _dioClient.unwrap(
-    () => _dioClient.post(ApiEndpoints.estimate, data: body),
+    // A price read as the form changes: its failure shows in the price
+    // bar, never as a toast.
+    () => _dioClient.post(
+      ApiEndpoints.estimate,
+      data: body,
+      options: DioClient.silent(),
+    ),
     fromJson: _obj,
   );
 

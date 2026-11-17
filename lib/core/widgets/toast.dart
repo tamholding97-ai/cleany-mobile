@@ -37,6 +37,10 @@ enum ToastType { success, error, warning, info }
 abstract final class AppToast {
   static OverlayEntry? _entry;
 
+  /// How many toasts have been asked for, so a failed write's toast can
+  /// give way to the one its screen shows ([errorUnlessShown]).
+  static int _asked = 0;
+
   static const duration = Duration(seconds: 4);
 
   static void success(String text) => _show(text, ToastType.success);
@@ -57,7 +61,21 @@ abstract final class AppToast {
     _show(text, type, icon: icon);
   }
 
+  /// A failed write's message (owner, 17 Nov: every failed write shows a
+  /// toast), unless its screen shows a toast of its own right after: then
+  /// only the screen's (no two toasts for one failure).
+  static void errorUnlessShown(
+    String text, {
+    Duration wait = const Duration(milliseconds: 350),
+  }) {
+    final at = _asked;
+    Timer(wait, () {
+      if (_asked == at) error(text);
+    });
+  }
+
   static void _show(String text, ToastType type, {AppIcon? icon}) {
+    _asked++;
     OverlayState? overlay;
     try {
       overlay = AppOverlayLayer.overlayKey.currentState;

@@ -98,7 +98,13 @@ class ShopRemoteDataSource {
   /// [delivery]: `{type: window, day, slot}` · `{type: standard}` ·
   /// `{type: visit, bookingId}`.
   Future<Map<String, dynamic>> quote(Map<String, dynamic> delivery) =>
-      _post(ApiEndpoints.shopQuote, data: {'delivery': delivery});
+      // The checkout's price, read as it changes: its failure shows on the
+      // page, never as a toast.
+      _post(
+        ApiEndpoints.shopQuote,
+        data: {'delivery': delivery},
+        options: DioClient.silent(),
+      );
 
   /// The same [idempotencyKey] answers the first order again.
   Future<Map<String, dynamic>> place(
