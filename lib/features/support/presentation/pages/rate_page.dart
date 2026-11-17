@@ -20,6 +20,7 @@ import '../../../../core/widgets/screen.dart';
 import '../../../../core/widgets/skeletons.dart';
 import '../../../../core/widgets/toast.dart';
 import '../../../booking/domain/kit/booking_kit.dart';
+import '../../../booking/presentation/widgets/visit_text.dart';
 import '../../../catalog/presentation/providers/catalog_providers.dart';
 import '../../../profile/domain/entities/account_entities.dart';
 import '../../../profile/presentation/providers/account_providers.dart';
@@ -138,7 +139,8 @@ class _RatePageState extends ConsumerState<RatePage> {
               if (!t.positive) t,
           ]
         : const <ReviewTag>[];
-    final names = b.team.map((e) => fmt.l(e.short)).join(l.listSep);
+    // "Grace and Maria", not "Grace, Maria".
+    final names = joinNames(l, [for (final e in b.team) fmt.l(e.short)]);
     return Screen(
       children: [
         AppNavBar(title: l.rateClean, titleAlways: true),

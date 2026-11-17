@@ -35,6 +35,7 @@ import '../../../booking/presentation/widgets/form_parts.dart';
 import '../../../booking/presentation/widgets/visit_text.dart';
 import '../../../catalog/domain/entities/catalog.dart';
 import '../../../catalog/domain/entities/catalog_entities.dart';
+import '../../../support/domain/entities/support_entities.dart';
 import '../../../support/presentation/providers/support_providers.dart';
 import '../widgets/booking_api_parts.dart';
 import '../widgets/booking_parts.dart';
@@ -568,6 +569,28 @@ class _Detail extends ConsumerWidget {
                   Stars(value: review.rating),
                 ],
               ),
+              // The chosen tags, named as `values.reviewTags` names them.
+              if (reviewTagNames(
+                    review.tags,
+                    ref.watch(reviewTagsProvider).value ?? const [],
+                    fmt,
+                  )
+                  case final names when names.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 10),
+                  child: Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      for (final n in names)
+                        AppPill(
+                          label: n,
+                          background: CustomColors.paper2,
+                          foreground: CustomColors.ink2,
+                        ),
+                    ],
+                  ),
+                ),
               if (review.comment.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.only(top: 10),
@@ -1211,3 +1234,15 @@ bool nothingToPay(String bookingStatus, String paymentStatus) =>
       'refunded',
       'refund_pending',
     ].contains(paymentStatus);
+
+/// A review's tag keys as the server's names (`values.reviewTags`); a key
+/// it no longer lists is left out, never shown raw.
+List<String> reviewTagNames(
+  List<String> keys,
+  List<ReviewTag> known,
+  Fmt fmt,
+) => [
+  for (final k in keys)
+    for (final t in known)
+      if (t.id == k) fmt.l(t.name),
+];

@@ -62,15 +62,15 @@ String visitName(BuildContext context, Catalog c, Booking b) => b.lines.isEmpty
     ? kitCatName(context, c, b.category)
     : b.lines.map((l) => lineName(context, c, l)).join(' + ');
 
-/// Keeps "+1" in one piece inside Arabic text.
-String _iso(String s) => '\u2066$s\u2069';
 
 String visitShort(BuildContext context, Catalog c, Booking b) {
   final first = b.lines.isEmpty
       ? kitCatName(context, c, b.category)
       : lineName(context, c, b.lines.first);
   return b.lines.length > 1
-      ? '$first ${_iso('+${b.lines.length - 1}')}'
+      // "+1" as one run, the way the list rows isolate it (Arabic header
+      // read "1+").
+      ? '$first ${iso('+${b.lines.length - 1}')}'
       : first;
 }
 
@@ -137,10 +137,15 @@ String addrLine(BuildContext context, SavedAddress a) => [
   BK.optLabel('areas', areaToKit(a.area) ?? a.area, context.lang),
 ].where((x) => x.isNotEmpty).join(context.l10n.listSep);
 
-String teamNames(BuildContext context, BookingData data, Booking b) {
-  final names = data.repo.teamOf(b).map((e) => context.fmt.l(e.short)).toList();
+String teamNames(BuildContext context, BookingData data, Booking b) =>
+    joinNames(
+      context.l10n,
+      data.repo.teamOf(b).map((e) => context.fmt.l(e.short)).toList(),
+    );
+
+/// "Grace", "Grace and Maria", "Grace, Maria and Joy" ("غريس وماريا").
+String joinNames(AppLocalizations l, List<String> names) {
   if (names.length <= 1) return names.isEmpty ? '' : names.first;
-  final l = context.l10n;
   return names.sublist(0, names.length - 1).join(l.listSep) +
       l.andLast +
       names.last;
