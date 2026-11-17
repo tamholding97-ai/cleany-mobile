@@ -175,19 +175,10 @@ class _WelcomePageState extends ConsumerState<WelcomePage>
                         ],
                       ),
                       Gaps.y16,
-                      Row(
-                        children: [
-                          const Logo(height: 30),
-                          const Spacer(),
-                          const LangSwitch(dark: true),
-                          Gaps.x12,
-                          // Past the slides to sign in (QA B #22).
-                          LinkButton(
-                            label: l.skip,
-                            color: Colors.white,
-                            onPressed: () => context.pushTo(AppRoutes.signIn),
-                          ),
-                        ],
+                      // No Skip (owner, 17 Nov): the slides' own buttons.
+                      const Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [Logo(height: 30), LangSwitch(dark: true)],
                       ),
                     ],
                   ),

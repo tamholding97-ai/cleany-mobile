@@ -251,9 +251,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get signIn => 'تسجيل الدخول';
 
   @override
-  String get skip => 'تخطي';
-
-  @override
   String get signOut => 'تسجيل الخروج';
 
   @override

@@ -19,10 +19,11 @@ class _Done extends BootController {
   BootPhase build() => BootPhase.done;
 }
 
-/// QA B #22: Skip on the welcome slides goes to sign in (EN and AR).
+/// Owner, 17 Nov: no Skip on the welcome slides (QA B #22 undone); the
+/// slides' own buttons stay (EN and AR).
 void main() {
   for (final (lang, skip) in [('en', 'Skip'), ('ar', 'تخطي')]) {
-    testWidgets('$lang: Skip opens sign in', (t) async {
+    testWidgets('$lang: no Skip, sign in and sign up stay', (t) async {
       t.view.physicalSize = const Size(1600, 3400);
       t.view.devicePixelRatio = 2;
       addTearDown(t.view.reset);
@@ -64,15 +65,7 @@ void main() {
       for (var i = 0; i < 40; i++) {
         await t.pump(const Duration(milliseconds: 100));
       }
-      // Taps are throttled by real time across tests.
-      await t.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 600)),
-      );
-      await t.tap(find.text(skip));
-      for (var i = 0; i < 10; i++) {
-        await t.pump(const Duration(milliseconds: 100));
-      }
-      expect(find.text('page sign in'), findsOneWidget);
+      expect(find.text(skip), findsNothing);
       await t.pumpWidget(const SizedBox());
       await t.pump(const Duration(seconds: 10));
     });

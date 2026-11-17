@@ -49,7 +49,7 @@ Every text, price, fee, limit, time, list and photo must come from the API. **No
 | S-01 | Splash | Dark from the first frame, logo animation, no white flash | |
 | S-02 | Notification permission | Asked once after Welcome; not again after "Don't allow" | |
 | S-03 | App update sheet | Forced update blocks; optional can be skipped (from `/app/version`) | |
-| S-04 | Welcome (3 slides) | Texts from the app/API, cash-only wording, language switch, Skip | |
+| S-04 | Welcome (3 slides) | Texts from the app/API, cash-only wording, language switch; no Skip button (owner, 17 Nov) | |
 | S-05 | Sign in | Mobile only: +974, 8 digits, starts 3/5/6/7, letters blocked; empty/wrong/right password; "By continuing you agree…" with links; no terms sheet after sign-in | |
 | S-06 | Forgot password | Mobile → code (6 digits, resend timer) → new password rules; unknown number answers the same | |
 | S-07 | Sign up | Name 2–100, mobile, email, password rules; duplicate mobile/email errors under fields; → code screen | |

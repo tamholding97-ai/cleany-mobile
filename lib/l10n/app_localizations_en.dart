@@ -253,9 +253,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signIn => 'Sign in';
 
   @override
-  String get skip => 'Skip';
-
-  @override
   String get signOut => 'Sign out';
 
   @override
