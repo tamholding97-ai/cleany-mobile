@@ -1,6 +1,6 @@
 # Cleany apps — what's still needed from the backend
 
-**For:** the backend team · **From:** the mobile team · **Date:** 16 November 2026
+**For:** the backend team · **From:** the mobile team · **Date:** 17 November 2026
 
 Thank you — the new code is live on both servers and the test accounts work. Both apps now run fully on your APIs (no built-in data), and we have tested them end to end on release builds. This is everything still open, in order. Numbers match our full list (`backend.md`), so you can reply per item.
 
@@ -8,22 +8,17 @@ Thank you — the new code is live on both servers and the test accounts work. B
 
 **Priority:** **P1** blocks testing · **P2** wrong or missing on a screen · **P3** small, or a question.
 
-## Customer app: still not fixed (checked live, 16 Nov)
+## Customer app: still not fixed (checked live, 17 Nov)
 
 We checked every customer item again on the live customer API on 16 November (afternoon, test customer, read-only). Only the items below are still open; everything else is done, thank you.
 
 | | # | Checked live | What's needed |
 |---|---|---|---|
 | 🟡 | **B1** | Push is configured (FCM for `cleany-ea0f7`, iOS APNs key uploaded; the device registers with `pushEnabled: true`). | Nothing for now: we are testing on real phones and will report what we see. |
-| 🟠 | **C150** | Partly. A newly answered request is right (CLN-40016, decided 16 Nov 08:17: `cancelReason` "mistake"). Older ones still carry the company's words: CLN-40042 and CLN-40043 (chose `plans`, `cancelReason` "Cancelled as asked - QA …"), CLN-40036, CLN-40037 / CLN-40047 ("Cancelled at the customer's request"), CLN-40014, 40017, 40018, 40019 ("QA concurrency test"). | Fix the bookings cancelled before the change: the customer's reason in `cancelReason`, the company's words only in `cancellation.companyNote`. |
-| 🟡 | **C156** | Partly. The old stale bookings are gone; CLN-40058 is still `quote_sent` for a 15 Nov visit (yesterday). | Close or move it. |
-| 🟡 | **C159** | Not fixed, new rows: CLN-40048 `completedAt` 8 Nov but its `completed` event is 4 Nov; CLN-40049 14 Nov vs event 10 Nov. | Seed `events[]` with the booking's own times. |
+| 🟡 | **C150** | Almost fixed: the older bookings are corrected. One left: CLN-40080 `cancelReason` = "Cancelled at the customer's request" (the company's words). | Put the customer's own reason on CLN-40080. |
 | 🟡 | **C135** | Not fixed: CLN-40011 `instructions` = "Ask tQA test booking". | Fix the seed text. |
-| 🟡 | **C151** | Partly. The receipt's address is now sent in parts (no repeated area). Sidra's `company.address` still ends in lowercase: "Al Sadd Street, Building 12, doha". | Capitalise it ("Doha"). |
 | 🟡 | **C154** | No answer yet: com_facade, com_hospital and deep_upholstery still have no `estimate` while their categories are `pricing: estimate`. | Confirm they're priced by quotation on purpose. |
-| 🟡 | **C146** | `tracking.late` works live (seen `true` on 16 Nov), but it isn't in the spec. | Document `tracking.late` with the new `eta` / `etaMin`. |
 | 🟡 | **C141** | Can't check without placing an order. | Nothing for now. |
-| 🟡 | **C128** | Can't check: CLN-40010 is no longer on the test account. | Tell us if it was fixed or removed. |
 | 🟡 | **C109, C157** | 0 of 50 services have a `summary`, `description`, `included`, `excluded` or `teamSize`. | Dashboard content (Cleany's team). |
 | 🟡 | **C37** | Partly: all 11 categories now have a photo. Still `photo: null` on 50 of 50 services, 18 of 18 Shop products and 6 of 6 Shop categories. | Dashboard content (Cleany's team). |
 | 🟡 | **C116** | 0 of 12 areas have an outline (`/areas`: `bounds`, `boundary`, `center` all null). | Dashboard content (Cleany's team). |
@@ -33,19 +28,13 @@ We checked every customer item again on the live customer API on 16 November (af
 | 🟡 | **C53** | `GET /app/version`: `minVersion`, `latestVersion` and `storeUrl` are null. | Set them once the apps are in the stores. |
 | 🟡 | **C158** | Owner action (Google Cloud), not visible from the API. | Restrict the Maps key. |
 
-## Partner app: still not fixed (checked live, 16 Nov)
+## Partner app: still not fixed (checked live, 17 Nov)
 
 We checked every partner item again on the live partner API on 16 November (afternoon; ops@sidra.qa, desk@sidra.qa, ops@cleany.qa, E1001–E1004; read-only). Only the items below are still open; everything else is done, thank you.
 
 | | # | Checked live | What's needed |
 |---|---|---|---|
-| 🟠 | **P57** | Not fixed, and more of them: 14 notices in 5 logins name one order but carry another order's `bookingId` (re-seeding reused the ids). E.g. E1004 `quote_declined` "CLN-40008" → CLN-40058; E1004 `visit_assigned` / `quote_accepted` / `job_assigned` "CLN-40010" → CLN-40059; E1001 and E1002 `job_assigned` "CLN-40001" → CLN-40052 and "CLN-40002" → CLN-40055; ops@cleany.qa `quote_accepted` "CLN-40033" → CLN-40057; ops@sidra.qa `review_added` "CLN-40025" and "CLN-40005" → CLN-40049. Tapping them opens the wrong order. | Delete the stale notices (admins and team members), and keep ids unique when re-seeding. |
-| 🟠 | **P60** | Not fixed: `GET /shop/orders/{id}/candidates` (CS-2026-0155, 0153, 0148) has no `jobTitleAr` (Rahul Nair, Ana Reyes), while `/team` and `/orders/{id}/candidates` have it ("فني", "قائدة الفريق"). | Add `jobTitleAr` to the Shop driver candidates. |
-| 🟡 | **P58** | Not fixed: English `message` is still the raw validator text: `GET /orders?pageSize=500` → "pageSize: Number must be less than or equal to 100" (Arabic is fine: "pageSize: يجب ألا يزيد على 100"). `GET /orders/{id}/visit-candidates` without `start` → "Some information is missing or invalid." with no `field`. | Plain English ("Up to 100."), no field name in `message`; always send `field`. |
-| 🟡 | **P59** | Not fixed: the `/orders` row schema still lacks `cancelPending`, `paymentStatus`, `area`, `endAt`, `immediate` (all sent), and types `hours` and `total` as integer (CLN-40019 sends 2.5 and 122.5). | Add the fields; type `hours` and `total` as `number`. |
-| 🟡 | **P62** | Not fixed: CLN-40036 has `rescheduled: 1` on `GET /orders/{id}`, but its `/orders` row has neither `rescheduled` nor `movedFrom`. | Add `rescheduled` and `movedFrom` to the rows. |
-| 🟡 | **P61** | Not fixed: `declineReasonName` is not in the spec (nor `declineReasonKey`). No declined quotation on the live server to look at. | Send `declineReasonName {en, ar}` with the key, as `cancellation.reasonName`, and document both. |
-| 🟡 | **P50** | Partly. New notices are 12-hour ("CLN-40040, Wed 18 Nov, 4:00 PM", "4:00 م"). Notices made before 16 Nov keep 24-hour English ("CLN-40036, Thu 19 Nov, 12:00", "CLN-40010, Mon 16 Nov, 16:00"), and their Arabic has a leading zero ("04:00 م", new ones "2:00 م"). | Re-word or remove the older notices. |
+| 🟡 | **P58** | Almost fixed: `field` is now sent and the text is plain. The English `message` still starts with the field name: "pageSize: Up to 100." | Drop the field name from `message` ("Up to 100."). |
 | 🟡 | **B1** | Push is configured; the spec says every notice is pushed within a minute with `noticeId`. | Nothing for now: we are testing on real phones (admin and team logins) and will report. |
 | 🟡 | **P51** | Can't check without two parallel writes. The spec now says accept, assign and site-visit booking run one at a time per company. | Nothing; we'll test it on the next test round. |
 | 🟡 | **P52** | Can't check without repeating a write. The spec says a repeated step answers 200; `WRONG_STEP` now reads "This step isn't open for this order now." (no web wording). | Nothing; we'll test it on the next test round. |
@@ -60,8 +49,6 @@ We re-checked these on the live servers on 16 November. Full details for each nu
 
 | | # | What to do | Why it matters |
 |---|---|---|---|
-| 🟠 | **P57** | 14 partner notices open the wrong order (re-seeding reused booking ids); delete them. | Tapping a notice opens another order |
-| 🟠 | **P60** | Shop driver candidates have no `jobTitleAr`. | Arabic shows English job titles |
 | 🟡 | **C109, C116, C37, C108, C110, C118** | Dashboard content for Cleany's team: service summaries and what's included, area outlines, photos (services, products, Shop categories), family subtitles, the confirmation note, Cleany's "about". | Until filled, those parts of the apps stay hidden |
 | 🟡 | the rest | Smaller items: documentation, wording, seed data, Arabic names (sections 2–4). | Polish and clarity |
 
@@ -90,27 +77,16 @@ We re-checked these on the live servers on 16 November. Full details for each nu
 
 | # | Endpoint | Needed | P |
 |---|---|---|---|
-| C150 | `booking.cancelReason` | Right for requests answered since the fix (CLN-40016: "mistake"); still the company's words on the older ones (CLN-40014, 40017, 40018, 40019, 40036, 40037, 40042, 40043, 40047). Correct those too: the customer's reason in `cancelReason`, the note only in `cancellation.companyNote`. | P3 |
-| C159 | `GET /bookings/{id}` `events` | Seed dates still disagree: CLN-40048 `completedAt` 8 Nov, `completed` event 4 Nov; CLN-40049 14 Nov vs 10 Nov (the timeline shows the event's date). Make `events[]` agree with the booking's own times. | P3 |
-| C156 | live data | **Stale test data:** CLN-40058 is still `quote_sent` for a 15 Nov visit. Please close or move it. | P3 |
+| C150 | `booking.cancelReason` | One booking left: CLN-40080 still has the company's words in `cancelReason`. | P3 |
 | C135 | seed `CLN-40011` | `instructions` still "Ask tQA test booking". | P3 |
-| C151 | `GET /bookings/{id}/receipt` | Address fixed. Sidra's `company.address` reads "Al Sadd Street, Building 12, doha": capitalise "Doha". | P3 |
 | C154 | `/catalog` types | `com_facade`, `com_hospital` and `deep_upholstery` have no `estimate` (priced by quotation) although their categories are `pricing: estimate`. Please confirm that's intended; the app shows "Price by quotation" for them. | P3 |
-| C146 | `GET /shop/orders/{id}` late | `tracking.late` works live (seen `true` on 16 Nov) but isn't in the spec: please document it with the new `eta` / `etaMin`. |
 | C141 | `POST /shop/orders` | Remove only the ordered lines from the cart. Reported done; not checked (needs an order). | P3 |
-| C128 | seed `CLN-40010` | Events showed the inspection before the site visit. CLN-40010 is no longer on the test account: tell us if it was fixed or removed. | P3 |
 
 ### Partner API (`partner-api.cleany.qa`)
 
 | # | Endpoint | Needed | P |
 |---|---|---|---|
-| P57 | notices (seed) | 14 notices in 5 logins name one order but carry another order's `bookingId` (re-seeding reused the ids): E1004 "CLN-40008" → CLN-40058, "CLN-40010" (3 notices) → CLN-40059, "CLN-40033" → CLN-40057; E1001/E1002 "CLN-40001" → CLN-40052, "CLN-40002" → CLN-40055; ops@cleany.qa "CLN-40033" → CLN-40057, "CLN-40004" → CLN-40050; ops@sidra.qa "CLN-40025", "CLN-40005" → CLN-40049. Delete stale notices when re-seeding, or keep ids unique. | P3 |
-| P60 | `/shop/orders/{id}/candidates` | Only `jobTitle` is sent: add `jobTitleAr`, as on `/orders/{id}/candidates` and `/team` (Arabic shows the English title in the driver picker). | P3 |
-| P58 | validation messages (`VALIDATION_ERROR`) | English `message` is the raw validator text: "pageSize: Number must be less than or equal to 100" (Arabic is fine: "pageSize: يجب ألا يزيد على 100"). Plain words in English too ("Up to 100."), without the field name (the app shows it under the field from `field`). `GET /orders/{id}/visit-candidates` without `start` answers "Some information is missing or invalid." with no `field`. | P3 |
-| P59 | `GET /orders` row schema | Rows send `cancelPending`, `paymentStatus`, `area`, `endAt` and `immediate`, which aren't in the row schema; `hours` and `total` are typed integer but 2.5 / 122.5 are sent. Add the fields and type them `number`. (The app reads them all.) | P3 |
-| P62 | `GET /orders` rows | No reschedule data on list rows (CLN-40036: `rescheduled: 1` on the detail only): the card can't say "Moved by the customer". Add `rescheduled` (count) and `movedFrom` (the previous start or day) to the rows. | P3 |
-| P61 | `quotes.final.declineReasonKey` | Sent as a key only (`price`, `time`, `other_co`, `not_needed`, `other`), and not in the spec. Send the name too (`declineReasonName {en, ar}`), as `cancellation.reasonName`, so a new reason shows in words without an app update. | P3 |
-| P50 | Notice texts | New notices are 12-hour, thank you. Notices made before 16 Nov still read 24-hour in English ("CLN-40036, Thu 19 Nov, 12:00", "CLN-40010, Mon 16 Nov, 16:00") and have a leading zero in Arabic ("04:00 م"). Re-word or remove them. | P3 |
+| P58 | validation messages (`VALIDATION_ERROR`) | `field` is sent now; the English `message` still starts with the field name ("pageSize: Up to 100."). | P3 |
 | P49 | `/staff/jobs/{id}/payment` | `AMOUNT_TOO_HIGH` is in the spec; not checked live yet (needs a payment). | P2 |
 | P30 | `/final-quote` errors | The spec now promises `field` (`materials[1].price`) and Arabic; not checked live yet (needs a quotation). | P3 |
 | P43 | Shop item photos | `items[].photo` is sent but `null` on every Shop order and delivery, because no product has a photo yet (C37). We'll check once products have photos. | P2 |
