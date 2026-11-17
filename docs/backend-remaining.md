@@ -14,7 +14,6 @@ We checked every customer item again on the live customer API on 16 November (af
 
 | | # | Checked live | What's needed |
 |---|---|---|---|
-| 🟡 | **B1** | Push is configured (FCM for `cleany-ea0f7`, iOS APNs key uploaded; the device registers with `pushEnabled: true`). | Nothing for now: we are testing on real phones and will report what we see. |
 | 🟡 | **C150** | Almost fixed: the older bookings are corrected. One left: CLN-40080 `cancelReason` = "Cancelled at the customer's request" (the company's words). | Put the customer's own reason on CLN-40080. |
 | 🟡 | **C135** | Not fixed: CLN-40011 `instructions` = "Ask tQA test booking". | Fix the seed text. |
 | 🟡 | **C154** | No answer yet: com_facade, com_hospital and deep_upholstery still have no `estimate` while their categories are `pricing: estimate`. | Confirm they're priced by quotation on purpose. |
@@ -35,7 +34,6 @@ We checked every partner item again on the live partner API on 16 November (afte
 | | # | Checked live | What's needed |
 |---|---|---|---|
 | 🟡 | **P58** | Almost fixed: `field` is now sent and the text is plain. The English `message` still starts with the field name: "pageSize: Up to 100." | Drop the field name from `message` ("Up to 100."). |
-| 🟡 | **B1** | Push is configured; the spec says every notice is pushed within a minute with `noticeId`. | Nothing for now: we are testing on real phones (admin and team logins) and will report. |
 | 🟡 | **P51** | Can't check without two parallel writes. The spec now says accept, assign and site-visit booking run one at a time per company. | Nothing; we'll test it on the next test round. |
 | 🟡 | **P52** | Can't check without repeating a write. The spec says a repeated step answers 200; `WRONG_STEP` now reads "This step isn't open for this order now." (no web wording). | Nothing; we'll test it on the next test round. |
 | 🟡 | **P49** | Can't check without recording a payment. `AMOUNT_TOO_HIGH` is in the spec. | Nothing; we'll test it on the next job. |
