@@ -10,7 +10,7 @@ Thank you — the new code is live on both servers and the test accounts work. B
 
 ## Customer app: still not fixed (checked live, 17 Nov)
 
-We checked every customer item again on the live customer API on 16 November (afternoon, test customer, read-only). Only the items below are still open; everything else is done, thank you.
+We checked every customer item again on the live customer API on 17 November (test customer, read-only). Only the items below are still open; everything else is done, thank you.
 
 | | # | Checked live | What's needed |
 |---|---|---|---|
@@ -29,7 +29,7 @@ We checked every customer item again on the live customer API on 16 November (af
 
 ## Partner app: still not fixed (checked live, 17 Nov)
 
-We checked every partner item again on the live partner API on 16 November (afternoon; ops@sidra.qa, desk@sidra.qa, ops@cleany.qa, E1001–E1004; read-only). Only the items below are still open; everything else is done, thank you.
+We checked every partner item again on the live partner API on 17 November ( ops@sidra.qa, desk@sidra.qa, ops@cleany.qa, E1001–E1004; read-only). Only the items below are still open; everything else is done, thank you.
 
 | | # | Checked live | What's needed |
 |---|---|---|---|
@@ -43,7 +43,7 @@ We checked every partner item again on the live partner API on 16 November (afte
 
 ## Start here: the most important items
 
-We re-checked these on the live servers on 16 November. Full details for each number are in the sections below.
+We re-checked these on the live servers on 17 November. Full details for each number are in the sections below.
 
 | | # | What to do | Why it matters |
 |---|---|---|---|
