@@ -14,6 +14,7 @@ We checked every customer item again on the live customer API on 17 November (te
 
 | | # | Checked live | What's needed |
 |---|---|---|---|
+| 🟡 | **C160** | You confirmed the inspection (site visit) before a quotation is free, but no API field says so, so the app doesn't claim it (we show only what the API sends). | Add `booking.policy.siteVisitFee` (0 = free; a number if a fee ever applies) to `/catalog`, and the same on quotation bookings (`GET /bookings/{id}`), so the app can show "Free inspection". |
 | 🟡 | **C141** | Can't check without placing an order. | Nothing for now. |
 | 🟡 | **C109, C157** | 0 of 50 services have a `summary`, `description`, `included`, `excluded` or `teamSize`. | Dashboard content (Cleany's team). |
 | 🟡 | **C37** | Partly: all 11 categories now have a photo. Still `photo: null` on 50 of 50 services, 18 of 18 Shop products and 6 of 6 Shop categories. | Dashboard content (Cleany's team). |

@@ -417,3 +417,5 @@ Already in the API and used: `GET /orders?tab=`, `GET /orders/{id}`, `/accept`, 
 
 - **Account deletion:** `DELETE /profile` deletes straight away, as it does now. No grace period.
 - **Address location:** the map pin is `lat` / `lng`; `mapUrl` isn't used.
+
+| C160 | `booking.policy.siteVisitFee` | The site visit before a quotation is free (backend, 18 Nov), but no field says so. Send `siteVisitFee` (0 = free) in `/catalog` `booking.policy` and on quotation bookings, so the app can show "Free inspection". | P3 |
