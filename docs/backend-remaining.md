@@ -14,8 +14,6 @@ We checked every customer item again on the live customer API on 17 November (te
 
 | | # | Checked live | What's needed |
 |---|---|---|---|
-| 🟡 | **C150** | Almost fixed: the older bookings are corrected. One left: CLN-40080 `cancelReason` = "Cancelled at the customer's request" (the company's words). | Put the customer's own reason on CLN-40080. |
-| 🟡 | **C135** | Not fixed: CLN-40011 `instructions` = "Ask tQA test booking". | Fix the seed text. |
 | 🟡 | **C154** | No answer yet: com_facade, com_hospital and deep_upholstery still have no `estimate` while their categories are `pricing: estimate`. | Confirm they're priced by quotation on purpose. |
 | 🟡 | **C141** | Can't check without placing an order. | Nothing for now. |
 | 🟡 | **C109, C157** | 0 of 50 services have a `summary`, `description`, `included`, `excluded` or `teamSize`. | Dashboard content (Cleany's team). |
@@ -33,7 +31,6 @@ We checked every partner item again on the live partner API on 17 November ( ops
 
 | | # | Checked live | What's needed |
 |---|---|---|---|
-| 🟡 | **P58** | Almost fixed: `field` is now sent and the text is plain. The English `message` still starts with the field name: "pageSize: Up to 100." | Drop the field name from `message` ("Up to 100."). |
 | 🟡 | **P51** | Can't check without two parallel writes. The spec now says accept, assign and site-visit booking run one at a time per company. | Nothing; we'll test it on the next test round. |
 | 🟡 | **P52** | Can't check without repeating a write. The spec says a repeated step answers 200; `WRONG_STEP` now reads "This step isn't open for this order now." (no web wording). | Nothing; we'll test it on the next test round. |
 | 🟡 | **P49** | Can't check without recording a payment. `AMOUNT_TOO_HIGH` is in the spec. | Nothing; we'll test it on the next job. |
@@ -75,8 +72,6 @@ We re-checked these on the live servers on 17 November. Full details for each nu
 
 | # | Endpoint | Needed | P |
 |---|---|---|---|
-| C150 | `booking.cancelReason` | One booking left: CLN-40080 still has the company's words in `cancelReason`. | P3 |
-| C135 | seed `CLN-40011` | `instructions` still "Ask tQA test booking". | P3 |
 | C154 | `/catalog` types | `com_facade`, `com_hospital` and `deep_upholstery` have no `estimate` (priced by quotation) although their categories are `pricing: estimate`. Please confirm that's intended; the app shows "Price by quotation" for them. | P3 |
 | C141 | `POST /shop/orders` | Remove only the ordered lines from the cart. Reported done; not checked (needs an order). | P3 |
 
@@ -84,7 +79,6 @@ We re-checked these on the live servers on 17 November. Full details for each nu
 
 | # | Endpoint | Needed | P |
 |---|---|---|---|
-| P58 | validation messages (`VALIDATION_ERROR`) | `field` is sent now; the English `message` still starts with the field name ("pageSize: Up to 100."). | P3 |
 | P49 | `/staff/jobs/{id}/payment` | `AMOUNT_TOO_HIGH` is in the spec; not checked live yet (needs a payment). | P2 |
 | P30 | `/final-quote` errors | The spec now promises `field` (`materials[1].price`) and Arabic; not checked live yet (needs a quotation). | P3 |
 | P43 | Shop item photos | `items[].photo` is sent but `null` on every Shop order and delivery, because no product has a photo yet (C37). We'll check once products have photos. | P2 |
