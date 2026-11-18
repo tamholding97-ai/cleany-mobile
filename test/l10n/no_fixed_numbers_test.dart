@@ -22,12 +22,18 @@ void main() {
     });
   }
 
-  test('no "free inspection" or "free site visit" claim: no API field says '
-      'it is free (QA B #19)', () {
+  test('no "free inspection" claim except the texts siteVisitFee: 0 shows '
+      '(QA B #19, C160)', () {
     for (final f in ['lib/l10n/app_en.arb', 'lib/l10n/app_ar.arb']) {
       final arb = jsonDecode(File(f).readAsStringSync()) as Map;
       for (final e in arb.entries) {
         if (e.value is! String) continue;
+        // Shown only when the API says the inspection is free
+        // (`siteVisitFee: 0`, C160).
+        if (const {'inspectionFree', 'quoteAfterFreeInspection'}
+            .contains(e.key)) {
+          continue;
+        }
         final v = (e.value as String).toLowerCase();
         expect(
           RegExp(r'free (inspection|site visit)|معاينة مجانية').hasMatch(v),

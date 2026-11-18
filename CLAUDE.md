@@ -24,7 +24,7 @@ Read `ARCHITECTURE.md` for folders, networking, Riverpod, the UI kit, routes and
 flutter run                          # assets/env/default.env
 flutter run -t lib/main_prod.dart    # or main_dev / main_staging
 flutter analyze                      # 0 errors, 0 warnings (Flutter 3.50 deprecation infos only)
-flutter test                         # 638 tests (flutter test -j 2 on an 8 GB machine)
+flutter test                         # 641 tests (flutter test -j 2 on an 8 GB machine)
 flutter gen-l10n                     # after editing lib/l10n/app_en.arb / app_ar.arb
 flutter build appbundle --release --split-debug-info=build/symbols   # Play Console upload (smaller app; keep build/symbols for Crashlytics)
 ```

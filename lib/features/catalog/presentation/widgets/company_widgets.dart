@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../booking/presentation/widgets/visit_text.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/css_paint.dart';
 import '../../../../core/theme/custom_colors.dart';
@@ -170,7 +171,11 @@ class CompanyCard extends StatelessWidget {
                                 child: Text(
                                   from != null
                                       ? l.fromRate(fmt.money(from))
-                                      : l.freeInspection,
+                                      : (inspectionLabel(
+                                              context,
+                                              catalogSiteVisitFee(context),
+                                            ) ??
+                                            l.freeInspection),
                                   maxLines: 1,
                                   softWrap: false,
                                   overflow: TextOverflow.ellipsis,
@@ -385,7 +390,11 @@ class CompanyRow extends StatelessWidget {
                       Text(
                         from != null
                             ? l.fromRate(fmt.money(from))
-                            : l.freeInspection,
+                            : (inspectionLabel(
+                                    context,
+                                    catalogSiteVisitFee(context),
+                                  ) ??
+                                  l.freeInspection),
                         style: type.bodyFont(
                           size: 12.5,
                           color: CustomColors.ink3,

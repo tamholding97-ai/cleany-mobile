@@ -2603,6 +2603,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get freeInspection => 'Inspection first';
 
   @override
+  String get inspectionFree => 'Free inspection';
+
+  @override
+  String inspectionFee(String v) {
+    return 'Inspection $v';
+  }
+
+  @override
+  String get quoteAfterFreeInspection => 'Free inspection, then a quotation';
+
+  @override
   String get companiesT => 'Partner companies';
 
   @override

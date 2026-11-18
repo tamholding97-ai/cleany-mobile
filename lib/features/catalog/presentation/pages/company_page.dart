@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../booking/presentation/widgets/visit_text.dart';
 import '../../../../app/providers/api_mode_provider.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/css_paint.dart';
@@ -160,7 +161,11 @@ class _CompanyPageState extends State<CompanyPage> {
                           label: from != null ? l.fromLabel : l.coQuoteOnly,
                           value: from != null
                               ? l.rateShort(fmt.money(from))
-                              : l.freeInspection,
+                              : (inspectionLabel(
+                                      context,
+                                      catalogSiteVisitFee(context),
+                                    ) ??
+                                    l.freeInspection),
                         ),
                         AppButton(
                           label: l.book,
@@ -675,7 +680,7 @@ class _CatOffer extends StatelessWidget {
                             ? l.bfRateFrom(fmt.money(from))
                             : c.family == 'cleaning'
                             ? l.bfByQuote
-                            : l.bfQuoteFree,
+                            : quoteFlowText(context, l.bfQuoteFree),
                         style: type.bodyFont(
                           size: 12.5,
                           weight: 650,

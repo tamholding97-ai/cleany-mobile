@@ -2621,6 +2621,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get freeInspection => 'معاينة أولًا';
 
   @override
+  String get inspectionFree => 'معاينة مجانية';
+
+  @override
+  String inspectionFee(String v) {
+    return 'معاينة $v';
+  }
+
+  @override
+  String get quoteAfterFreeInspection => 'معاينة مجانية ثم عرض سعر';
+
+  @override
   String get companiesT => 'الشركات الشريكة';
 
   @override

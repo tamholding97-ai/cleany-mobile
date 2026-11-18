@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../booking/presentation/widgets/visit_text.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/css_paint.dart';
 import '../../../../core/theme/custom_colors.dart';
@@ -275,7 +276,7 @@ class _Slide extends StatelessWidget {
                         ? ((x.rate ?? 0) > 0
                               ? l.fromRate(fmt.money(x.rate!))
                               : '')
-                        : l.showQuote,
+                        : quoteFlowText(context, l.showQuote),
                     style: type.bodyFont(
                       size: 13,
                       color: const Color(0xD1FFFFFF),

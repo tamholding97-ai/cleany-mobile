@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../booking/presentation/widgets/visit_text.dart';
 import '../../../../app/router/app_page.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../core/extensions/context_extensions.dart';
@@ -341,7 +342,8 @@ class _MaintCard extends StatelessWidget {
                 children: [
                   Flexible(
                     child: Text(
-                      l.freeInspection,
+                      (inspectionLabel(context, catalogSiteVisitFee(context)) ??
+                          l.freeInspection),
                       style: type.bodyFont(
                         size: 12.5,
                         weight: 600,

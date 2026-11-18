@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../booking/presentation/widgets/visit_text.dart';
 import '../../../../app/router/app_page.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../core/extensions/context_extensions.dart';
@@ -173,7 +174,7 @@ class _CatBlock extends StatelessWidget {
                                   ? l.bfRateFrom(fmt.money(from))
                                   : kc.family == 'cleaning'
                                   ? l.bfByQuote
-                                  : l.bfQuoteFree,
+                                  : quoteFlowText(context, l.bfQuoteFree),
                               style: type.bodyFont(
                                 size: 12.5,
                                 weight: 650,

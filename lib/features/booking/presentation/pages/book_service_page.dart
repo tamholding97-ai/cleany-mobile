@@ -318,7 +318,7 @@ class _BookServicePageState extends ConsumerState<BookServicePage>
           ? l.bfRateFrom(context.fmt.money(from))
           : family == 'cleaning'
           ? l.bfByQuote
-          : l.bfQuoteFree,
+          : quoteFlowText(context, l.bfQuoteFree),
       delay: i * 40,
       onTap: () => _pickCat(k),
     );

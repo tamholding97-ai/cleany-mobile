@@ -1754,6 +1754,9 @@ class ApiBookingRepository implements BookingRepository {
       if (d['events'] is List) 'events': d['events'],
       if (d['cancellation'] != null) 'cancellation': d['cancellation'],
     }, was);
+    // C160: the inspection's fee (0: free), on a quotation booking.
+    final fee = _map(d['policy'])['siteVisitFee'];
+    b.siteVisitFee = fee is num ? fee : was?.siteVisitFee;
     final review = reviewFromJson(
       _map(d['review'] ?? booking['review']),
       b.id,

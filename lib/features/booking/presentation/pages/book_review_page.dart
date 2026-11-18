@@ -536,7 +536,11 @@ class _BookReviewPageState extends ConsumerState<BookReviewPage> {
                 Note(
                   icon: AppIcon.invoice,
                   tone: NoteTone.gold,
-                  text: l.bfQuoteReasonChosen,
+                  // What the inspection costs, from the API (C160).
+                  text: [
+                    l.bfQuoteReasonChosen,
+                    ?inspectionLabel(context, catalogSiteVisitFee(context)),
+                  ].join(' · '),
                 ),
             ] else
               Note(

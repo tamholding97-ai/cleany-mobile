@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../booking/presentation/widgets/visit_text.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../app/router/app_page.dart';
 import '../../../../core/extensions/context_extensions.dart';
@@ -303,7 +304,7 @@ class _KcPrice extends StatelessWidget {
         ? l.kcPriceEst(fmt.money(from!))
         : family == 'facility'
         ? l.kcPriceSurvey
-        : l.kcPriceQuote;
+        : quoteFlowText(context, l.kcPriceQuote);
     return CssBox(
       color: CustomColors.goldSoft,
       radius: BorderRadius.circular(16),

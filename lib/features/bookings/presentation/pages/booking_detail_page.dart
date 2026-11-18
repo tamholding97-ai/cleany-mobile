@@ -240,7 +240,11 @@ class _Detail extends ConsumerWidget {
       // The site visit as soon as it's booked, then the inspection.
       if (b.siteVisit != null &&
           (b.status == 'quote_sent' || siteVisitStatuses.contains(b.status)))
-        SiteVisitCard(visit: b.siteVisit!, status: b.status),
+        SiteVisitCard(
+          visit: b.siteVisit!,
+          status: b.status,
+          fee: b.siteVisitFee,
+        ),
       AppCard(
         padding: 20,
         child: Column(
@@ -531,7 +535,11 @@ class _Detail extends ConsumerWidget {
       if (b.siteVisit != null &&
           b.status != 'quote_sent' &&
           !siteVisitStatuses.contains(b.status))
-        SiteVisitCard(visit: b.siteVisit!, status: b.status),
+        SiteVisitCard(
+          visit: b.siteVisit!,
+          status: b.status,
+          fee: b.siteVisitFee,
+        ),
       if (b.finishPhotos.isNotEmpty)
         RemoteFilesCard(title: l.finishPhotosT, files: b.finishPhotos),
       if (repeats && active)

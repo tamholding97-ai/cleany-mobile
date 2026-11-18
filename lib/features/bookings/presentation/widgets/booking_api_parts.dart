@@ -386,9 +386,17 @@ class RemoteFileGrid extends ConsumerWidget {
 /// day, time and technician; once done, the issue found, the technician's
 /// notes and photos.
 class SiteVisitCard extends StatelessWidget {
-  const SiteVisitCard({super.key, required this.visit, required this.status});
+  const SiteVisitCard({
+    super.key,
+    required this.visit,
+    required this.status,
+    this.fee,
+  });
 
   final SiteVisit visit;
+
+  /// The booking's `policy.siteVisitFee` (C160): "Free inspection" for 0.
+  final num? fee;
 
   /// The booking's status (`visit_scheduled`, `inspected`...).
   final String status;
@@ -436,6 +444,9 @@ class SiteVisitCard extends StatelessWidget {
                       style: context.strong,
                     ),
                     if (when != null) Text(when, style: context.smallMuted),
+                    if (!inspected)
+                      if (inspectionLabel(context, fee) case final price?)
+                        Text(price, style: context.tinyMuted),
                     if (v.technician.isNotEmpty)
                       Text(
                         l.siteVisitTech(

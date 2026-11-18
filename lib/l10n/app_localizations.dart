@@ -4598,6 +4598,24 @@ abstract class AppLocalizations {
   /// **'Inspection first'**
   String get freeInspection;
 
+  /// No description provided for @inspectionFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free inspection'**
+  String get inspectionFree;
+
+  /// No description provided for @inspectionFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Inspection {v}'**
+  String inspectionFee(String v);
+
+  /// No description provided for @quoteAfterFreeInspection.
+  ///
+  /// In en, this message translates to:
+  /// **'Free inspection, then a quotation'**
+  String get quoteAfterFreeInspection;
+
   /// No description provided for @companiesT.
   ///
   /// In en, this message translates to:

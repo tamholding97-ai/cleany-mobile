@@ -3,6 +3,7 @@
 import '../../../../l10n/app_localizations.dart';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/custom_colors.dart';
@@ -13,6 +14,7 @@ import '../../../../core/widgets/media.dart';
 import '../../../../core/widgets/pills.dart';
 import '../../../../core/widgets/surfaces.dart';
 import '../../../catalog/domain/entities/catalog.dart';
+import '../../../catalog/presentation/providers/catalog_providers.dart';
 import '../../domain/entities/booking_entities.dart';
 import '../../domain/kit/booking_areas.dart';
 import '../../domain/kit/booking_kit.dart';
@@ -61,7 +63,6 @@ String lineIcon(Catalog c, BookingLine l) => l.kitType != null
 String visitName(BuildContext context, Catalog c, Booking b) => b.lines.isEmpty
     ? kitCatName(context, c, b.category)
     : b.lines.map((l) => lineName(context, c, l)).join(' + ');
-
 
 String visitShort(BuildContext context, Catalog c, Booking b) {
   final first = b.lines.isEmpty
@@ -706,4 +707,36 @@ String jobTitleText(AppLocalizations l, String raw) {
   if (const {'cleaner', 'cleaning'}.contains(t)) return l.roleCleaner;
   if (t == 'tech' || t.endsWith('technician')) return l.roleTech;
   return iso(raw.trim());
+}
+
+/// The inspection's price from the API (`siteVisitFee`, C160): "Free
+/// inspection" for 0, "Inspection QAR 50" for a fee; null when the server
+/// didn't say (the neutral wording stays). Never the app's own claim.
+String? inspectionLabel(BuildContext context, num? fee) {
+  if (fee == null || fee < 0) return null;
+  final l = context.l10n;
+  return fee == 0 ? l.inspectionFree : l.inspectionFee(context.fmt.money(fee));
+}
+
+/// The catalogue's inspection fee (`booking.policy.siteVisitFee`), for the
+/// quotation flow before a booking exists; null until it's read.
+num? catalogSiteVisitFee(BuildContext context) {
+  try {
+    return ProviderScope.containerOf(
+      context,
+      listen: false,
+    ).read(catalogProvider).value?.policy.siteVisitFee;
+  } catch (_) {
+    return null; // No ProviderScope (a bare widget test).
+  }
+}
+
+/// A "priced by quotation" line with what the inspection costs (C160):
+/// "Free inspection, then a quotation" for 0, [neutral] and the fee for a
+/// fee, [neutral] alone when the server didn't say.
+String quoteFlowText(BuildContext context, String neutral, [num? fee]) {
+  final f = fee ?? catalogSiteVisitFee(context);
+  if (f == null || f < 0) return neutral;
+  if (f == 0) return context.l10n.quoteAfterFreeInspection;
+  return '$neutral · ${inspectionLabel(context, f)}';
 }

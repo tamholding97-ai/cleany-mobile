@@ -637,6 +637,9 @@ Catalog buildCatalog({
       freeCancelHours: _int(policy['freeCancelHours']),
       lateCancelFeePct: _int(policy['lateCancelFeePct']),
       siteVisitMinutes: _int(policy['siteVisitMinutes']),
+      siteVisitFee: policy['siteVisitFee'] is num
+          ? policy['siteVisitFee'] as num
+          : null,
       quoteValidDays: _int(policy['quoteValidDays']),
       firstBookingPct: first['eligible'] == false ? null : _int(first['pct']),
       firstBookingCategories: [

@@ -835,7 +835,16 @@ class _QuoteCardState extends ConsumerState<QuoteCard> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Expanded(child: Text(l.freeInspection, style: context.strong)),
+              Expanded(
+                child: Text(
+                  inspectionLabel(
+                        context,
+                        b.siteVisitFee ?? catalogSiteVisitFee(context),
+                      ) ??
+                      l.freeInspection,
+                  style: context.strong,
+                ),
+              ),
               if (range.isNotEmpty) ...[Gaps.x12, Text(range)],
             ],
           ),

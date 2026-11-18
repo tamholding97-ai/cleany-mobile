@@ -785,6 +785,10 @@ class Booking {
   /// The server's own name for the status (`statusLabel`), shown for a
   /// status the app doesn't know (`updated`).
   String? statusLabel;
+
+  /// `policy.siteVisitFee` on the detail (C160): 0 on a quotation booking
+  /// whose inspection is free, a fee in QAR, null on a priced booking.
+  num? siteVisitFee;
   int? timeConfirmedAt, cancelledAt;
   bool? canAcceptQuote, canDeclineQuote;
 

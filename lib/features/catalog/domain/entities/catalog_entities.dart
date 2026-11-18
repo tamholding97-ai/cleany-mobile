@@ -251,6 +251,7 @@ class CatalogPolicy {
     this.morningWindow,
     this.closedDays = const [],
     this.siteVisitMinutes,
+    this.siteVisitFee,
     this.quoteValidDays,
     this.firstBookingCategories = const [],
   });
@@ -291,6 +292,10 @@ class CatalogPolicy {
 
   /// `booking.policy.siteVisitMinutes`, `quoteValidDays`.
   final int? siteVisitMinutes, quoteValidDays;
+
+  /// `booking.policy.siteVisitFee` (C160): 0 the inspection is free, a
+  /// number its fee in QAR; null the server didn't say (neutral wording).
+  final num? siteVisitFee;
 
   /// The categories the first booking's discount is for.
   final List<String> firstBookingCategories;
