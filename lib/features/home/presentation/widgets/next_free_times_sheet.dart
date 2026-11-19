@@ -14,6 +14,7 @@ import '../../../../core/widgets/sheets.dart';
 import '../../../catalog/domain/entities/catalog.dart';
 import '../../../catalog/domain/entities/kit_entities.dart';
 import '../../../catalog/domain/services/kit_windows.dart';
+import '../../../booking/domain/kit/booking_kit.dart';
 import '../../../catalog/presentation/widgets/catalog_paint.dart';
 
 String nextFreeTimesLabel(BuildContext context) => context.l10n.naPopE;
@@ -47,6 +48,21 @@ class NextFreeTimesSheet extends StatefulWidget {
 
 class _NextFreeTimesSheetState extends State<NextFreeTimesSheet> {
   int _sel = 0;
+
+  /// The catalogue's `confirmationNote`, else the server form's
+  /// `confirm_note` naming the company (the pop-up's times are Cleany's);
+  /// neither: empty (never the app's own sentence).
+  String _confirmNote(BuildContext context) {
+    final fmt = context.fmt;
+    final own = fmt.l(widget.catalog.confirmNote);
+    if (own.isNotEmpty) return own;
+    if (!BK.serverRules || !BK.textTakes('confirm_note', 'company')) {
+      return '';
+    }
+    return BK.text('confirm_note', fmt.isAr ? 'ar' : 'en', {
+      'company': fmt.l(widget.catalog.cleany.name),
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -113,12 +129,10 @@ class _NextFreeTimesSheetState extends State<NextFreeTimesSheet> {
                 ],
               ],
             ),
-            // `booking.policy.confirmationNote`; none: not shown.
-            if (fmt.l(catalog.confirmNote).isNotEmpty)
-              Text(
-                fmt.l(catalog.confirmNote),
-                style: type.tiny.copyWith(color: CustomColors.ink3),
-              ),
+            // `booking.policy.confirmationNote`, else the form's
+            // `text.confirm_note` (with the company); none: not shown.
+            if (_confirmNote(context) case final note when note.isNotEmpty)
+              Text(note, style: type.tiny.copyWith(color: CustomColors.ink3)),
             Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

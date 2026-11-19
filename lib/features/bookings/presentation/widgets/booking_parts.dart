@@ -46,8 +46,7 @@ String companyName(BuildContext context, BookingData data, Booking b) =>
     ? context.fmt.l(data.catalog.companyById(b.providerId).name)
     : b.companyNames != null
     ? context.fmt.l(b.companyNames)
-    : b.companyName ??
-          context.fmt.l(data.catalog.companyById(b.providerId).name);
+    : b.companyName ?? '';
 
 /// `.strong`, `.small.muted`, `.tiny.muted`.
 extension BookingType on BuildContext {

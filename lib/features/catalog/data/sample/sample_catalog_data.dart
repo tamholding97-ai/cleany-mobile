@@ -10,7 +10,7 @@ const sampleServices = <CatalogService>[
   CatalogService(
     id: 'regular',
     icon: 'broom',
-    img: 'svc-regular',
+    img: '',
     pos: '42% 40%',
     rate: 40,
     minHours: 2,
@@ -62,7 +62,7 @@ const sampleServices = <CatalogService>[
   CatalogService(
     id: 'deep',
     icon: 'sparkle',
-    img: 'svc-deep',
+    img: '',
     pos: '50% 35%',
     rate: 55,
     minHours: 3,
@@ -113,7 +113,7 @@ const sampleServices = <CatalogService>[
   CatalogService(
     id: 'move',
     icon: 'package',
-    img: 'svc-move',
+    img: '',
     pos: '50% 50%',
     rate: 55,
     minHours: 4,
@@ -161,7 +161,7 @@ const sampleServices = <CatalogService>[
   CatalogService(
     id: 'postfinish',
     icon: 'hardhat',
-    img: 'svc-postfinish',
+    img: '',
     pos: '50% 50%',
     rate: 60,
     minHours: 4,
@@ -206,7 +206,7 @@ const sampleServices = <CatalogService>[
   CatalogService(
     id: 'office',
     icon: 'office',
-    img: 'svc-office',
+    img: '',
     pos: '50% 55%',
     rate: 45,
     minHours: 2,
@@ -247,55 +247,55 @@ const sampleServices = <CatalogService>[
 const sampleMaintenance = <QuoteService>[
   QuoteService(
     id: 'ac',
-    img: 'mt-ac',
+    img: '',
     icon: 'snowflake',
     name: Bilingual('AC Maintenance', 'صيانة المكيفات'),
   ),
   QuoteService(
     id: 'plumbing',
-    img: 'mt-plumbing',
+    img: '',
     icon: 'drop',
     name: Bilingual('Plumbing', 'أعمال السباكة'),
   ),
   QuoteService(
     id: 'electrical',
-    img: 'mt-electrical',
+    img: '',
     icon: 'lightning',
     name: Bilingual('Electrical', 'أعمال الكهرباء'),
   ),
   QuoteService(
     id: 'painting',
-    img: 'mt-painting',
+    img: '',
     icon: 'paint',
     name: Bilingual('Painting', 'أعمال الدهان'),
   ),
   QuoteService(
     id: 'carpentry',
-    img: 'mt-carpentry',
+    img: '',
     icon: 'hammer',
     name: Bilingual('Carpentry', 'أعمال النجارة'),
   ),
   QuoteService(
     id: 'pool',
-    img: 'mt-pool',
+    img: '',
     icon: 'pool',
     name: Bilingual('Pool & Facility', 'صيانة المسابح والمرافق'),
   ),
   QuoteService(
     id: 'parquet',
-    img: 'mt-parquet',
+    img: '',
     icon: 'parquet',
     name: Bilingual('Parquet & Finishing', 'الباركيه والتشطيبات'),
   ),
   QuoteService(
     id: 'ceiling',
-    img: 'mt-ceiling',
+    img: '',
     icon: 'ceiling',
     name: Bilingual('False Ceilings', 'الأسقف المستعارة'),
   ),
   QuoteService(
     id: 'aluminium',
-    img: 'mt-aluminium',
+    img: '',
     icon: 'window',
     name: Bilingual(
       'Aluminium, Windows & Doors',
@@ -404,7 +404,7 @@ const sampleCompanies = <Company>[
     mark: 'cleany',
     color: 0xFF1D1610,
     color2: 0xFF4A3824,
-    coverImg: 'co-cleany',
+    coverImg: null,
     coverPos: '55% 35%',
     name: Bilingual('Cleany', 'كليني'),
     tagline: Bilingual('Cleany\'s own trained team', 'فريق كليني المدرَّب'),
@@ -485,7 +485,7 @@ const sampleCompanies = <Company>[
     mark: 'sun',
     color: 0xFF4F6B51,
     color2: 0xFF8AA37F,
-    coverImg: 'co-lumen',
+    coverImg: null,
     coverPos: '50% 62%',
     name: Bilingual('Lumen Home Care', 'لومن للعناية المنزلية'),
     tagline: Bilingual(
@@ -536,7 +536,7 @@ const sampleCompanies = <Company>[
     mark: 'cloud',
     color: 0xFF34506D,
     color2: 0xFF7891AB,
-    coverImg: 'co-sahab',
+    coverImg: null,
     coverPos: '50% 55%',
     name: Bilingual('Sahab Facility Cleaning', 'سحاب لتنظيف المنشآت'),
     tagline: Bilingual(
@@ -586,7 +586,7 @@ const sampleCompanies = <Company>[
     mark: 'star',
     color: 0xFF8D4F3B,
     color2: 0xFFC98A6A,
-    coverImg: 'co-najma',
+    coverImg: null,
     coverPos: '50% 58%',
     name: Bilingual('Najma Home Services', 'نجمة للخدمات المنزلية'),
     tagline: Bilingual(
@@ -637,7 +637,7 @@ const sampleCompanies = <Company>[
     mark: 'wind',
     color: 0xFF225E68,
     color2: 0xFF5FA3A8,
-    coverImg: 'co-breeze',
+    coverImg: null,
     coverPos: '50% 45%',
     name: Bilingual('Breeze Technical Services', 'بريز للخدمات الفنية'),
     tagline: Bilingual(
@@ -687,7 +687,7 @@ const sampleCompanies = <Company>[
     mark: 'waves',
     color: 0xFF2D5683,
     color2: 0xFF6B97C4,
-    coverImg: 'co-wadi',
+    coverImg: null,
     coverPos: '50% 55%',
     name: Bilingual('Wadi Pools & Facilities', 'وادي للمسابح والمرافق'),
     tagline: Bilingual(
@@ -1045,7 +1045,7 @@ const sampleCategoryGroups = <CategoryGroup>[
     id: 'cleaning',
     icon: 'broom',
     tint: 0xFFB38446,
-    img: 'svc-deep',
+    img: '',
     name: Bilingual('Cleaning services', 'خدمات التنظيف'),
     sub: Bilingual(
       'Book by the hour, one or several services in one visit',
@@ -1062,7 +1062,7 @@ const sampleCategoryGroups = <CategoryGroup>[
     id: 'maintenance',
     icon: 'wrench',
     tint: 0xFF2F7480,
-    img: 'mt-ac',
+    img: '',
     name: Bilingual('Maintenance services', 'خدمات الصيانة'),
     sub: Bilingual(
       'A free inspection first, then a clear quote',

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../../../app/providers/api_mode_provider.dart';
 import '../../../../core/theme/css_paint.dart';
 import '../../../../core/theme/custom_colors.dart';
 import '../../../../core/widgets/app_image.dart';
@@ -475,7 +477,7 @@ class _Svg extends StatelessWidget {
 
 /// One product, centred. `ProductArt`. A [photo] from the dashboard
 /// shows instead of the drawing, falling back to it if it can't load.
-class ProductArt extends StatelessWidget {
+class ProductArt extends ConsumerWidget {
   const ProductArt({super.key, required this.art, this.scale, this.photo});
 
   final String art;
@@ -483,7 +485,15 @@ class ProductArt extends StatelessWidget {
   final String? photo;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Against the API a product without a photo shows the neutral Cleany
+    // placeholder, never a drawing that looks like the product (V-16).
+    if (ref.watch(useApiProvider)) {
+      final src = photo;
+      return src == null || !src.startsWith('http')
+          ? const CleanyImagePlaceholder(pulse: false)
+          : AppImage(src, fit: BoxFit.contain);
+    }
     final drawing = _Svg(
       _single(
         _art.containsKey(art) ? art : 'bag',

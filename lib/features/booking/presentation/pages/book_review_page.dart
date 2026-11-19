@@ -662,8 +662,11 @@ class _BookReviewPageState extends ConsumerState<BookReviewPage> {
                   ? l.policyCleany(pol.rescheduleMinHours!)
                   : l.coChangesCleanyNoHours;
             }
-            return pol.freeCancelHours != null && pol.lateCancelFeePct != null
+            return pol.rescheduleMinHours != null &&
+                    pol.freeCancelHours != null &&
+                    pol.lateCancelFeePct != null
                 ? l.coChangesPartner(
+                    pol.rescheduleMinHours!,
                     pol.freeCancelHours!,
                     pol.lateCancelFeePct!,
                   )

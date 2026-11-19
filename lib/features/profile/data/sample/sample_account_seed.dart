@@ -15,19 +15,19 @@ const _services = {
   'regular': _Svc(
     Bilingual('Regular Home Cleaning', 'التنظيف المنزلي المنتظم'),
     'broom',
-    'svc-regular',
+    '',
     '42% 40%',
   ),
   'deep': _Svc(
     Bilingual('Deep Cleaning', 'التنظيف العميق'),
     'sparkle',
-    'svc-deep',
+    '',
     '50% 35%',
   ),
   'office': _Svc(
     Bilingual('Office Cleaning', 'تنظيف المكاتب'),
     'office',
-    'svc-office',
+    '',
     '50% 55%',
   ),
 };
@@ -402,7 +402,7 @@ class SampleAccountSeed {
           Bilingual('AC not cooling / repair', 'المكيف لا يبرّد / إصلاح'),
         ],
         area: _pearl,
-        img: 'mt-ac',
+        img: '',
         pos: '50% 40%',
         icon: 'thermo',
         tint: 0xFF2F7480,

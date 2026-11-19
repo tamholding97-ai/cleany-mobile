@@ -87,9 +87,13 @@ NotifText describeNotif(
   for (final m in b?.team ?? const <AccountTeamMember>[]) {
     if (m.id == n.staffId) staff = m;
   }
-  final company = catalog == null
+  // The booking's own company (never Cleany by default).
+  final company =
+      catalog == null ||
+          b == null ||
+          !catalog.companies.any((c) => c.id == b.providerId)
       ? ''
-      : fmt.l(catalog.companyById(b?.providerId ?? 'cleany').name);
+      : fmt.l(catalog.companyById(b.providerId).name);
   final p = <String, Object?>{
     'svc': b?.visitName(fmt) ?? '',
     'when': b?.whenFull(fmt) ?? '',

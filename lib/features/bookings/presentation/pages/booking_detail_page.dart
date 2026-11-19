@@ -110,7 +110,8 @@ class _Detail extends ConsumerWidget {
     final catalog = data.catalog;
     final now = ref.read(bookingClockProvider)();
     final co = catalog.companyById(b.providerId);
-    final cleany = Catalog.isCleany(co.id);
+    // The booking's own company: an unknown one is never Cleany.
+    final cleany = b.providerId == 'cleany';
     final company = companyName(context, data, b);
     final stats = catalog.statsOf(co.id);
     final p = repo.payment(b);
@@ -330,7 +331,12 @@ class _Detail extends ConsumerWidget {
         ),
       AppGroup(
         children: [
-          _CompanyRow(company: co, name: company, rating: stats.rating),
+          _CompanyRow(
+            company: co,
+            name: company,
+            rating: stats.rating,
+            known: catalog.companies.any((c) => c.id == b.providerId),
+          ),
           AppRow(
             icon: tentative ? AppIcon.calendar : AppIcon.calCheck,
             title: fmt.dateLong(
@@ -704,7 +710,8 @@ class _Detail extends ConsumerWidget {
           // The booking's policy (the server's): the fee only when known.
           final pct = cq.feePct;
           final deadline = cq.deadline == null ? null : msToDate(cq.deadline!);
-          final text = cleany
+          // "Can't be cancelled" only when the policy says so.
+          final text = !cq.allowed && cq.reason == 'cleany'
               ? l.cleanyNoCancelNote
               : cq.allowed && cq.free && deadline != null
               ? pct != null
@@ -811,27 +818,38 @@ class _CompanyRow extends StatelessWidget {
     required this.company,
     required this.name,
     required this.rating,
+    this.known = true,
   });
 
   final Company company;
   final String name;
   final double rating;
 
+  /// False: the catalogue doesn't list the booking's company; only its
+  /// name shows (never another company's mark, rating or page).
+  final bool known;
+
   @override
   Widget build(BuildContext context) {
     final type = context.type;
     return FillPress(
-      onTap: () => context.pushTo(AppRoutes.companyOf(company.id)),
+      onTap: known
+          ? () => context.pushTo(AppRoutes.companyOf(company.id))
+          : null,
       child: Container(
         constraints: const BoxConstraints(minHeight: 58),
         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
         child: Row(
           children: [
             CoMark(
-              mark: company.mark,
-              color: Color(company.color),
-              color2: Color(company.color2),
-              logo: company.logo,
+              mark: known
+                  ? company.mark
+                  : name.isEmpty
+                  ? ''
+                  : name.characters.first.toUpperCase(),
+              color: known ? Color(company.color) : CustomColors.ink3,
+              color2: known ? Color(company.color2) : CustomColors.ink2,
+              logo: known ? company.logo : null,
               size: 36,
             ),
             Gaps.x14,
@@ -844,15 +862,17 @@ class _CompanyRow extends StatelessWidget {
                 ],
               ),
             ),
-            Gaps.x14,
-            Rating(value: rating),
-            Gaps.x6,
-            const Ic(
-              AppIcon.chev,
-              size: 16,
-              color: CustomColors.ink4,
-              flip: true,
-            ),
+            if (known) ...[
+              Gaps.x14,
+              Rating(value: rating),
+              Gaps.x6,
+              const Ic(
+                AppIcon.chev,
+                size: 16,
+                color: CustomColors.ink4,
+                flip: true,
+              ),
+            ],
           ],
         ),
       ),

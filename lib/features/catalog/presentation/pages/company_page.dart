@@ -451,10 +451,11 @@ class _CoStats extends StatelessWidget {
     // Only what there is a number for (the API has no jobs or response
     // times yet).
     final items = [
-      (stats.rating.toStringAsFixed(1), l.coRating),
+      if (stats.reviews > 0) (stats.rating.toStringAsFixed(1), l.coRating),
       if (stats.jobs > 0) ('$jobs+', l.coJobs),
       if (company.response > 0) (l.coConfirmsV(company.response), l.coConfirms),
     ];
+    if (items.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(top: 18),
       child: LineBox(
@@ -989,9 +990,11 @@ class _AboutTab extends StatelessWidget {
                   ? policy.rescheduleMinHours != null
                         ? l.coChangesCleany(policy.rescheduleMinHours!)
                         : l.coChangesCleanyNoHours
-                  : policy.freeCancelHours != null &&
+                  : policy.rescheduleMinHours != null &&
+                        policy.freeCancelHours != null &&
                         policy.lateCancelFeePct != null
                   ? l.coChangesPartner(
+                      policy.rescheduleMinHours!,
                       policy.freeCancelHours!,
                       policy.lateCancelFeePct!,
                     )

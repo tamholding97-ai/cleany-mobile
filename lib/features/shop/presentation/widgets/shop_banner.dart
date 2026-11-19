@@ -217,6 +217,8 @@ class KeepFresh extends ConsumerWidget {
       for (final p in data.catalog.products)
         if (p.team) p,
     ];
+    // No product the server marks `usedByTeam`: no card.
+    if (picks.isEmpty) return const SizedBox.shrink();
     return CssBox(
       color: CustomColors.paper,
       radius: const BorderRadius.all(Radius.circular(24)),

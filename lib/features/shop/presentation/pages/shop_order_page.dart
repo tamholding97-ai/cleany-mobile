@@ -25,6 +25,7 @@ import '../widgets/shop_parts.dart';
 import '../widgets/shop_skeletons.dart';
 import '../widgets/shop_text.dart';
 import '../../../../app/providers/refresh_actions.dart';
+import '../../../booking/domain/kit/booking_kit.dart';
 
 const _stepIcon = {
   ShopStatus.placed: AppIcon.receipt,
@@ -265,7 +266,8 @@ class _Tracking extends ConsumerWidget {
                       Note(
                         icon: AppIcon.calendar,
                         tone: NoteTone.warn,
-                        text: l.spMovedNote(
+                        // "Free delivery" only when this order's fee is 0.
+                        text: (o.fee == 0 ? l.spMovedNoteFree : l.spMovedNote)(
                           o.delivery.movedFrom!,
                           context.orderWhen(o, inside: true),
                         ),
@@ -314,14 +316,6 @@ class _Tracking extends ConsumerWidget {
                       label: l.spHelp,
                       onPressed: () => showContactSheet(context),
                     ),
-                    if (o.canCancel) ...[
-                      Gaps.y12,
-                      Text(
-                        l.spCancelUntil,
-                        textAlign: TextAlign.center,
-                        style: type.tiny.copyWith(color: CustomColors.ink3),
-                      ),
-                    ],
                   ],
                 ),
               ),
@@ -913,11 +907,16 @@ void _openReceipt(BuildContext context, ShopOrder o) {
                   ],
                 ),
               ),
-              Text(
-                l.spReceiptNote,
-                textAlign: TextAlign.center,
-                style: type.tiny.copyWith(color: CustomColors.ink3),
-              ),
+              // The server's `text.vat_none` when its VAT rate is 0; no
+              // rate or note from the server: nothing (V-17).
+              if (BK.serverRules && BK.vatPct == 0)
+                if (BK.text('vat_none', context.fmt.isAr ? 'ar' : 'en')
+                    case final vat when vat.isNotEmpty)
+                  Text(
+                    vat,
+                    textAlign: TextAlign.center,
+                    style: type.tiny.copyWith(color: CustomColors.ink3),
+                  ),
             ],
           ),
         ],

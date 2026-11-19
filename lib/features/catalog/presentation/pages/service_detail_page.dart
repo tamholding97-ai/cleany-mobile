@@ -354,7 +354,12 @@ class _SdBody extends StatelessWidget {
                                   ],
                                 ),
                               )
-                            : Text(ll.noneAvailable, style: ty.small),
+                            : Text(
+                                catalog.hours.daysAhead > 0
+                                    ? ll.noneAvailable(catalog.hours.daysAhead)
+                                    : ll.noneAvailableNoDays,
+                                style: ty.small,
+                              ),
                       ),
                       if (hasNext) ...[
                         Gaps.x10,
@@ -461,12 +466,18 @@ class _SdBody extends StatelessWidget {
                       ? ll.gtkSuppliesB(fmt.money(policy.suppliesRate!))
                       : ll.gtkSuppliesBNoRate,
                 ),
-                AppRow(
-                  icon: AppIcon.shield,
-                  iconTone: IconTone.gold,
-                  title: ll.gtkTeamT,
-                  sub: ll.gtkTeamB,
-                ),
+                // Who does it: Cleany's own badges (the API's names) only.
+                if ([
+                      for (final k in cleany.badges)
+                        if (catalog.badges[k] case final b?) fmt.l(b.label),
+                    ].where((s) => s.trim().isNotEmpty).toList()
+                    case final badges when badges.isNotEmpty)
+                  AppRow(
+                    icon: AppIcon.shield,
+                    iconTone: IconTone.gold,
+                    title: ll.gtkPartnerT(fmt.l(cleany.name)),
+                    sub: badges.join(' · '),
+                  ),
                 AppRow(
                   icon: AppIcon.calendar,
                   iconTone: IconTone.gold,

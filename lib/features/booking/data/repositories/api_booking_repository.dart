@@ -718,7 +718,9 @@ class ApiBookingRepository implements BookingRepository {
       // Until `/policy` is read: only what the status says; anything
       // depending on hours or a fee waits for the server.
       final rule = cancelQuoteRule(b, _now);
-      return rule.deadline == null && rule.fee == 0
+      // Never "can't be cancelled" from the company kind: only the
+      // server says so.
+      return rule.deadline == null && rule.fee == 0 && rule.reason != 'cleany'
           ? rule
           : const CancelQuote(allowed: false, reason: 'loading');
     }
@@ -731,7 +733,8 @@ class ApiBookingRepository implements BookingRepository {
       reason: allowed
           ? null
           : switch (reason) {
-              _ when Catalog.isCleany(b.providerId) => 'cleany',
+              // The server's own reason (not the company kind).
+              final r? when r.contains('cleany') => 'cleany',
               final r? when r.contains('pending') || r.contains('request') =>
                 'requested',
               final r? when r.contains('quote') => 'quote',
@@ -1473,7 +1476,8 @@ class ApiBookingRepository implements BookingRepository {
     for (final x in _catalog.companies) {
       if (names.contains(x.name.en) || names.contains(x.name.ar)) return x.id;
     }
-    return id ?? 'cleany';
+    // Unknown: the booking's own id (or none), never Cleany.
+    return id ?? '';
   }
 
   /// A window's start on a day, Qatar time.
@@ -1536,7 +1540,9 @@ class ApiBookingRepository implements BookingRepository {
     final money = _map(j['money']);
     final total = _num(money['total']) ?? _num(j['total']);
     final pricing = _str(j['pricing']) ?? was?.pricing ?? 'estimate';
-    final providerId = _providerOf(j['company'], j['companyId']);
+    // No company in this reply (a detail): the row's, never Cleany.
+    final found = _providerOf(j['company'], j['companyId']);
+    final providerId = found.isEmpty ? (was?.providerId ?? '') : found;
     final addr = _map(j['address']);
     final contact = _map(j['contact']);
     final status = appStatus(_str(j['status']));

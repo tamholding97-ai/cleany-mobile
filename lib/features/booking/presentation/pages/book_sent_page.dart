@@ -180,7 +180,16 @@ class BookSentPage extends ConsumerWidget {
                           constraints: const BoxConstraints(maxWidth: 310),
                           child: Text(
                             est
-                                ? l.bfSentBEst(fmt.l(co.name), whenTxt)
+                                ? [
+                                    l.bfSentBEst(fmt.l(co.name), whenTxt),
+                                    // The server's note (`text.confirm_note`)
+                                    // only; none: no sentence of the app's.
+                                    if (BK.serverRules &&
+                                        BK.textTakes('confirm_note', 'company'))
+                                      BK.text('confirm_note', lang, {
+                                        'company': fmt.l(co.name),
+                                      }),
+                                  ].join(' ')
                                 : l.bfSentBQuote,
                             textAlign: TextAlign.center,
                             style: type.body.copyWith(

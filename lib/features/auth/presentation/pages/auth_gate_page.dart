@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/providers/auth_session_provider.dart';
+import '../../../../app/providers/payment_methods_provider.dart';
 import '../../../../app/router/app_page.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../app/router/pending_link.dart';
@@ -14,7 +15,21 @@ import '../../../../core/widgets/buttons.dart';
 import '../../../../core/widgets/icons.dart';
 import '../../../../core/widgets/media.dart';
 import '../../../../core/widgets/screen.dart';
+import '../../../catalog/presentation/providers/catalog_providers.dart';
 import '../widgets/auth_layout.dart';
+
+/// The names of the ways to pay the server lists as `available` (cash only
+/// while [cashOnlyProvider] is on); none: the gate makes no payment claim.
+List<String> gatePayNames(
+  List<Map<String, dynamic>> methods, {
+  required bool cashOnly,
+}) => [
+  for (final m in methods)
+    if (m['available'] == true &&
+        (!cashOnly || m['key'] == 'cash') &&
+        '${m['name'] ?? ''}'.trim().isNotEmpty)
+      '${m['name']}'.trim(),
+];
 
 const _reasons = [
   'book',
@@ -41,9 +56,20 @@ class AuthGatePage extends ConsumerWidget {
     final type = context.type;
     final r = _reasons.contains(reason) ? reason! : 'book';
     final signedIn = ref.watch(authSessionProvider).value ?? false;
-    final items = r == 'shop'
-        ? [l.gateShop1, l.gateShop2, l.gateShop3]
-        : [l.gate1, l.gate2, l.gate3];
+    final pay = gatePayNames(
+      ref
+              .watch(dashboardConfigProvider)
+              .value
+              ?.valuesOf(
+                r == 'shop' ? 'shopPaymentMethods' : 'paymentMethods',
+              ) ??
+          const [],
+      cashOnly: ref.watch(cashOnlyProvider),
+    );
+    final items = [
+      ...r == 'shop' ? [l.gateShop1, l.gateShop2] : [l.gate1, l.gate2],
+      if (pay.isNotEmpty) l.gatePay(pay.join(', ')),
+    ];
     return PopScope(
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) ref.read(pendingLinkProvider.notifier).take();

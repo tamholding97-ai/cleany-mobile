@@ -340,9 +340,8 @@
   "gateTAddress": "Sign in to save addresses",
   "gateTCancel": "Sign in to manage this booking",
   "gateB": "Create an account or sign in. We bring you straight back to where you were, with your choices kept.",
-  "gate1": "Book in about a minute",
+  "gate1": "Book cleaning and maintenance visits",
   "gate2": "Follow every visit, from booking to done",
-  "gate3": "Pay in cash, by card or online",
   "keepBrowsing": "Keep browsing as a guest",
   "guestName": "Guest",
   "guestProfileB": "Sign in to book, follow your visits and save addresses.",
@@ -382,7 +381,12 @@
   },
   "nextAvailable": "Next available",
   "naTitle": "The next free times",
-  "noneAvailable": "Fully booked this week",
+  "noneAvailable": "No free times in the next {n} days",
+  "@noneAvailable": {
+    "placeholders": {
+      "n": {}
+    }
+  },
   "noneAvailableShort": "Fully booked",
   "guestPill": "Browsing as a guest",
   "guestPillB": "Sign in to book",
@@ -420,7 +424,7 @@
   "promoMorningB": "Choose the morning, Sunday to Wednesday. The discount is applied for you.",
   "bookMorning": "Book a morning",
   "servicesT": "Services",
-  "servicesSub": "Cleaning by Cleany's own team, priced by the hour. You see the total before you confirm.",
+  "servicesSub": "Cleany's cleaning services, priced by the hour.",
   "fAll": "All",
   "fHome": "Home",
   "fBusiness": "Business",
@@ -444,10 +448,8 @@
       "v": {}
     }
   },
-  "gtkTeamT": "Cleany's own team",
-  "gtkTeamB": "Done by trained Cleany staff, employed and supervised by Cleany. You see who is coming before your visit.",
   "gtkCancelT": "Rescheduling",
-  "gtkCancelB": "Reschedule for free until {h} hours before the start. Cleany bookings can be rescheduled but not cancelled.",
+  "gtkCancelB": "Reschedule for free until {h} hours before the start.",
   "@gtkCancelB": {
     "placeholders": {
       "h": {}
@@ -702,7 +704,7 @@
   "paymentMethod": "Payment method",
   "payOnline": "Card online",
   "payOnlineB": "Debit or credit card, secured by our payment partner",
-  "policyCleany": "Cleany bookings can be rescheduled until {h} hours before the start, but not cancelled.",
+  "policyCleany": "Cleany bookings can be rescheduled until {h} hours before the start.",
   "@policyCleany": {
     "placeholders": {
       "h": {}
@@ -844,7 +846,7 @@
     }
   },
   "reschedule": "Reschedule",
-  "reschedLate": "Changes within {h} hours of the start go through customer care.",
+  "reschedLate": "Changes within {h} hours of the start can't be made in the app.",
   "@reschedLate": {
     "placeholders": {
       "h": {}
@@ -867,7 +869,7 @@
   },
   "requestCancel": "Request cancellation",
   "crT": "Request a cancellation",
-  "crWho": "{company} reviews your request and accepts or declines it, usually within minutes.",
+  "crWho": "{company} reviews your request and accepts or declines it.",
   "@crWho": {
     "placeholders": {
       "company": {}
@@ -975,7 +977,7 @@
       "v": {}
     }
   },
-  "reschedReconfirm": "{company} reconfirms the new time and assigns a team, usually within minutes.",
+  "reschedReconfirm": "{company} reconfirms the new time and assigns a team.",
   "@reschedReconfirm": {
     "placeholders": {
       "company": {}
@@ -1054,7 +1056,7 @@
   "activeNow": "Active now",
   "othersSignedOut": "Signed out of other devices",
   "signOutOthers": "Sign out of other devices",
-  "securityNote": "Cleany will never ask for your password or a verification code, by phone, message or email.",
+  "securityNote": "Never share your password or a verification code with anyone, by phone, message or email.",
   "whatWeSend": "What we send",
   "npBooking": "Booking updates",
   "npBookingB": "Confirmation, team, start and completion. Always on.",
@@ -1082,7 +1084,7 @@
   "noResultsT": "No matches",
   "noResultsB": "Try other words, or contact us.",
   "stillNeedHelp": "Still need help?",
-  "stillNeedHelpB": "Our team replies during working hours.",
+  "stillNeedHelpB": "Get in touch with us.",
   "contact": "Contact",
   "contactT": "We're here to help",
   "contactHours": "Every day, 10:00 AM – 6:30 PM",
@@ -1434,7 +1436,7 @@
   "@inspectionFee": {"placeholders": {"v": {"type": "String"}}},
   "quoteAfterFreeInspection": "Free inspection, then a quotation",
   "companiesT": "Partner companies",
-  "companiesSub": "Book a partner from its own page. Every partner is checked and signed up by Cleany.",
+  "companiesSub": "Book a partner from its own page.",
   "searchCompanies": "Companies",
   "fCleaning": "Cleaning",
   "noCompaniesT": "No companies match",
@@ -1520,8 +1522,8 @@
   "allCompanies": "All partner companies",
   "ctaTop10": "See the Top 10",
   "cleanyServices": "Cleany Services",
-  "cleanyServicesSub": "Cleaning and maintenance by Cleany's own trained team.",
-  "cleanyServicesStrip": "Cleaning and maintenance by Cleany's own team",
+  "cleanyServicesSub": "Cleaning and maintenance services from Cleany.",
+  "cleanyServicesStrip": "Cleaning and maintenance from Cleany",
   "cleanyCleaningE": "Cleany cleaning",
   "cleanyMaintE": "Cleany maintenance",
   "cleaningServices": "Cleaning services",
@@ -1573,10 +1575,11 @@
     }
   },
   "coChangesT": "Changes and cancellations",
-  "coChangesCleany": "Reschedule until {h} hours before the start. Cleany's own services can't be cancelled.",
-  "coChangesPartner": "Reschedule until {h} hours before. To cancel, send a request; if the company accepts within {h} hours of the start, a {pct}% fee applies.",
+  "coChangesCleany": "Reschedule until {h} hours before the start.",
+  "coChangesPartner": "Reschedule until {r} hours before. To cancel, send a request; if the company accepts within {h} hours of the start, a {pct}% fee applies.",
   "@coChangesPartner": {
     "placeholders": {
+      "r": {},
       "h": {},
       "pct": {}
     }
@@ -1971,7 +1974,7 @@
   "bfSentE": "Request received",
   "bfSentTEst": "We're confirming your time",
   "bfSentTQuote": "Your quotation is on its way",
-  "bfSentBEst": "{company} picks the exact arrival time within {when}. You get a notification.",
+  "bfSentBEst": "Sent to {company} for {when}.",
   "@bfSentBEst": {
     "placeholders": {
       "company": {},
@@ -2140,7 +2143,7 @@
   "coCatHint": "Choose a service. You pick the exact types, the date and the time of day in the booking form.",
   "catCleaningSub": "An estimated price from your property, then the company confirms the time",
   "catCleaningNote": "Tick several types of one service: one team does them in one visit, with one total.",
-  "catMaintNote": "Describe the problem and add photos. Cleany sends you a quotation, and nothing is done before you accept it.",
+  "catMaintNote": "Describe the problem and add photos. You get a quotation, and nothing is done before you accept it.",
   "stReceived": "Request received",
   "stUpdated": "Updated",
   "stLongUpdated": "{company} updated this booking. Pull down to see the latest.",
@@ -2159,7 +2162,7 @@
       "company": {}
     }
   },
-  "stLongReviewing": "{company} is checking your details and may call you.",
+  "stLongReviewing": "{company} is checking your details.",
   "@stLongReviewing": {
     "placeholders": {
       "company": {}
@@ -2183,7 +2186,7 @@
   "tlCompleted": "Completed",
   "tlWait": "Next",
   "tlRescheduled": "date changed",
-  "tlNowReviewing": "{company} is checking your details and may call you.",
+  "tlNowReviewing": "{company} is checking your details.",
   "@tlNowReviewing": {
     "placeholders": {
       "company": {}
@@ -2356,11 +2359,11 @@
       "company": {}
     }
   },
-  "gtkPartnerB": "A partner company checked by Cleany. You see who is coming before the visit.",
   "gtkPartnerCancelT": "Changes and cancellation",
-  "gtkPartnerCancelB": "Reschedule until {h} hours before. Cancellation is by request: free until {h} hours before, {pct}% after that.",
+  "gtkPartnerCancelB": "Reschedule until {r} hours before. Cancellation is by request: free until {h} hours before, {pct}% after that.",
   "@gtkPartnerCancelB": {
     "placeholders": {
+      "r": {},
       "h": {},
       "pct": {}
     }
@@ -2383,7 +2386,7 @@
       "svc": {}
     }
   },
-  "naPopB": "Free times of day in the next {n} days. Pick one and Cleany confirms the exact arrival time.",
+  "naPopB": "Free times of day in the next {n} days.",
   "@naPopB": {
     "placeholders": {
       "n": {}
@@ -2574,7 +2577,6 @@
   "spPayCardB": "Pay by card to the driver when your order arrives.",
   "spPayCardVisitB": "Pay by card to your team when they bring your order.",
   "spPayCashB": "Pay in cash when your order arrives.",
-  "spTermsNote": "You can cancel until your order is packed. You pay in cash on delivery.",
   "spPlace": "Place order · {v}",
   "@spPlace": {
     "placeholders": {
@@ -2675,7 +2677,7 @@
       "when": {}
     }
   },
-  "spEtaB": "Delivered by the Cleany team to {where}",
+  "spEtaB": "Delivered to {where}",
   "@spEtaB": {
     "placeholders": {
       "where": {}
@@ -2724,7 +2726,7 @@
       "when": {}
     }
   },
-  "spMovedNote": "Your visit {ref} was cancelled, so your order now arrives {when}, still with free delivery.",
+  "spMovedNote": "Your visit {ref} was cancelled, so your order now arrives {when}.",
   "@spMovedNote": {
     "placeholders": {
       "ref": {},
@@ -2742,7 +2744,6 @@
     }
   },
   "spCancel": "Cancel order",
-  "spCancelUntil": "You can cancel until your order is packed.",
   "spCancelT": "Cancel this order?",
   "spCancelB": "Your order is not packed yet, so you can cancel it at no cost.",
   "spCancelBRefund": "Your order is not packed yet. We refund {v} to your card.",
@@ -2773,14 +2774,12 @@
   "spRPayCollected": "Paid on delivery",
   "spRPayRefunded": "Refunded",
   "spRPayVoid": "Cancelled",
-  "spReceiptNote": "Prices include everything. No VAT is charged in Qatar.",
   "spFreshT": "Keep it fresh between visits",
   "spFreshB": "The products our team uses, delivered to your door.",
   "spFreshGo": "Shop essentials",
   "gateTShop": "Sign in to place your order",
   "gateShop1": "Your cart is kept",
-  "gateShop2": "Delivery to your saved addresses, or with your next visit",
-  "gateShop3": "Pay online, by card or in cash on delivery",
+  "gateShop2": "Delivery to your saved addresses",
   "nfShop": "Shop",
   "nShopPlacedT": "Order placed",
   "nShopPlacedB": "{ref} arrives {when}.",
@@ -2847,7 +2846,7 @@
     }
   },
   "nShopMovedT": "Your delivery moved",
-  "nShopMovedB": "Your visit was cancelled, so {ref} now arrives {when}, still free.",
+  "nShopMovedB": "Your visit was cancelled, so {ref} now arrives {when}.",
   "@nShopMovedB": {
     "placeholders": {
       "ref": {},
@@ -2918,7 +2917,7 @@
   "devicesNote": "Changing your password signs out your other devices.",
   "npApiEmpty": "There's nothing to switch off right now. Messages about your bookings and account always reach you.",
   "feedbackT": "Send feedback",
-  "feedbackSub": "Tell us what works and what doesn't. We read everything, but we don't reply.",
+  "feedbackSub": "Tell us what works and what doesn't.",
   "fbIssue": "Report an issue",
   "fbImprovement": "Suggest an improvement",
   "fbGeneral": "General feedback",
@@ -2996,9 +2995,9 @@
   "multiCtaBNoMax": "One team, one time and one total.",
   "gtkMultiBNoMax": "Book several Cleany services together: one team, one time and one total.",
   "gtkSuppliesBNoRate": "Use your own, or ask the team to bring products and equipment. The price shows in your estimate.",
-  "gtkCancelBNoHours": "Reschedule from Bookings before the start. Cleany bookings can be rescheduled but not cancelled.",
+  "gtkCancelBNoHours": "Reschedule from Bookings before the start.",
   "gtkPartnerCancelBNoHours": "Reschedule from Bookings before the start. Cancellation is by request; your booking shows any fee before you send it.",
-  "coChangesCleanyNoHours": "Reschedule from Bookings before the start. Cleany's own services can't be cancelled.",
+  "coChangesCleanyNoHours": "Reschedule from Bookings before the start.",
   "coChangesPartnerNoHours": "Reschedule from Bookings before the start. To cancel, send a request; your booking shows any fee before you send it.",
   "reschedLateNoHours": "It's too close to the start to change it here. Customer care can help.",
   "policyPartnerFreeNoPct": "To cancel, send {company} a request. Accepted before {when}: no fee. After that, a fee may apply.",
@@ -3223,6 +3222,20 @@
   "@rcptPaidParts": {
     "placeholders": {
       "n": {}
+    }
+  },
+  "gatePay": "Pay: {methods}",
+  "@gatePay": {
+    "placeholders": {
+      "methods": {}
+    }
+  },
+  "noneAvailableNoDays": "No free times found",
+  "spMovedNoteFree": "Your visit {ref} was cancelled, so your order now arrives {when}, still with free delivery.",
+  "@spMovedNoteFree": {
+    "placeholders": {
+      "ref": {},
+      "when": {}
     }
   }
 }

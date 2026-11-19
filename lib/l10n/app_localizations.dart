@@ -1541,7 +1541,7 @@ abstract class AppLocalizations {
   /// No description provided for @gate1.
   ///
   /// In en, this message translates to:
-  /// **'Book in about a minute'**
+  /// **'Book cleaning and maintenance visits'**
   String get gate1;
 
   /// No description provided for @gate2.
@@ -1549,12 +1549,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Follow every visit, from booking to done'**
   String get gate2;
-
-  /// No description provided for @gate3.
-  ///
-  /// In en, this message translates to:
-  /// **'Pay in cash, by card or online'**
-  String get gate3;
 
   /// No description provided for @keepBrowsing.
   ///
@@ -1763,8 +1757,8 @@ abstract class AppLocalizations {
   /// No description provided for @noneAvailable.
   ///
   /// In en, this message translates to:
-  /// **'Fully booked this week'**
-  String get noneAvailable;
+  /// **'No free times in the next {n} days'**
+  String noneAvailable(Object n);
 
   /// No description provided for @noneAvailableShort.
   ///
@@ -1871,7 +1865,7 @@ abstract class AppLocalizations {
   /// No description provided for @servicesSub.
   ///
   /// In en, this message translates to:
-  /// **'Cleaning by Cleany\'s own team, priced by the hour. You see the total before you confirm.'**
+  /// **'Cleany\'s cleaning services, priced by the hour.'**
   String get servicesSub;
 
   /// No description provided for @fAll.
@@ -1952,18 +1946,6 @@ abstract class AppLocalizations {
   /// **'Use your own, or ask the team to bring products and equipment for {v} per cleaner-hour.'**
   String gtkSuppliesB(Object v);
 
-  /// No description provided for @gtkTeamT.
-  ///
-  /// In en, this message translates to:
-  /// **'Cleany\'s own team'**
-  String get gtkTeamT;
-
-  /// No description provided for @gtkTeamB.
-  ///
-  /// In en, this message translates to:
-  /// **'Done by trained Cleany staff, employed and supervised by Cleany. You see who is coming before your visit.'**
-  String get gtkTeamB;
-
   /// No description provided for @gtkCancelT.
   ///
   /// In en, this message translates to:
@@ -1973,7 +1955,7 @@ abstract class AppLocalizations {
   /// No description provided for @gtkCancelB.
   ///
   /// In en, this message translates to:
-  /// **'Reschedule for free until {h} hours before the start. Cleany bookings can be rescheduled but not cancelled.'**
+  /// **'Reschedule for free until {h} hours before the start.'**
   String gtkCancelB(Object h);
 
   /// No description provided for @gtkMultiT.
@@ -2699,7 +2681,7 @@ abstract class AppLocalizations {
   /// No description provided for @policyCleany.
   ///
   /// In en, this message translates to:
-  /// **'Cleany bookings can be rescheduled until {h} hours before the start, but not cancelled.'**
+  /// **'Cleany bookings can be rescheduled until {h} hours before the start.'**
   String policyCleany(Object h);
 
   /// No description provided for @policyPartnerFree.
@@ -3089,7 +3071,7 @@ abstract class AppLocalizations {
   /// No description provided for @reschedLate.
   ///
   /// In en, this message translates to:
-  /// **'Changes within {h} hours of the start go through customer care.'**
+  /// **'Changes within {h} hours of the start can\'t be made in the app.'**
   String reschedLate(Object h);
 
   /// No description provided for @cleanyNoCancelNote.
@@ -3125,7 +3107,7 @@ abstract class AppLocalizations {
   /// No description provided for @crWho.
   ///
   /// In en, this message translates to:
-  /// **'{company} reviews your request and accepts or declines it, usually within minutes.'**
+  /// **'{company} reviews your request and accepts or declines it.'**
   String crWho(Object company);
 
   /// No description provided for @crFreeRefund.
@@ -3335,7 +3317,7 @@ abstract class AppLocalizations {
   /// No description provided for @reschedReconfirm.
   ///
   /// In en, this message translates to:
-  /// **'{company} reconfirms the new time and assigns a team, usually within minutes.'**
+  /// **'{company} reconfirms the new time and assigns a team.'**
   String reschedReconfirm(Object company);
 
   /// No description provided for @confirmChange.
@@ -3671,7 +3653,7 @@ abstract class AppLocalizations {
   /// No description provided for @securityNote.
   ///
   /// In en, this message translates to:
-  /// **'Cleany will never ask for your password or a verification code, by phone, message or email.'**
+  /// **'Never share your password or a verification code with anyone, by phone, message or email.'**
   String get securityNote;
 
   /// No description provided for @whatWeSend.
@@ -3839,7 +3821,7 @@ abstract class AppLocalizations {
   /// No description provided for @stillNeedHelpB.
   ///
   /// In en, this message translates to:
-  /// **'Our team replies during working hours.'**
+  /// **'Get in touch with us.'**
   String get stillNeedHelpB;
 
   /// No description provided for @contact.
@@ -4625,7 +4607,7 @@ abstract class AppLocalizations {
   /// No description provided for @companiesSub.
   ///
   /// In en, this message translates to:
-  /// **'Book a partner from its own page. Every partner is checked and signed up by Cleany.'**
+  /// **'Book a partner from its own page.'**
   String get companiesSub;
 
   /// No description provided for @searchCompanies.
@@ -4895,13 +4877,13 @@ abstract class AppLocalizations {
   /// No description provided for @cleanyServicesSub.
   ///
   /// In en, this message translates to:
-  /// **'Cleaning and maintenance by Cleany\'s own trained team.'**
+  /// **'Cleaning and maintenance services from Cleany.'**
   String get cleanyServicesSub;
 
   /// No description provided for @cleanyServicesStrip.
   ///
   /// In en, this message translates to:
-  /// **'Cleaning and maintenance by Cleany\'s own team'**
+  /// **'Cleaning and maintenance from Cleany'**
   String get cleanyServicesStrip;
 
   /// No description provided for @cleanyCleaningE.
@@ -5039,14 +5021,14 @@ abstract class AppLocalizations {
   /// No description provided for @coChangesCleany.
   ///
   /// In en, this message translates to:
-  /// **'Reschedule until {h} hours before the start. Cleany\'s own services can\'t be cancelled.'**
+  /// **'Reschedule until {h} hours before the start.'**
   String coChangesCleany(Object h);
 
   /// No description provided for @coChangesPartner.
   ///
   /// In en, this message translates to:
-  /// **'Reschedule until {h} hours before. To cancel, send a request; if the company accepts within {h} hours of the start, a {pct}% fee applies.'**
-  String coChangesPartner(Object h, Object pct);
+  /// **'Reschedule until {r} hours before. To cancel, send a request; if the company accepts within {h} hours of the start, a {pct}% fee applies.'**
+  String coChangesPartner(Object r, Object h, Object pct);
 
   /// No description provided for @providedBy.
   ///
@@ -6257,7 +6239,7 @@ abstract class AppLocalizations {
   /// No description provided for @bfSentBEst.
   ///
   /// In en, this message translates to:
-  /// **'{company} picks the exact arrival time within {when}. You get a notification.'**
+  /// **'Sent to {company} for {when}.'**
   String bfSentBEst(Object company, Object when);
 
   /// No description provided for @bfSentBQuote.
@@ -6611,7 +6593,7 @@ abstract class AppLocalizations {
   /// No description provided for @catMaintNote.
   ///
   /// In en, this message translates to:
-  /// **'Describe the problem and add photos. Cleany sends you a quotation, and nothing is done before you accept it.'**
+  /// **'Describe the problem and add photos. You get a quotation, and nothing is done before you accept it.'**
   String get catMaintNote;
 
   /// No description provided for @stReceived.
@@ -6665,7 +6647,7 @@ abstract class AppLocalizations {
   /// No description provided for @stLongReviewing.
   ///
   /// In en, this message translates to:
-  /// **'{company} is checking your details and may call you.'**
+  /// **'{company} is checking your details.'**
   String stLongReviewing(Object company);
 
   /// No description provided for @stLongQuoteSent.
@@ -6749,7 +6731,7 @@ abstract class AppLocalizations {
   /// No description provided for @tlNowReviewing.
   ///
   /// In en, this message translates to:
-  /// **'{company} is checking your details and may call you.'**
+  /// **'{company} is checking your details.'**
   String tlNowReviewing(Object company);
 
   /// No description provided for @tlNowQuote.
@@ -7070,12 +7052,6 @@ abstract class AppLocalizations {
   /// **'{company} team'**
   String gtkPartnerT(Object company);
 
-  /// No description provided for @gtkPartnerB.
-  ///
-  /// In en, this message translates to:
-  /// **'A partner company checked by Cleany. You see who is coming before the visit.'**
-  String get gtkPartnerB;
-
   /// No description provided for @gtkPartnerCancelT.
   ///
   /// In en, this message translates to:
@@ -7085,8 +7061,8 @@ abstract class AppLocalizations {
   /// No description provided for @gtkPartnerCancelB.
   ///
   /// In en, this message translates to:
-  /// **'Reschedule until {h} hours before. Cancellation is by request: free until {h} hours before, {pct}% after that.'**
-  String gtkPartnerCancelB(Object h, Object pct);
+  /// **'Reschedule until {r} hours before. Cancellation is by request: free until {h} hours before, {pct}% after that.'**
+  String gtkPartnerCancelB(Object r, Object h, Object pct);
 
   /// No description provided for @gtkTipResidentialCleaning.
   ///
@@ -7169,7 +7145,7 @@ abstract class AppLocalizations {
   /// No description provided for @naPopB.
   ///
   /// In en, this message translates to:
-  /// **'Free times of day in the next {n} days. Pick one and Cleany confirms the exact arrival time.'**
+  /// **'Free times of day in the next {n} days.'**
   String naPopB(Object n);
 
   /// No description provided for @naPopBook.
@@ -7772,12 +7748,6 @@ abstract class AppLocalizations {
   /// **'Pay in cash when your order arrives.'**
   String get spPayCashB;
 
-  /// No description provided for @spTermsNote.
-  ///
-  /// In en, this message translates to:
-  /// **'You can cancel until your order is packed. You pay in cash on delivery.'**
-  String get spTermsNote;
-
   /// No description provided for @spPlace.
   ///
   /// In en, this message translates to:
@@ -8075,7 +8045,7 @@ abstract class AppLocalizations {
   /// No description provided for @spEtaB.
   ///
   /// In en, this message translates to:
-  /// **'Delivered by the Cleany team to {where}'**
+  /// **'Delivered to {where}'**
   String spEtaB(Object where);
 
   /// No description provided for @spEtaVisit.
@@ -8153,7 +8123,7 @@ abstract class AppLocalizations {
   /// No description provided for @spMovedNote.
   ///
   /// In en, this message translates to:
-  /// **'Your visit {ref} was cancelled, so your order now arrives {when}, still with free delivery.'**
+  /// **'Your visit {ref} was cancelled, so your order now arrives {when}.'**
   String spMovedNote(Object ref, Object when);
 
   /// No description provided for @spPaidOnline.
@@ -8191,12 +8161,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cancel order'**
   String get spCancel;
-
-  /// No description provided for @spCancelUntil.
-  ///
-  /// In en, this message translates to:
-  /// **'You can cancel until your order is packed.'**
-  String get spCancelUntil;
 
   /// No description provided for @spCancelT.
   ///
@@ -8318,12 +8282,6 @@ abstract class AppLocalizations {
   /// **'Cancelled'**
   String get spRPayVoid;
 
-  /// No description provided for @spReceiptNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Prices include everything. No VAT is charged in Qatar.'**
-  String get spReceiptNote;
-
   /// No description provided for @spFreshT.
   ///
   /// In en, this message translates to:
@@ -8357,14 +8315,8 @@ abstract class AppLocalizations {
   /// No description provided for @gateShop2.
   ///
   /// In en, this message translates to:
-  /// **'Delivery to your saved addresses, or with your next visit'**
+  /// **'Delivery to your saved addresses'**
   String get gateShop2;
-
-  /// No description provided for @gateShop3.
-  ///
-  /// In en, this message translates to:
-  /// **'Pay online, by card or in cash on delivery'**
-  String get gateShop3;
 
   /// No description provided for @nfShop.
   ///
@@ -8471,7 +8423,7 @@ abstract class AppLocalizations {
   /// No description provided for @nShopMovedB.
   ///
   /// In en, this message translates to:
-  /// **'Your visit was cancelled, so {ref} now arrives {when}, still free.'**
+  /// **'Your visit was cancelled, so {ref} now arrives {when}.'**
   String nShopMovedB(Object ref, Object when);
 
   /// No description provided for @dcShop.
@@ -8711,7 +8663,7 @@ abstract class AppLocalizations {
   /// No description provided for @feedbackSub.
   ///
   /// In en, this message translates to:
-  /// **'Tell us what works and what doesn\'t. We read everything, but we don\'t reply.'**
+  /// **'Tell us what works and what doesn\'t.'**
   String get feedbackSub;
 
   /// No description provided for @fbIssue.
@@ -9137,7 +9089,7 @@ abstract class AppLocalizations {
   /// No description provided for @gtkCancelBNoHours.
   ///
   /// In en, this message translates to:
-  /// **'Reschedule from Bookings before the start. Cleany bookings can be rescheduled but not cancelled.'**
+  /// **'Reschedule from Bookings before the start.'**
   String get gtkCancelBNoHours;
 
   /// No description provided for @gtkPartnerCancelBNoHours.
@@ -9149,7 +9101,7 @@ abstract class AppLocalizations {
   /// No description provided for @coChangesCleanyNoHours.
   ///
   /// In en, this message translates to:
-  /// **'Reschedule from Bookings before the start. Cleany\'s own services can\'t be cancelled.'**
+  /// **'Reschedule from Bookings before the start.'**
   String get coChangesCleanyNoHours;
 
   /// No description provided for @coChangesPartnerNoHours.
@@ -9757,6 +9709,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Paid in {n} parts'**
   String rcptPaidParts(Object n);
+
+  /// No description provided for @gatePay.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay: {methods}'**
+  String gatePay(Object methods);
+
+  /// No description provided for @noneAvailableNoDays.
+  ///
+  /// In en, this message translates to:
+  /// **'No free times found'**
+  String get noneAvailableNoDays;
+
+  /// No description provided for @spMovedNoteFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Your visit {ref} was cancelled, so your order now arrives {when}, still with free delivery.'**
+  String spMovedNoteFree(Object ref, Object when);
 }
 
 class _AppLocalizationsDelegate

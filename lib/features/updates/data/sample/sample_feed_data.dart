@@ -8,7 +8,7 @@ const feedData = <FeedItem>[
     kind: 'offer',
     days: 0.3,
     providerId: 'lumen',
-    img: 'co-lumen',
+    img: '',
     pos: '50% 62%',
     title: Bilingual(
       '12% off deep cleaning with Lumen',
@@ -26,7 +26,7 @@ const feedData = <FeedItem>[
     kind: 'news',
     days: 1.2,
     providerId: 'breeze',
-    img: 'co-breeze',
+    img: '',
     pos: '50% 45%',
     title: Bilingual(
       'Breeze Technical Services joins Cleany',
@@ -44,7 +44,7 @@ const feedData = <FeedItem>[
     kind: 'news',
     days: 1.7,
     providerId: null,
-    img: 'svc-deep',
+    img: '',
     pos: '50% 35%',
     title: Bilingual('Several services, one visit', 'عدة خدمات في زيارة واحدة'),
     body: Bilingual(
@@ -59,7 +59,7 @@ const feedData = <FeedItem>[
     kind: 'offer',
     days: 2,
     providerId: null,
-    img: 'svc-regular',
+    img: '',
     pos: '42% 40%',
     title: Bilingual('Mornings are 10% off', 'خصم 10% على المواعيد الصباحية'),
     body: Bilingual(
@@ -92,7 +92,7 @@ const feedData = <FeedItem>[
     kind: 'tip',
     days: 5,
     providerId: null,
-    img: 'mt-ac',
+    img: '',
     pos: null,
     title: Bilingual(
       'Get your AC serviced after the summer',
@@ -110,7 +110,7 @@ const feedData = <FeedItem>[
     kind: 'offer',
     days: 6,
     providerId: 'najma',
-    img: 'co-najma',
+    img: '',
     pos: '50% 58%',
     title: Bilingual(
       '10% off regular cleaning with Najma',
@@ -128,7 +128,7 @@ const feedData = <FeedItem>[
     kind: 'tip',
     days: 9,
     providerId: null,
-    img: 'home-sofa',
+    img: '',
     pos: null,
     title: Bilingual(
       'How many hours does your home need?',

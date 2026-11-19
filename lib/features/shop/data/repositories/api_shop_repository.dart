@@ -158,7 +158,8 @@ ShopProduct shopProductFromJson(Map<String, dynamic> j) {
     desc: _bi(j['description']),
     how: _bi(j['howToUse']),
     best: best,
-    team: best,
+    // "Used by our team": the server's own flag, not the best sellers.
+    team: j['usedByTeam'] == true,
     photo: _photo(j['photo']),
   );
 }

@@ -123,10 +123,13 @@ void main() {
     expect(find.textContaining('9:20'), findsOneWidget);
   });
 
-  testWidgets('no driver yet: the Cleany team, no driver row', (tester) async {
+  testWidgets('no driver yet: neutral "Delivered to", no driver row', (
+    tester,
+  ) async {
     await _open(tester, _order({'driver': null, 'tracking': null}));
     expect(find.textContaining('is on the way'), findsNothing);
-    expect(find.textContaining('the Cleany team'), findsOneWidget);
+    expect(find.textContaining('the Cleany team'), findsNothing);
+    expect(find.textContaining('Delivered to '), findsOneWidget);
   });
 
   testWidgets('delivered, payment due: photos and the amount due', (

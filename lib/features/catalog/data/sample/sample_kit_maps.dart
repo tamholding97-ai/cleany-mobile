@@ -91,7 +91,7 @@ const sampleQuoteKit = <String, (String, String?)>{
 
 const sampleCatLook = <String, CatLook>{
   'residential_cleaning': CatLook(
-    img: 'svc-regular',
+    img: '',
     pos: '42% 40%',
     icon: 'home',
     tint: 0xFFB38446,
@@ -103,43 +103,38 @@ const sampleCatLook = <String, CatLook>{
     tint: 0xFF7A6A8E,
   ),
   'deep_cleaning': CatLook(
-    img: 'svc-deep',
+    img: '',
     pos: '50% 35%',
     icon: 'sparkle',
     tint: 0xFFA0716E,
   ),
   'office_cleaning': CatLook(
-    img: 'svc-office',
+    img: '',
     pos: '50% 40%',
     icon: 'briefcase',
     tint: 0xFF5F8E8A,
   ),
   'facility_management': CatLook(
-    img: 'co-cleany',
+    img: '',
     pos: '55% 35%',
     icon: 'buildings',
     tint: 0xFF4F6475,
   ),
   'ac_maintenance': CatLook(
-    img: 'mt-ac',
+    img: '',
     pos: '50% 40%',
     icon: 'snowflake',
     tint: 0xFF2F7480,
   ),
   'electrical_maintenance': CatLook(
-    img: 'mt-electrical',
+    img: '',
     pos: '50% 35%',
     icon: 'lightning',
     tint: 0xFFB38446,
   ),
-  'plumbing': CatLook(
-    img: 'mt-plumbing',
-    pos: '50% 45%',
-    icon: 'drop',
-    tint: 0xFF34506D,
-  ),
+  'plumbing': CatLook(img: '', pos: '50% 45%', icon: 'drop', tint: 0xFF34506D),
   'general_repairs': CatLook(
-    img: 'mt-carpentry',
+    img: '',
     pos: '50% 35%',
     icon: 'wrench',
     tint: 0xFF8D4F3B,

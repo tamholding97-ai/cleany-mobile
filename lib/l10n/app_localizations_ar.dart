@@ -797,13 +797,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'أنشئ حسابًا أو سجّل الدخول، وسنعيدك مباشرة إلى حيث كنت مع الاحتفاظ باختياراتك.';
 
   @override
-  String get gate1 => 'احجز خلال دقيقة تقريبًا';
+  String get gate1 => 'احجز زيارات التنظيف والصيانة';
 
   @override
   String get gate2 => 'تابع كل زيارة من الحجز حتى الإنجاز';
-
-  @override
-  String get gate3 => 'ادفع نقدًا أو بالبطاقة أو إلكترونيًا';
 
   @override
   String get keepBrowsing => 'متابعة التصفح كضيف';
@@ -920,7 +917,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get naTitle => 'أقرب المواعيد المتاحة';
 
   @override
-  String get noneAvailable => 'محجوز بالكامل هذا الأسبوع';
+  String noneAvailable(Object n) {
+    return 'لا توجد أوقات متاحة خلال الأيام $n القادمة';
+  }
 
   @override
   String get noneAvailableShort => 'محجوز بالكامل';
@@ -984,8 +983,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get servicesT => 'الخدمات';
 
   @override
-  String get servicesSub =>
-      'تنظيف بفريق كليني بأسعار بالساعة، ويظهر لك الإجمالي قبل التأكيد.';
+  String get servicesSub => 'خدمات التنظيف من كليني بأسعار بالساعة.';
 
   @override
   String get fAll => 'الكل';
@@ -1031,18 +1029,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get gtkTeamT => 'فريق كليني';
-
-  @override
-  String get gtkTeamB =>
-      'ينفّذها فريق كليني المدرَّب، موظفون لدى كليني وتحت إشرافها، ويظهر لك من سيحضر قبل الزيارة.';
-
-  @override
   String get gtkCancelT => 'تغيير الموعد';
 
   @override
   String gtkCancelB(Object h) {
-    return 'غيّر الموعد مجانًا حتى $h ساعة قبل البدء. ويمكن تغيير موعد حجوزات كليني لكن لا يمكن إلغاؤها.';
+    return 'غيّر الموعد مجانًا حتى $h ساعة قبل البدء.';
   }
 
   @override
@@ -1495,7 +1486,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String policyCleany(Object h) {
-    return 'يمكن تغيير موعد حجوزات كليني حتى $h ساعة قبل البدء، لكن لا يمكن إلغاؤها.';
+    return 'يمكن تغيير موعد حجوزات كليني حتى $h ساعة قبل البدء.';
   }
 
   @override
@@ -1729,7 +1720,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String reschedLate(Object h) {
-    return 'يتم تغيير الموعد خلال $h ساعة من البدء عبر خدمة العملاء.';
+    return 'لا يمكن تغيير الموعد من التطبيق خلال $h ساعة من البدء.';
   }
 
   @override
@@ -1760,7 +1751,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String crWho(Object company) {
-    return 'تراجع $company طلبك وتقبله أو ترفضه، عادةً خلال دقائق.';
+    return 'تراجع $company طلبك وتقبله أو ترفضه.';
   }
 
   @override
@@ -1893,7 +1884,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String reschedReconfirm(Object company) {
-    return 'تعيد $company تأكيد الموعد الجديد وتعيين الفريق، عادةً خلال دقائق.';
+    return 'تعيد $company تأكيد الموعد الجديد وتعيين الفريق.';
   }
 
   @override
@@ -2072,7 +2063,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get securityNote =>
-      'لن تطلب كليني كلمة المرور أو رمز التحقق أبدًا، لا عبر الهاتف ولا الرسائل ولا البريد.';
+      'لا تشارك كلمة المرور أو رمز التحقق مع أحد، لا عبر الهاتف ولا الرسائل ولا البريد.';
 
   @override
   String get whatWeSend => 'ما نرسله';
@@ -2158,7 +2149,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get stillNeedHelp => 'ما زلت بحاجة إلى مساعدة؟';
 
   @override
-  String get stillNeedHelpB => 'يرد فريقنا خلال ساعات العمل.';
+  String get stillNeedHelpB => 'تواصل معنا.';
 
   @override
   String get contact => 'تواصل';
@@ -2635,8 +2626,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get companiesT => 'الشركات الشريكة';
 
   @override
-  String get companiesSub =>
-      'احجز من الشركة الشريكة عبر صفحتها، وكل الشركاء موثّقون ومتعاقدون مع كليني.';
+  String get companiesSub => 'احجز من الشركة الشريكة عبر صفحتها.';
 
   @override
   String get searchCompanies => 'الشركات';
@@ -2790,10 +2780,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get cleanyServices => 'خدمات كليني';
 
   @override
-  String get cleanyServicesSub => 'التنظيف والصيانة بفريق كليني المدرَّب.';
+  String get cleanyServicesSub => 'خدمات التنظيف والصيانة من كليني.';
 
   @override
-  String get cleanyServicesStrip => 'التنظيف والصيانة بفريق كليني';
+  String get cleanyServicesStrip => 'التنظيف والصيانة من كليني';
 
   @override
   String get cleanyCleaningE => 'تنظيف كليني';
@@ -2889,12 +2879,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String coChangesCleany(Object h) {
-    return 'غيّر الموعد حتى $h ساعة قبل البدء، ولا يمكن إلغاء خدمات كليني.';
+    return 'غيّر الموعد حتى $h ساعة قبل البدء.';
   }
 
   @override
-  String coChangesPartner(Object h, Object pct) {
-    return 'غيّر الموعد حتى $h ساعة قبل البدء. وللإلغاء أرسل طلبًا، وإذا قبلته الشركة خلال $h ساعة من البدء تُطبق رسوم بنسبة $pct%.';
+  String coChangesPartner(Object r, Object h, Object pct) {
+    return 'غيّر الموعد حتى $r ساعة قبل البدء. وللإلغاء أرسل طلبًا، وإذا قبلته الشركة خلال $h ساعة من البدء تُطبق رسوم بنسبة $pct%.';
   }
 
   @override
@@ -3608,7 +3598,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String bfSentBEst(Object company, Object when) {
-    return 'تحدد $company موعد الوصول بالضبط ضمن $when، ويصلك إشعار بذلك.';
+    return 'أُرسل الطلب إلى $company لموعد $when.';
   }
 
   @override
@@ -3833,7 +3823,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get catMaintNote =>
-      'صف المشكلة وأضف صورًا، فترسل لك كليني عرض سعر، ولا يُنفَّذ أي عمل قبل موافقتك.';
+      'صف المشكلة وأضف صورًا، فيصلك عرض سعر، ولا يُنفَّذ أي عمل قبل موافقتك.';
 
   @override
   String get stReceived => 'تم استلام الطلب';
@@ -3865,7 +3855,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String stLongReviewing(Object company) {
-    return 'تراجع $company التفاصيل وقد تتصل بك.';
+    return 'تراجع $company التفاصيل.';
   }
 
   @override
@@ -3912,7 +3902,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String tlNowReviewing(Object company) {
-    return 'تراجع $company التفاصيل وقد تتصل بك.';
+    return 'تراجع $company التفاصيل.';
   }
 
   @override
@@ -4136,15 +4126,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get gtkPartnerB =>
-      'شركة شريكة تحققت منها كليني، ويظهر لك من سيحضر قبل الزيارة.';
-
-  @override
   String get gtkPartnerCancelT => 'التغيير والإلغاء';
 
   @override
-  String gtkPartnerCancelB(Object h, Object pct) {
-    return 'يمكن تغيير الموعد حتى $h ساعة قبل البدء، والإلغاء بطلب: مجاني حتى $h ساعة قبل الموعد، و$pct% بعد ذلك.';
+  String gtkPartnerCancelB(Object r, Object h, Object pct) {
+    return 'يمكن تغيير الموعد حتى $r ساعة قبل البدء، والإلغاء بطلب: مجاني حتى $h ساعة قبل الموعد، و$pct% بعد ذلك.';
   }
 
   @override
@@ -4201,7 +4187,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String naPopB(Object n) {
-    return 'فترات متاحة خلال الأيام $n القادمة. اختر واحدة وتؤكد كليني موعد الوصول بالضبط.';
+    return 'فترات متاحة خلال الأيام $n القادمة.';
   }
 
   @override
@@ -4564,10 +4550,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get spPayCashB => 'ادفع نقدًا عند وصول طلبك.';
 
   @override
-  String get spTermsNote =>
-      'يمكنك الإلغاء حتى يتم تجهيز طلبك. تدفع نقدًا عند الاستلام.';
-
-  @override
   String spPlace(Object v) {
     return 'تأكيد الطلب · $v';
   }
@@ -4740,7 +4722,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String spEtaB(Object where) {
-    return 'يوصله فريق كليني إلى $where';
+    return 'يُوصَّل إلى $where';
   }
 
   @override
@@ -4793,7 +4775,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String spMovedNote(Object ref, Object when) {
-    return 'أُلغيت زيارتك $ref، فأصبح طلبك يصل $when مع توصيل مجاني.';
+    return 'أُلغيت زيارتك $ref، فأصبح طلبك يصل $when.';
   }
 
   @override
@@ -4815,9 +4797,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get spCancel => 'إلغاء الطلب';
-
-  @override
-  String get spCancelUntil => 'يمكنك الإلغاء حتى يتم تجهيز طلبك.';
 
   @override
   String get spCancelT => 'إلغاء هذا الطلب؟';
@@ -4884,10 +4863,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get spRPayVoid => 'ملغى';
 
   @override
-  String get spReceiptNote =>
-      'الأسعار شاملة، ولا تُطبَّق ضريبة القيمة المضافة في قطر.';
-
-  @override
   String get spFreshT => 'حافظ على النظافة بين الزيارات';
 
   @override
@@ -4903,10 +4878,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get gateShop1 => 'نحتفظ بسلتك';
 
   @override
-  String get gateShop2 => 'التوصيل إلى عناوينك المحفوظة أو مع زيارتك القادمة';
-
-  @override
-  String get gateShop3 => 'ادفع إلكترونيًا أو بالبطاقة أو نقدًا عند الاستلام';
+  String get gateShop2 => 'التوصيل إلى عناوينك المحفوظة';
 
   @override
   String get nfShop => 'المتجر';
@@ -4979,7 +4951,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String nShopMovedB(Object ref, Object when) {
-    return 'أُلغيت زيارتك، فأصبح الطلب $ref يصل $when مع توصيل مجاني.';
+    return 'أُلغيت زيارتك، فأصبح الطلب $ref يصل $when.';
   }
 
   @override
@@ -5111,8 +5083,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get feedbackT => 'إرسال ملاحظات';
 
   @override
-  String get feedbackSub =>
-      'أخبرنا بما ينجح وما لا ينجح. نقرأ كل شيء، لكننا لا نرد على الملاحظات.';
+  String get feedbackSub => 'أخبرنا بما ينجح وما لا ينجح.';
 
   @override
   String get fbIssue => 'الإبلاغ عن مشكلة';
@@ -5347,16 +5318,14 @@ class AppLocalizationsAr extends AppLocalizations {
       'استخدم مستلزماتك، أو اطلب من الفريق إحضار المنتجات والمعدات. يظهر سعرها في التقدير.';
 
   @override
-  String get gtkCancelBNoHours =>
-      'غيّر الموعد من الحجوزات قبل البدء. ويمكن تغيير موعد حجوزات كليني لكن لا يمكن إلغاؤها.';
+  String get gtkCancelBNoHours => 'غيّر الموعد من الحجوزات قبل البدء.';
 
   @override
   String get gtkPartnerCancelBNoHours =>
       'غيّر الموعد من الحجوزات قبل البدء. والإلغاء بطلب، ويعرض حجزك أي رسوم قبل إرساله.';
 
   @override
-  String get coChangesCleanyNoHours =>
-      'غيّر الموعد من الحجوزات قبل البدء، ولا يمكن إلغاء خدمات كليني.';
+  String get coChangesCleanyNoHours => 'غيّر الموعد من الحجوزات قبل البدء.';
 
   @override
   String get coChangesPartnerNoHours =>
@@ -5773,5 +5742,18 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String rcptPaidParts(Object n) {
     return 'دُفع على $n دفعات';
+  }
+
+  @override
+  String gatePay(Object methods) {
+    return 'الدفع: $methods';
+  }
+
+  @override
+  String get noneAvailableNoDays => 'لا توجد أوقات متاحة';
+
+  @override
+  String spMovedNoteFree(Object ref, Object when) {
+    return 'أُلغيت زيارتك $ref، فأصبح طلبك يصل $when مع توصيل مجاني.';
   }
 }

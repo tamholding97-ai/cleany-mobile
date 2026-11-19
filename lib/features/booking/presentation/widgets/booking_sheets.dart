@@ -55,7 +55,14 @@ List<_GtkRow> _goodToKnow(
   // api_rem C39/C71: no hours or fee in the catalogue yet (null in API
   // mode); each booking's policy has its own.
   final hours = catalog.policy.rescheduleMinHours;
+  final freeHours = catalog.policy.freeCancelHours;
   final pct = catalog.policy.lateCancelFeePct;
+  // Who does it: only the company's own badges (the API's names), no
+  // claim of the app's.
+  final badges = [
+    for (final k in co.badges)
+      if (catalog.badges[k] case final b?) fmt.l(b.label),
+  ].where((s) => s.trim().isNotEmpty).toList();
   return [
     if (fam == 'cleaning' && from != null) ...[
       _GtkRow(null, l.gtkEstT, l.gtkEstB(fmt.money(from))),
@@ -81,10 +88,12 @@ List<_GtkRow> _goodToKnow(
         _GtkRow(AppIcon.camera, l.gtkPhotosT, l.gtkPhotosB(n)),
     ],
     _GtkRow(AppIcon.calendar, l.gtkTimeT, l.gtkTimeB(company)),
-    if (cleany)
-      _GtkRow(AppIcon.shield, l.gtkTeamT, l.gtkTeamB)
-    else
-      _GtkRow(AppIcon.sealFill, l.gtkPartnerT(company), l.gtkPartnerB),
+    if (badges.isNotEmpty)
+      _GtkRow(
+        cleany ? AppIcon.shield : AppIcon.sealFill,
+        l.gtkPartnerT(company),
+        badges.join(' · '),
+      ),
     if (cleany)
       _GtkRow(
         AppIcon.refresh,
@@ -95,8 +104,8 @@ List<_GtkRow> _goodToKnow(
       _GtkRow(
         AppIcon.refresh,
         l.gtkPartnerCancelT,
-        hours != null && pct != null
-            ? l.gtkPartnerCancelB(hours, pct)
+        hours != null && freeHours != null && pct != null
+            ? l.gtkPartnerCancelB(hours, freeHours, pct)
             : l.gtkPartnerCancelBNoHours,
       ),
   ];

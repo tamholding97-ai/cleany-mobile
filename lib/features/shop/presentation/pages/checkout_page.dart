@@ -448,8 +448,6 @@ class _CheckoutState extends ConsumerState<_Checkout> {
                       const SizedBox(height: 22),
                       FormError(message: _err),
                     ],
-                    const SizedBox(height: 22),
-                    Text(l.spTermsNote, style: tiny),
                   ],
                 ),
               ),
