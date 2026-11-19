@@ -16,7 +16,7 @@ void main() {
     adapter = FakeHttpAdapter();
     dio = Dio(BaseOptions(baseUrl: 'https://api.test'))
       ..httpClientAdapter = adapter
-      ..interceptors.add(ServerNoticeInterceptor((c, m) => seen.add((c, m))));
+      ..interceptors.add(ServerNoticeInterceptor((c, m, _) => seen.add((c, m))));
   });
 
   test('a GET answering MAINTENANCE reports the team message', () async {

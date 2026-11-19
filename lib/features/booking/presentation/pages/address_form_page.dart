@@ -42,9 +42,13 @@ import 'book_property_page.dart' show CellGrid, PTypeCell;
 
 /// The address book's form (`/address-form?id=`).
 class AddressFormPage extends ConsumerStatefulWidget {
-  const AddressFormPage({super.key, this.id});
+  const AddressFormPage({super.key, this.id, this.makeDefault = false});
 
   final String? id;
+
+  /// A new address that becomes the default (the customer's first, from
+  /// Home's "Choose your location").
+  final bool makeDefault;
 
   @override
   ConsumerState<AddressFormPage> createState() => _AddressFormPageState();
@@ -55,7 +59,7 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
       (widget.id != null
           ? ref.read(addressRepositoryProvider).get(widget.id!)
           : null) ??
-      const SavedAddress();
+      SavedAddress(isDefault: widget.makeDefault);
 
   /// The default already: it stays one until another takes its place.
   late final bool _wasDefault = _f.isDefault;

@@ -170,6 +170,14 @@ class ApiAddressRepository implements AddressRepository {
     }().whenComplete(() => _loading = null);
   }
 
+  /// The server's list has been read for this customer (not a stand-in
+  /// while it loads, nor after a failed read): an empty list then really
+  /// means "no saved address" (Home's "Add your address" prompt).
+  bool get loaded {
+    _checkOwner();
+    return _owner != null && _list != null && _error == null;
+  }
+
   @override
   Stream<void> get changes => _changes.stream;
 

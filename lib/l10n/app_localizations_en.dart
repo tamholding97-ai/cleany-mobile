@@ -5156,6 +5156,49 @@ class AppLocalizationsEn extends AppLocalizations {
   String get updateNow => 'Update now';
 
   @override
+  String get updateEyebrow => 'New version';
+
+  @override
+  String get updateLater => 'Later';
+
+  @override
+  String get updateFreeNote => 'Free from your app store';
+
+  @override
+  String get updateBenefitBooking => 'A smoother way to book';
+
+  @override
+  String get updateBenefitSpeed => 'Faster and more reliable';
+
+  @override
+  String get updateBenefitSecurity => 'The latest security fixes';
+
+  @override
+  String get chooseLocationT => 'Choose your location';
+
+  @override
+  String get chooseLocationEmptyB =>
+      'Add your address so we can show the services and times available in your area.';
+
+  @override
+  String get showAllAddresses => 'Show all my addresses';
+
+  @override
+  String get addNewAddress => 'Add new address';
+
+  @override
+  String get addrSetDefault => 'Set as default';
+
+  @override
+  String get addrMenuEdit => 'Edit';
+
+  @override
+  String get addrMenuDelete => 'Delete';
+
+  @override
+  String get addrMore => 'More options';
+
+  @override
   String get ctaUrl => 'Read more';
 
   @override

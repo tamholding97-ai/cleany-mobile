@@ -35,6 +35,9 @@ abstract final class AppRoutes {
   static const bookReview = '/book/review';
   static const bookSent = '/book/sent/:id';
   static const addressForm = '/address-form';
+
+  /// A new address that becomes the default.
+  static const addressFormDefault = '$addressForm?default=1';
   static const payLater = '/pay-later';
   static const booking = '/bookings/:id';
   static const reschedule = '/bookings/:id/reschedule';

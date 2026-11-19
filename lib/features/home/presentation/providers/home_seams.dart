@@ -1,5 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../app/providers/api_mode_provider.dart';
+import '../../../auth/presentation/viewmodels/current_user_viewmodel.dart';
+import '../../../booking/data/repositories/api_address_repository.dart';
+
 import '../../../updates/presentation/providers/inbox_providers.dart';
 import '../../../booking/presentation/providers/booking_providers.dart';
 import '../../../booking/presentation/providers/booking_seams.dart';
@@ -40,3 +44,22 @@ class HomeAddresses extends Notifier<List<HomeAddress>> {
 
 final homeAddressesProvider =
     NotifierProvider<HomeAddresses, List<HomeAddress>>(HomeAddresses.new);
+
+/// Home opens "Choose your location" by itself while a signed-in customer
+/// has no saved address: only once the server's list has really been read
+/// (never while it loads, nor offline or after a failed read), and never
+/// with the sample data.
+final addressPromptProvider = Provider<bool>((ref) {
+  if (!ref.watch(useApiProvider)) return false;
+  if (ref.watch(currentUserProvider).value == null) return false;
+  final list = ref.watch(bookingAddressesProvider).value;
+  final repo = ref.watch(addressRepositoryProvider);
+  return needsAddressPrompt(
+    loaded: repo is ApiAddressRepository && repo.loaded,
+    count: list?.length,
+  );
+});
+
+/// The rule: read, and empty.
+bool needsAddressPrompt({required bool loaded, required int? count}) =>
+    loaded && count == 0;

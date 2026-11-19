@@ -8804,6 +8804,90 @@ abstract class AppLocalizations {
   /// **'Update now'**
   String get updateNow;
 
+  /// No description provided for @updateEyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'New version'**
+  String get updateEyebrow;
+
+  /// No description provided for @updateLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get updateLater;
+
+  /// No description provided for @updateFreeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Free from your app store'**
+  String get updateFreeNote;
+
+  /// No description provided for @updateBenefitBooking.
+  ///
+  /// In en, this message translates to:
+  /// **'A smoother way to book'**
+  String get updateBenefitBooking;
+
+  /// No description provided for @updateBenefitSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Faster and more reliable'**
+  String get updateBenefitSpeed;
+
+  /// No description provided for @updateBenefitSecurity.
+  ///
+  /// In en, this message translates to:
+  /// **'The latest security fixes'**
+  String get updateBenefitSecurity;
+
+  /// No description provided for @chooseLocationT.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your location'**
+  String get chooseLocationT;
+
+  /// No description provided for @chooseLocationEmptyB.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your address so we can show the services and times available in your area.'**
+  String get chooseLocationEmptyB;
+
+  /// No description provided for @showAllAddresses.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all my addresses'**
+  String get showAllAddresses;
+
+  /// No description provided for @addNewAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Add new address'**
+  String get addNewAddress;
+
+  /// No description provided for @addrSetDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Set as default'**
+  String get addrSetDefault;
+
+  /// No description provided for @addrMenuEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get addrMenuEdit;
+
+  /// No description provided for @addrMenuDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get addrMenuDelete;
+
+  /// No description provided for @addrMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More options'**
+  String get addrMore;
+
   /// No description provided for @ctaUrl.
   ///
   /// In en, this message translates to:

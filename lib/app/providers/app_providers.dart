@@ -138,8 +138,9 @@ final dioClientProvider = Provider<DioClient>((ref) {
     ),
     // MAINTENANCE / APP_UPDATE_REQUIRED on any call: the shell shows them.
     ServerNoticeInterceptor(
-      (code, message) =>
-          ref.read(serverNoticeProvider.notifier).report(code, message),
+      (code, message, details) => ref
+          .read(serverNoticeProvider.notifier)
+          .report(code, message, details),
     ),
     // Last, so it logs the request exactly as sent (Authorization
     // included) — see AppLoggingInterceptor.

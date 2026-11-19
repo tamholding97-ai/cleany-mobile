@@ -75,7 +75,10 @@ final bookingRoutes = <RouteBase>[
     path: AppRoutes.addressForm,
     pageBuilder: (_, s) => AppPage(
       key: s.pageKey,
-      child: AddressFormPage(id: s.uri.queryParameters['id']),
+      child: AddressFormPage(
+        id: s.uri.queryParameters['id'],
+        makeDefault: s.uri.queryParameters['default'] == '1',
+      ),
     ),
   ),
   GoRoute(

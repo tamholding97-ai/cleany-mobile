@@ -16,14 +16,11 @@ import '../../../../core/theme/design_tokens.dart';
 import '../../../../core/utils/i18n.dart';
 import '../../../../core/widgets/app_error.dart';
 import '../../../../core/widgets/buttons.dart';
-import '../../../../core/widgets/controls.dart';
 import '../../../../core/widgets/icons.dart';
-import '../../../../core/widgets/pills.dart';
 import '../../../../core/widgets/screen.dart';
 import '../../../../core/widgets/sheets.dart';
 import '../../../../core/widgets/skeletons.dart';
 import '../../../../core/widgets/surfaces.dart';
-import '../../../../core/widgets/toast.dart';
 import '../../../auth/presentation/viewmodels/current_user_viewmodel.dart';
 import '../../../booking/presentation/providers/booking_providers.dart';
 import '../../../catalog/domain/entities/catalog.dart';
@@ -39,6 +36,7 @@ import '../../../support/presentation/widgets/contact_sheet.dart';
 import '../providers/home_seams.dart';
 import '../providers/next_free_times_controller.dart';
 import '../widgets/home_hero.dart';
+import '../widgets/location_sheet.dart';
 import '../../../catalog/presentation/widgets/negative_top_margin.dart';
 import '../../../bookings/presentation/widgets/home_prompts.dart';
 import '../widgets/service_show.dart';
@@ -85,6 +83,7 @@ class _HomePageState extends ConsumerState<HomePage> {
   void dispose() {
     _clock?.cancel();
     _popup?.cancel();
+    _addrTimer?.cancel();
     _router?.routerDelegate.removeListener(_syncTop);
     super.dispose();
   }
@@ -103,7 +102,12 @@ class _HomePageState extends ConsumerState<HomePage> {
     if (top == _isTop) return;
     _isTop = top;
     _popup?.cancel();
-    if (!top) return;
+    _addrTimer?.cancel();
+    if (!top) {
+      _addrShown = false;
+      return;
+    }
+    _scheduleAddressPrompt();
     _popup = Timer(const Duration(milliseconds: 1100), _tryPopup);
   }
 
@@ -134,65 +138,37 @@ class _HomePageState extends ConsumerState<HomePage> {
 
   void _signIn() => context.pushTo('${AppRoutes.authGate}?reason=profile');
 
-  void _openAddressPicker() {
-    showSheet<void>(
-      context,
-      label: context.l10n.yourAddresses,
-      builder: (context, close) => Consumer(
-        builder: (context, ref, _) {
-          final l = context.l10n;
-          final list = ref.watch(homeAddressesProvider);
-          return Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              SheetHead(title: l.yourAddresses, onClose: () => close()),
-              SheetBody(
-                gap: 8,
-                children: [
-                  for (final (i, a) in list.indexed)
-                    RadioCard(
-                      on: i == 0,
-                      icon: a.propertyType == 'villa'
-                          ? AppIcon.villa
-                          : a.propertyType == 'office'
-                          ? AppIcon.office
-                          : AppIcon.apartment,
-                      title: a.label,
-                      sub: a.line,
-                      onTap: () {
-                        ref.read(homeAddressesProvider.notifier).select(a.id);
-                        close();
-                        AppToast.show(l.addressSelected);
-                      },
-                    ),
-                  Padding(
-                    padding: const EdgeInsets.only(top: 6),
-                    child: Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: AppChip(
-                        label: l.addAddress,
-                        icon: AppIcon.plus,
-                        add: true,
-                        onTap: () {
-                          close();
-                          this.context.pushTo(AppRoutes.addressForm);
-                        },
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          );
-        },
-      ),
-    );
+  void _openAddressPicker() => showLocationSheet(context);
+
+  /// No saved address: "Choose your location" opens by itself each time
+  /// Home comes to the top (start, sign-in, back to Home) until there is
+  /// one. Closing it only closes it for this visit.
+  Timer? _addrTimer;
+  bool _addrShown = false;
+
+  void _scheduleAddressPrompt([int ms = 600]) {
+    _addrTimer?.cancel();
+    _addrTimer = Timer(Duration(milliseconds: ms), _tryAddressPrompt);
+  }
+
+  void _tryAddressPrompt() {
+    if (!mounted || !_isTop || _addrShown) return;
+    if (!ref.read(addressPromptProvider)) return;
+    // Not over the splash, nor over another pop-up: tried again.
+    if (ref.read(bootProvider) != BootPhase.done || isSheetOpen(context)) {
+      _scheduleAddressPrompt(800);
+      return;
+    }
+    _addrShown = true;
+    showLocationSheet(context);
   }
 
   @override
   Widget build(BuildContext context) {
     ref.listen(bootProvider, (_, _) => _syncTop());
+    ref.listen(addressPromptProvider, (was, now) {
+      if (now && was != true) _scheduleAddressPrompt();
+    });
     final user = ref.watch(currentUserProvider).value;
     final signedIn = user != null;
     final name = user?.name ?? '';

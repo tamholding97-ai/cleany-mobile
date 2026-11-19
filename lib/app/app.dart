@@ -9,6 +9,7 @@ import '../core/theme/app_theme.dart';
 import '../core/theme/design_tokens.dart';
 import '../core/widgets/toast.dart';
 import '../l10n/app_localizations.dart';
+import 'providers/app_version_provider.dart';
 import 'providers/language_refresh_provider.dart';
 import 'providers/locale_provider.dart';
 import 'providers/offline_recovery.dart';
@@ -17,6 +18,7 @@ import 'providers/session_watch_provider.dart';
 import 'router/app_router.dart';
 import 'shell/reveal.dart';
 import 'shell/splash.dart';
+import 'shell/update/update_ui.dart';
 
 class App extends ConsumerWidget {
   const App({super.key});
@@ -69,8 +71,16 @@ class App extends ConsumerWidget {
                   // closed the keyboard the first tap had just opened; the
                   // field-side "raise the keyboard again" and "wake the caret"
                   // workarounds were only covering for it and are gone.
-                  child: _FocusAboveKeyboard(
-                    child: child ?? const SizedBox.shrink(),
+                  // Below the minimum version: the "Update required" page
+                  // over every route and sheet.
+                  child: Consumer(
+                    builder: (context, ref, inner) => ForceUpdateLayer(
+                      forced: ref.watch(forcedUpdateProvider),
+                      child: inner!,
+                    ),
+                    child: _FocusAboveKeyboard(
+                      child: child ?? const SizedBox.shrink(),
+                    ),
                   ),
                 ),
               ),

@@ -12,7 +12,12 @@ import 'package:dio/dio.dart';
 class ServerNoticeInterceptor extends Interceptor {
   ServerNoticeInterceptor(this._onNotice);
 
-  final void Function(String code, String? message) _onNotice;
+  final void Function(
+    String code,
+    String? message,
+    Map<String, dynamic>? details,
+  )
+  _onNotice;
 
   static const maintenance = 'MAINTENANCE';
   static const updateRequired = 'APP_UPDATE_REQUIRED';
@@ -21,7 +26,13 @@ class ServerNoticeInterceptor extends Interceptor {
     if (body is! Map || body['success'] != false) return;
     final code = body['code']?.toString();
     if (code == maintenance || code == updateRequired) {
-      _onNotice(code!, body['message']?.toString());
+      // `details` (`{storeUrl, minVersion, latestVersion}` with an update).
+      final details = body['details'] ?? body['data'];
+      _onNotice(
+        code!,
+        body['message']?.toString(),
+        details is Map ? details.cast<String, dynamic>() : null,
+      );
     }
   }
 

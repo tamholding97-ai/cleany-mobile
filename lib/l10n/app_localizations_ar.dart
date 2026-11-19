@@ -5159,6 +5159,49 @@ class AppLocalizationsAr extends AppLocalizations {
   String get updateNow => 'حدّث الآن';
 
   @override
+  String get updateEyebrow => 'إصدار جديد';
+
+  @override
+  String get updateLater => 'لاحقًا';
+
+  @override
+  String get updateFreeNote => 'مجاني من متجر التطبيقات';
+
+  @override
+  String get updateBenefitBooking => 'حجز أسهل وأسلس';
+
+  @override
+  String get updateBenefitSpeed => 'أسرع وأكثر موثوقية';
+
+  @override
+  String get updateBenefitSecurity => 'آخر تحديثات الأمان';
+
+  @override
+  String get chooseLocationT => 'اختر موقعك';
+
+  @override
+  String get chooseLocationEmptyB =>
+      'أضف عنوانك لنعرض لك الخدمات والمواعيد المتاحة في منطقتك.';
+
+  @override
+  String get showAllAddresses => 'عرض كل عناويني';
+
+  @override
+  String get addNewAddress => 'إضافة عنوان جديد';
+
+  @override
+  String get addrSetDefault => 'تعيين كافتراضي';
+
+  @override
+  String get addrMenuEdit => 'تعديل';
+
+  @override
+  String get addrMenuDelete => 'حذف';
+
+  @override
+  String get addrMore => 'خيارات أخرى';
+
+  @override
   String get ctaUrl => 'اقرأ المزيد';
 
   @override

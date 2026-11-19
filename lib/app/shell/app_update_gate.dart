@@ -4,21 +4,22 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/extensions/context_extensions.dart';
-import '../../core/utils/safe_launch.dart';
-import '../../core/widgets/buttons.dart';
-import '../../core/widgets/sheets.dart';
 import '../../core/widgets/toast.dart';
 import '../providers/app_version_provider.dart';
 import '../providers/server_notice_provider.dart';
+import 'update/update_ui.dart';
 
-/// `GET /app/version` at start (API mode): a build below the minimum gets a
-/// sheet it can't close, with the store link (`updateRequired`); a newer
-/// build only suggests itself, once per launch (`updateAvailable`).
+/// `GET /app/version` at start (API mode): a build below the minimum gets
+/// the full-screen "Update required" page that can't be closed
+/// (`forcedUpdateProvider`, drawn by `ForceUpdateLayer` over everything);
+/// a newer build only suggests itself in a sheet, Update / Later, at most
+/// once a day per `latestVersion` (`updateAvailable`).
 ///
 /// Any call can also answer (guide §2 "On any call"):
 ///
-/// - `APP_UPDATE_REQUIRED`: `/app/version` is read again for its
-///   `storeUrl` and the locked update sheet opens;
+/// - `APP_UPDATE_REQUIRED`: the page opens with the error's `details`
+///   (`storeUrl`, `minVersion`, `latestVersion`), completed from
+///   `/app/version` when the store link is missing;
 /// - `MAINTENANCE`: the team's `message` shows as a notice at the top
 ///   (at most once a minute; the screens keep their own error states and
 ///   pull to refresh retries).
@@ -32,76 +33,46 @@ class AppUpdateGate extends ConsumerStatefulWidget {
 }
 
 class _AppUpdateGateState extends ConsumerState<AppUpdateGate> {
-  bool _shown = false;
-  bool _shownRequired = false;
+  AppVersionStatus? _seen;
   DateTime? _maintenanceAt;
 
   void _check(AppVersionStatus? status) {
-    if (status == null) return;
-    if (status.updateRequired) return _show(status, required: true);
-    if (status.updateAvailable) _show(status, required: false);
+    if (status == null || identical(status, _seen)) return;
+    _seen = status;
+    if (status.updateRequired) {
+      ref.read(forcedUpdateProvider.notifier).force(status);
+      return;
+    }
+    if (status.updateAvailable && status.storeUrl != null) {
+      unawaited(_offer(status));
+    }
   }
 
-  void _show(AppVersionStatus? status, {required bool required}) {
-    if (required ? _shownRequired : (_shown || _shownRequired)) return;
-    _shown = true;
-    if (required) _shownRequired = true;
+  Future<void> _offer(AppVersionStatus status) async {
+    final ok = await ref
+        .read(updateOfferMemoryProvider)
+        .take(status.latestVersion);
+    if (!ok || !mounted) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      final l = context.l10n;
-      final message = status?.message;
-      showSheet<void>(
-        context,
-        locked: required,
-        label: l.updateT,
-        builder: (context, close) => Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SheetHead(
-              title: required ? l.updateRequiredT : l.updateT,
-              sub: (message?.isNotEmpty ?? false)
-                  ? message
-                  : required
-                  ? l.updateRequiredB
-                  : l.updateAvailableB,
-            ),
-            SheetBody(
-              gap: 10,
-              children: [
-                AppButton(
-                  block: true,
-                  variant: ButtonVariant.ink,
-                  label: l.updateNow,
-                  onPressed: () => safeLaunch(status?.storeUrl),
-                ),
-                if (!required)
-                  AppButton(
-                    block: true,
-                    variant: ButtonVariant.ghost,
-                    label: l.bfNotNow,
-                    onPressed: close,
-                  ),
-              ],
-            ),
-          ],
-        ),
-      );
+      if (!mounted || ref.read(forcedUpdateProvider) != null) return;
+      showOptionalUpdate(context, status);
     });
   }
 
   Future<void> _onNotice(ServerNotice? n) async {
     if (n == null || !mounted) return;
     if (n.updateRequired) {
-      if (_shownRequired) return;
-      // The store link is `/app/version`'s (it never answers the code).
-      AppVersionStatus? status;
+      final forced = ref.read(forcedUpdateProvider.notifier);
+      final status = AppVersionStatus.required(n.details, message: n.message);
+      forced.force(status);
+      if (status.storeUrl != null) return;
+      // No store link with the error: `/app/version` has it.
       try {
-        status = await ref.refresh(appVersionProvider.future);
+        final v = await ref.refresh(appVersionProvider.future);
+        if (v != null) forced.force(status.orWith(v));
       } catch (_) {
-        status = null;
+        // The page waits without a link.
       }
-      if (mounted) _show(status, required: true);
       return;
     }
     if (n.maintenance) {
@@ -121,7 +92,7 @@ class _AppUpdateGateState extends ConsumerState<AppUpdateGate> {
   Widget build(BuildContext context) {
     ref.listen(appVersionProvider, (_, next) => _check(next.value));
     ref.listen(serverNoticeProvider, (_, next) => unawaited(_onNotice(next)));
-    if (!_shown) _check(ref.read(appVersionProvider).value);
+    _check(ref.read(appVersionProvider).value);
     return widget.child;
   }
 }

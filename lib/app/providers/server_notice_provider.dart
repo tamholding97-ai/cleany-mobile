@@ -4,7 +4,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// (`ServerNoticeInterceptor`), for the shell to show: the team's
 /// maintenance message, or the update sheet.
 class ServerNotice {
-  const ServerNotice({required this.code, this.message, required this.seq});
+  const ServerNotice({
+    required this.code,
+    this.message,
+    this.details,
+    required this.seq,
+  });
+
+  /// The answer's `details` (`APP_UPDATE_REQUIRED`: `storeUrl`,
+  /// `minVersion`, `latestVersion`).
+  final Map<String, dynamic>? details;
 
   final String code;
 
@@ -24,8 +33,13 @@ class ServerNoticeController extends Notifier<ServerNotice?> {
   @override
   ServerNotice? build() => null;
 
-  void report(String code, String? message) =>
-      state = ServerNotice(code: code, message: message, seq: ++_seq);
+  void report(String code, String? message, [Map<String, dynamic>? details]) =>
+      state = ServerNotice(
+        code: code,
+        message: message,
+        details: details,
+        seq: ++_seq,
+      );
 }
 
 final serverNoticeProvider =
