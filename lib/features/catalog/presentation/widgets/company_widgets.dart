@@ -118,12 +118,20 @@ class CompanyCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    SizedBox(
-                      height: 118,
-                      child: _CardCover(
-                        company: company,
-                        promo: promo?.pct,
-                        fresh: fresh,
+                    // Rounded like the card's top (24 minus its 1 px
+                    // line): the cover never shows square corners (owner,
+                    // 19 Nov).
+                    ClipRRect(
+                      borderRadius: const BorderRadius.vertical(
+                        top: Radius.circular(23),
+                      ),
+                      child: SizedBox(
+                        height: 118,
+                        child: _CardCover(
+                          company: company,
+                          promo: promo?.pct,
+                          fresh: fresh,
+                        ),
                       ),
                     ),
                     Padding(
