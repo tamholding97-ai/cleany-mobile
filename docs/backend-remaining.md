@@ -24,7 +24,8 @@ We checked every customer item again on the live customer API on 17 November (te
 | 🟡 | **C108, C110** | `/catalog` `families` have no subtitle or photo; `booking.policy.confirmationNote` is null. | Dashboard content (Cleany's team). |
 | 🟡 | **C118** | Partly: Cleany's page now has badges (verified, insured), languages and `partnerSince`; `about` is empty. | Fill "about" (Cleany's team). |
 | 🟡 | **C18** | Sidra and Najma: only the "verified" badge, `languages: []`. | Dashboard content (Cleany's team). |
-| 🟡 | **C53** | `GET /app/version`: `minVersion`, `latestVersion` and `storeUrl` are null. | Set them once the apps are in the stores. |
+| 🟡 | **C53** | `GET /app/version`: `minVersion`, `latestVersion` and `storeUrl` are null. | Fill them: Android `storeUrl` `https://play.google.com/store/apps/details?id=com.sayndtech.cleany`, iOS `https://apps.apple.com/app/id6825769650`; `minVersion`/`latestVersion` = 1.0.6 for this release. Also `storeUrl` in `APP_UPDATE_REQUIRED` `details`. |
+| 🟡 | **P63** | The partner API has no `GET /app/version`, so the partner app's update sheet has no store link. | Add it (same shape as the customer one): Android `https://play.google.com/store/apps/details?id=com.sayndtech.cleanypartner`, iOS `https://apps.apple.com/app/id6835187667`, versions 1.0.1; and `storeUrl` in `APP_UPDATE_REQUIRED` `details`. |
 | 🟡 | **C158** | Owner action (Google Cloud), not visible from the API. | Restrict the Maps key. |
 
 ## Partner app: still not fixed (checked live, 17 Nov)
