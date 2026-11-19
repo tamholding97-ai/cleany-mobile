@@ -465,9 +465,12 @@ class _CompanyRail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final list = catalog.shownPartners;
+    // Room for the cards' shadow, never clipped: a cut shadow left grey
+    // wedges in the rounded top corners (owner, 19 Nov).
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.fromLTRB(kGutter, 4, kGutter, 14),
+      clipBehavior: Clip.none,
+      padding: const EdgeInsets.fromLTRB(kGutter, 14, kGutter, 18),
       child: IntrinsicHeight(
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
