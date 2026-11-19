@@ -3,9 +3,11 @@ import 'package:cleany/core/widgets/word_safe_text.dart';
 import 'package:cleany/features/catalog/presentation/widgets/category_grid.dart';
 import 'package:cleany/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../test_utils/live_api.dart';
+import '../../test_utils/sample_config.dart';
 
 /// QA: at 360 dp / text 1.3 the names shrank below the "N companies"
 /// under them.
@@ -19,13 +21,16 @@ void main() {
     final catalog = liveCatalog();
     final keys = catalog.kitCategories.map((c) => c.k).take(6).toList();
     await t.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light(isArabic: false),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(
-          body: SingleChildScrollView(
-            child: CategoryGrid(catalog: catalog, keys: keys, onOpen: (_) {}),
+      ProviderScope(
+        overrides: [sampleConfigOverride],
+        child: MaterialApp(
+          theme: AppTheme.light(isArabic: false),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: CategoryGrid(catalog: catalog, keys: keys, onOpen: (_) {}),
+            ),
           ),
         ),
       ),

@@ -32,7 +32,12 @@ class KitCategory {
     this.look,
     this.tips,
     this.keywords = const [],
+    this.partnerCount,
   });
+
+  /// How many companies besides Cleany offer it (`categories[].providers`,
+  /// Cleany left out); null when the catalogue didn't list them.
+  final int? partnerCount;
 
   /// Search words (the API's `keywords`, both languages).
   final List<String> keywords;
@@ -85,9 +90,19 @@ class KitHours {
 
 /// `CAT_LOOK`: a category's picture, icon and tint.
 class CatLook {
-  const CatLook({this.img, this.pos, required this.icon, required this.tint});
+  const CatLook({
+    this.img,
+    this.pos,
+    this.tile,
+    required this.icon,
+    required this.tint,
+  });
 
   final String? img, pos;
+
+  /// The photo's `medium` size, for the category tiles (`img` is the
+  /// largest one sent, for the category's page).
+  final String? tile;
   final String icon;
   final int tint;
 }

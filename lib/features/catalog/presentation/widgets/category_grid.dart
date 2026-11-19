@@ -117,6 +117,21 @@ class _KcTile extends StatelessWidget {
     final type = context.type;
     final look = catalog.lookOf(k);
     final c = catalog.kitCat(k);
+    // The API's photo (every category has one now): the design's photo
+    // tile. None: the icon card below.
+    final photo = look?.tile ?? look?.img;
+    if (photo != null && photo.isNotEmpty) {
+      return _PhotoTile(
+        src: photo,
+        pos: look?.pos,
+        name: c == null ? k : context.fmt.l(c.name),
+        sub: providersLine(context, catalog, k),
+        delayMs: delayMs,
+        textWidth: textWidth,
+        nameSize: nameSize,
+        onTap: onTap,
+      );
+    }
     final tint = look == null ? const Color(0xFFB38446) : Color(look.tint);
     final icon = look?.icon ?? 'sparkle';
     return FadeUp(
@@ -160,7 +175,7 @@ class _KcTile extends StatelessWidget {
               ),
               Gaps.y8,
               Text(
-                context.l10n.catsNCo(catalog.partnersOf(k).length, ''),
+                providersLine(context, catalog, k),
                 // Down by the same factor as the name, so it never ends up
                 // bigger than the title (QA, text 1.3).
                 style: type.bodyFont(
@@ -170,6 +185,119 @@ class _KcTile extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// "Cleany and 5 companies": the companies offering the category, as the
+/// catalogue lists them (`categories[].providers`), else as its companies
+/// do.
+String providersLine(BuildContext context, Catalog catalog, String k) =>
+    context.l10n.catsNCo(
+      catalog.kitCat(k)?.partnerCount ?? catalog.partnersOf(k).length,
+      '',
+    );
+
+/// A category as the design draws it: its photo edge to edge, rounded,
+/// a dark fade at the bottom, the name in white and who offers it under
+/// it. The photo is framed on the API's `photoPosition`; a shimmer while it
+/// loads.
+class _PhotoTile extends StatelessWidget {
+  const _PhotoTile({
+    required this.src,
+    required this.pos,
+    required this.name,
+    required this.sub,
+    required this.delayMs,
+    required this.textWidth,
+    required this.nameSize,
+    required this.onTap,
+  });
+
+  final String src, name, sub;
+  final String? pos;
+  final int delayMs;
+  final double textWidth, nameSize;
+  final VoidCallback onTap;
+
+  static const _radius = BorderRadius.all(Radius.circular(20));
+
+  @override
+  Widget build(BuildContext context) {
+    final type = context.type;
+    return FadeUp(
+      duration: const Duration(milliseconds: 450),
+      delay: Duration(milliseconds: delayMs),
+      child: PressScale(
+        scale: 0.96,
+        onTap: onTap,
+        child: Semantics(
+          button: true,
+          label: '$name, $sub',
+          excludeSemantics: true,
+          child: CssBox(
+            radius: _radius,
+            shadows: Shadows.sh1,
+            clip: true,
+            color: CustomColors.night,
+            // Three to a row: a little taller than wide; more when the
+            // text needs it (font 1.3).
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: textWidth * 1.45 + 26),
+              child: Stack(
+                alignment: AlignmentDirectional.bottomStart,
+                children: [
+                  Positioned.fill(
+                    child: Photo(src: src, pos: pos, radius: _radius),
+                  ),
+                  const Positioned.fill(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          stops: [0.35, 1],
+                          colors: [Color(0x00120E0B), Color(0xD9120E0B)],
+                        ),
+                      ),
+                    ),
+                  ),
+                  // Not positioned: the text sets the height when it needs
+                  // more than the photo's (font 1.3).
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        WordSafeText(
+                          name,
+                          maxWidth: textWidth + 6,
+                          style: _nameStyle(context).copyWith(
+                            fontSize: nameSize,
+                            color: Colors.white,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        Gaps.y4,
+                        Text(
+                          sub,
+                          maxLines: 2,
+                          style: type.bodyFont(
+                            size: 11 * nameSize / 13,
+                            height: 1.3,
+                            color: const Color(0xD9FFFFFF),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ),

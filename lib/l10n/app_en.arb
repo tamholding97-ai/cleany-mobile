@@ -2286,7 +2286,7 @@
   "showQuote": "A technician visits first, then you get a quotation",
   "catsE": "Categories",
   "catsT": "What do you need?",
-  "catsNCo": "{n, plural, =0{Cleany} =1{Cleany + {n} company} other{Cleany + {n} companies}}",
+  "catsNCo": "{n, plural, =0{Cleany} =1{Cleany and 1 company} other{Cleany and {n} companies}}",
   "@catsNCo": {
     "placeholders": {
       "n": {

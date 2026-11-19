@@ -349,6 +349,13 @@ Catalog buildCatalog({
         name: _bi(c['name']),
         desc: _bi(c['description']),
         look: _lookOf(c),
+        // The companies offering it besides Cleany (`providers`).
+        partnerCount: c['providers'] is List
+            ? [
+                for (final p in _list(c['providers']))
+                  if (_map(_map(p)['company'])['kind'] != 'cleany') p,
+              ].length
+            : null,
         tips: [for (final t in _list(c['tips'])) ?_str(t)],
         keywords: [
           for (final t in _list(c['keywords'])) ?_str(t),
@@ -670,8 +677,14 @@ List<String> closedDaysOf(Object? v) => [
 /// `tint`). No photo: none; no icon or tint: a neutral one (styling).
 CatLook _lookOf(Map<String, dynamic> c) {
   final photo = _photoUrl(c['photo']);
+  final m = _map(c['photo']);
+  final medium = [
+    for (final size in const ['medium', 'small', 'large'])
+      if (_str(m[size]) case final u? when u.startsWith('http')) u,
+  ].firstOrNull;
   return CatLook(
     img: photo,
+    tile: medium,
     pos: photo != null ? _str(c['photoPosition']) ?? '50% 50%' : null,
     icon: _icon(c['icon']) ?? 'sparkle',
     tint: _hex(c['tint']) ?? _neutralTint,

@@ -429,7 +429,7 @@ class _Results extends ConsumerWidget {
                         ? null
                         : Color(catalog.lookOf(k)!.tint),
                     title: fmt.l(catalog.kitCat(k)?.name),
-                    sub: l.catsNCo(catalog.partnersOf(k).length, ''),
+                    sub: providersLine(context, catalog, k),
                     onOpen: () => onCat(k),
                   ),
               ]),

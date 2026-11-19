@@ -4023,8 +4023,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
-      other: 'Cleany + $n companies',
-      one: 'Cleany + $n company',
+      other: 'Cleany and $n companies',
+      one: 'Cleany and 1 company',
       zero: 'Cleany',
     );
     return '$_temp0';

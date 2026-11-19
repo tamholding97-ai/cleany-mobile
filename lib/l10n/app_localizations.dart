@@ -6923,7 +6923,7 @@ abstract class AppLocalizations {
   /// No description provided for @catsNCo.
   ///
   /// In en, this message translates to:
-  /// **'{n, plural, =0{Cleany} =1{Cleany + {n} company} other{Cleany + {n} companies}}'**
+  /// **'{n, plural, =0{Cleany} =1{Cleany and 1 company} other{Cleany and {n} companies}}'**
   String catsNCo(int n, Object Cleany);
 
   /// No description provided for @kcFromCleany.
