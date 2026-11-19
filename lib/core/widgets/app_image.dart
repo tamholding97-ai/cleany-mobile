@@ -8,6 +8,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../app/providers/app_providers.dart';
 import '../theme/custom_colors.dart';
+import 'icons.dart';
 
 /// Displays an image from any of the four sources this app needs — local
 /// PNG/JPG, local SVG, network PNG/JPG, network SVG — from one API,
@@ -289,7 +290,7 @@ class _NetworkImageState extends ConsumerState<_NetworkImage> {
               ? child
               : AnimatedOpacity(
                   opacity: frame == null ? 0 : 1,
-                  duration: const Duration(milliseconds: 250),
+                  duration: const Duration(milliseconds: 400),
                   curve: Curves.easeOut,
                   child: child,
                 ),
@@ -300,7 +301,7 @@ class _NetworkImageState extends ConsumerState<_NetworkImage> {
 
 Widget _buildPlaceholder(BuildContext context, WidgetBuilder? builder) {
   if (builder != null) return builder(context);
-  return const ColoredBox(color: CustomColors.paper3);
+  return const CleanyImagePlaceholder();
 }
 
 Widget _buildError(
@@ -309,5 +310,74 @@ Widget _buildError(
   Widget Function(BuildContext context, Object error)? builder,
 ) {
   if (builder != null) return builder(context, error);
-  return const ColoredBox(color: CustomColors.paper3);
+  return const CleanyImagePlaceholder(pulse: false);
+}
+
+/// What a network picture shows until it arrives (owner, 19 Nov): the
+/// warm paper fill with the Cleany wordmark, faint, gently breathing while
+/// it loads; still if the picture failed. The picture then fades in over
+/// it. Too small a box (an avatar, a thumbnail) shows the fill only.
+class CleanyImagePlaceholder extends StatefulWidget {
+  const CleanyImagePlaceholder({super.key, this.pulse = true});
+
+  /// Breathes while loading; a failed picture keeps it still.
+  final bool pulse;
+
+  @override
+  State<CleanyImagePlaceholder> createState() => _CleanyImagePlaceholderState();
+}
+
+class _CleanyImagePlaceholderState extends State<CleanyImagePlaceholder>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1400),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final animate = widget.pulse && !MediaQuery.disableAnimationsOf(context);
+    if (animate && !_c.isAnimating) {
+      _c.repeat(reverse: true);
+    } else if (!animate) {
+      _c.stop();
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ColoredBox(
+    color: CustomColors.paper3,
+    child: LayoutBuilder(
+      builder: (context, box) {
+        final side = [
+          if (box.maxWidth.isFinite) box.maxWidth,
+          if (box.maxHeight.isFinite) box.maxHeight,
+        ];
+        final shortest = side.isEmpty
+            ? 0.0
+            : side.reduce((a, b) => a < b ? a : b);
+        if (shortest < 56) return const SizedBox.expand();
+        final h = (shortest * 0.16).clamp(12.0, 40.0);
+        return Center(
+          child: ExcludeSemantics(
+            child: AnimatedBuilder(
+              animation: _c,
+              builder: (context, child) => Opacity(
+                opacity: 0.16 + 0.10 * Curves.easeInOut.transform(_c.value),
+                child: child,
+              ),
+              child: Logo(height: h, tone: LogoTone.ink),
+            ),
+          ),
+        );
+      },
+    ),
+  );
 }

@@ -8,6 +8,7 @@ import '../theme/css_paint.dart';
 import '../theme/custom_colors.dart';
 import '../theme/design_tokens.dart';
 import '../utils/photo_convert.dart';
+import 'app_image.dart';
 import 'icons.dart';
 import 'media.dart';
 import 'sheets.dart';
@@ -379,18 +380,27 @@ class PhotoGrid extends StatelessWidget {
   /// Images that aren't a path or a link (a private file of the API).
   final List<ImageProvider> images;
 
-  ImageProvider _provider(String src) => src.startsWith('http')
-      ? NetworkImage(src)
-      : src.startsWith('/')
-      ? FileImage(File(src))
-      : AssetImage(src.contains('/') ? src : 'assets/images/$src.webp');
+  /// Draws one photo at [fit]. A link goes through [AppImage] (the app's
+  /// image cache, the Cleany placeholder and the fade-in); a file, an asset
+  /// or a provider draws directly.
+  static Widget Function(BoxFit fit) _fromSrc(String src) =>
+      src.startsWith('http')
+      ? (fit) => AppImage(src, fit: fit)
+      : _fromProvider(
+          src.startsWith('/')
+              ? FileImage(File(src))
+              : AssetImage(src.contains('/') ? src : 'assets/images/$src.webp'),
+        );
+
+  static Widget Function(BoxFit fit) _fromProvider(ImageProvider image) =>
+      (fit) => Image(image: image, fit: fit, errorBuilder: _broken);
 
   static Widget _broken(BuildContext context, Object error, StackTrace? st) =>
       const Center(
         child: Ic(AppIcon.image, size: 22, color: CustomColors.ink4),
       );
 
-  void _open(BuildContext context, ImageProvider image) {
+  void _open(BuildContext context, Widget Function(BoxFit fit) image) {
     Navigator.of(context, rootNavigator: true).push(
       PageRouteBuilder<void>(
         opaque: false,
@@ -407,7 +417,7 @@ class PhotoGrid extends StatelessWidget {
               alignment: Alignment.center,
               child: ClipRRect(
                 borderRadius: _itemR,
-                child: Image(image: image, errorBuilder: _broken),
+                child: image(BoxFit.contain),
               ),
             ),
           ),
@@ -418,17 +428,20 @@ class PhotoGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final all = [for (final p in photos) _provider(p), ...images];
+    final all = [
+      for (final p in photos) _fromSrc(p),
+      for (final i in images) _fromProvider(i),
+    ];
     if (all.isEmpty) return const SizedBox.shrink();
     final one = all.length == 1;
-    Widget tile(ImageProvider image) => GestureDetector(
+    Widget tile(Widget Function(BoxFit fit) image) => GestureDetector(
       onTap: () => _open(context, image),
       child: CssBox(
         color: CustomColors.paper2,
         radius: _itemR,
         shadows: const [CssShadow.line(CustomColors.line)],
         clip: true,
-        child: Image(image: image, fit: BoxFit.cover, errorBuilder: _broken),
+        child: image(BoxFit.cover),
       ),
     );
     return one
