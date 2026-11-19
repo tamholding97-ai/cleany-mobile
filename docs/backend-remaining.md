@@ -14,6 +14,9 @@ We checked every customer item again on the live customer API on 17 November (te
 
 | | # | Checked live | What's needed |
 |---|---|---|---|
+| 🟡 | **C161** | No company has a logo: `/companies` and `categories[].providers[].company` send `logo: null` for Cleany, Sidra and Najma (the app shows initials). | Upload each company's logo (Cleany's team / partners). |
+| 🟡 | **C162** | No category has `tips` (0 of 11): the "Good to know" list on a category page stays empty. | Add 2–4 short tips per category, EN + AR (Cleany's team). |
+| 🟡 | **C163** | Shop: 0 of 18 products have a `description`, and 0 of 6 Shop categories have a photo (the app draws a neutral illustration until photos come, see C37). | Product descriptions and Shop category photos, EN + AR (Cleany's team). |
 | 🟡 | **C141** | Can't check without placing an order. | Nothing for now. |
 | 🟡 | **C109, C157** | 0 of 50 services have a `summary`, `description`, `included`, `excluded` or `teamSize`. | Dashboard content (Cleany's team). |
 | 🟡 | **C37** | Partly: all 11 categories now have a photo. Still `photo: null` on 50 of 50 services, 18 of 18 Shop products and 6 of 6 Shop categories. | Dashboard content (Cleany's team). |
