@@ -409,17 +409,24 @@ class PhotoGrid extends StatelessWidget {
         reverseTransitionDuration: const Duration(milliseconds: 200),
         pageBuilder: (context, animation, secondary) => FadeTransition(
           opacity: animation.drive(CurveTween(curve: Motion.ease)),
-          child: GestureDetector(
-            onTap: () => Navigator.of(context).pop(),
-            child: Container(
-              padding: const EdgeInsets.all(20),
-              color: const Color(0x00000000),
-              alignment: Alignment.center,
-              child: ClipRRect(
-                borderRadius: _itemR,
-                child: image(BoxFit.contain),
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: GestureDetector(
+                  onTap: () => Navigator.of(context).pop(),
+                  child: Container(
+                    padding: const EdgeInsets.all(20),
+                    color: const Color(0x00000000),
+                    alignment: Alignment.center,
+                    child: ClipRRect(
+                      borderRadius: _itemR,
+                      child: image(BoxFit.contain),
+                    ),
+                  ),
+                ),
               ),
-            ),
+              const _ViewerClose(),
+            ],
           ),
         ),
       ),
@@ -456,4 +463,39 @@ class PhotoGrid extends StatelessWidget {
             children: [for (final p in all) tile(p)],
           );
   }
+}
+
+/// The viewer's close button, top end, under the status bar.
+class _ViewerClose extends StatelessWidget {
+  const _ViewerClose();
+
+  @override
+  Widget build(BuildContext context) => PositionedDirectional(
+    top: 0,
+    end: 0,
+    child: SafeArea(
+      child: Semantics(
+        button: true,
+        label: context.l10n.close,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => Navigator.of(context).pop(),
+          child: const Padding(
+            padding: EdgeInsets.all(14),
+            child: Glass(
+              blur: 6,
+              radius: BorderRadius.all(Radius.circular(20)),
+              child: CssBox(
+                width: 40,
+                height: 40,
+                color: Color(0x9E17120E),
+                alignment: Alignment.center,
+                child: Ic(AppIcon.close, size: 18, color: CustomColors.white),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }
