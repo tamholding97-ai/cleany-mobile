@@ -178,6 +178,13 @@ class ApiAddressRepository implements AddressRepository {
     return _owner != null && _list != null && _error == null;
   }
 
+  /// The first read for this customer is still on its way (no list, no
+  /// failure yet): an empty [list] then means "not known yet".
+  bool get pending {
+    _checkOwner();
+    return _owner != null && _list == null && _error == null;
+  }
+
   @override
   Stream<void> get changes => _changes.stream;
 

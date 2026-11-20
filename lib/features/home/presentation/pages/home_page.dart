@@ -217,7 +217,8 @@ class _HomePageState extends ConsumerState<HomePage> {
                 known:
                     ref.watch(visitorKnownProvider) &&
                     !(signedIn &&
-                        ref.watch(bookingAddressesProvider).isLoading),
+                        ref.watch(bookingAddressesProvider).isLoading) &&
+                    ref.watch(homeAddressKnownProvider),
                 address: addresses.isEmpty ? null : addresses.first,
                 firstName: firstName,
                 greeting: _greeting(),

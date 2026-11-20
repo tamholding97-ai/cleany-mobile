@@ -54,6 +54,29 @@ void main() {
       expect(needsAddressPrompt(loaded: true, count: null), isFalse);
     });
 
+    test('the Home pill waits for the first read (no false "Add")', () {
+      expect(addressKnown(pending: true, count: 0), isFalse);
+      expect(addressKnown(pending: true, count: null), isFalse);
+      expect(addressKnown(pending: false, count: 0), isTrue);
+      expect(addressKnown(pending: true, count: 2), isTrue);
+    });
+
+    test('pending until the first read lands; not after a failure', () async {
+      final remote = _Remote();
+      when(remote.list).thenAnswer((_) async => []);
+      final repo = ApiAddressRepository(remote, customerId: () => 'u1');
+      repo.list();
+      expect(repo.pending, isTrue);
+      await _settle();
+      expect(repo.pending, isFalse);
+      final offline = _Remote();
+      when(offline.list).thenThrow(const NoInternetException());
+      final repo2 = ApiAddressRepository(offline, customerId: () => 'u1');
+      repo2.list();
+      await _settle();
+      expect(repo2.pending, isFalse);
+    });
+
     test('the repository is "loaded" only after a good read', () async {
       final remote = _Remote();
       when(remote.list).thenAnswer((_) async => []);

@@ -69,6 +69,24 @@ final addressPromptProvider = Provider<bool>((ref) {
   );
 });
 
+/// False while a signed-in customer's saved addresses are still being read
+/// for the first time: the Home pill waits (a skeleton) instead of saying
+/// "Add a new address" to someone who has addresses.
+final homeAddressKnownProvider = Provider<bool>((ref) {
+  if (!ref.watch(useApiProvider)) return true;
+  if (ref.watch(currentUserProvider).value == null) return true;
+  final list = ref.watch(bookingAddressesProvider).value;
+  final repo = ref.watch(addressRepositoryProvider);
+  return addressKnown(
+    pending: repo is ApiAddressRepository && repo.pending,
+    count: list?.length,
+  );
+});
+
+/// Known once there's an address, or the first read is over.
+bool addressKnown({required bool pending, required int? count}) =>
+    (count ?? 0) > 0 || !pending;
+
 /// The rule: read, and empty.
 bool needsAddressPrompt({required bool loaded, required int? count}) =>
     loaded && count == 0;
