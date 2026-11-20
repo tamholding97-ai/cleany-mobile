@@ -124,15 +124,24 @@ List<HomeAddress> homeAddressesOf(Ref ref, List<SavedAddress> list) {
                 'home' => l.addrHome,
                 // Unlabelled: its building, else its area (not "Other").
                 _ when a.buildingName.isNotEmpty => a.buildingName,
-                _ => BK.optLabel('areas', areaToKit(a.area) ?? a.area, lang),
+                _ => homeAreaName(a, lang),
               },
         line: [
           a.buildingName,
-          BK.optLabel('areas', areaToKit(a.area) ?? a.area, lang),
+          homeAreaName(a, lang),
         ].where((x) => x.isNotEmpty).join(l.listSep),
         propertyType: a.propertyType,
       ),
   ];
+}
+
+/// The area's name from the form's list, else the one `/addresses` sent;
+/// never the raw key (the_pearl) while the form is still loading.
+String homeAreaName(SavedAddress a, String lang) {
+  final key = areaToKit(a.area) ?? a.area;
+  final name = BK.optLabel('areas', key, lang);
+  if (name != key && name != a.area) return name;
+  return a.areaName.isNotEmpty ? a.areaName : '';
 }
 
 ShopAddress toShopAddress(SavedAddress a) => ShopAddress(

@@ -48,6 +48,7 @@ SavedAddress savedAddressFromJson(Map<String, dynamic> j, {String? userId}) {
       final t => t,
     },
     area: areaToApp(key) ?? key,
+    areaName: area is Map ? '${area['name'] ?? ''}' : '',
     zone: '${j['zone'] ?? ''}',
     street: '${j['street'] ?? ''}',
     building: '${j['building'] ?? ''}',

@@ -460,7 +460,12 @@ class SavedAddress {
     this.lng,
     this.isDefault = false,
     this.accessNotes = '',
+    this.areaName = '',
   });
+
+  /// The area's name as `/addresses` sent it (`area.name`): shown while the
+  /// form's area list isn't loaded, never the raw key.
+  final String areaName;
 
   /// The address's standing access notes (gate code, entrance...), up to
   /// 500 characters (`accessNotes`).
@@ -500,6 +505,7 @@ class SavedAddress {
     double? lng,
     bool? isDefault,
     String? accessNotes,
+    String? areaName,
   }) => SavedAddress(
     id: id ?? this.id,
     userId: userId ?? this.userId,
@@ -519,6 +525,7 @@ class SavedAddress {
     lng: lng ?? this.lng,
     isDefault: isDefault ?? this.isDefault,
     accessNotes: accessNotes ?? this.accessNotes,
+    areaName: areaName ?? (area == null ? this.areaName : ''),
   );
 }
 
