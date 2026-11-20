@@ -296,33 +296,35 @@ class _Browse extends ConsumerWidget {
               ],
             ),
           ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(kGutter, 20, kGutter, 0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              BkLabel(l.searchPopular),
-              ChipsRow(
-                children: [
-                  if (popular.isNotEmpty)
-                    for (final x in popular)
-                      AppChip(
-                        label: x,
-                        icon: AppIcon.pulse,
-                        onTap: () => onPick(x),
-                      )
-                  else if (samplePopular)
-                    for (final (en, arabic) in popularSearches)
-                      AppChip(
-                        label: ar ? arabic : en,
-                        icon: AppIcon.pulse,
-                        onTap: () => onPick(ar ? arabic : en),
-                      ),
-                ],
-              ),
-            ],
+        // None from the server (offline, or none yet): no empty heading.
+        if (popular.isNotEmpty || samplePopular)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(kGutter, 20, kGutter, 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                BkLabel(l.searchPopular),
+                ChipsRow(
+                  children: [
+                    if (popular.isNotEmpty)
+                      for (final x in popular)
+                        AppChip(
+                          label: x,
+                          icon: AppIcon.pulse,
+                          onTap: () => onPick(x),
+                        )
+                    else if (samplePopular)
+                      for (final (en, arabic) in popularSearches)
+                        AppChip(
+                          label: ar ? arabic : en,
+                          icon: AppIcon.pulse,
+                          onTap: () => onPick(ar ? arabic : en),
+                        ),
+                  ],
+                ),
+              ],
+            ),
           ),
-        ),
         Padding(
           padding: const EdgeInsets.only(top: 26),
           child: Column(

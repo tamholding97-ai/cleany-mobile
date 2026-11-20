@@ -1,3 +1,5 @@
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:cleany/app/providers/api_mode_provider.dart';
 import 'package:cleany/app/providers/app_providers.dart';
 import 'package:cleany/app/providers/boot_provider.dart';
 import 'package:cleany/core/theme/app_theme.dart';
@@ -47,8 +49,9 @@ class _Guest extends CurrentUserViewModel {
 Future<List<Uri>> _open(
   WidgetTester t,
   String start,
-  Map<String, Widget> pages,
-) async {
+  Map<String, Widget> pages, {
+  List<Override> extra = const [],
+}) async {
   t.view.physicalSize = const Size(780, 1688);
   t.view.devicePixelRatio = 2;
   addTearDown(t.view.reset);
@@ -74,6 +77,7 @@ Future<List<Uri>> _open(
         bootProvider.overrideWith(_Done.new),
         currentUserProvider.overrideWith(_Guest.new),
         shopSearchProvider.overrideWith((ref, q) async => const []),
+        ...extra,
         catalogRepositoryProvider.overrideWith(
           (ref) => SampleCatalogRepository(
             rawConfig: const {
@@ -111,6 +115,23 @@ void main() {
     await t.tap(find.text('Search for a service or product'));
     await t.pump(const Duration(seconds: 1));
     expect(seen.last.path, '/search');
+    await _finish(t);
+  });
+
+  testWidgets('API mode, no popular searches (offline): no empty heading', (
+    t,
+  ) async {
+    await _open(
+      t,
+      '/search',
+      {'/search': const SearchPage()},
+      extra: [
+        useApiProvider.overrideWithValue(true),
+        searchHomeProvider.overrideWith((ref) async => null),
+      ],
+    );
+    expect(find.text('Popular searches'), findsNothing);
+    expect(find.text('Residential Cleaning'), findsWidgets);
     await _finish(t);
   });
 
