@@ -75,7 +75,7 @@ class PaymentsPage extends ConsumerWidget {
             if (!ready)
               if (failureOf([paymentsAsync, bookingsAsync, catalogAsync])
                   case final e?)
-              LoadFailed(error: e),
+                LoadFailed(error: e),
             if (ready)
               GapColumn(
                 gap: 8,

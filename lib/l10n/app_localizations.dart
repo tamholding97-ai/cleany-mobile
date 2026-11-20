@@ -338,6 +338,18 @@ abstract class AppLocalizations {
   /// **'See all'**
   String get seeAll;
 
+  /// No description provided for @visitNofM.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} of {total}'**
+  String visitNofM(int n, int total);
+
+  /// No description provided for @visitDeckSem.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit {n} of {total}, {title}, {date}'**
+  String visitDeckSem(int n, int total, String title, String date);
+
   /// No description provided for @change.
   ///
   /// In en, this message translates to:
@@ -7459,6 +7471,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Track'**
   String get spTrack;
+
+  /// No description provided for @spOrdersInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 order in progress} other{{n} orders in progress}}'**
+  String spOrdersInProgress(int n);
 
   /// No description provided for @spBrowse.
   ///

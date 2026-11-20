@@ -20,6 +20,15 @@ final upcomingVisitProvider = Provider<UpcomingVisit?>(
   ),
 );
 
+/// Home's "Your next visit" deck: the upcoming visits, soonest first,
+/// at most five (one: the single card).
+final upcomingVisitsProvider = Provider<List<UpcomingVisit>>(
+  (ref) => upcomingVisits(
+    ref.watch(bookingDataProvider),
+    ref.read(bookingClockProvider)(),
+  ),
+);
+
 /// `isNew`'s inverse: has the customer ever made a booking? The bookings
 /// feature wires this (it hides the welcome offer).
 final hasBookingsProvider = Provider<bool>(

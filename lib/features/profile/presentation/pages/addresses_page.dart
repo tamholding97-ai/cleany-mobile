@@ -46,8 +46,7 @@ class AddressesPage extends ConsumerWidget {
           onRefresh: () => refreshAddresses(context),
           children: [
             if (list == null)
-              if (failureOf([async]) case final e?)
-              LoadFailed(error: e),
+              if (failureOf([async]) case final e?) LoadFailed(error: e),
             if (list == null && async.isLoading)
               const SkeletonArea(
                 child: Padding(

@@ -86,7 +86,7 @@ extension ShopText on BuildContext {
         final max? => l10n.spEMaxQty(max),
         _ when !e.message.startsWith('t:') && e.message.isNotEmpty => e.message,
         // Anything else: in the screens' words, else the server's.
-      _ => apiErrorText(this, e),
+        _ => apiErrorText(this, e),
       },
       'shop_closed' => l10n.spEShopClosed,
       'price_changed' => l10n.spEPriceChanged,

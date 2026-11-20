@@ -105,10 +105,7 @@ class _ProductState extends ConsumerState<_Product> {
         .setQty(widget.product.id, qty);
     if (!mounted) return;
     setState(() => _busy = false);
-    r.when(
-      success: (_) {},
-      error: (e) => AppToast.error(context.shopError(e)),
-    );
+    r.when(success: (_) {}, error: (e) => AppToast.error(context.shopError(e)));
   }
 
   @override

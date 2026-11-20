@@ -72,13 +72,10 @@ class InboxRemoteDataSource {
       );
 
   /// Offers & news was opened: `unseen` back to 0.
-  Future<void> updatesSeen() =>
-      _dioClient.unwrapVoid(
-        () => _dioClient.post(
-          ApiEndpoints.updatesSeen,
-          options: DioClient.silent(),
-        ),
-      );
+  Future<void> updatesSeen() => _dioClient.unwrapVoid(
+    () =>
+        _dioClient.post(ApiEndpoints.updatesSeen, options: DioClient.silent()),
+  );
 }
 
 /// `GET /updates`' items as feed cards, each with when it went out.

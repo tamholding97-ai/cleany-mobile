@@ -57,16 +57,23 @@ Bilingual _lineName(Catalog c, BookingLine l) {
 }
 
 /// `upcoming[0]`: Home's "Your next visit".
-UpcomingVisit? nextUpcomingVisit(BookingData? data, int now) {
-  if (data == null) return null;
+UpcomingVisit? nextUpcomingVisit(BookingData? data, int now) =>
+    upcomingVisits(data, now, max: 1).firstOrNull;
+
+/// The customer's upcoming visits, soonest first, at most [max] (Home's
+/// "Your next visit" deck).
+List<UpcomingVisit> upcomingVisits(BookingData? data, int now, {int max = 5}) {
+  if (data == null) return const [];
   final list =
       data.repo
           .list()
           .where((b) => upcomingStatuses.contains(b.status) && b.end > now)
           .toList()
         ..sort((a, b) => a.start.compareTo(b.start));
-  if (list.isEmpty) return null;
-  final b = list.first;
+  return [for (final b in list.take(max)) _visitOf(data, b)];
+}
+
+UpcomingVisit _visitOf(BookingData data, Booking b) {
   final look = _look(data.catalog, b);
   final names = [for (final l in b.lines) _lineName(data.catalog, l)];
   return UpcomingVisit(

@@ -21,6 +21,7 @@ import '../viewmodels/shop_store.dart';
 import '../widgets/product_art.dart';
 import '../widgets/shop_parts.dart';
 import '../widgets/shop_skeletons.dart';
+import '../widgets/shop_order_tracker.dart';
 import '../widgets/shop_text.dart';
 import '../../../../app/providers/refresh_actions.dart';
 
@@ -117,7 +118,6 @@ class _ShopHome extends StatelessWidget {
       for (final p in cat.products)
         if (p.best) p,
     ];
-    final live = data.live;
     return ScrolledBuilder(
       threshold: 60,
       builder: (context, scrolled) => Screen(
@@ -176,11 +176,6 @@ class _ShopHome extends StatelessWidget {
                   onTap: () => context.pushTo(AppRoutes.shopSearch),
                 ),
               ),
-              if (live.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(kGutter, 12, kGutter, 0),
-                  child: _LiveCard(order: live.first),
-                ),
               // Only with the server's free-delivery amount.
               if (cat.settings.freeOver case final over? when over > 0)
                 Padding(
@@ -231,6 +226,8 @@ class _ShopHome extends StatelessWidget {
                 onOpen: (p) => _open(context, p),
               ),
               const EndSpace(),
+              // The live order's tracker, pinned above the tab bar.
+              const TrackerSpace(),
             ],
           ),
         ],
@@ -275,93 +272,6 @@ class _SearchPill extends StatelessWidget {
       ),
     ),
   );
-}
-
-/// `.sp-live`: the order on its way.
-class _LiveCard extends StatelessWidget {
-  const _LiveCard({required this.order});
-
-  final ShopOrder order;
-
-  @override
-  Widget build(BuildContext context) {
-    final type = context.type;
-    final l = context.l10n;
-    final o = order;
-    final icon = switch (o.status) {
-      ShopStatus.packed => AppIcon.package,
-      ShopStatus.out => AppIcon.truck,
-      _ => AppIcon.package,
-    };
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () => context.pushTo(AppRoutes.shopOrderOf(o.id)),
-      child: CssBox(
-        color: CustomColors.goldSoft,
-        radius: const BorderRadius.all(Radius.circular(18)),
-        shadows: const [CssShadow.line(CustomColors.goldLine)],
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 14),
-        child: Row(
-          children: [
-            CssBox(
-              width: 40,
-              height: 40,
-              color: CustomColors.night,
-              radius: const BorderRadius.all(Radius.circular(12)),
-              alignment: Alignment.center,
-              child: Ic(icon, size: 21, color: CustomColors.gold),
-            ),
-            Gaps.x12,
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(context.orderTitle(o), style: type.rowTitle),
-                  Padding(
-                    padding: const EdgeInsets.only(top: 2),
-                    child: Text.rich(
-                      TextSpan(
-                        children: [
-                          TextSpan(text: o.ref, style: mono(type.rowSub)),
-                          TextSpan(
-                            text:
-                                ' · ${o.isVisit ? l.spWithVisitWhen(context.relDay(o.delivery.from)) : context.orderWhen(o)}',
-                          ),
-                        ],
-                      ),
-                      style: type.rowSub,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Gaps.x12,
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  l.spTrack,
-                  style: type.bodyFont(
-                    size: 13.5,
-                    weight: 650,
-                    height: type.baseHeight,
-                    color: CustomColors.goldInk,
-                  ),
-                ),
-                const SizedBox(width: 2),
-                const Ic(
-                  AppIcon.chev,
-                  size: 13.5,
-                  color: CustomColors.goldInk,
-                  flip: true,
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }
 
 /// `.sp-promo`: The Cleany Collection.

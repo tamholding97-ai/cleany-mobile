@@ -63,8 +63,7 @@ class TicketsPage extends ConsumerWidget {
                 ),
               ),
             if (list == null)
-              if (failureOf([async]) case final e?)
-              LoadFailed(error: e),
+              if (failureOf([async]) case final e?) LoadFailed(error: e),
             if (list != null)
               GapColumn(
                 gap: 8,

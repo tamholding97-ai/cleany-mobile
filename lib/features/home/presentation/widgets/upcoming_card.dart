@@ -25,11 +25,19 @@ class UpcomingCard extends StatelessWidget {
     required this.visit,
     required this.catalog,
     required this.onOpen,
+    this.counter,
+    this.entrance = true,
   });
 
   final UpcomingVisit visit;
   final Catalog catalog;
   final VoidCallback onOpen;
+
+  /// "1 of 3" beside the eyebrow, in the deck.
+  final String? counter;
+
+  /// Fades in once (not the deck's cards behind, nor a card moving up).
+  final bool entrance;
 
   String _teamNames(BuildContext context, Fmt fmt) {
     final names = [for (final m in visit.team) fmt.l(m.short)];
@@ -57,157 +65,174 @@ class UpcomingCard extends StatelessWidget {
     final statusKey = visit.status == 'received' && visit.quotePricing
         ? 'reviewing'
         : visit.status;
+    final card = PressScale(
+      onTap: onOpen,
+      scale: 1,
+      child: LineBox(
+        color: CustomColors.card,
+        radius: BorderRadius.circular(26),
+        shadows: const [
+          CssShadow(y: 1, blur: 2, color: Color(0x0F1E1914)),
+          CssShadow(y: 22, blur: 44, spread: -22, color: Color(0x801E1914)),
+        ],
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // The pill moves under the label when both don't fit (QA B
+            // #13: "YOUR NEXT VI…" at 360 dp and font 1.3).
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              runSpacing: 6,
+              children: [
+                if (counter == null)
+                  Eyebrow(l.nextClean, inline: false)
+                else
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Flexible(child: Eyebrow(l.nextClean, inline: false)),
+                      Gaps.x8,
+                      Text(
+                        counter!,
+                        style: type.bodyFont(
+                          size: 12,
+                          weight: 600,
+                          color: CustomColors.ink3,
+                        ),
+                      ),
+                    ],
+                  ),
+                StatusPill(status: visit.status),
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(0, 12, 0, 14),
+              child: Row(
+                children: [
+                  SvcVisual(
+                    img: visit.img,
+                    pos: visit.pos,
+                    icon: AppIcon.fromName(visit.icon),
+                    tint: visit.tint == null ? null : Color(visit.tint!),
+                    companyColor: Color(co.color),
+                    companyColor2: Color(co.color2),
+                    isCleany: Catalog.isCleany(co.id),
+                    width: 64,
+                    height: 64,
+                    radius: BorderRadius.circular(18),
+                  ),
+                  Gaps.x14,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          fmt.l(visit.name),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: type.h3,
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(0, 2, 0, 1),
+                          child: Row(
+                            children: [
+                              coMarkOf(co, 16),
+                              Gaps.x6,
+                              Flexible(
+                                child: Text(
+                                  fmt.l(co.name),
+                                  style: type.bodyFont(
+                                    size: 12.5,
+                                    weight: 600,
+                                    color: CustomColors.ink2,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 2),
+                          child: Text(
+                            day,
+                            style: type.displayFont(
+                              size: context.isRtl ? 18 : 20,
+                              weight: 650,
+                              em: context.isRtl ? 0 : -0.02,
+                              height: 1.2,
+                              color: CustomColors.ink,
+                            ),
+                          ),
+                        ),
+                        Text(
+                          '$time · ${fmt.hoursLabel(visit.hours)}',
+                          style: type.small.copyWith(color: CustomColors.ink3),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            _MiniProgress(status: visit.status),
+            Container(
+              padding: const EdgeInsets.only(top: 12),
+              decoration: const BoxDecoration(
+                border: Border(top: BorderSide(color: CustomColors.line)),
+              ),
+              child: Row(
+                children: [
+                  if (hasTeam) ...[
+                    Avatars(
+                      children: [
+                        for (final m in visit.team)
+                          Avatar(
+                            name: fmt.l(m.name),
+                            tone: m.tone == null ? null : Color(m.tone!),
+                            small: true,
+                          ),
+                      ],
+                    ),
+                    Gaps.x10,
+                  ],
+                  Expanded(
+                    child: Text(
+                      hasTeam
+                          ? l.teamAssigned(_teamNames(context, fmt))
+                          : context.t('st_long_$statusKey', {
+                              'names': '',
+                              'time': visit.timeSet
+                                  ? fmt.time(visit.start)
+                                  : '',
+                              'company': fmt.l(co.name),
+                            }),
+                      style: hasTeam
+                          ? type.small
+                          : type.small.copyWith(color: CustomColors.ink3),
+                    ),
+                  ),
+                  Gaps.x10,
+                  const Ic(
+                    AppIcon.chev,
+                    size: 16,
+                    color: CustomColors.ink4,
+                    flip: true,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (!entrance) return card;
     return FadeUp(
       duration: const Duration(milliseconds: 500),
       delay: const Duration(milliseconds: 100),
-      child: PressScale(
-        onTap: onOpen,
-        scale: 1,
-        child: LineBox(
-          color: CustomColors.card,
-          radius: BorderRadius.circular(26),
-          shadows: const [
-            CssShadow(y: 1, blur: 2, color: Color(0x0F1E1914)),
-            CssShadow(y: 22, blur: 44, spread: -22, color: Color(0x801E1914)),
-          ],
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // The pill moves under the label when both don't fit (QA B
-              // #13: "YOUR NEXT VI…" at 360 dp and font 1.3).
-              Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 8,
-                runSpacing: 6,
-                children: [
-                  Eyebrow(l.nextClean, inline: false),
-                  StatusPill(status: visit.status),
-                ],
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(0, 12, 0, 14),
-                child: Row(
-                  children: [
-                    SvcVisual(
-                      img: visit.img,
-                      pos: visit.pos,
-                      icon: AppIcon.fromName(visit.icon),
-                      tint: visit.tint == null ? null : Color(visit.tint!),
-                      companyColor: Color(co.color),
-                      companyColor2: Color(co.color2),
-                      isCleany: Catalog.isCleany(co.id),
-                      width: 64,
-                      height: 64,
-                      radius: BorderRadius.circular(18),
-                    ),
-                    Gaps.x14,
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            fmt.l(visit.name),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: type.h3,
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(0, 2, 0, 1),
-                            child: Row(
-                              children: [
-                                coMarkOf(co, 16),
-                                Gaps.x6,
-                                Flexible(
-                                  child: Text(
-                                    fmt.l(co.name),
-                                    style: type.bodyFont(
-                                      size: 12.5,
-                                      weight: 600,
-                                      color: CustomColors.ink2,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 2),
-                            child: Text(
-                              day,
-                              style: type.displayFont(
-                                size: context.isRtl ? 18 : 20,
-                                weight: 650,
-                                em: context.isRtl ? 0 : -0.02,
-                                height: 1.2,
-                                color: CustomColors.ink,
-                              ),
-                            ),
-                          ),
-                          Text(
-                            '$time · ${fmt.hoursLabel(visit.hours)}',
-                            style: type.small.copyWith(
-                              color: CustomColors.ink3,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              _MiniProgress(status: visit.status),
-              Container(
-                padding: const EdgeInsets.only(top: 12),
-                decoration: const BoxDecoration(
-                  border: Border(top: BorderSide(color: CustomColors.line)),
-                ),
-                child: Row(
-                  children: [
-                    if (hasTeam) ...[
-                      Avatars(
-                        children: [
-                          for (final m in visit.team)
-                            Avatar(
-                              name: fmt.l(m.name),
-                              tone: m.tone == null ? null : Color(m.tone!),
-                              small: true,
-                            ),
-                        ],
-                      ),
-                      Gaps.x10,
-                    ],
-                    Expanded(
-                      child: Text(
-                        hasTeam
-                            ? l.teamAssigned(_teamNames(context, fmt))
-                            : context.t('st_long_$statusKey', {
-                                'names': '',
-                                'time': visit.timeSet
-                                    ? fmt.time(visit.start)
-                                    : '',
-                                'company': fmt.l(co.name),
-                              }),
-                        style: hasTeam
-                            ? type.small
-                            : type.small.copyWith(color: CustomColors.ink3),
-                      ),
-                    ),
-                    Gaps.x10,
-                    const Ic(
-                      AppIcon.chev,
-                      size: 16,
-                      color: CustomColors.ink4,
-                      flip: true,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+      child: card,
     );
   }
 }

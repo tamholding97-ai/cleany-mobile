@@ -40,7 +40,9 @@ import '../widgets/location_sheet.dart';
 import '../../../catalog/presentation/widgets/negative_top_margin.dart';
 import '../../../bookings/presentation/widgets/home_prompts.dart';
 import '../widgets/service_show.dart';
-import '../widgets/upcoming_card.dart';
+import '../widgets/upcoming_deck.dart';
+import '../../../shop/presentation/viewmodels/shop_store.dart';
+import '../../../shop/presentation/widgets/shop_order_tracker.dart';
 import '../../../../core/riverpod/pull_refresh.dart';
 import '../../../../app/providers/refresh_actions.dart';
 import '../../../updates/presentation/providers/inbox_providers.dart';
@@ -174,6 +176,7 @@ class _HomePageState extends ConsumerState<HomePage> {
     final name = user?.name ?? '';
     final firstName = name.isEmpty ? '' : name.split(' ').first;
     final next = ref.watch(upcomingVisitProvider);
+    final visits = ref.watch(upcomingVisitsProvider);
     final addresses = ref.watch(homeAddressesProvider);
     final unread = ref.watch(homeUnreadProvider);
     final catalogValue = ref.watch(catalogProvider);
@@ -203,6 +206,9 @@ class _HomePageState extends ConsumerState<HomePage> {
               also: [
                 () => refreshBookings(context),
                 () => refreshAddresses(context),
+                // The live Shop order, when there's one to follow.
+                if (ref.read(shopTrackerOrdersProvider) != null)
+                  () => ref.read(shopStoreProvider.notifier).refresh(),
               ],
             ),
             children: [
@@ -229,11 +235,12 @@ class _HomePageState extends ConsumerState<HomePage> {
                   child: Reveal(
                     index: 5,
                     child: Pad(
-                      child: UpcomingCard(
-                        visit: next,
+                      child: UpcomingDeck(
+                        visits: visits.isEmpty ? [next] : visits,
                         catalog: catalog,
-                        onOpen: () =>
-                            context.pushTo(AppRoutes.bookingOf(next.id)),
+                        onOpen: (v) =>
+                            context.pushTo(AppRoutes.bookingOf(v.id)),
+                        onSeeAll: () => context.goTab(AppRoutes.bookingsTab),
                       ),
                     ),
                   ),
@@ -381,6 +388,8 @@ class _HomePageState extends ConsumerState<HomePage> {
                 ),
               ),
               const EndSpace(),
+              // The live Shop order's tracker, pinned above the tab bar.
+              const TrackerSpace(),
             ],
           ),
         ],

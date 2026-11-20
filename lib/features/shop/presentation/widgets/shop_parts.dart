@@ -209,10 +209,7 @@ class _ProductCardState extends ConsumerState<ProductCard> {
         .setQty(widget.product.id, qty);
     if (!mounted) return;
     setState(() => _busy = false);
-    r.when(
-      success: (_) {},
-      error: (e) => AppToast.error(context.shopError(e)),
-    );
+    r.when(success: (_) {}, error: (e) => AppToast.error(context.shopError(e)));
   }
 
   @override

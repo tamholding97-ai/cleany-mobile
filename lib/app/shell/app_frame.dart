@@ -12,6 +12,7 @@ import '../providers/guest_session_provider.dart';
 import '../providers/shop_seen_provider.dart';
 import '../router/app_page.dart';
 import '../router/app_routes.dart';
+import '../../features/shop/presentation/widgets/shop_order_tracker.dart';
 import 'app_update_gate.dart';
 import 'tabs_shell.dart';
 
@@ -28,9 +29,37 @@ class AppFrame extends ConsumerWidget {
       // An unsupported app version, then Terms / Privacy versions still to
       // accept, come first (API mode).
       AppUpdateGate(child: LegalPendingGate(child: child)),
-      PositionedDirectional(start: 0, end: 0, bottom: 0, child: _Tabs()),
+      // The live Shop order sits just above the tab bar (Home, Shop).
+      PositionedDirectional(
+        start: 0,
+        end: 0,
+        bottom: 0,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [const _Tracker(), _Tabs()],
+        ),
+      ),
     ],
   );
+}
+
+class _Tracker extends StatelessWidget {
+  const _Tracker();
+
+  @override
+  Widget build(BuildContext context) {
+    final router = GoRouter.of(context);
+    return ListenableBuilder(
+      listenable: router.routerDelegate,
+      builder: (context, _) {
+        final path = topPathOf(router);
+        return ShopOrderTracker(
+          visible: path == AppRoutes.homeTab || path == AppRoutes.shopTab,
+        );
+      },
+    );
+  }
 }
 
 class _Tabs extends ConsumerWidget {

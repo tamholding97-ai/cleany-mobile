@@ -135,6 +135,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get seeAll => 'عرض الكل';
 
   @override
+  String visitNofM(int n, int total) {
+    return '$n من $total';
+  }
+
+  @override
+  String visitDeckSem(int n, int total, String title, String date) {
+    return 'الزيارة $n من $total، $title، $date';
+  }
+
+  @override
   String get change => 'تغيير';
 
   @override
@@ -4364,6 +4374,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get spTrack => 'تتبّع';
+
+  @override
+  String spOrdersInProgress(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n طلبًا قيد التنفيذ',
+      few: '$n طلبات قيد التنفيذ',
+      two: 'طلبان قيد التنفيذ',
+      one: 'طلب واحد قيد التنفيذ',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get spBrowse => 'تصفّح المتجر';
