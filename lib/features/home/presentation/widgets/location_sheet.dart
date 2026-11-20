@@ -31,24 +31,43 @@ const locationSheetRows = 3;
 /// check on it, ⋮ per row), "Show all my addresses" and the pinned
 /// "+ Add new address". With no address yet, only the button (Home opens
 /// it by itself then, every time, until there is one).
-Future<void> showLocationSheet(BuildContext context) => showSheet<void>(
+Future<void> showLocationSheet(
+  BuildContext context, {
+  void Function(SavedAddress address)? onPicked,
+  void Function(String route)? push,
+  String? selectedId,
+}) => showSheet<void>(
   context,
   label: context.l10n.chooseLocationT,
   builder: (sheetContext, close) => LocationSheet(
     onClose: close,
+    onPicked: onPicked,
+    selectedId: selectedId,
     // The pushes go from the page under the sheet, once it's closed.
     open: (route) {
       close();
-      context.pushTo(route);
+      (push ?? context.pushTo)(route);
     },
   ),
 );
 
 class LocationSheet extends ConsumerWidget {
-  const LocationSheet({super.key, required this.onClose, required this.open});
+  const LocationSheet({
+    super.key,
+    required this.onClose,
+    required this.open,
+    this.onPicked,
+    this.selectedId,
+  });
+
+  /// The address in use when it isn't the default (a booking's own).
+  final String? selectedId;
 
   final VoidCallback onClose;
   final void Function(String route) open;
+
+  /// Also told which address was picked (the booking form uses it).
+  final void Function(SavedAddress address)? onPicked;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -77,10 +96,13 @@ class LocationSheet extends ConsumerWidget {
                     LocationRow(
                       address: a,
                       // The default is the one Home and booking use.
-                      selected: a.isDefault || (i == 0 && !_anyDefault(list)),
+                      selected: selectedId != null
+                          ? a.id == selectedId
+                          : a.isDefault || (i == 0 && !_anyDefault(list)),
                       onSelect: () {
                         ref.read(homeAddressesProvider.notifier).select(a.id!);
                         onClose();
+                        onPicked?.call(a);
                         AppToast.show(l.addressSelected);
                       },
                       onEdit: () => open('${AppRoutes.addressForm}?id=${a.id}'),
@@ -415,6 +437,88 @@ class _ShowAll extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// The booking form's address: the chosen saved address (kind icon,
+/// "Label · Area", the details from the API) and "Change", which opens
+/// "Choose your location".
+class BookingAddressCard extends StatelessWidget {
+  const BookingAddressCard({
+    super.key,
+    required this.address,
+    required this.onChange,
+  });
+
+  final SavedAddress address;
+  final VoidCallback onChange;
+
+  @override
+  Widget build(BuildContext context) {
+    final a = address;
+    final l = context.l10n;
+    final type = context.type;
+    final label = locationLabel(context, a);
+    final area = locationArea(context, a);
+    final title = [
+      label,
+      if (area.isNotEmpty && area != label) area,
+    ].join(l.listSep);
+    final details = locationDetails(l, a);
+    return Container(
+      padding: const EdgeInsetsDirectional.fromSTEB(14, 14, 12, 14),
+      decoration: BoxDecoration(
+        color: CustomColors.card,
+        borderRadius: BorderRadius.circular(Radii.md + 2),
+        border: Border.all(color: CustomColors.goldLine, width: 1.2),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 42,
+            height: 42,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: CustomColors.goldSoft,
+              borderRadius: BorderRadius.circular(13),
+            ),
+            child: Ic(
+              switch (a.kind) {
+                'work' => AppIcon.office,
+                'home' => AppIcon.home,
+                _ => AppIcon.pin,
+              },
+              size: 21,
+              color: CustomColors.goldInk,
+            ),
+          ),
+          Gaps.x12,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: type.rowTitle.copyWith(fontWeight: FontWeight.w700),
+                ),
+                if (details.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 3),
+                    child: Text(details, style: type.rowSub),
+                  ),
+              ],
+            ),
+          ),
+          Gaps.x8,
+          AppButton(
+            size: ButtonSize.sm,
+            variant: ButtonVariant.soft,
+            label: l.addrChange,
+            onPressed: onChange,
+          ),
+        ],
       ),
     );
   }

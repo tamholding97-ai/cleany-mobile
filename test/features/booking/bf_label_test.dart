@@ -23,6 +23,8 @@ void main() {
     expect(await label(t, const BfLabel('Urgency')), 'Urgency *');
     final opt = await label(t, const BfLabel('Photos', req: false));
     expect(opt.contains('*'), isFalse);
-    expect(opt, contains('Optional'));
+    // "Optional" is its own piece (it wraps whole, no hanging "·").
+    expect(find.text('Optional'), findsOneWidget);
+    expect(opt.contains('·'), isFalse);
   });
 }

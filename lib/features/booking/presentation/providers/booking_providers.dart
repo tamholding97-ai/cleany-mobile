@@ -150,9 +150,9 @@ class BookingDraft extends ChangeNotifier {
   String providerId = 'cleany';
   String? addressId;
 
-  /// `saved`, `new`, or null before the property step has chosen.
+  /// `saved` once a saved address is chosen (the only kind: the form has
+  /// no address fields of its own), null before.
   String? addrMode;
-  bool saveAddr = true;
   List<BookingAttachment> attachments = const [];
   String payLater = 'card_on_site';
   String idem = '';
@@ -169,7 +169,6 @@ class BookingDraft extends ChangeNotifier {
     providerId = provider;
     this.addressId = addressId;
     addrMode = addressId != null ? 'saved' : null;
-    saveAddr = true;
     attachments = const [];
     this.payLater = payLater;
     this.rebookOf = rebookOf;

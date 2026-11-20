@@ -3307,10 +3307,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bfLocationT => 'Address';
 
   @override
-  String get bfNewAddr => 'Another address';
+  String get addAddressBtn => 'Add address';
 
   @override
-  String get bfSaveAddr => 'Save it to my addresses';
+  String get bfAddrNeeded => 'Add your address to continue.';
+
+  @override
+  String get bfAddrIncomplete =>
+      'This address is missing some details. Change it or edit it in your addresses.';
+
+  @override
+  String get addrChange => 'Change';
 
   @override
   String get bfAreaPick => 'Choose the area';

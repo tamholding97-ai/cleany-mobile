@@ -33,49 +33,102 @@ class Field extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      if (label != null) ...[_label(context), const SizedBox(height: 7)],
+      _body(context),
+    ],
+  );
+
+  /// The label line: the name (wraps), its red `*`, and "Optional".
+  Widget _label(BuildContext context) {
+    final type = context.type;
+    final style = type.bodyFont(
+      size: 13,
+      weight: 600,
+      height: type.baseHeight,
+      color: CustomColors.ink2,
+    );
+    final tagStyle = type.bodyFont(
+      size: 13,
+      weight: 500,
+      height: type.baseHeight,
+      color: CustomColors.ink4,
+    );
+    final star = [
+      if (required)
+        const TextSpan(
+          text: ' *',
+          style: TextStyle(color: CustomColors.err),
+        ),
+    ];
+    if (!optional) {
+      return Text.rich(
+        TextSpan(text: label ?? '', children: star),
+        style: style,
+      );
+    }
+    final tag = context.l10n.optional;
+    return LayoutBuilder(
+      builder: (context, c) {
+        // Room for the name beside the tag: the tag at the end.
+        final tagW = (TextPainter(
+          text: TextSpan(text: tag, style: tagStyle),
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+          maxLines: 1,
+        )..layout()).width;
+        if (c.maxWidth - tagW >= c.maxWidth * 0.55) {
+          return Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Flexible(
+                child: Text.rich(
+                  TextSpan(text: label ?? '', children: star),
+                  style: style,
+                ),
+              ),
+              Gaps.x6,
+              Text(tag, maxLines: 1, style: tagStyle),
+            ],
+          );
+        }
+        // A narrow column (side by side, a large font): the tag follows
+        // the name and moves to the next line whole, never squeezing it.
+        return Text.rich(
+          TextSpan(
+            text: label ?? '',
+            children: [
+              ...star,
+              WidgetSpan(
+                alignment: PlaceholderAlignment.baseline,
+                baseline: TextBaseline.alphabetic,
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.only(start: 6),
+                  child: Text(
+                    tag,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: tagStyle,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          style: style,
+        );
+      },
+    );
+  }
+
+  /// The input, then its error (or hint) growing downward.
+  Widget _body(BuildContext context) {
     final type = context.type;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (label != null) ...[
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Flexible(
-                child: Text.rich(
-                  TextSpan(
-                    text: label,
-                    children: [
-                      if (required)
-                        const TextSpan(
-                          text: ' *',
-                          style: TextStyle(color: CustomColors.err),
-                        ),
-                    ],
-                  ),
-                  style: type.bodyFont(
-                    size: 13,
-                    weight: 600,
-                    height: type.baseHeight,
-                    color: CustomColors.ink2,
-                  ),
-                ),
-              ),
-              if (optional)
-                Text(
-                  context.l10n.optional,
-                  style: type.bodyFont(
-                    size: 13,
-                    weight: 500,
-                    height: type.baseHeight,
-                    color: CustomColors.ink4,
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 7),
-        ],
         child,
         if (error != null) ...[
           const SizedBox(height: 7),
@@ -112,6 +165,45 @@ class Field extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Fields side by side (two or three columns) that line up: the labels
+/// share one row, bottom-aligned, so a label that wraps to two lines moves
+/// every input down alike; the inputs share the next row, top-aligned, so
+/// an error under one grows downward without moving the others.
+class FieldRow extends StatelessWidget {
+  const FieldRow({super.key, required this.fields, this.gap = 12});
+
+  final List<Field> fields;
+  final double gap;
+
+  List<Widget> _spaced(List<Widget> xs) => [
+    for (var i = 0; i < xs.length; i++) ...[
+      if (i > 0) SizedBox(width: gap),
+      Expanded(child: xs[i]),
+    ],
+  ];
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      if (fields.any((f) => f.label != null)) ...[
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: _spaced([
+            for (final f in fields)
+              f.label != null ? f._label(context) : const SizedBox.shrink(),
+          ]),
+        ),
+        const SizedBox(height: 7),
+      ],
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: _spaced([for (final f in fields) f._body(context)]),
+      ),
+    ],
+  );
 }
 
 /// `animation: fade-up .25s`.

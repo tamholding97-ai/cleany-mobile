@@ -125,10 +125,12 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
     if (!mounted) return;
     setState(() => _busy = false);
     r.when(
-      success: (_) {
+      // The saved address's id goes back to whoever opened the form (the
+      // booking form selects it).
+      success: (id) {
         ref.invalidate(shopAddressesProvider);
         AppToast.show(l.addressSaved);
-        context.back();
+        context.back(id);
       },
       error: (e) {
         if (e is ValidationException) {
@@ -330,53 +332,45 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
                         TinyMuted(l.plateHint),
                       ],
                     ),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Field(
-                            label: l.zone,
-                            required: req('zone'),
-                            error: _fe['zone'],
-                            child: BoundInput(
-                              ltr: true,
-                              keyboardType: TextInputType.number,
-                              formatters: upTo(AddressLimits.zone),
-                              value: _f.zone,
-                              error: _fe['zone'] != null,
-                              onChanged: (v) =>
-                                  setState(() => _f = _f.copyWith(zone: v)),
-                            ),
+                    FieldRow(
+                      gap: 10,
+                      fields: [
+                        Field(
+                          label: l.zone,
+                          required: req('zone'),
+                          error: _fe['zone'],
+                          child: BoundInput(
+                            ltr: true,
+                            keyboardType: TextInputType.number,
+                            formatters: upTo(AddressLimits.zone),
+                            value: _f.zone,
+                            error: _fe['zone'] != null,
+                            onChanged: (v) =>
+                                setState(() => _f = _f.copyWith(zone: v)),
                           ),
                         ),
-                        Gaps.x10,
-                        Expanded(
-                          child: Field(
-                            label: l.street,
-                            required: req('street'),
-                            error: _fe['street'],
-                            child: BoundInput(
-                              formatters: upTo(AddressLimits.street),
-                              value: _f.street,
-                              error: _fe['street'] != null,
-                              onChanged: (v) =>
-                                  setState(() => _f = _f.copyWith(street: v)),
-                            ),
+                        Field(
+                          label: l.street,
+                          required: req('street'),
+                          error: _fe['street'],
+                          child: BoundInput(
+                            formatters: upTo(AddressLimits.street),
+                            value: _f.street,
+                            error: _fe['street'] != null,
+                            onChanged: (v) =>
+                                setState(() => _f = _f.copyWith(street: v)),
                           ),
                         ),
-                        Gaps.x10,
-                        Expanded(
-                          child: Field(
-                            label: l.building,
-                            required: req('building_number'),
-                            error: _fe['building'],
-                            child: BoundInput(
-                              formatters: upTo(AddressLimits.building),
-                              value: _f.building,
-                              error: _fe['building'] != null,
-                              onChanged: (v) =>
-                                  setState(() => _f = _f.copyWith(building: v)),
-                            ),
+                        Field(
+                          label: l.building,
+                          required: req('building_number'),
+                          error: _fe['building'],
+                          child: BoundInput(
+                            formatters: upTo(AddressLimits.building),
+                            value: _f.building,
+                            error: _fe['building'] != null,
+                            onChanged: (v) =>
+                                setState(() => _f = _f.copyWith(building: v)),
                           ),
                         ),
                       ],
@@ -391,34 +385,29 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
                         onChanged: (v) => _f = _f.copyWith(buildingName: v),
                       ),
                     ),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Field(
-                            label: l.unit,
-                            required: !noUnit,
-                            error: _fe['unit'],
-                            optional: noUnit,
-                            child: BoundInput(
-                              formatters: upTo(AddressLimits.unit),
-                              value: _f.unit,
-                              error: _fe['unit'] != null,
-                              onChanged: (v) => _f = _f.copyWith(unit: v),
-                            ),
+                    FieldRow(
+                      gap: 12,
+                      fields: [
+                        Field(
+                          label: l.unit,
+                          required: !noUnit,
+                          error: _fe['unit'],
+                          optional: noUnit,
+                          child: BoundInput(
+                            formatters: upTo(AddressLimits.unit),
+                            value: _f.unit,
+                            error: _fe['unit'] != null,
+                            onChanged: (v) => _f = _f.copyWith(unit: v),
                           ),
                         ),
-                        Gaps.x12,
-                        Expanded(
-                          child: Field(
-                            label: l.floor,
-                            optional: true,
-                            child: BoundInput(
-                              keyboardType: TextInputType.number,
-                              formatters: upTo(AddressLimits.floor),
-                              value: _f.floor,
-                              onChanged: (v) => _f = _f.copyWith(floor: v),
-                            ),
+                        Field(
+                          label: l.floor,
+                          optional: true,
+                          child: BoundInput(
+                            keyboardType: TextInputType.number,
+                            formatters: upTo(AddressLimits.floor),
+                            value: _f.floor,
+                            onChanged: (v) => _f = _f.copyWith(floor: v),
                           ),
                         ),
                       ],

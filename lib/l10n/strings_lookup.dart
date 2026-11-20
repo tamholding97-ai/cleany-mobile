@@ -985,8 +985,6 @@ String? lookupString(
   'bf_only_partner' => l.bfOnlyPartner(p['company'] ?? ''),
   'bf_property_t' => l.bfPropertyT,
   'bf_location_t' => l.bfLocationT,
-  'bf_new_addr' => l.bfNewAddr,
-  'bf_save_addr' => l.bfSaveAddr,
   'bf_area_pick' => l.bfAreaPick,
   'bf_area_sub' => l.bfAreaSub,
   'bf_loc_fail' => l.bfLocFail,

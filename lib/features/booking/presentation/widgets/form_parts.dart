@@ -732,22 +732,26 @@ class BfLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final type = context.type;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 2),
-      child: BkLabelRow(
-        left: Text.rich(
-          TextSpan(
-            text: text,
-            children: [
-              // The owner's rule: a red * on every required field.
-              if (req)
-                const TextSpan(
-                  text: ' *',
-                  style: TextStyle(color: CustomColors.err),
-                ),
-              if (!req)
-                TextSpan(
-                  text: ' · ${context.l10n.optional}',
+    final title = Text.rich(
+      TextSpan(
+        text: text,
+        children: [
+          // The owner's rule: a red * on every required field.
+          if (req)
+            const TextSpan(
+              text: ' *',
+              style: TextStyle(color: CustomColors.err),
+            ),
+          // "Optional" as one piece: it moves to the next line whole, never
+          // a hanging "·".
+          if (!req)
+            WidgetSpan(
+              alignment: PlaceholderAlignment.baseline,
+              baseline: TextBaseline.alphabetic,
+              child: Padding(
+                padding: const EdgeInsetsDirectional.only(start: 6),
+                child: Text(
+                  context.l10n.optional,
                   style: type.bodyFont(
                     size: 13,
                     weight: 500,
@@ -755,11 +759,36 @@ class BfLabel extends StatelessWidget {
                     color: CustomColors.ink4,
                   ),
                 ),
-            ],
-          ),
-        ),
-        right: sub,
+              ),
+            ),
+        ],
       ),
+    );
+    // An optional field's hint goes under its name (the workers' "If you
+    // know how many you need" wrapped around "Optional" on the side).
+    if (!req && sub != null) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 2),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            BkLabelRow(left: title),
+            Gaps.y4,
+            Text(
+              sub!,
+              style: type.bodyFont(
+                size: 13,
+                height: type.baseHeight,
+                color: CustomColors.ink3,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 2),
+      child: BkLabelRow(left: title, right: sub),
     );
   }
 }
@@ -1027,16 +1056,24 @@ class BfChip extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (icon != null) ...[Ic(icon!, size: 16, color: fg), Gaps.x6],
-              AnimatedDefaultTextStyle(
-                duration: const Duration(milliseconds: 200),
-                style: type
-                    .bodyFont(
-                      size: small ? 13.5 : 14,
-                      weight: 500,
-                      height: type.baseHeight,
-                    )
-                    .copyWith(color: fg),
-                child: Text(label, maxLines: 1, softWrap: false),
+              // Never wider than the line (a long note at a large font).
+              Flexible(
+                child: AnimatedDefaultTextStyle(
+                  duration: const Duration(milliseconds: 200),
+                  style: type
+                      .bodyFont(
+                        size: small ? 13.5 : 14,
+                        weight: 500,
+                        height: type.baseHeight,
+                      )
+                      .copyWith(color: fg),
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
               ),
             ],
           ),

@@ -3327,10 +3327,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get bfLocationT => 'العنوان';
 
   @override
-  String get bfNewAddr => 'عنوان آخر';
+  String get addAddressBtn => 'إضافة عنوان';
 
   @override
-  String get bfSaveAddr => 'احفظه في عناويني';
+  String get bfAddrNeeded => 'أضف عنوانك للمتابعة.';
+
+  @override
+  String get bfAddrIncomplete =>
+      'تنقص هذا العنوان بعض التفاصيل. غيّره أو عدّله في عناوينك.';
+
+  @override
+  String get addrChange => 'تغيير';
 
   @override
   String get bfAreaPick => 'اختر المنطقة';

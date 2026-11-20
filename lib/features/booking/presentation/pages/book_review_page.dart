@@ -159,42 +159,6 @@ class _BookReviewPageState extends ConsumerState<BookReviewPage> {
     resetUnderHome(context, AppRoutes.bookSentOf(id));
   }
 
-  /// The map pin (`lat,lng`) the form placed, if any.
-  static (double, double)? _pin(Object? map) {
-    final m = RegExp(r'^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$')
-        .firstMatch('${map ?? ''}');
-    return m == null ? null : (double.parse(m[1]!), double.parse(m[2]!));
-  }
-
-  /// "Save this address": the new address goes to the account with what
-  /// the customer gave (nothing of the app's own). The id, or the reason
-  /// it couldn't be saved.
-  Future<({String? id, AppException? error})> _saveNewAddress() async {
-    final d = _d;
-    if (d.addrMode != 'new' || !d.saveAddr) return (id: null, error: null);
-    final loc = d.p['location'] as Map;
-    final pt = '${BK.get(d.p, 'property_type') ?? ''}';
-    String text(Object? v) => '${v ?? ''}'.trim();
-    final r = await ref
-        .read(addressRepositoryProvider)
-        .save(
-          SavedAddress(
-            kind: '',
-            label: text(loc['building_name']),
-            propertyType: BK.opt('property_type', pt) != null ? pt : '',
-            lat: _pin(loc['map'])?.$1,
-            lng: _pin(loc['map'])?.$2,
-            area: areaToApp(loc['area'] as String?) ?? text(loc['area']),
-            zone: text(loc['zone']),
-            street: text(loc['street']),
-            building: text(loc['building_number']),
-            buildingName: text(loc['building_name']),
-            unit: text(loc['unit']),
-          ),
-        );
-    return (id: r.dataOrNull, error: r.errorOrNull);
-  }
-
   void _onSendError(AppException x) {
     final l = context.l10n;
     setState(() => _busy = false);
@@ -267,7 +231,7 @@ class _BookReviewPageState extends ConsumerState<BookReviewPage> {
     }
     // With a saved address the access notes travel with the instructions:
     // together they must fit the server's limit.
-    final saved = d.addrMode == 'saved' || (d.addrMode == 'new' && d.saveAddr);
+    final saved = d.addrMode == 'saved';
     final savedNotes = d.addrMode == 'saved' && d.addressId != null
         ? ref.read(addressRepositoryProvider).get(d.addressId!)?.accessNotes
         : null;
@@ -277,29 +241,6 @@ class _BookReviewPageState extends ConsumerState<BookReviewPage> {
       return;
     }
     setState(() => _busy = true);
-    final newAddr = d.addrMode == 'saved'
-        ? (id: null, error: null)
-        : await _saveNewAddress();
-    if (!mounted) return;
-    // Couldn't save the address: say why (the field's own reason when the
-    // server named one) instead of going on silently.
-    if (newAddr.error case final e?) {
-      final field = e is ValidationException
-          ? e.fieldErrors.values.expand((x) => x).firstOrNull
-          : null;
-      setState(() {
-        _busy = false;
-        _err = localizedAppMessage(context, field ?? e.message);
-      });
-      return;
-    }
-    final savedNew = newAddr.id;
-    if (savedNew != null && d.addrMode == 'new') {
-      d.update((x) {
-        x.addressId = savedNew;
-        x.addrMode = 'saved';
-      });
-    }
     if (ref.read(cashOnlyProvider) && BK.get(p, 'payment') != 'cash') {
       d.setP('payment', 'cash');
     }

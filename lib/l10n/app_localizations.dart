@@ -5774,17 +5774,29 @@ abstract class AppLocalizations {
   /// **'Address'**
   String get bfLocationT;
 
-  /// No description provided for @bfNewAddr.
+  /// No description provided for @addAddressBtn.
   ///
   /// In en, this message translates to:
-  /// **'Another address'**
-  String get bfNewAddr;
+  /// **'Add address'**
+  String get addAddressBtn;
 
-  /// No description provided for @bfSaveAddr.
+  /// No description provided for @bfAddrNeeded.
   ///
   /// In en, this message translates to:
-  /// **'Save it to my addresses'**
-  String get bfSaveAddr;
+  /// **'Add your address to continue.'**
+  String get bfAddrNeeded;
+
+  /// No description provided for @bfAddrIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'This address is missing some details. Change it or edit it in your addresses.'**
+  String get bfAddrIncomplete;
+
+  /// No description provided for @addrChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get addrChange;
 
   /// No description provided for @bfAreaPick.
   ///
