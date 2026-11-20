@@ -1,7 +1,7 @@
 # Customer app E2E results (20 Nov 2026)
 
 - Build: `new-design` from afd88f2 to b7619b4, release APK (`android-arm64`, `main_prod`), emulator-5556 (Medium_Phone, 1080x2400), uninstall + install (first launch). Live API `app-api.cleany.qa`, the test customer.
-- `flutter analyze`: 0 errors, 0 warnings. `flutter test -j 2`: all green (714).
+- `flutter analyze`: 0 errors, 0 warnings. `flutter test -j 2`: all green (715).
 - Live writes: `docs/e2e-writes.md`.
 - Host note: the Mac ran at load 15-23 (a second simulator, Android Studio); one ANR (key dispatch timeout) happened while typing on the support request. Not reproducible after reinstall; counted as environment.
 
@@ -35,6 +35,7 @@
 | Update sheets (logic) | PASS | Live min 1.0.4 / latest 1.0.6; app 1.0.6 → none; checked live with X-App-Version 1.0.5 → optional, 1.0.3 → required. |
 | Offline on every tab, recovery | PASS (one fix) | Home/Bookings/Shop/Profile keep cached data or show "No internet connection" + Retry; recover when back online. |
 | Home location pill after a fresh start | FAIL→FIXED | While the first address read was on its way (about 10 s on the loaded host) the pill said "Add a new address" to a customer with 2 addresses. Fixed 16a7db0. |
+| Home location pill area name (AR, slow start) | FAIL→FIXED | Showed the raw key "the_pearl" until the booking form loaded. Now the API's `area.name`. Fixed a20b328. |
 | Search with no popular searches (offline, and live today) | FAIL→FIXED | An empty "Popular searches" heading. Fixed b7619b4. |
 | Error toasts: offline add-to-cart | PASS | One toast "No internet connection". |
 | 360 dp + font 1.3 (AR) | PASS | Home, Search, Shop; no overflow. Step 3 paired fields at 1.3 covered by `property_step_address_test`. |
@@ -47,6 +48,7 @@
 4. 15377c1 Visit length rounded (2.5 → 3) / invented (1 h) on Home; QAR 0.00 on quotation receipt lines.
 5. b7619b4 Empty "Popular searches" heading.
 6. 16a7db0 Home pill said "Add a new address" while addresses were loading.
+7. a20b328 Home pill showed the raw area key (the_pearl).
 
 ## Left open
 - CLN-40103 (Cleany quotation): no cancel path for the customer; Cleany admin to close. CLN-40102: cancellation request awaits Sidra. SR-1003: support to close.
