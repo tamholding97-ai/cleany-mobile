@@ -6,6 +6,7 @@ import 'package:cleany/features/booking/data/repositories/api_address_repository
 import 'package:cleany/features/booking/domain/entities/booking_entities.dart';
 import 'package:cleany/features/booking/presentation/providers/booking_providers.dart';
 import 'package:cleany/features/home/presentation/providers/home_seams.dart';
+import 'package:cleany/features/home/domain/entities/upcoming_visit.dart';
 import 'package:cleany/features/home/presentation/widgets/location_sheet.dart';
 import 'package:cleany/core/network/network_exception.dart';
 import 'package:cleany/l10n/app_localizations.dart';
@@ -31,6 +32,15 @@ const _a = SavedAddress(
 const _b = SavedAddress(id: 'a2', kind: 'work', area: 'pearl', zone: '66');
 const _c = SavedAddress(id: 'a3', kind: 'other', label: "Mum's", area: 'sadd');
 const _d = SavedAddress(id: 'a4', kind: 'other', label: 'Gym', area: 'sadd');
+
+/// Records "set as default" instead of calling the server.
+class _Homes extends HomeAddresses {
+  final selected = <String>[];
+  @override
+  List<HomeAddress> build() => const [];
+  @override
+  void select(String id) => selected.add(id);
+}
 
 Future<void> _settle() => Future<void>.delayed(Duration.zero);
 
@@ -66,6 +76,46 @@ void main() {
       expect(guest.loaded, isFalse);
     });
   });
+
+  for (final picking in [false, true]) {
+    testWidgets(
+      picking
+          ? 'the booking form picks an address: the default stays'
+          : 'Home picks an address: it becomes the default',
+      (t) async {
+        final homes = _Homes();
+        final picked = <String?>[];
+        await t.pumpWidget(
+          ProviderScope(
+            overrides: [
+              bookingAddressesProvider.overrideWith(
+                (_) => Stream.value(const [_a, _b]),
+              ),
+              homeAddressesProvider.overrideWith(() => homes),
+            ],
+            child: MaterialApp(
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: Scaffold(
+                body: LocationSheet(
+                  onClose: () {},
+                  open: (_) {},
+                  onPicked: picking ? (a) => picked.add(a.id) : null,
+                ),
+              ),
+            ),
+          ),
+        );
+        await t.pump();
+        await t.pump();
+        await t.tap(find.byType(LocationRow).at(1));
+        await t.pump();
+        expect(homes.selected, picking ? isEmpty : ['a2']);
+        expect(picked, picking ? ['a2'] : isEmpty);
+        await t.pump(const Duration(seconds: 5));
+      },
+    );
+  }
 
   for (final lang in ['en', 'ar']) {
     Future<(AppLocalizations, List<String>)> pump(

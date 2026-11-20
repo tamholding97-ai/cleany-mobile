@@ -100,7 +100,13 @@ class LocationSheet extends ConsumerWidget {
                           ? a.id == selectedId
                           : a.isDefault || (i == 0 && !_anyDefault(list)),
                       onSelect: () {
-                        ref.read(homeAddressesProvider.notifier).select(a.id!);
+                        // A booking's own pick leaves the account's
+                        // default (Home's location) as it is.
+                        if (onPicked == null) {
+                          ref
+                              .read(homeAddressesProvider.notifier)
+                              .select(a.id!);
+                        }
                         onClose();
                         onPicked?.call(a);
                         AppToast.show(l.addressSelected);
