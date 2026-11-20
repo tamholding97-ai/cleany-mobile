@@ -164,6 +164,10 @@ void main() {
     expect(regular.name.en, 'Regular home cleaning');
     expect(regular.img, isNot(startsWith('svc-')));
     expect(regular.minHours, 2);
+    // The type has no photo of its own, but its `featured` entry does:
+    // the Home slide shows that one (not an empty card).
+    expect(regular.img, contains('residential_cleaning'));
+    expect(regular.pos, c.lookOf('residential_cleaning')!.pos);
 
     // A quoted category: its own name and photo.
     final ac = c.quoteById('ac_maintenance')!;

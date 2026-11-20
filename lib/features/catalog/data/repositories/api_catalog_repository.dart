@@ -395,6 +395,13 @@ Catalog buildCatalog({
   final featured = [
     for (final f in _list(root['featured'])) ?_str(_map(f)['type']),
   ];
+  // Each featured entry's own `photo` (the API sends one even while the
+  // type has none, C37): the Home slide's picture.
+  final featuredPhoto = <String, String>{
+    for (final f in _list(root['featured']))
+      if (_str(_map(f)['type']) case final t?)
+        if (_photoUrl(_map(f)['photo']) case final u?) t: u,
+  };
 
   // Cleany's own services: every form type Cleany offers at an hourly
   // price, the featured ones first. Name, summary, description, photo,
@@ -414,7 +421,8 @@ Catalog buildCatalog({
         final api = cleanySvc[k] ?? const <String, dynamic>{};
         final type = typeJson[k] ?? const <String, dynamic>{};
         final look = catByKey[catOfType[k]]?.look;
-        final photo = _photoUrl(api['photo']) ?? _photoUrl(type['photo']);
+        final own = _photoUrl(api['photo']) ?? _photoUrl(type['photo']);
+        final photo = own ?? featuredPhoto[k];
         final name = _str(api['name']) ?? _str(type['name']) ?? k;
         final summary = _str(type['summary']);
         final desc = _str(api['description']) ?? _str(type['description']);
@@ -423,7 +431,11 @@ Catalog buildCatalog({
           id: k,
           icon: _icon(type['icon']) ?? look?.icon ?? 'sparkle',
           img: photo ?? '',
-          pos: photo != null ? '50% 50%' : '',
+          pos: own != null
+              ? '50% 50%'
+              : photo != null
+              ? look?.pos ?? '50% 50%'
+              : '',
           rate: cleanyRates[k] ?? 0,
           minHours: minHours,
           defaultHours: _int(type['defaultHours']) ?? minHours,
