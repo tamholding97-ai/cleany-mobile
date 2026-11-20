@@ -394,6 +394,9 @@ void main() {
       ),
     );
     expect(repo.list().single.types, ['leak_repair']);
+    // No `hours` from the API on a quotation: the app's working length
+    // isn't presented as the API's.
+    expect(repo.list().single.hoursSent, isFalse);
     repo.get('b1');
     await _settle();
     final b = repo.list().single;

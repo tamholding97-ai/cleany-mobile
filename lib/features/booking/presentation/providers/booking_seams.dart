@@ -92,7 +92,7 @@ UpcomingVisit _visitOf(BookingData data, Booking b) {
     end: b.endAt,
     date: b.when?.date,
     window: b.when?.window,
-    hours: b.hours.round(),
+    hours: b.hoursSent ? b.hours : null,
     team: [
       for (final e in data.repo.teamOf(b))
         VisitTeamMember(name: e.name, short: e.short, tone: e.tone),

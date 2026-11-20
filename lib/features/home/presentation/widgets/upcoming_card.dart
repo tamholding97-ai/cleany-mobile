@@ -168,7 +168,9 @@ class UpcomingCard extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          '$time · ${fmt.hoursLabel(visit.hours)}',
+                          visit.hours == null
+                              ? time
+                              : '$time · ${_hours(fmt, visit.hours!)}',
                           style: type.small.copyWith(color: CustomColors.ink3),
                         ),
                       ],
@@ -325,3 +327,10 @@ class _Bar extends StatelessWidget {
     radius: BorderRadius.circular(2),
   );
 }
+
+/// "3 hours", or "2.5 hours" for a part hour (never rounded up).
+String _hours(Fmt fmt, num h) => h == h.roundToDouble()
+    ? fmt.hoursLabel(h.toInt())
+    : fmt.isAr
+    ? '$h ساعة'
+    : '$h hours';

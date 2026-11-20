@@ -26,7 +26,7 @@ class UpcomingVisit {
     required this.end,
     this.date,
     this.window,
-    required this.hours,
+    this.hours,
     this.team = const [],
     this.quotePricing = false,
     this.timeSet = true,
@@ -50,7 +50,10 @@ class UpcomingVisit {
   /// While Cleany hasn't confirmed the arrival time: a preferred day
   /// (`YYYY-MM-DD`) and time of day (`morning`...).
   final String? date, window;
-  final int hours;
+
+  /// The visit's length as the API sends it (2.5 stays 2.5); null for a
+  /// quotation it hasn't sized yet (none shown).
+  final num? hours;
   final List<VisitTeamMember> team;
   final bool quotePricing;
   final bool timeSet;

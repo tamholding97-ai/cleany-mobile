@@ -247,7 +247,9 @@ class KvLine extends StatelessWidget {
   });
 
   final String name, calc;
-  final num value;
+
+  /// Null: no amount shown (the API sent none).
+  final num? value;
 
   @override
   Widget build(BuildContext context) {
@@ -281,17 +283,19 @@ class KvLine extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: 16),
-          Money(
-            value,
-            exact: true,
-            style: type.bodyFont(
-              size: 14.5,
-              weight: 500,
-              height: type.baseHeight,
-              color: CustomColors.ink,
+          if (value case final v?) ...[
+            const SizedBox(width: 16),
+            Money(
+              v,
+              exact: true,
+              style: type.bodyFont(
+                size: 14.5,
+                weight: 500,
+                height: type.baseHeight,
+                color: CustomColors.ink,
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );
@@ -343,7 +347,7 @@ class PriceLines extends StatelessWidget {
                     numText(x.hours ?? 0),
                     price.cleaners,
                   ),
-            value: x.subtotal,
+            value: x.amountSent ? x.subtotal : null,
           ),
       ],
     );

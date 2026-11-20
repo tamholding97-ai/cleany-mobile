@@ -57,6 +57,7 @@ class PriceLine {
     this.rate,
     this.billable,
     required this.subtotal,
+    this.amountSent = true,
   });
 
   final String? serviceId, kitType;
@@ -64,6 +65,10 @@ class PriceLine {
   final num? rate;
   final double? billable;
   final double subtotal;
+
+  /// False when the API sent the line without an `amount` (a quotation's
+  /// service): no amount is shown for it, never a made-up 0.
+  final bool amountSent;
 }
 
 class PriceDiscount {
@@ -704,9 +709,14 @@ class Booking {
     this.paymentId,
     this.idem,
     this.companyName,
+    this.hoursSent = true,
   });
 
   final String id, ref, providerId;
+
+  /// False for a quotation the API gave no length yet: [hours] is then
+  /// only the app's working value and isn't shown.
+  final bool hoursSent;
 
   /// The company's name as the API sends it, for a company the catalogue
   /// doesn't list (any more).

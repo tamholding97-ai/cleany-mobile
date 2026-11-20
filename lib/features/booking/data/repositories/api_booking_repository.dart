@@ -1529,12 +1529,11 @@ class ApiBookingRepository implements BookingRepository {
       0,
       (s, l) => s + (_num(l['hours']) ?? 0),
     );
-    final hours =
+    final sentHours =
         _num(j['hours']) ??
         _num(_map(j['duration'])['value']) ??
-        (lineHours > 0 ? lineHours : null) ??
-        was?.hours ??
-        techVisitHours.toDouble();
+        (lineHours > 0 ? lineHours : null);
+    final hours = sentHours ?? was?.hours ?? techVisitHours.toDouble();
     final start = startAt ?? _windowStart(date, window);
     final end = _ms(j['endAt']) ?? start + (hours * kHour).round();
     final money = _map(j['money']);
@@ -1666,6 +1665,8 @@ class ApiBookingRepository implements BookingRepository {
             ),
       supplies: fam == 'cleaning' && materials != 'customer',
       pricing: pricing,
+      hoursSent:
+          sentHours != null || (pricing != 'quote' && (was?.hoursSent ?? true)),
       price: total == null
           ? was?.price
           : BookingPrice(
@@ -1887,6 +1888,7 @@ class ApiBookingRepository implements BookingRepository {
               rate: _num(l['rate']),
               billable: _num(l['hours']),
               subtotal: _num(l['amount']) ?? 0,
+              amountSent: _num(l['amount']) != null,
             ),
         ],
         hours: b.hours,
@@ -2011,6 +2013,7 @@ class ApiBookingRepository implements BookingRepository {
       ),
       supplies: b.supplies,
       pricing: b.pricing,
+      hoursSent: b.hoursSent,
       price: b.price,
       payMethod: b.payMethod,
       status: b.status,
