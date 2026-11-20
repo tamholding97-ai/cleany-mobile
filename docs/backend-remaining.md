@@ -8,7 +8,7 @@ Thank you — the new code is live on both servers and the test accounts work. B
 
 **Priority:** **P1** blocks testing · **P2** wrong or missing on a screen · **P3** small, or a question.
 
-## Customer app: still not fixed (checked live, 17 Nov)
+## Customer app: still not fixed (checked live, 20 Nov)
 
 We checked every customer item again on the live customer API on 17 November (test customer, read-only). Only the items below are still open; everything else is done, thank you.
 
@@ -17,6 +17,7 @@ We checked every customer item again on the live customer API on 17 November (te
 | 🟡 | **C161** | No company has a logo: `/companies` and `categories[].providers[].company` send `logo: null` for Cleany, Sidra and Najma (the app shows initials). | Upload each company's logo (Cleany's team / partners). |
 | 🟡 | **C162** | No category has `tips` (0 of 11): the "Good to know" list on a category page stays empty. | Add 2–4 short tips per category, EN + AR (Cleany's team). |
 | 🟡 | **C163** | Shop: 0 of 18 products have a `description`, and 0 of 6 Shop categories have a photo (the app draws a neutral illustration until photos come, see C37). | Product descriptions and Shop category photos, EN + AR (Cleany's team). |
+| 🟡 | **C169** | `/booking/form`: `total_area` (facility management, "Total facility area") is `required: true`. Owner wants it optional. | Set `required: false` for `total_area`, and accept a booking / `/estimate` without it. |
 | 🟡 | **C141** | Can't check without placing an order. | Nothing for now. |
 | 🟡 | **C109, C157** | 0 of 50 services have a `summary`, `description`, `included`, `excluded` or `teamSize`. | Dashboard content (Cleany's team). |
 | 🟡 | **C37** | Partly: all 11 categories now have a photo. Still `photo: null` on 50 of 50 services, 18 of 18 Shop products and 6 of 6 Shop categories. | Dashboard content (Cleany's team). |
@@ -26,7 +27,7 @@ We checked every customer item again on the live customer API on 17 November (te
 | 🟡 | **C18** | Sidra and Najma: only the "verified" badge, `languages: []`. | Dashboard content (Cleany's team). |
 | 🟡 | **C158** | Owner action (Google Cloud), not visible from the API. | Restrict the Maps key. |
 
-## Partner app: still not fixed (checked live, 17 Nov)
+## Partner app: still not fixed (checked live, 20 Nov)
 
 We checked every partner item again on the live partner API on 17 November ( ops@sidra.qa, desk@sidra.qa, ops@cleany.qa, E1001–E1004; read-only). Only the items below are still open; everything else is done, thank you.
 
@@ -38,6 +39,7 @@ We checked every partner item again on the live partner API on 17 November ( ops
 | 🟡 | **P30** | Can't check without sending a quotation. The spec says `field` (e.g. `materials[1].price`) and an Arabic `message`. | Nothing; we'll test it on the next quotation. |
 | 🟡 | **P36** | Can't check: no order is `quote_accepted` on the live server (CLN-40058 is `quote_sent`). The spec now describes the right days and window. | Nothing; we'll test it on the next accepted quotation. |
 | 🟡 | **P43** | Can't check: `items[].photo` is sent but `null` on every Shop order and delivery, because none of the 18 products has a photo (C37). | Add product photos (Cleany's team); we'll check after. |
+| 🔴 | **P53** | The driver and inspector pickers list staff named "Sample: …" with no login (seed data on the live partner server, 20 Nov). | Delete the sample staff from every company, so admins can only pick real people. |
 
 ## Start here: the most important items
 
