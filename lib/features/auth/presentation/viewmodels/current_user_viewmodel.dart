@@ -80,5 +80,8 @@ final visitorKnownProvider = Provider<bool>((ref) {
   if (!session.hasValue) return session.hasError;
   if (session.value != true) return true;
   final user = ref.watch(currentUserProvider);
+  // Just signed in: the old "nobody" stays the value while the profile
+  // reloads, and mustn't flash the guest pill.
+  if (user.isLoading && user.value == null) return false;
   return user.hasValue || user.hasError;
 });

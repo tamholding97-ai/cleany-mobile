@@ -186,6 +186,32 @@ void main() {
     expect(c.read(visitorKnownProvider), isTrue);
   });
 
+  test('signing in: not a guest while the profile loads', () async {
+    final profile = Completer<UserEntity?>();
+    final c = ProviderContainer(
+      overrides: [
+        sampleConfigOverride,
+        hiveServiceProvider.overrideWithValue(MemoryHiveService()),
+        authSessionProvider.overrideWith(_NoSession.new),
+        currentUserProvider.overrideWith(
+          () => _UserAfterSignIn(profile.future),
+        ),
+      ],
+    );
+    addTearDown(c.dispose);
+    c.listen(visitorKnownProvider, (_, _) {});
+    await c.read(currentUserProvider.future);
+    expect(c.read(visitorKnownProvider), isTrue);
+    c.read(authSessionProvider.notifier).markLoggedIn();
+    await Future<void>.delayed(Duration.zero);
+    // The old "nobody" is still the provider's value while it reloads:
+    // that mustn't read as a known guest.
+    expect(c.read(visitorKnownProvider), isFalse);
+    profile.complete(null);
+    await c.read(currentUserProvider.future);
+    expect(c.read(visitorKnownProvider), isTrue);
+  });
+
   test('a guest who signed in is no longer a guest', () async {
     final hive = MemoryHiveService();
     await hive.write(SettingsKeys.box, SettingsKeys.guest, true);
@@ -337,6 +363,18 @@ class _Pending extends AuthSessionController {
 
   @override
   Future<bool> build() => value;
+}
+
+class _UserAfterSignIn extends CurrentUserViewModel {
+  _UserAfterSignIn(this.value);
+
+  final Future<UserEntity?> value;
+
+  @override
+  Future<UserEntity?> build() async {
+    final inNow = await ref.watch(authSessionProvider.future);
+    return inNow ? value : null;
+  }
 }
 
 class _PendingUser extends CurrentUserViewModel {
