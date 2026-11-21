@@ -783,7 +783,9 @@ class ApiShopRepository implements ShopRepository {
       final before = _orders[id];
       final status = '${row['status']}';
       var o = before;
-      if (o == null || o.status != status || o.isLive) {
+      // The details again only for a new order or a status that moved:
+      // the list is polled while one is on its way.
+      if (o == null || o.status != status) {
         o = shopOrderFromJson(await _remote.order(id), slots: await _slots());
       }
       _orders[id] = o;

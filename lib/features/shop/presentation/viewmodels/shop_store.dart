@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/widgets.dart' show AppLifecycleState, WidgetsBinding;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/api_result.dart';
@@ -56,7 +57,7 @@ class ShopStore extends AsyncNotifier<ShopData> {
     await ref.watch(shopNextVisitProvider.future);
     await ref.watch(shopRepositoryProvider).sessionChanged(customer);
     _poll?.cancel();
-    _poll = Timer.periodic(const Duration(seconds: 5), (_) => _tick());
+    _poll = Timer.periodic(const Duration(seconds: 30), (_) => _tick());
     ref.onDispose(() => _poll?.cancel());
     return _load(signedIn: customer != null);
   }
@@ -85,15 +86,43 @@ class ShopStore extends AsyncNotifier<ShopData> {
   static T _value<T>(ApiResult<T> r) =>
       r.when(success: (v) => v, error: (e) => throw e);
 
-  // Every 5 s while an order is on its way; otherwise every 30 s, for
-  // delivery windows closing as time passes.
+  // Only while the app is on screen. Every 30 s while an order is on its
+  // way: the order list alone (an order's details are read again only when
+  // its status moves). Everything every 5 min, for delivery windows
+  // closing as time passes. Pushes and coming back to the app refresh at
+  // once (`ShopOrderTracker`).
   void _tick() {
     final data = state.value;
     if (data == null) return;
+    final life = WidgetsBinding.instance.lifecycleState;
+    if (life != null && life != AppLifecycleState.resumed) return;
     _ticks++;
-    if (data.live.isNotEmpty || _ticks % 6 == 0) {
+    if (_ticks % 10 == 0) {
       unawaited(refresh());
+    } else if (data.live.isNotEmpty) {
+      unawaited(_refreshOrders());
     }
+  }
+
+  Future<void> _refreshOrders() async {
+    final result = await _repo.orders();
+    final previous = state.value;
+    if (!ref.mounted || previous == null) return;
+    result.when(
+      success: (orders) => state = AsyncData(
+        ShopData(
+          catalog: previous.catalog,
+          cart: previous.cart,
+          windowQuote: previous.windowQuote,
+          visitQuote: previous.visitQuote,
+          delivery: previous.delivery,
+          orders: orders,
+          signedIn: previous.signedIn,
+        ),
+      ),
+      // Keep what the screen shows; the next tick tries again.
+      error: (_) {},
+    );
   }
 
   Future<void> refresh() async {
