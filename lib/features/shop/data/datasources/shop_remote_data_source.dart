@@ -16,6 +16,35 @@ class ShopRemoteDataSource {
 
   final DioClient _dioClient;
 
+  /// The shop the per-shop calls name (`store`); null with one shop:
+  /// nothing is sent, as before the shops.
+  String? store;
+
+  /// The cart's shop, for delivery, quote and the order.
+  String? cartStore;
+
+  /// `GET /shop/stores`: the shops (a plain list, or `{items}`).
+  Future<List<Map<String, dynamic>>> stores() async {
+    final list = await _dioClient.unwrap(
+      () => _dioClient.get(
+        ApiEndpoints.shopStores,
+        // Its absence isn't an error to show: the Shop stays one shop.
+        options: DioClient.silent(_public),
+      ),
+      fromJson: (v) => v is List
+          ? v
+          : (v is Map && v['items'] is List ? v['items'] as List : const []),
+    );
+    return [for (final s in list) _map(s)];
+  }
+
+  /// `GET /shop/search?q=&store=`.
+  Future<Map<String, dynamic>> search(String q, {String? store}) => _get(
+    ApiEndpoints.shopSearch,
+    query: {'q': q, 'store': ?store, 'pageSize': 30},
+    options: DioClient.silent(_public),
+  );
+
   static final _public = Options(extra: {'skipAuth': true});
 
   Future<Map<String, dynamic>> _get(
@@ -41,7 +70,7 @@ class ShopRemoteDataSource {
   Future<Map<String, dynamic>> catalog() async {
     final first = await _get(
       ApiEndpoints.shop,
-      query: {'pageSize': 100},
+      query: {'pageSize': 100, 'store': ?store},
       options: _public,
     );
     final products = [...(first['products'] as List? ?? const [])];
@@ -49,7 +78,7 @@ class ShopRemoteDataSource {
     for (var page = 2; page <= pages && page <= 10; page++) {
       final next = await _get(
         ApiEndpoints.shop,
-        query: {'pageSize': 100, 'page': page},
+        query: {'pageSize': 100, 'page': page, 'store': ?store},
         options: _public,
       );
       products.addAll(next['products'] as List? ?? const []);
@@ -69,6 +98,7 @@ class ShopRemoteDataSource {
       query: {
         'pageSize': 100,
         if (n > 1) 'page': n,
+        'store': ?store,
         'category': ?category,
         if (bestSeller) 'bestSeller': true,
       },
@@ -90,10 +120,25 @@ class ShopRemoteDataSource {
   Future<Map<String, dynamic>> cart() => _get(ApiEndpoints.shopCart);
 
   /// 0 takes the product out.
-  Future<Map<String, dynamic>> setQty(String productId, int qty) =>
-      _post(ApiEndpoints.shopCart, data: {'productId': productId, 'qty': qty});
+  /// [replace] empties a cart holding another shop's items first.
+  Future<Map<String, dynamic>> setQty(
+    String productId,
+    int qty, {
+    bool replace = false,
+  }) => _post(
+    ApiEndpoints.shopCart,
+    data: {
+      'productId': productId,
+      'qty': qty,
+      'store': ?store,
+      if (replace) 'replace': true,
+    },
+  );
 
-  Future<Map<String, dynamic>> delivery() => _get(ApiEndpoints.shopDelivery);
+  Future<Map<String, dynamic>> delivery() => _get(
+    ApiEndpoints.shopDelivery,
+    query: cartStore == null ? null : {'store': cartStore},
+  );
 
   /// [delivery]: `{type: window, day, slot}` · `{type: standard}` ·
   /// `{type: visit, bookingId}`.
@@ -102,7 +147,7 @@ class ShopRemoteDataSource {
       // page, never as a toast.
       _post(
         ApiEndpoints.shopQuote,
-        data: {'delivery': delivery},
+        data: {'delivery': delivery, 'store': ?cartStore},
         options: DioClient.silent(),
       );
 
@@ -112,7 +157,7 @@ class ShopRemoteDataSource {
     required String idempotencyKey,
   }) => _post(
     ApiEndpoints.shopOrders,
-    data: body,
+    data: {...body, 'store': ?cartStore},
     options: Options(headers: {'Idempotency-Key': idempotencyKey}),
   );
 
@@ -143,6 +188,9 @@ class ShopRemoteDataSource {
       _post(ApiEndpoints.shopOrderCancel(id));
 
   /// `added`, `skipped` and the `cart`.
-  Future<Map<String, dynamic>> buyAgain(String id) =>
-      _post(ApiEndpoints.shopOrderBuyAgain(id));
+  Future<Map<String, dynamic>> buyAgain(String id, {bool replace = false}) =>
+      _post(
+        ApiEndpoints.shopOrderBuyAgain(id),
+        data: {if (replace) 'replace': true},
+      );
 }

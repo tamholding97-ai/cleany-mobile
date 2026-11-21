@@ -16,8 +16,11 @@ class AddToCartUseCase {
 
   final ShopRepository _repository;
 
-  Future<ApiResult<ShopCart>> call(String productId, int n) =>
-      _repository.add(productId, n);
+  Future<ApiResult<ShopCart>> call(
+    String productId,
+    int n, {
+    bool replace = false,
+  }) => _repository.add(productId, n, replace: replace);
 }
 
 class PlaceOrderUseCase {
@@ -42,5 +45,6 @@ class BuyAgainUseCase {
 
   final ShopRepository _repository;
 
-  Future<ApiResult<BuyAgainResult>> call(String id) => _repository.buyAgain(id);
+  Future<ApiResult<BuyAgainResult>> call(String id, {bool replace = false}) =>
+      _repository.buyAgain(id, replace: replace);
 }

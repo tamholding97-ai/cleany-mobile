@@ -8,6 +8,7 @@ import '../../../../core/utils/i18n.dart' show Fmt;
 import '../../domain/entities/shop_entities.dart';
 import '../../domain/repositories/shop_repository.dart';
 import '../sample/sample_shop_catalog.dart';
+import '../sample/sample_shop_stores.dart';
 
 /// `addresses` for the demo customer: Noor's two saved places from
 /// `server/seed.js`. Round 3 replaces them with the customer's saved list.
@@ -65,8 +66,10 @@ class SampleShopRepository implements ShopRepository {
     this.visitLookup,
   }) : _now = clock ?? DateTime.now,
        _delay = delay ?? sampleDelay {
-    for (final p in shopProducts) {
-      _stock[p.id] = p.stock;
+    for (final st in sampleStores) {
+      for (final p in st.products) {
+        _stock[p.id] = p.stock;
+      }
     }
     _seedDemoOrder();
   }
@@ -85,11 +88,117 @@ class SampleShopRepository implements ShopRepository {
   int _receipt = 22140;
   String? _customer;
 
-  static const _settings = ShopSettings(
-    fee: ShopRules.fee,
-    freeOver: ShopRules.freeOver,
-    maxPerProduct: ShopRules.maxQty,
-  );
+  String _store = 'cleany';
+
+  @override
+  String? get storeId => _store;
+
+  @override
+  void useStore(String? id) => _store = id ?? 'cleany';
+
+  static ShopSettings _settingsOf(String store) {
+    final st = sampleStore(store);
+    return ShopSettings(
+      fee: st.fee,
+      freeOver: st.freeOver,
+      maxPerProduct: ShopRules.maxQty,
+    );
+  }
+
+  ShopSettings get _settings => _settingsOf(_store);
+
+  /// The cart's shop: its first line's, or null when empty.
+  String? get _cartStore =>
+      _cartItems.isEmpty ? null : sampleStoreOf(_cartItems.first.id);
+
+  /// Open now, or when it opens next (Qatar time).
+  ({bool open, DateTime? opensAt, DateTime? closesAt}) _hours(
+    SampleStoreSeed st,
+  ) {
+    final t = _now();
+    final today = _dayOf(t);
+    final hour = st.closedUntilHour;
+    if (hour == null) {
+      return (open: true, opensAt: null, closesAt: _at(today, 23 * 60));
+    }
+    var at = _at(today, hour * 60);
+    if (!at.isAfter(t)) at = _at(_addDays(today, 1), hour * 60);
+    return (open: false, opensAt: at, closesAt: null);
+  }
+
+  Storefront _front(SampleStoreSeed st) {
+    final h = _hours(st);
+    return Storefront(
+      id: st.id,
+      name: st.name,
+      tagline: st.tagline,
+      tags: st.tags,
+      rating: st.rating,
+      ratingCount: st.ratingCount,
+      etaMin: st.eta.$1,
+      etaMax: st.eta.$2,
+      deliveryFee: st.fee,
+      freeOver: st.freeOver,
+      minOrder: st.minOrder > 0 ? st.minOrder : null,
+      open: h.open,
+      opensAt: h.opensAt,
+      closesAt: h.closesAt,
+      promo: st.promo,
+    );
+  }
+
+  @override
+  Future<ApiResult<List<Storefront>>> stores() async {
+    await _delay(120, 260);
+    return ApiResult.success([for (final st in sampleStores) _front(st)]);
+  }
+
+  static bool _hit(String q, List<String> texts) {
+    final words = q.toLowerCase().split(RegExp(r'\s+'))
+      ..removeWhere((w) => w.isEmpty);
+    final hay = texts.join(' ').toLowerCase();
+    return words.isNotEmpty && words.every(hay.contains);
+  }
+
+  @override
+  Future<ApiResult<ShopSearchResult>?> search(String q, {String? store}) async {
+    await _delay(120, 260);
+    if (q.trim().length < 2) {
+      return const ApiResult.success(ShopSearchResult.empty);
+    }
+    final shops = <Storefront>[];
+    final products = <({ShopProduct product, StoreRef? store})>[];
+    for (final st in sampleStores) {
+      if (store != null && st.id != store) continue;
+      final front = _front(st);
+      if (store == null &&
+          _hit(q, [
+            st.name.en,
+            st.name.ar,
+            st.tagline.en,
+            st.tagline.ar,
+            for (final t in st.tags) '${t.en} ${t.ar}',
+          ])) {
+        shops.add(front);
+      }
+      for (final p in st.products) {
+        final cat = st.categories.where((c) => c.key == p.category).firstOrNull;
+        if (_hit(q, [
+          p.name.en,
+          p.name.ar,
+          st.also[p.id] ?? '',
+          cat?.name.en ?? '',
+          cat?.name.ar ?? '',
+        ])) {
+          products.add((product: _toEntity(p), store: front.ref));
+        }
+      }
+    }
+    ShopTints.put([for (final st in sampleStores) ...st.categories]);
+    return ApiResult.success(
+      ShopSearchResult(shops: shops, products: products.take(30).toList()),
+    );
+  }
 
   @override
   Stream<ShopOrderEvent> get events => _events.stream;
@@ -205,7 +314,7 @@ class SampleShopRepository implements ShopRepository {
   }
 
   ShopProduct? _view(String id) {
-    for (final p in shopProducts) {
+    for (final p in sampleStore(sampleStoreOf(id)).products) {
       if (p.id == id) return _toEntity(p);
     }
     return null;
@@ -228,6 +337,7 @@ class SampleShopRepository implements ShopRepository {
       how: p.how,
       best: p.best,
       team: p.team,
+      wasPrice: p.wasPrice,
     );
   }
 
@@ -247,19 +357,24 @@ class SampleShopRepository implements ShopRepository {
   ];
 
   ShopCart _totals(List<CartLine> lines, {bool visit = false}) {
+    final storeId = _cartStore;
+    final st = sampleStore(storeId ?? _store);
+    final settings = _settingsOf(st.id);
     final subtotal = _r2(lines.fold<num>(0, (s, l) => s + l.total));
-    final fee = feeFor(_settings, subtotal, visit: visit);
+    final fee = feeFor(settings, subtotal, visit: visit);
     return ShopCart(
       lines: lines,
       count: lines.fold(0, (s, l) => s + l.qty),
       subtotal: subtotal,
       fee: fee,
       total: _r2(subtotal + fee),
-      freeOver: _settings.freeOver,
-      baseFee: _settings.fee,
-      toFree: subtotal > 0 && subtotal < ShopRules.freeOver
-          ? _r2(ShopRules.freeOver - subtotal)
+      freeOver: settings.freeOver,
+      baseFee: settings.fee,
+      toFree: subtotal > 0 && subtotal < st.freeOver
+          ? _r2(st.freeOver - subtotal)
           : 0,
+      store: storeId == null ? null : _front(st).ref,
+      minOrder: st.minOrder > 0 ? st.minOrder : null,
     );
   }
 
@@ -268,6 +383,11 @@ class SampleShopRepository implements ShopRepository {
     final guest = _carts['guest'];
     if (guest == null || guest.isEmpty) return;
     final mine = _carts['c:$customer'] ??= [];
+    // One shop per basket: the guest's, the newest, wins.
+    if (mine.isNotEmpty &&
+        sampleStoreOf(mine.first.id) != sampleStoreOf(guest.first.id)) {
+      mine.clear();
+    }
     for (final g in guest) {
       final cap = min(ShopRules.maxQty, max(_leftOf(g.id), 0));
       final x = mine.where((m) => m.id == g.id).firstOrNull;
@@ -294,7 +414,7 @@ class SampleShopRepository implements ShopRepository {
   @override
   Future<ApiResult<List<ShopProduct>>> categoryProducts(String category) async {
     await _delay(30, 80);
-    final all = [for (final p in shopProducts) _toEntity(p)];
+    final all = [for (final p in sampleStore(_store).products) _toEntity(p)];
     return ApiResult.success([
       for (final p in all)
         if (category == 'all' ||
@@ -307,13 +427,14 @@ class SampleShopRepository implements ShopRepository {
   Future<ApiResult<ShopCatalog>> catalog() async {
     await _delay(30, 80);
     _tick();
-    ShopTints.put(shopCategories);
+    final st = sampleStore(_store);
+    ShopTints.put(st.categories);
     return ApiResult.success(
       ShopCatalog(
-        categories: shopCategories,
-        products: [for (final p in shopProducts) _toEntity(p)],
+        categories: st.categories,
+        products: [for (final p in st.products) _toEntity(p)],
         settings: _settings,
-        open: true,
+        open: _hours(st).open,
       ),
     );
   }
@@ -340,14 +461,25 @@ class SampleShopRepository implements ShopRepository {
   }
 
   @override
-  Future<ApiResult<ShopCart>> add(String id, int n) async {
+  Future<ApiResult<ShopCart>> add(
+    String id,
+    int n, {
+    bool replace = false,
+  }) async {
     await _delay(160, 360);
+    if (replace) _carts[_cartKey] = [];
     final have = _cartItems.where((x) => x.id == id).firstOrNull?.qty ?? 0;
     return _setQty(id, have + n);
   }
 
   ApiResult<ShopCart> _setQty(String id, int n) {
     if (_view(id) == null) return ApiResult.error(sampleError('not_found'));
+    final mine = _cartStore;
+    if (n > 0 && mine != null && mine != sampleStoreOf(id)) {
+      return ApiResult.error(
+        sampleError('cart_other_store', {'store': sampleStore(mine).name.en}),
+      );
+    }
     if (n < 0 || n > ShopRules.maxQty) {
       return ApiResult.error(sampleError('max_qty', {'max': ShopRules.maxQty}));
     }
@@ -403,6 +535,11 @@ class SampleShopRepository implements ShopRepository {
     final t = _now();
     final lines = _lines;
     if (lines.isEmpty) return ApiResult.error(sampleError('cart_empty'));
+    final st = sampleStore(_cartStore ?? _store);
+    if (!_hours(st).open) return ApiResult.error(sampleError('shop_closed'));
+    if (_totals(lines).toMin > 0) {
+      return ApiResult.error(sampleError('min_order', {'min': st.minOrder}));
+    }
     if (lines.any((l) => l.qty > l.left)) {
       return ApiResult.error(sampleError('out_of_stock'));
     }
@@ -438,7 +575,7 @@ class SampleShopRepository implements ShopRepository {
           slot: s.id,
           from: s.from,
           to: s.to,
-          fee: feeFor(_settings, _totals(lines).subtotal, visit: false),
+          fee: _totals(lines).fee,
         );
         addr = a;
     }
@@ -508,6 +645,7 @@ class SampleShopRepository implements ShopRepository {
       status: ShopStatus.confirmed,
       history: [OrderStep(status: ShopStatus.confirmed, at: t, by: 'customer')],
       placedAt: t,
+      store: _front(st).ref,
     );
     _orders.insert(0, _Order(idem: r.idempotencyKey, userId: me, value: order));
     _carts[_cartKey] = [];
@@ -598,11 +736,25 @@ class SampleShopRepository implements ShopRepository {
   }
 
   @override
-  Future<ApiResult<BuyAgainResult>> buyAgain(String id) async {
+  Future<ApiResult<BuyAgainResult>> buyAgain(
+    String id, {
+    bool replace = false,
+  }) async {
     await _delay(200, 400);
     if (_customer == null) return ApiResult.error(sampleError('signed_out'));
     final o = _mine(id);
     if (o == null) return ApiResult.error(sampleError('not_found'));
+    final mine = _cartStore;
+    final theirs = o.value.items.isEmpty
+        ? null
+        : sampleStoreOf(o.value.items.first.id);
+    if (replace) {
+      _carts[_cartKey] = [];
+    } else if (mine != null && theirs != null && mine != theirs) {
+      return ApiResult.error(
+        sampleError('cart_other_store', {'store': sampleStore(mine).name.en}),
+      );
+    }
     final cart = _carts[_cartKey] ??= [];
     var added = 0;
     final skipped = <String>[];
@@ -773,7 +925,7 @@ class SampleShopRepository implements ShopRepository {
 
     final items = [item('detergent', 1), item('cloths', 1)];
     final subtotal = _r2(items.fold<num>(0, (s, x) => s + x.total));
-    final fee = feeFor(_settings, subtotal, visit: false);
+    final fee = feeFor(_settingsOf('cleany'), subtotal, visit: false);
     final doneAt = from.add(const Duration(minutes: 75));
     _orders.add(
       _Order(
@@ -823,6 +975,7 @@ class SampleShopRepository implements ShopRepository {
           ],
           placedAt: placedAt,
           deliveredAt: doneAt,
+          store: _front(sampleStore('cleany')).ref,
         ),
       ),
     );

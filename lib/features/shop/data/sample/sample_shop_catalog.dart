@@ -82,9 +82,11 @@ class ShopSeedProduct {
     required this.how,
     this.best = false,
     this.team = false,
+    this.wasPrice,
   });
 
   final String id, category, art;
+  final num? wasPrice;
   final Bilingual name, size, desc, how;
   final num price;
   final int stock;

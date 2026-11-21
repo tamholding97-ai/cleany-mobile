@@ -6,7 +6,9 @@ import '../entities/shop_entities.dart';
 /// the API's error codes in `errorCode`: `out_of_stock`, `max_qty`,
 /// `not_found`, `shop_closed`, `cart_empty`, `window_closed`,
 /// `visit_unavailable`, `no_address`, `outside_area`, `price_changed`,
-/// `card_declined`, `card_invalid`, `too_late`, `signed_out`, `validation`.
+/// `card_declined`, `card_invalid`, `too_late`, `signed_out`, `validation`,
+/// `cart_other_store` (the cart holds another shop's items: add again with
+/// `replace`).
 abstract interface class ShopRepository {
   /// Orders a page: [orders] and each [ordersPage].
   static const ordersPageSize = 50;
@@ -14,6 +16,21 @@ abstract interface class ShopRepository {
   /// Paying by card in the app. False where the backend has no card
   /// gateway yet: Checkout offers card or cash on delivery only.
   bool get supportsOnlinePayment;
+
+  /// The shops (`GET /shop/stores`). Empty or one: the Shop is one shop,
+  /// as before (no list, no `store` sent). An API without the route
+  /// answers an empty list.
+  Future<ApiResult<List<Storefront>>> stores();
+
+  /// The shop [catalog], [categoryProducts] and [product] read; null for
+  /// the one shop (nothing sent).
+  String? get storeId;
+  void useStore(String? id);
+
+  /// Shops and products across the shops (`GET /shop/search`), or within
+  /// [store]. Null when the API has no search: the caller searches the
+  /// loaded catalogue instead.
+  Future<ApiResult<ShopSearchResult>?> search(String q, {String? store});
 
   Future<ApiResult<ShopCatalog>> catalog();
 
@@ -29,8 +46,14 @@ abstract interface class ShopRepository {
   /// 0 takes the product out.
   Future<ApiResult<ShopCart>> setQty(String productId, int qty);
 
-  /// Adds on top of what is already in the cart.
-  Future<ApiResult<ShopCart>> add(String productId, int n);
+  /// Adds on top of what is already in the cart. A product from another
+  /// shop than the cart's fails with `cart_other_store`, unless [replace]
+  /// empties the cart first.
+  Future<ApiResult<ShopCart>> add(
+    String productId,
+    int n, {
+    bool replace = false,
+  });
 
   Future<ApiResult<DeliveryOptions>> delivery();
 
@@ -53,7 +76,9 @@ abstract interface class ShopRepository {
   /// Until the order is packed; an online payment is refunded.
   Future<ApiResult<ShopOrder>> cancel(String id);
 
-  Future<ApiResult<BuyAgainResult>> buyAgain(String id);
+  /// Another shop's order than the cart's fails with `cart_other_store`
+  /// unless [replace].
+  Future<ApiResult<BuyAgainResult>> buyAgain(String id, {bool replace = false});
 
   /// `notify`: an order reached a new step. Banners and the bell listen.
   Stream<ShopOrderEvent> get events;

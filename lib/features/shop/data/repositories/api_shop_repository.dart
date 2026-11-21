@@ -161,8 +161,62 @@ ShopProduct shopProductFromJson(Map<String, dynamic> j) {
     // "Used by our team": the server's own flag, not the best sellers.
     team: j['usedByTeam'] == true,
     photo: _photo(j['photo']),
+    wasPrice: _numOr(j['wasPrice']),
   );
 }
+
+/// An image the API sends as a URL or as `{small, medium, large}`.
+String? _image(Object? v) => v is Map ? _photo(v) : _str(v);
+
+/// `store {id, name, logo}` on a cart, an order or a search hit.
+StoreRef? storeRefFromJson(Object? v) {
+  final m = _map(v);
+  final id = _str(m['id']);
+  if (id == null) return null;
+  return StoreRef(id: id, name: _bi(m['name']), logo: _image(m['logo']));
+}
+
+/// One shop of `GET /shop/stores` (C170). What isn't sent isn't shown.
+Storefront storefrontFromJson(Map<String, dynamic> j) {
+  final eta = _map(j['eta']);
+  final rating = _numOr(j['rating']);
+  final tagline = _str(j['tagline']);
+  final promo = _str(j['promo']);
+  return Storefront(
+    id: '${j['id']}',
+    name: _bi(j['name']),
+    logo: _image(j['logo']),
+    cover: _image(j['cover']),
+    tagline: tagline == null ? null : _bi(tagline),
+    tags: [
+      for (final t in _list(j['tags']))
+        if (_str(t is Map ? t['name'] : t) case final x?) _bi(x),
+    ],
+    rating: rating?.toDouble(),
+    ratingCount: _int(j['ratingCount']),
+    etaMin: _int(eta['min']),
+    etaMax: _int(eta['max']),
+    deliveryFee: _numOr(j['deliveryFee']),
+    freeOver: _numOr(j['freeOver']),
+    minOrder: _numOr(j['minOrder']),
+    open: j['open'] != false,
+    opensAt: _time(j['opensAt']),
+    closesAt: _time(j['closesAt']),
+    promo: promo == null ? null : _bi(promo),
+  );
+}
+
+/// `GET /shop/search`'s `data`.
+ShopSearchResult shopSearchFromJson(Map<String, dynamic> j) => ShopSearchResult(
+  shops: [for (final s in _list(j['shops'])) storefrontFromJson(_map(s))],
+  products: [
+    for (final p in _list(j['products']))
+      (
+        product: shopProductFromJson(_map(p)),
+        store: storeRefFromJson(_map(p)['store']),
+      ),
+  ],
+);
 
 /// `GET /shop`'s `data`.
 ShopCatalog shopCatalogFromJson(Map<String, dynamic> j) {
@@ -228,6 +282,8 @@ ShopCart shopCartFromJson(Map<String, dynamic> j, {num? baseFee}) {
     freeOver: j['freeAll'] == true ? null : _numOr(j['freeOver']),
     baseFee: j['freeAll'] == true ? 0 : baseFee,
     toFree: _num(j['toFree']),
+    store: lines.isEmpty ? null : storeRefFromJson(j['store']),
+    minOrder: _numOr(j['minOrder']),
   );
 }
 
@@ -438,6 +494,7 @@ ShopOrder shopOrderFromJson(
     deliveredAt: _time(times['delivered']),
     cancelledAt: _time(times['cancelled']),
     statusLabel: _str(j['statusLabel'] ?? j['statusName']),
+    store: storeRefFromJson(j['store']),
     cancellable: _map(j['can'])['cancel'] is bool
         ? _map(j['can'])['cancel'] as bool
         : null,
@@ -490,7 +547,9 @@ String shopErrorCode(String code) => switch (code) {
   'OUT_OF_STOCK' => 'out_of_stock',
   'MAX_QTY' => 'max_qty',
   'PRODUCT_NOT_FOUND' || 'SHOP_ORDER_NOT_FOUND' => 'not_found',
-  'SHOP_CLOSED' => 'shop_closed',
+  'SHOP_CLOSED' || 'STORE_CLOSED' => 'shop_closed',
+  'CART_OTHER_STORE' => 'cart_other_store',
+  'BELOW_MIN_ORDER' || 'MIN_ORDER' => 'min_order',
   'CART_EMPTY' => 'cart_empty',
   'WINDOW_CLOSED' || 'NO_DELIVERY_TIME' => 'window_closed',
   'VISIT_UNAVAILABLE' => 'visit_unavailable',
@@ -583,6 +642,51 @@ class ApiShopRepository implements ShopRepository {
     return const ApiResult.success(null);
   }
 
+  /// No `/shop/stores` yet (404 or `ROUTE_NOT_FOUND`): one shop.
+  static bool _missing(AppException e) =>
+      e is NotFoundException ||
+      e.statusCode == 404 ||
+      e.errorCode == 'ROUTE_NOT_FOUND' ||
+      e.errorCode == 'NOT_FOUND';
+
+  @override
+  Future<ApiResult<List<Storefront>>> stores() async {
+    try {
+      final rows = await _remote.stores();
+      return ApiResult.success([for (final r in rows) storefrontFromJson(r)]);
+    } on AppException catch (e) {
+      if (_missing(e)) return const ApiResult.success([]);
+      return ApiResult.error(e);
+    } catch (e) {
+      return ApiResult.error(UnknownException(e.toString()));
+    }
+  }
+
+  String? _store;
+
+  @override
+  String? get storeId => _store;
+
+  @override
+  void useStore(String? id) {
+    _store = id;
+    _remote.store = id;
+  }
+
+  @override
+  Future<ApiResult<ShopSearchResult>?> search(String q, {String? store}) async {
+    try {
+      return ApiResult.success(
+        shopSearchFromJson(await _remote.search(q, store: store)),
+      );
+    } on AppException catch (e) {
+      if (_missing(e)) return null;
+      return ApiResult.error(e);
+    } catch (e) {
+      return ApiResult.error(UnknownException(e.toString()));
+    }
+  }
+
   @override
   Future<ApiResult<ShopCatalog>> catalog() => _guard(() async {
     final c = shopCatalogFromJson(await _remote.catalog());
@@ -607,8 +711,12 @@ class ApiShopRepository implements ShopRepository {
   Future<ApiResult<ShopProduct>> product(String id) =>
       _guard(() async => shopProductFromJson(await _remote.product(id)));
 
-  ShopCart _keep(Map<String, dynamic> json) =>
-      _cart = shopCartFromJson(json, baseFee: _baseFee);
+  ShopCart _keep(Map<String, dynamic> json) {
+    _cart = shopCartFromJson(json, baseFee: _baseFee);
+    // Only with several shops: one shop sends no `store` anywhere.
+    if (_store != null) _remote.cartStore = _cart.store?.id;
+    return _cart;
+  }
 
   Future<ApiResult<ShopCart>>? _reading;
 
@@ -623,8 +731,16 @@ class ApiShopRepository implements ShopRepository {
       _guard(() async => _keep(await _remote.setQty(productId, qty)));
 
   @override
-  Future<ApiResult<ShopCart>> add(String productId, int n) =>
-      setQty(productId, _cart.qtyOf(productId) + n);
+  Future<ApiResult<ShopCart>> add(
+    String productId,
+    int n, {
+    bool replace = false,
+  }) async {
+    if (!replace) return setQty(productId, _cart.qtyOf(productId) + n);
+    return _guard(
+      () async => _keep(await _remote.setQty(productId, n, replace: true)),
+    );
+  }
 
   Future<Map<String, dynamic>>? _deliveryRead;
 
@@ -815,8 +931,13 @@ class ApiShopRepository implements ShopRepository {
   });
 
   @override
-  Future<ApiResult<BuyAgainResult>> buyAgain(String id) => _guard(() async {
-    final json = await _remote.buyAgain(id);
+  Future<ApiResult<BuyAgainResult>> buyAgain(
+    String id, {
+    bool replace = false,
+  }) => _guard(() async {
+    final json = replace
+        ? await _remote.buyAgain(id, replace: true)
+        : await _remote.buyAgain(id);
     if (json['cart'] is Map) _keep(_map(json['cart']));
     return BuyAgainResult(
       added: _list(json['added']).length,

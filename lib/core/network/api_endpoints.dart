@@ -104,6 +104,12 @@ abstract final class ApiEndpoints {
   // ---- shop ----
   /// Public: `open`, the categories, a page of products, the delivery money.
   static const shop = '/shop';
+
+  /// The shops (C-item, not live yet): a 404 means one shop.
+  static const shopStores = '/shop/stores';
+
+  /// Shops and products across the shops (not live yet).
+  static const shopSearch = '/shop/search';
   static String shopProduct(String id) => '/shop/products/$id';
 
   /// Signed in, or a guest with `X-Device-Id`: GET the cart, POST

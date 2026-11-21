@@ -53,7 +53,14 @@ class DioClient {
 
   static const silentKey = 'silentWrite';
 
-  static const _noticeCodes = {'MAINTENANCE', 'APP_UPDATE_REQUIRED'};
+  /// Codes the screen answers itself, never as a toast: a maintenance or
+  /// update notice, and a cart holding another shop's items (a sheet asks
+  /// whether to start a new basket).
+  static const _noticeCodes = {
+    'MAINTENANCE',
+    'APP_UPDATE_REQUIRED',
+    'CART_OTHER_STORE',
+  };
   static const _sessionCodes = {
     'TOKEN_EXPIRED',
     'AUTH_REQUIRED',

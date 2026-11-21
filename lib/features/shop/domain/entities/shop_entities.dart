@@ -55,6 +55,7 @@ class ShopProduct extends Equatable {
     this.best = false,
     this.team = false,
     this.photo,
+    this.wasPrice,
   });
 
   final String id, category, art;
@@ -70,6 +71,17 @@ class ShopProduct extends Equatable {
 
   /// The dashboard's photo URL, shown instead of [art] when there is one.
   final String? photo;
+
+  /// The price before a discount (`wasPrice`), when the shop sends one
+  /// above [price]: shown struck through with the saving.
+  final num? wasPrice;
+
+  /// Whole percent off [wasPrice], or null with no discount.
+  int? get percentOff {
+    final was = wasPrice;
+    if (was == null || was <= price || was <= 0) return null;
+    return ((was - price) / was * 100).round();
+  }
 
   ShopProduct copyWith({Bilingual? desc, Bilingual? how}) => ShopProduct(
     id: id,
@@ -87,10 +99,11 @@ class ShopProduct extends Equatable {
     best: best,
     team: team,
     photo: photo,
+    wasPrice: wasPrice,
   );
 
   @override
-  List<Object?> get props => [id, price, left, state, desc, how];
+  List<Object?> get props => [id, price, wasPrice, left, state, desc, how];
 }
 
 class ShopSettings extends Equatable {
@@ -181,6 +194,8 @@ class ShopCart extends Equatable {
     required this.freeOver,
     required this.baseFee,
     required this.toFree,
+    this.store,
+    this.minOrder,
   });
 
   static const empty = ShopCart(
@@ -202,6 +217,20 @@ class ShopCart extends Equatable {
   /// has said (nothing is shown for them then).
   final num? freeOver, baseFee;
 
+  /// The shop the lines are from (`store`), with several shops; null with
+  /// one shop or an empty cart.
+  final StoreRef? store;
+
+  /// The shop's minimum order (`minOrder`), when it has one.
+  final num? minOrder;
+
+  /// How much more reaches [minOrder]; 0 when it's reached or none.
+  num get toMin {
+    final m = minOrder;
+    if (m == null || lines.isEmpty || subtotal >= m) return 0;
+    return ((m - subtotal) * 100).round() / 100;
+  }
+
   int qtyOf(String id) {
     for (final l in lines) {
       if (l.id == id) return l.qty;
@@ -210,7 +239,16 @@ class ShopCart extends Equatable {
   }
 
   @override
-  List<Object?> get props => [lines, count, subtotal, fee, total, toFree];
+  List<Object?> get props => [
+    lines,
+    count,
+    subtotal,
+    fee,
+    total,
+    toFree,
+    store,
+    minOrder,
+  ];
 }
 
 /// Why a delivery window can't be chosen.
@@ -584,9 +622,13 @@ class ShopOrder extends Equatable {
     this.deliveryPhotos = const [],
     this.cancelReason,
     this.cancelledBy,
+    this.store,
   });
 
   final String id, ref;
+
+  /// The shop the order is from (`store`), with several shops.
+  final StoreRef? store;
 
   /// The driver's name (`driver.name`), sent once one is assigned.
   final String? driverName;
@@ -694,11 +736,13 @@ class ShopOrder extends Equatable {
     deliveryPhotos: deliveryPhotos,
     cancelReason: cancelReason,
     cancelledBy: cancelledBy,
+    store: store,
   );
 
   @override
   List<Object?> get props => [
     id,
+    store,
     status,
     delivery,
     payment,
@@ -738,6 +782,94 @@ class ShopOrderEvent extends Equatable {
 /// The loaded categories' tints, for a product's art behind it (styling):
 /// the shop's own (`GET /shop` categories' `tint`), registered by the
 /// repository that read them.
+/// A shop as a cart or an order names it: `store {id, name, logo}`.
+class StoreRef extends Equatable {
+  const StoreRef({required this.id, required this.name, this.logo});
+
+  final String id;
+  final Bilingual name;
+
+  /// An image URL or asset; null: the placeholder.
+  final String? logo;
+
+  @override
+  List<Object?> get props => [id, name.en, name.ar, logo];
+}
+
+/// One shop in the Shop tab (`GET /shop/stores`). Everything but [id],
+/// [name] and [open] is optional: what isn't sent isn't shown.
+class Storefront extends Equatable {
+  const Storefront({
+    required this.id,
+    required this.name,
+    required this.open,
+    this.logo,
+    this.cover,
+    this.tagline,
+    this.tags = const [],
+    this.rating,
+    this.ratingCount,
+    this.etaMin,
+    this.etaMax,
+    this.deliveryFee,
+    this.freeOver,
+    this.minOrder,
+    this.opensAt,
+    this.closesAt,
+    this.promo,
+  });
+
+  final String id;
+  final Bilingual name;
+  final String? logo, cover;
+  final Bilingual? tagline, promo;
+  final List<Bilingual> tags;
+  final double? rating;
+  final int? ratingCount;
+
+  /// Delivery time in minutes (`eta {min, max}`).
+  final int? etaMin, etaMax;
+  final num? deliveryFee, freeOver, minOrder;
+  final bool open;
+  final DateTime? opensAt, closesAt;
+
+  StoreRef get ref => StoreRef(id: id, name: name, logo: logo);
+
+  @override
+  List<Object?> get props => [
+    id,
+    name.en,
+    name.ar,
+    logo,
+    cover,
+    open,
+    opensAt,
+    rating,
+    etaMin,
+    etaMax,
+    deliveryFee,
+    freeOver,
+    minOrder,
+  ];
+}
+
+/// `GET /shop/search`: shops and products across the shops.
+class ShopSearchResult extends Equatable {
+  const ShopSearchResult({required this.shops, required this.products});
+
+  static const empty = ShopSearchResult(shops: [], products: []);
+
+  final List<Storefront> shops;
+
+  /// Each with the shop it's sold in.
+  final List<({ShopProduct product, StoreRef? store})> products;
+
+  bool get isEmpty => shops.isEmpty && products.isEmpty;
+
+  @override
+  List<Object?> get props => [shops, products];
+}
+
 abstract final class ShopTints {
   static final _tints = <String, (int, int)>{};
 
