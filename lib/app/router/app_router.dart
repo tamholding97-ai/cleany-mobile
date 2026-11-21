@@ -64,6 +64,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   late final GoRouter router;
   // Someone here a moment ago: their sign-out isn't a link to come back to.
   var hadVisitor = false;
+  // Signed out from inside the app, and Welcome / sign-in not reached yet:
+  // the redirect can run more than once on the page they left, and none of
+  // those runs may keep it to reopen after the next sign-in.
+  var leaving = false;
   router = GoRouter(
     initialLocation: AppRoutes.start,
     refreshListenable: ref.watch(goRouterRefreshNotifierProvider),
@@ -85,8 +89,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
       final signedIn = auth.value ?? false;
       final isGuest = guest.value ?? false;
-      final justLeft = hadVisitor && !signedIn && !isGuest;
+      if (hadVisitor && !signedIn && !isGuest) leaving = true;
       hadVisitor = signedIn || isGuest;
+      if (hadVisitor) leaving = false;
 
       if (signedIn) {
         // After a push the state keeps its base location: the sign-in pages
@@ -122,8 +127,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         }
         return null;
       }
-      if (_signedOutRoutes.contains(path)) return null;
-      if (path != AppRoutes.start && !justLeft) {
+      if (_signedOutRoutes.contains(path)) {
+        leaving = false;
+        return null;
+      }
+      if (path != AppRoutes.start && !leaving) {
         ref.read(pendingLinkProvider.notifier).keep(state.uri.toString());
       }
       return AppRoutes.welcome;

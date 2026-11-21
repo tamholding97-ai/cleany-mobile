@@ -124,6 +124,8 @@ final sessionResetProvider = Provider<void>((ref) {
       return;
     }
     _forgetPushToken(ref);
+    // The next member starts on Home, never on a page the last one had open.
+    ref.read(pendingLinkProvider.notifier).take();
     resetLoaded();
   });
 });
