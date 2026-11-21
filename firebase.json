@@ -1,1 +1,21 @@
-{"flutter":{"platforms":{"android":{"default":{"projectId":"Cleany-project-1","appId":"1:417883565595:android:c3467739ed0a91a08ed2be","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"cleany-674fe","configurations":{"ios":"1:344451421950:ios:a2ff594c8971ce6057f7af"}}},"ios":{"default":{"projectId":"cleany-674fe","appId":"1:344451421950:ios:a2ff594c8971ce6057f7af","uploadDebugSymbols":true,"fileOutput":"ios/Runner/GoogleService-Info.plist"}}}}}
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "cleany-ea0f7",
+          "appId": "1:261108321073:android:6a01d697a127fe660dbe10",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "ios": {
+        "default": {
+          "projectId": "cleany-ea0f7",
+          "appId": "1:261108321073:ios:544ee1d5d0eccf810dbe10",
+          "uploadDebugSymbols": true,
+          "fileOutput": "ios/Runner/GoogleService-Info.plist"
+        }
+      }
+    }
+  }
+}
