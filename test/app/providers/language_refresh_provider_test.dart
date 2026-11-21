@@ -40,9 +40,7 @@ void main() {
     container.listen(catalogProvider, (_, _) {});
     expect(loads, 1);
 
-    await container
-        .read(localeProvider.notifier)
-        .setLocale(const Locale('ar'));
+    await container.read(localeProvider.notifier).setLocale(const Locale('ar'));
     container.read(catalogProvider);
     expect(loads, 2);
   });
