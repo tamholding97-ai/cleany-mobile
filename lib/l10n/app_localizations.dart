@@ -9841,6 +9841,288 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your visit {ref} was cancelled, so your order now arrives {when}, still with free delivery.'**
   String spMovedNoteFree(Object ref, Object when);
+
+  /// No description provided for @msListT.
+  ///
+  /// In en, this message translates to:
+  /// **'Shops'**
+  String get msListT;
+
+  /// No description provided for @msListSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Cleaning and home supplies from shops you trust.'**
+  String get msListSub;
+
+  /// No description provided for @msSearchPh.
+  ///
+  /// In en, this message translates to:
+  /// **'Search shops and products'**
+  String get msSearchPh;
+
+  /// No description provided for @msSearchIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Search in {shop}'**
+  String msSearchIn(Object shop);
+
+  /// No description provided for @msAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get msAll;
+
+  /// No description provided for @msFeatured.
+  ///
+  /// In en, this message translates to:
+  /// **'Featured'**
+  String get msFeatured;
+
+  /// No description provided for @msAllShops.
+  ///
+  /// In en, this message translates to:
+  /// **'All shops'**
+  String get msAllShops;
+
+  /// No description provided for @msShopsN.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 shop} other{{n} shops}}'**
+  String msShopsN(int n);
+
+  /// No description provided for @msEta.
+  ///
+  /// In en, this message translates to:
+  /// **'{min}–{max} min'**
+  String msEta(int min, int max);
+
+  /// No description provided for @msFreeDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Free delivery'**
+  String get msFreeDelivery;
+
+  /// No description provided for @msFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery {fee}'**
+  String msFee(Object fee);
+
+  /// No description provided for @msFreeOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Free delivery over {amount}'**
+  String msFreeOver(Object amount);
+
+  /// No description provided for @msMinOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Min. order {amount}'**
+  String msMinOrder(Object amount);
+
+  /// No description provided for @msOpensAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens {time}'**
+  String msOpensAt(Object time);
+
+  /// No description provided for @msClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get msClosed;
+
+  /// No description provided for @msClosedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'{shop} is closed now. You can browse and fill your basket; ordering opens at {time}.'**
+  String msClosedNote(Object shop, Object time);
+
+  /// No description provided for @msClosedNoteNoTime.
+  ///
+  /// In en, this message translates to:
+  /// **'{shop} is closed now. You can browse and fill your basket.'**
+  String msClosedNoteNoTime(Object shop);
+
+  /// No description provided for @msEmptyT.
+  ///
+  /// In en, this message translates to:
+  /// **'No shops yet'**
+  String get msEmptyT;
+
+  /// No description provided for @msEmptyB.
+  ///
+  /// In en, this message translates to:
+  /// **'Shops will show here as they join Cleany.'**
+  String get msEmptyB;
+
+  /// No description provided for @msNoMatchT.
+  ///
+  /// In en, this message translates to:
+  /// **'No shops match'**
+  String get msNoMatchT;
+
+  /// No description provided for @msNoMatchB.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another filter.'**
+  String get msNoMatchB;
+
+  /// No description provided for @msNewBasketT.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a new basket?'**
+  String get msNewBasketT;
+
+  /// No description provided for @msNewBasketB.
+  ///
+  /// In en, this message translates to:
+  /// **'Your basket has items from {shop}. Adding this item will clear it.'**
+  String msNewBasketB(Object shop);
+
+  /// No description provided for @msNewBasketReorderB.
+  ///
+  /// In en, this message translates to:
+  /// **'Your basket has items from {shop}. Ordering this again will clear it.'**
+  String msNewBasketReorderB(Object shop);
+
+  /// No description provided for @msOneShopNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A basket holds items from one shop at a time.'**
+  String get msOneShopNote;
+
+  /// No description provided for @msClearAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear basket and add'**
+  String get msClearAdd;
+
+  /// No description provided for @msClearReorder.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear basket and reorder'**
+  String get msClearReorder;
+
+  /// No description provided for @msKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep my basket'**
+  String get msKeep;
+
+  /// No description provided for @msAnotherShop.
+  ///
+  /// In en, this message translates to:
+  /// **'another shop'**
+  String get msAnotherShop;
+
+  /// No description provided for @msViewBasket.
+  ///
+  /// In en, this message translates to:
+  /// **'View basket'**
+  String get msViewBasket;
+
+  /// No description provided for @msAddMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {amount} more to order'**
+  String msAddMore(Object amount);
+
+  /// No description provided for @msFromShop.
+  ///
+  /// In en, this message translates to:
+  /// **'From {shop}'**
+  String msFromShop(Object shop);
+
+  /// No description provided for @msItemsN.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 item} other{{n} items}}'**
+  String msItemsN(int n);
+
+  /// No description provided for @msSearchT.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get msSearchT;
+
+  /// No description provided for @msRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent searches'**
+  String get msRecent;
+
+  /// No description provided for @msClearRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get msClearRecent;
+
+  /// No description provided for @msShops.
+  ///
+  /// In en, this message translates to:
+  /// **'Shops'**
+  String get msShops;
+
+  /// No description provided for @msProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Products'**
+  String get msProducts;
+
+  /// No description provided for @msNoResultsT.
+  ///
+  /// In en, this message translates to:
+  /// **'No results for “{q}”'**
+  String msNoResultsT(Object q);
+
+  /// No description provided for @msNoResultsB.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the spelling, or try one of these:'**
+  String get msNoResultsB;
+
+  /// No description provided for @msTypeMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Type at least 2 letters.'**
+  String get msTypeMore;
+
+  /// No description provided for @msOffPct.
+  ///
+  /// In en, this message translates to:
+  /// **'−{n}%'**
+  String msOffPct(int n);
+
+  /// No description provided for @msCartOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Your basket has items from another shop.'**
+  String get msCartOther;
+
+  /// No description provided for @msEMinOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'This shop’s minimum order is {amount}.'**
+  String msEMinOrder(Object amount);
+
+  /// No description provided for @msBasketFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Your basket from {shop}'**
+  String msBasketFrom(Object shop);
+
+  /// No description provided for @msPromo.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer'**
+  String get msPromo;
+
+  /// No description provided for @msOpenShop.
+  ///
+  /// In en, this message translates to:
+  /// **'Open {shop}'**
+  String msOpenShop(Object shop);
 }
 
 class _AppLocalizationsDelegate

@@ -5830,4 +5830,195 @@ class AppLocalizationsEn extends AppLocalizations {
   String spMovedNoteFree(Object ref, Object when) {
     return 'Your visit $ref was cancelled, so your order now arrives $when, still with free delivery.';
   }
+
+  @override
+  String get msListT => 'Shops';
+
+  @override
+  String get msListSub => 'Cleaning and home supplies from shops you trust.';
+
+  @override
+  String get msSearchPh => 'Search shops and products';
+
+  @override
+  String msSearchIn(Object shop) {
+    return 'Search in $shop';
+  }
+
+  @override
+  String get msAll => 'All';
+
+  @override
+  String get msFeatured => 'Featured';
+
+  @override
+  String get msAllShops => 'All shops';
+
+  @override
+  String msShopsN(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n shops',
+      one: '1 shop',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String msEta(int min, int max) {
+    return '$min–$max min';
+  }
+
+  @override
+  String get msFreeDelivery => 'Free delivery';
+
+  @override
+  String msFee(Object fee) {
+    return 'Delivery $fee';
+  }
+
+  @override
+  String msFreeOver(Object amount) {
+    return 'Free delivery over $amount';
+  }
+
+  @override
+  String msMinOrder(Object amount) {
+    return 'Min. order $amount';
+  }
+
+  @override
+  String msOpensAt(Object time) {
+    return 'Opens $time';
+  }
+
+  @override
+  String get msClosed => 'Closed';
+
+  @override
+  String msClosedNote(Object shop, Object time) {
+    return '$shop is closed now. You can browse and fill your basket; ordering opens at $time.';
+  }
+
+  @override
+  String msClosedNoteNoTime(Object shop) {
+    return '$shop is closed now. You can browse and fill your basket.';
+  }
+
+  @override
+  String get msEmptyT => 'No shops yet';
+
+  @override
+  String get msEmptyB => 'Shops will show here as they join Cleany.';
+
+  @override
+  String get msNoMatchT => 'No shops match';
+
+  @override
+  String get msNoMatchB => 'Try another filter.';
+
+  @override
+  String get msNewBasketT => 'Start a new basket?';
+
+  @override
+  String msNewBasketB(Object shop) {
+    return 'Your basket has items from $shop. Adding this item will clear it.';
+  }
+
+  @override
+  String msNewBasketReorderB(Object shop) {
+    return 'Your basket has items from $shop. Ordering this again will clear it.';
+  }
+
+  @override
+  String get msOneShopNote => 'A basket holds items from one shop at a time.';
+
+  @override
+  String get msClearAdd => 'Clear basket and add';
+
+  @override
+  String get msClearReorder => 'Clear basket and reorder';
+
+  @override
+  String get msKeep => 'Keep my basket';
+
+  @override
+  String get msAnotherShop => 'another shop';
+
+  @override
+  String get msViewBasket => 'View basket';
+
+  @override
+  String msAddMore(Object amount) {
+    return 'Add $amount more to order';
+  }
+
+  @override
+  String msFromShop(Object shop) {
+    return 'From $shop';
+  }
+
+  @override
+  String msItemsN(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get msSearchT => 'Search';
+
+  @override
+  String get msRecent => 'Recent searches';
+
+  @override
+  String get msClearRecent => 'Clear';
+
+  @override
+  String get msShops => 'Shops';
+
+  @override
+  String get msProducts => 'Products';
+
+  @override
+  String msNoResultsT(Object q) {
+    return 'No results for “$q”';
+  }
+
+  @override
+  String get msNoResultsB => 'Check the spelling, or try one of these:';
+
+  @override
+  String get msTypeMore => 'Type at least 2 letters.';
+
+  @override
+  String msOffPct(int n) {
+    return '−$n%';
+  }
+
+  @override
+  String get msCartOther => 'Your basket has items from another shop.';
+
+  @override
+  String msEMinOrder(Object amount) {
+    return 'This shop’s minimum order is $amount.';
+  }
+
+  @override
+  String msBasketFrom(Object shop) {
+    return 'Your basket from $shop';
+  }
+
+  @override
+  String get msPromo => 'Offer';
+
+  @override
+  String msOpenShop(Object shop) {
+    return 'Open $shop';
+  }
 }

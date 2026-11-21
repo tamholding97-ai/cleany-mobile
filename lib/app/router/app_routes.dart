@@ -58,6 +58,12 @@ abstract final class AppRoutes {
   static const shopCategory = '/shop/category/:key';
   static const product = '/shop/product/:id';
   static const shopSearch = '/shop/search';
+
+  /// One shop of several (`/shop/stores`).
+  static const shopStore = '/shop/store/:id';
+
+  /// Search across the shops, or one shop's (`?store=`).
+  static const shopFind = '/shop/find';
   static const cart = '/shop/cart';
   static const checkout = '/shop/checkout';
   static const orderPlaced = '/shop/placed/:id';
@@ -77,6 +83,9 @@ abstract final class AppRoutes {
   static String rateOf(String id) => '/rate/$id';
   static String shopCategoryOf(String key) => '/shop/category/$key';
   static String productOf(String id) => '/shop/product/$id';
+  static String shopStoreOf(String id) => '/shop/store/$id';
+  static String shopFindIn(String? store) =>
+      store == null ? shopFind : '$shopFind?store=$store';
   static String orderPlacedOf(String id) => '/shop/placed/$id';
   static String shopOrderOf(String id) => '/shop/orders/$id';
 }

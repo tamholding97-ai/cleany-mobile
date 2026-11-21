@@ -89,6 +89,12 @@ extension ShopText on BuildContext {
         _ => apiErrorText(this, e),
       },
       'shop_closed' => l10n.spEShopClosed,
+      'cart_other_store' => l10n.msCartOther,
+      'min_order' => switch (_query(e, 'min')) {
+        final min? => l10n.msEMinOrder(fmt.money(min)),
+        _ when !e.message.startsWith('t:') && e.message.isNotEmpty => e.message,
+        _ => apiErrorText(this, e),
+      },
       'price_changed' => l10n.spEPriceChanged,
       'window_closed' => l10n.spEWindowClosed,
       'visit_unavailable' => l10n.spEVisitUnavailable,

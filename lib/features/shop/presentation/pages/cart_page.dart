@@ -20,7 +20,9 @@ import '../../../../core/widgets/toast.dart';
 import '../../domain/entities/shop_entities.dart';
 import '../viewmodels/shop_store.dart';
 import '../widgets/product_art.dart';
+import '../providers/shop_providers.dart';
 import '../widgets/shop_parts.dart';
+import '../widgets/store_parts.dart';
 import '../widgets/shop_skeletons.dart';
 import '../widgets/shop_text.dart';
 import '../../../../app/providers/refresh_actions.dart';
@@ -58,6 +60,10 @@ class CartPage extends ConsumerWidget {
       final fmt = context.fmt;
       final cart = data.cart;
       final short = cart.lines.where((x) => x.qty > x.left).isNotEmpty;
+      // Several shops: the basket's shop, its minimum and its hours.
+      final front = ref.watch(shopStorefrontProvider(cart.store?.id));
+      final closed = front != null && !front.open;
+      final toMin = cart.toMin;
       void go() {
         if (!data.signedIn) {
           ref.read(pendingLinkProvider.notifier).keep(AppRoutes.checkout);
@@ -81,6 +87,18 @@ class CartPage extends ConsumerWidget {
                       ? context.productsLabel(cart.count)
                       : null,
                 ),
+                if (cart.store case final store? when cart.lines.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(kGutter, 4, kGutter, 0),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: StoreLine(
+                        store: store,
+                        size: 28,
+                        prefix: l.msFromShop,
+                      ),
+                    ),
+                  ),
                 if (cart.lines.isEmpty)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(kGutter, 20, kGutter, 0),
@@ -131,6 +149,27 @@ class CartPage extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        if (toMin > 0) ...[
+                          Note(
+                            icon: AppIcon.bag,
+                            tone: NoteTone.warn,
+                            text: l.msAddMore(fmt.money(toMin)),
+                          ),
+                          Gaps.y12,
+                        ],
+                        if (closed) ...[
+                          Note(
+                            icon: AppIcon.moon,
+                            tone: NoteTone.warn,
+                            text: front.opensAt == null
+                                ? l.msClosedNoteNoTime(fmt.l(front.name))
+                                : l.msClosedNote(
+                                    fmt.l(front.name),
+                                    storeOpensText(context, front.opensAt!),
+                                  ),
+                          ),
+                          Gaps.y12,
+                        ],
                         ShopSummary(
                           subtotal: cart.subtotal,
                           fee: cart.fee,
@@ -163,7 +202,7 @@ class CartPage extends ConsumerWidget {
                   AppButton(
                     iconEnd: AppIcon.arrow,
                     label: l.spCheckout,
-                    onPressed: short ? null : go,
+                    onPressed: short || toMin > 0 || closed ? null : go,
                   ),
                 ],
               ),

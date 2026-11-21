@@ -22,7 +22,9 @@ import '../../../../core/widgets/surfaces.dart';
 import '../../../../core/widgets/toast.dart';
 import '../../../../core/widgets/app_error.dart';
 import '../../domain/entities/shop_entities.dart';
+import '../providers/shop_providers.dart';
 import '../viewmodels/shop_store.dart';
+import 'store_parts.dart';
 import 'product_art.dart';
 import 'shop_text.dart';
 
@@ -65,7 +67,9 @@ class ArtTile extends StatelessWidget {
   );
 }
 
-/// `addToCart`: the toast, and the error if there's no room.
+/// `addToCart`: the toast, and the error if there's no room. A basket
+/// of another shop asks first (`cart_other_store`): keep it, or clear it
+/// and add.
 Future<bool> addToCart(
   BuildContext context,
   WidgetRef ref,
@@ -75,7 +79,16 @@ Future<bool> addToCart(
   Haptics.tap();
   final name = context.fmt.l(p.name);
   final added = context.l10n.spAdded(name);
-  final result = await ref.read(shopStoreProvider.notifier).add(p.id, n);
+  final store = ref.read(shopStoreProvider.notifier);
+  var result = await store.add(p.id, n);
+  if (result.errorOrNull?.errorCode == 'cart_other_store' && context.mounted) {
+    final clear = await showNewBasketSheet(
+      context,
+      from: ref.read(shopStoreProvider).value?.cart.store,
+    );
+    if (!clear || !context.mounted) return false;
+    result = await store.add(p.id, n, replace: true);
+  }
   return result.when(
     success: (_) {
       AppToast.show(added);
@@ -311,16 +324,55 @@ class _ProductCardState extends ConsumerState<ProductCard> {
               ),
             ),
             const SizedBox(height: 8),
-            Money(
-              p.price,
-              exact: true,
-              style: type.displayFont(
-                size: 15,
-                weight: 700,
-                em: -0.01,
-                height: 1.2,
-                color: CustomColors.ink,
-              ),
+            Wrap(
+              spacing: 6,
+              runSpacing: 2,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Money(
+                  p.price,
+                  exact: true,
+                  style: type.displayFont(
+                    size: 15,
+                    weight: 700,
+                    em: -0.01,
+                    height: 1.2,
+                    color: p.percentOff == null
+                        ? CustomColors.ink
+                        : CustomColors.err,
+                  ),
+                ),
+                if (p.percentOff case final off?) ...[
+                  Money(
+                    p.wasPrice!,
+                    exact: true,
+                    style: type
+                        .bodyFont(
+                          size: 12,
+                          height: 1.2,
+                          color: CustomColors.ink4,
+                        )
+                        .copyWith(decoration: TextDecoration.lineThrough),
+                  ),
+                  CssBox(
+                    color: CustomColors.errSoft,
+                    radius: const BorderRadius.all(Radius.circular(6)),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 5,
+                      vertical: 1,
+                    ),
+                    child: Text(
+                      l.msOffPct(off),
+                      style: type.bodyFont(
+                        size: 11,
+                        weight: 700,
+                        height: 1.25,
+                        color: CustomColors.err,
+                      ),
+                    ),
+                  ),
+                ],
+              ],
             ),
             if (p.best) ...[
               const SizedBox(height: 2),
@@ -735,6 +787,10 @@ class OrderRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  if (o.store case final store?) ...[
+                    StoreLine(store: store, size: 18),
+                    Gaps.y4,
+                  ],
                   // The whole ref; the pill moves under it when both don't
                   // fit (QA B #13: "CS-202…" at 360 dp and font 1.3).
                   Wrap(
@@ -1115,7 +1171,11 @@ class ShopGate extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(shopStoreProvider);
-    if (async.value case final data?) return builder(context, data);
+    final store = ref.watch(shopCurrentStoreProvider);
+    // Another shop's catalogue while the open one loads: its skeleton.
+    if (async.value case final data? when data.storeId == store) {
+      return builder(context, data);
+    }
     final hasError = async.hasError && !async.isLoading;
     if (!hasError) {
       if (skeleton != null) return skeleton!(context);

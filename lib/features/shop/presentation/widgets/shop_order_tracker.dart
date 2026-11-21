@@ -14,6 +14,7 @@ import '../../../../core/widgets/press_scale.dart';
 import '../../../../core/widgets/sheets.dart';
 import '../../domain/entities/shop_entities.dart';
 import '../providers/shop_providers.dart';
+import '../../../../core/utils/i18n.dart';
 import '../viewmodels/shop_store.dart';
 import 'shop_text.dart';
 
@@ -162,6 +163,10 @@ class _ShopOrderTrackerState extends ConsumerState<ShopOrderTracker> {
                 ? AppIcon.truck
                 : AppIcon.package,
             title: _title(context, live.first),
+            // The shop, with several: "Lulu Hypermarket".
+            sub: live.first.store == null
+                ? null
+                : context.fmt.l(live.first.store!.name),
             step: shopTrackerStep(live.first.status),
             moving: true,
             onTap: () => context.pushTo(AppRoutes.shopOrderOf(live.first.id)),
@@ -234,7 +239,9 @@ class _ShopOrderTrackerState extends ConsumerState<ShopOrderTracker> {
                       ? AppIcon.truck
                       : AppIcon.package,
                   title: _title(sheetContext, o),
-                  sub: o.ref,
+                  sub: o.store == null
+                      ? o.ref
+                      : '${context.fmt.l(o.store!.name)} · ${o.ref}',
                   step: shopTrackerStep(o.status),
                   moving: false,
                   onTap: () {

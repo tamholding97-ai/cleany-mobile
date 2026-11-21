@@ -84,6 +84,56 @@ final shopRepositoryProvider = Provider<ShopRepository>((ref) {
   );
 });
 
+/// The shops (`GET /shop/stores`): empty or one while the API has one
+/// shop. Kept for the session; pull to refresh reads it again.
+final shopStoresProvider = FutureProvider<List<Storefront>>((ref) async {
+  final r = await ref.watch(shopRepositoryProvider).stores();
+  return r.when(success: (s) => s, error: (e) => throw e);
+});
+
+/// Several shops: the shop list, the shop pages and `store` on each call.
+/// False while the list loads, on an error and with one shop.
+final shopMultiStoreProvider = Provider<bool>(
+  (ref) => (ref.watch(shopStoresProvider).value?.length ?? 0) >= 2,
+);
+
+/// The shop pages open, bottom to top: the top one is the shop the Shop's
+/// pages read. Each shop page enters on open and leaves when it closes,
+/// so going back lands on the right shop again.
+class ShopStoreStack extends Notifier<List<String>> {
+  @override
+  List<String> build() => const [];
+
+  void enter(String id) => state = [...state, id];
+
+  void leave(String id) {
+    final i = state.lastIndexOf(id);
+    if (i < 0) return;
+    state = [...state]..removeAt(i);
+  }
+}
+
+final shopStoreStackProvider = NotifierProvider<ShopStoreStack, List<String>>(
+  ShopStoreStack.new,
+);
+
+/// The shop the catalogue is read for: null with one shop, and on the
+/// shop list.
+final shopCurrentStoreProvider = Provider<String?>((ref) {
+  if (!ref.watch(shopMultiStoreProvider)) return null;
+  final stack = ref.watch(shopStoreStackProvider);
+  return stack.isEmpty ? null : stack.last;
+});
+
+/// A shop's card by id, from [shopStoresProvider].
+final shopStorefrontProvider = Provider.family<Storefront?, String?>((ref, id) {
+  if (id == null) return null;
+  for (final s in ref.watch(shopStoresProvider).value ?? const []) {
+    if (s.id == id) return s;
+  }
+  return null;
+});
+
 /// The catalogue on its own, for the app-wide Search (no cart, no orders).
 final shopCatalogProvider = FutureProvider<ShopCatalog>((ref) async {
   final r = await ref.watch(shopRepositoryProvider).catalog();
@@ -94,6 +144,7 @@ final shopCatalogProvider = FutureProvider<ShopCatalog>((ref) async {
 /// (`GET /shop?category=`), so it shows the current stock and prices.
 final shopCategoryProductsProvider = FutureProvider.autoDispose
     .family<List<ShopProduct>, String>((ref, category) async {
+      ref.watch(shopCurrentStoreProvider);
       final r = await ref
           .watch(shopRepositoryProvider)
           .categoryProducts(category);

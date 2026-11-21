@@ -22,7 +22,11 @@ class ShopData {
     required this.delivery,
     required this.orders,
     required this.signedIn,
+    this.storeId,
   });
+
+  /// The shop [catalog] is from: null with one shop, or on the list.
+  final String? storeId;
 
   final ShopCatalog catalog;
 
@@ -56,14 +60,19 @@ class ShopStore extends AsyncNotifier<ShopData> {
     final customer = await ref.watch(shopCustomerIdProvider.future);
     await ref.watch(shopNextVisitProvider.future);
     await ref.watch(shopRepositoryProvider).sessionChanged(customer);
+    _storeId = ref.watch(shopCurrentStoreProvider);
     _poll?.cancel();
     _poll = Timer.periodic(const Duration(seconds: 30), (_) => _tick());
     ref.onDispose(() => _poll?.cancel());
     return _load(signedIn: customer != null);
   }
 
+  String? _storeId;
+
   Future<ShopData> _load({required bool signedIn}) async {
     final repo = _repo;
+    // Several shops: the open one's catalogue (null: the list's default).
+    if (ref.read(shopMultiStoreProvider)) repo.useStore(_storeId);
     final (catalog, cart, window, visit, delivery, orders) = await (
       repo.catalog(),
       repo.cart(),
@@ -80,6 +89,7 @@ class ShopStore extends AsyncNotifier<ShopData> {
       delivery: _value(delivery),
       orders: _value(orders),
       signedIn: signedIn,
+      storeId: _storeId,
     );
   }
 
@@ -118,6 +128,7 @@ class ShopStore extends AsyncNotifier<ShopData> {
           delivery: previous.delivery,
           orders: orders,
           signedIn: previous.signedIn,
+          storeId: previous.storeId,
         ),
       ),
       // Keep what the screen shows; the next tick tries again.
@@ -139,8 +150,13 @@ class ShopStore extends AsyncNotifier<ShopData> {
     }
   }
 
-  Future<ApiResult<ShopCart>> add(String productId, int n) =>
-      _then(ref.read(addToCartUseCaseProvider)(productId, n));
+  /// [replace] empties a cart of another shop first.
+  Future<ApiResult<ShopCart>> add(
+    String productId,
+    int n, {
+    bool replace = false,
+  }) =>
+      _then(ref.read(addToCartUseCaseProvider)(productId, n, replace: replace));
 
   Future<ApiResult<ShopCart>> setQty(String productId, int qty) =>
       _then(ref.read(setCartQtyUseCaseProvider)(productId, qty));
@@ -151,8 +167,10 @@ class ShopStore extends AsyncNotifier<ShopData> {
   Future<ApiResult<ShopOrder>> cancel(String id) =>
       _then(ref.read(cancelOrderUseCaseProvider)(id));
 
-  Future<ApiResult<BuyAgainResult>> buyAgain(String id) =>
-      _then(ref.read(buyAgainUseCaseProvider)(id));
+  Future<ApiResult<BuyAgainResult>> buyAgain(
+    String id, {
+    bool replace = false,
+  }) => _then(ref.read(buyAgainUseCaseProvider)(id, replace: replace));
 
   Future<ApiResult<T>> _then<T>(Future<ApiResult<T>> call) async {
     final result = await call;

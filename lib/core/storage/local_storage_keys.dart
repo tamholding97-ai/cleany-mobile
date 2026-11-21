@@ -26,6 +26,9 @@ abstract final class SettingsKeys {
   /// The Shop tab has been opened on this device: its dot goes.
   static const String shopSeen = 'shop_seen';
 
+  /// Recent Shop searches, per member (`shop_recent:u_1`, `:guest`).
+  static const String shopRecent = 'shop_recent';
+
   /// Random id created once per install, sent as `X-Device-Id`.
   static const String deviceId = 'device_id';
 

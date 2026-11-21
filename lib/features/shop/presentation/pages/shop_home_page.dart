@@ -1,9 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../app/providers/auth_session_provider.dart';
-import '../../../../app/providers/boot_provider.dart';
-import '../../../../app/providers/shop_seen_provider.dart';
 import '../../../../app/router/app_page.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../core/extensions/context_extensions.dart';
@@ -14,90 +10,25 @@ import '../../../../core/utils/i18n.dart';
 import '../../../../core/widgets/icons.dart';
 import '../../../../core/widgets/screen.dart';
 import '../../../../core/widgets/surfaces.dart';
-import '../../../../core/widgets/toast.dart';
 import '../../domain/entities/shop_entities.dart';
-import '../providers/shop_providers.dart';
 import '../viewmodels/shop_store.dart';
 import '../widgets/product_art.dart';
 import '../widgets/shop_parts.dart';
 import '../widgets/shop_skeletons.dart';
 import '../widgets/shop_order_tracker.dart';
-import '../widgets/shop_text.dart';
 import '../../../../app/providers/refresh_actions.dart';
 
-/// `ShopHome`: the Shop tab.
-class ShopHomePage extends ConsumerStatefulWidget {
+/// `ShopHome`: the one shop (the Shop tab's content while the API has
+/// one shop; `ShopTabPage` holds the banners and the tab's dot).
+class ShopHomePage extends StatelessWidget {
   const ShopHomePage({super.key});
 
   @override
-  ConsumerState<ShopHomePage> createState() => _ShopHomePageState();
-}
-
-class _ShopHomePageState extends ConsumerState<ShopHomePage> {
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) ref.read(shopSeenProvider.notifier).markSeen();
-    });
-  }
-
-  void _banner(ShopOrderEvent e) {
-    final l = context.l10n;
-    final o = e.order;
-    final String title;
-    final String body;
-    switch (e.kind) {
-      case 'shop_packed':
-        title = l.nShopPackedT;
-        body = o.isVisit
-            ? l.nShopPackedBVisit(o.ref, context.relLower(o.delivery.from))
-            : l.nShopPackedB(o.ref, context.orderWhen(o, inside: true));
-      case 'shop_out':
-        title = o.isVisit ? l.nShopOutTVisit : l.nShopOutT;
-        body = o.isVisit
-            ? l.nShopOutBVisit(o.ref)
-            : l.nShopOutB(context.orderWhen(o, inside: true));
-      case 'shop_delivered':
-        title = l.nShopDeliveredT;
-        body = l.nShopDeliveredB(o.ref);
-      case 'shop_moved':
-        title = l.nShopMovedT;
-        body = l.nShopMovedB(o.ref, context.orderWhen(o, inside: true));
-      default:
-        return; // Placed and cancelled are the customer's own: no push.
-    }
-    // A signed-out phone doesn't show the last member's order.
-    if (ref.read(authSessionProvider).value != true) return;
-    AppBanner.show(
-      title: title,
-      body: body,
-      onTap: () => context.pushTo(AppRoutes.shopOrderOf(o.id)),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    ref.listen(shopOrderEventsProvider, (_, next) {
-      final e = next.value;
-      if (e != null) _banner(e);
-    });
-    if (!ref.watch(shopEnabledProvider)) {
-      final l = context.l10n;
-      return ShopNotFound(
-        icon: AppIcon.store,
-        title: l.spClosedT,
-        body: l.spClosedB,
-        actionLabel: l.backHome,
-        onAction: () => context.goTab(AppRoutes.homeTab),
-      );
-    }
-    return ShopGate(
-      skeleton: ShopSkeletons.home,
-      nav: false,
-      builder: (context, data) => _ShopHome(data: data),
-    );
-  }
+  Widget build(BuildContext context) => ShopGate(
+    skeleton: ShopSkeletons.home,
+    nav: false,
+    builder: (context, data) => _ShopHome(data: data),
+  );
 }
 
 class _ShopHome extends StatelessWidget {

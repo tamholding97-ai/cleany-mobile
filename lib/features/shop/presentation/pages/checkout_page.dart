@@ -32,6 +32,7 @@ import '../../../auth/presentation/viewmodels/current_user_viewmodel.dart';
 import '../../../catalog/presentation/providers/catalog_providers.dart';
 import '../../domain/entities/shop_entities.dart';
 import '../providers/shop_providers.dart';
+import '../widgets/store_parts.dart';
 import '../viewmodels/shop_store.dart';
 import '../widgets/shop_parts.dart';
 import '../widgets/shop_skeletons.dart';
@@ -336,6 +337,15 @@ class _CheckoutState extends ConsumerState<_Checkout> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    if (data.cart.store case final store?)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: StoreLine(
+                          store: store,
+                          size: 28,
+                          prefix: l.msFromShop,
+                        ),
+                      ),
                     _Label(
                       l.spYourCart,
                       trailing: context.productsLabel(q.count),

@@ -22,6 +22,7 @@ import '../../domain/entities/shop_entities.dart';
 import '../viewmodels/shop_store.dart';
 import '../widgets/product_art.dart';
 import '../widgets/shop_parts.dart';
+import '../widgets/store_parts.dart';
 import '../widgets/shop_skeletons.dart';
 import '../widgets/shop_text.dart';
 import '../../../../app/providers/refresh_actions.dart';
@@ -115,8 +116,20 @@ class _Tracking extends ConsumerWidget {
   }
 
   Future<void> _again(BuildContext context, WidgetRef ref) async {
-    final r = await ref.read(shopStoreProvider.notifier).buyAgain(order.id);
+    final store = ref.read(shopStoreProvider.notifier);
+    var r = await store.buyAgain(order.id);
     if (!context.mounted) return;
+    // The basket holds another shop's items: ask before clearing it.
+    if (r.errorOrNull?.errorCode == 'cart_other_store') {
+      final clear = await showNewBasketSheet(
+        context,
+        from: ref.read(shopStoreProvider).value?.cart.store,
+        reorder: true,
+      );
+      if (!clear || !context.mounted) return;
+      r = await store.buyAgain(order.id, replace: true);
+      if (!context.mounted) return;
+    }
     r.when(
       success: (x) {
         if (x.added > 0) {
@@ -182,6 +195,10 @@ class _Tracking extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    if (o.store case final store?) ...[
+                      StoreLine(store: store, size: 24),
+                      Gaps.y10,
+                    ],
                     Text(
                       type.upper(l.spOrderRef(o.ref)),
                       style: type.bodyFont(

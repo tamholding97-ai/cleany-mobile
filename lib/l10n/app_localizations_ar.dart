@@ -5829,4 +5829,203 @@ class AppLocalizationsAr extends AppLocalizations {
   String spMovedNoteFree(Object ref, Object when) {
     return 'أُلغيت زيارتك $ref، فأصبح طلبك يصل $when مع توصيل مجاني.';
   }
+
+  @override
+  String get msListT => 'المتاجر';
+
+  @override
+  String get msListSub => 'مستلزمات التنظيف والبيت من متاجر تثق بها.';
+
+  @override
+  String get msSearchPh => 'ابحث في المتاجر والمنتجات';
+
+  @override
+  String msSearchIn(Object shop) {
+    return 'ابحث في $shop';
+  }
+
+  @override
+  String get msAll => 'الكل';
+
+  @override
+  String get msFeatured => 'مميّزة';
+
+  @override
+  String get msAllShops => 'كل المتاجر';
+
+  @override
+  String msShopsN(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n متجر',
+      many: '$n متجرًا',
+      few: '$n متاجر',
+      two: 'متجران',
+      one: 'متجر واحد',
+      zero: 'لا متاجر',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String msEta(int min, int max) {
+    return '$min–$max دقيقة';
+  }
+
+  @override
+  String get msFreeDelivery => 'توصيل مجاني';
+
+  @override
+  String msFee(Object fee) {
+    return 'التوصيل $fee';
+  }
+
+  @override
+  String msFreeOver(Object amount) {
+    return 'توصيل مجاني فوق $amount';
+  }
+
+  @override
+  String msMinOrder(Object amount) {
+    return 'الحد الأدنى للطلب $amount';
+  }
+
+  @override
+  String msOpensAt(Object time) {
+    return 'يفتح $time';
+  }
+
+  @override
+  String get msClosed => 'مغلق';
+
+  @override
+  String msClosedNote(Object shop, Object time) {
+    return '$shop مغلق الآن. يمكنك التصفح وتعبئة سلتك، ويبدأ الطلب الساعة $time.';
+  }
+
+  @override
+  String msClosedNoteNoTime(Object shop) {
+    return '$shop مغلق الآن. يمكنك التصفح وتعبئة سلتك.';
+  }
+
+  @override
+  String get msEmptyT => 'لا توجد متاجر بعد';
+
+  @override
+  String get msEmptyB => 'ستظهر المتاجر هنا عند انضمامها إلى كليني.';
+
+  @override
+  String get msNoMatchT => 'لا توجد متاجر مطابقة';
+
+  @override
+  String get msNoMatchB => 'جرّب تصنيفًا آخر.';
+
+  @override
+  String get msNewBasketT => 'بدء سلة جديدة؟';
+
+  @override
+  String msNewBasketB(Object shop) {
+    return 'سلتك فيها منتجات من $shop. إضافة هذا المنتج ستُفرغها.';
+  }
+
+  @override
+  String msNewBasketReorderB(Object shop) {
+    return 'سلتك فيها منتجات من $shop. إعادة هذا الطلب ستُفرغها.';
+  }
+
+  @override
+  String get msOneShopNote => 'تحتوي السلة على منتجات من متجر واحد في كل مرة.';
+
+  @override
+  String get msClearAdd => 'أفرغ السلة وأضف';
+
+  @override
+  String get msClearReorder => 'أفرغ السلة وأعد الطلب';
+
+  @override
+  String get msKeep => 'أبقِ سلتي';
+
+  @override
+  String get msAnotherShop => 'متجر آخر';
+
+  @override
+  String get msViewBasket => 'عرض السلة';
+
+  @override
+  String msAddMore(Object amount) {
+    return 'أضف $amount لتتمكن من الطلب';
+  }
+
+  @override
+  String msFromShop(Object shop) {
+    return 'من $shop';
+  }
+
+  @override
+  String msItemsN(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n منتج',
+      many: '$n منتجًا',
+      few: '$n منتجات',
+      two: 'منتجان',
+      one: 'منتج واحد',
+      zero: 'لا منتجات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get msSearchT => 'البحث';
+
+  @override
+  String get msRecent => 'عمليات البحث الأخيرة';
+
+  @override
+  String get msClearRecent => 'مسح';
+
+  @override
+  String get msShops => 'المتاجر';
+
+  @override
+  String get msProducts => 'المنتجات';
+
+  @override
+  String msNoResultsT(Object q) {
+    return 'لا نتائج لـ «$q»';
+  }
+
+  @override
+  String get msNoResultsB => 'تحقّق من الكتابة، أو جرّب أحد هذه:';
+
+  @override
+  String get msTypeMore => 'اكتب حرفين على الأقل.';
+
+  @override
+  String msOffPct(int n) {
+    return '−$n%';
+  }
+
+  @override
+  String get msCartOther => 'سلتك فيها منتجات من متجر آخر.';
+
+  @override
+  String msEMinOrder(Object amount) {
+    return 'الحد الأدنى للطلب في هذا المتجر $amount.';
+  }
+
+  @override
+  String msBasketFrom(Object shop) {
+    return 'سلتك من $shop';
+  }
+
+  @override
+  String get msPromo => 'عرض';
+
+  @override
+  String msOpenShop(Object shop) {
+    return 'افتح $shop';
+  }
 }

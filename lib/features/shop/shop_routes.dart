@@ -8,7 +8,9 @@ import 'presentation/pages/checkout_page.dart';
 import 'presentation/pages/order_placed_page.dart';
 import 'presentation/pages/product_page.dart';
 import 'presentation/pages/shop_category_page.dart';
-import 'presentation/pages/shop_home_page.dart';
+import 'presentation/pages/shop_store_page.dart';
+import 'presentation/pages/shop_find_page.dart';
+import 'presentation/pages/shop_tab_page.dart';
 import 'presentation/pages/shop_order_page.dart';
 import 'presentation/pages/shop_orders_page.dart';
 import 'presentation/pages/shop_search_page.dart';
@@ -33,6 +35,20 @@ final shopRoutes = <RouteBase>[
   GoRoute(
     path: AppRoutes.shopSearch,
     pageBuilder: (_, s) => AppPage(key: s.pageKey, child: ShopSearchPage()),
+  ),
+  GoRoute(
+    path: AppRoutes.shopStore,
+    pageBuilder: (_, s) => AppPage(
+      key: s.pageKey,
+      child: ShopStorePage(id: s.pathParameters['id']!),
+    ),
+  ),
+  GoRoute(
+    path: AppRoutes.shopFind,
+    pageBuilder: (_, s) => AppPage(
+      key: s.pageKey,
+      child: ShopFindPage(store: s.uri.queryParameters['store']),
+    ),
   ),
   GoRoute(
     path: AppRoutes.cart,
@@ -63,4 +79,4 @@ final shopRoutes = <RouteBase>[
 ];
 
 /// This feature's tab root, under `app_router.dart`'s `StatefulShellRoute`.
-const Widget kShopTabRoot = ShopHomePage();
+const Widget kShopTabRoot = ShopTabPage();

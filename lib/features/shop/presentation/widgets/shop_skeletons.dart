@@ -155,4 +155,124 @@ abstract final class ShopSkeletons {
       ),
     ],
   );
+
+  /// One shop card: the cover, the logo over its edge, three lines.
+  static Widget storeCard() => const Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Skeleton(height: 132, radius: 22),
+      Padding(
+        padding: EdgeInsetsDirectional.fromSTEB(14, 12, 14, 0),
+        child: SkeletonLines(
+          lines: 3,
+          height: 13,
+          gap: 9,
+          first: 0.5,
+          last: 0.8,
+        ),
+      ),
+    ],
+  );
+
+  /// The shop list: its title, the search, the chips, the featured row
+  /// and the cards.
+  static Widget stores(BuildContext context) {
+    final l = context.l10n;
+    return Screen(
+      children: [
+        AppNavBar(back: false, title: l.msListT),
+        AppScroll(
+          children: [
+            SkeletonArea(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Padding(
+                    padding: EdgeInsets.fromLTRB(kGutter, 14, kGutter, 0),
+                    child: SkeletonLines(
+                      lines: 2,
+                      height: 18,
+                      gap: 10,
+                      first: 0.4,
+                      last: 0.75,
+                    ),
+                  ),
+                  const Padding(
+                    padding: EdgeInsets.only(top: 14),
+                    child: SkeletonInput(height: 50),
+                  ),
+                  const Padding(
+                    padding: EdgeInsets.only(top: 14),
+                    child: SkeletonChips(),
+                  ),
+                  const Padding(
+                    padding: EdgeInsets.fromLTRB(kGutter, 18, kGutter, 0),
+                    child: Skeleton(height: 150, radius: 22),
+                  ),
+                  for (var i = 0; i < 2; i++)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        kGutter,
+                        18,
+                        kGutter,
+                        0,
+                      ),
+                      child: storeCard(),
+                    ),
+                ],
+              ),
+            ),
+            const EndSpace(),
+          ],
+        ),
+      ],
+    );
+  }
+
+  /// One shop's page: its cover, its card, the tabs and the products.
+  static Widget store(BuildContext context) {
+    final sat = MediaQuery.paddingOf(context).top;
+    return Screen(
+      children: [
+        Expanded(
+          child: Stack(
+            children: [
+              AppScroll(
+                expanded: false,
+                children: [
+                  SkeletonArea(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Skeleton(height: sat + 170, radius: 0),
+                        const Padding(
+                          padding: EdgeInsets.fromLTRB(kGutter, 16, kGutter, 0),
+                          child: SkeletonLines(
+                            lines: 3,
+                            height: 14,
+                            gap: 10,
+                            first: 0.55,
+                            last: 0.85,
+                          ),
+                        ),
+                        const Padding(
+                          padding: EdgeInsets.only(top: 18),
+                          child: SkeletonChips(),
+                        ),
+                        const Padding(
+                          padding: EdgeInsets.only(top: 18),
+                          child: SkeletonProductGrid(count: 4),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const AppNavBar(over: true, glass: true),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
 }

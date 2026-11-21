@@ -43,6 +43,18 @@ Future<void> refreshShop(BuildContext context) async {
   c.invalidate(olderShopOrdersProvider);
 }
 
+/// The shop list (`GET /shop/stores`) and the basket and orders under it.
+Future<void> refreshShopStores(BuildContext context) async {
+  final c = _c(context);
+  if (!await pullOnline(context)) return;
+  c.invalidate(shopStoresProvider);
+  await (
+    c.read(shopStoresProvider.future).then((_) {}, onError: (_) {}),
+    c.read(shopStoreProvider.notifier).refresh(),
+  ).wait;
+  c.invalidate(olderShopOrdersProvider);
+}
+
 /// Saved addresses (`GET /addresses`).
 Future<void> refreshAddresses(BuildContext context) async {
   final c = _c(context);
