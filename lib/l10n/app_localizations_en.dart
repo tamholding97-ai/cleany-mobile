@@ -6021,4 +6021,221 @@ class AppLocalizationsEn extends AppLocalizations {
   String msOpenShop(Object shop) {
     return 'Open $shop';
   }
+
+  @override
+  String get msDeliverTo => 'Deliver to';
+
+  @override
+  String get msSetAddress => 'Set your address';
+
+  @override
+  String get msSearchAllPh => 'Search detergents, brands, stores…';
+
+  @override
+  String get msBigBrands => 'Big brands near you';
+
+  @override
+  String get msFilterOffers => 'Offers';
+
+  @override
+  String get msFilterFast => 'Under 30 mins';
+
+  @override
+  String msOpenNow(int n) {
+    return '$n open now';
+  }
+
+  @override
+  String msBranchKm(Object branch, Object km) {
+    return '$branch branch · $km km';
+  }
+
+  @override
+  String msBranchOnly(Object branch) {
+    return '$branch branch';
+  }
+
+  @override
+  String msServing(Object branch) {
+    return '$branch branch · serving your area';
+  }
+
+  @override
+  String msOpensTomorrowAt(Object time) {
+    return 'Opens tomorrow at $time';
+  }
+
+  @override
+  String msOpensAtTime(Object time) {
+    return 'Opens at $time';
+  }
+
+  @override
+  String get msDeliveryTime => 'Delivery time';
+
+  @override
+  String get msDeliveryFeeT => 'Delivery fee';
+
+  @override
+  String get msMinOrderT => 'Min. order';
+
+  @override
+  String get msFree => 'Free';
+
+  @override
+  String get msNone => 'None';
+
+  @override
+  String get msShopByCats => 'Shop by categories';
+
+  @override
+  String get msBestNear => 'Best sellers near you';
+
+  @override
+  String get msSortBy => 'Sort by';
+
+  @override
+  String get msSortRecommended => 'Recommended';
+
+  @override
+  String get msSortPriceAsc => 'Price: low to high';
+
+  @override
+  String get msSortPriceDesc => 'Price: high to low';
+
+  @override
+  String get msSortName => 'Name: A–Z';
+
+  @override
+  String get msSortOffers => 'Offers first';
+
+  @override
+  String get msBestSellerTag => 'Best seller';
+
+  @override
+  String get msViewCart => 'View cart';
+
+  @override
+  String get msCartT => 'Cart';
+
+  @override
+  String get msPaySummary => 'Payment summary';
+
+  @override
+  String get msCartTotal => 'Cart total';
+
+  @override
+  String get msDiscount => 'Discount';
+
+  @override
+  String get msTotalAmount => 'Total amount';
+
+  @override
+  String get msCheckoutBtn => 'Checkout';
+
+  @override
+  String get msFeeHelp => 'About the delivery fee';
+
+  @override
+  String get msReadFees => 'Read about fees';
+
+  @override
+  String get msGotIt => 'Got it';
+
+  @override
+  String msDeliverToKind(Object kind) {
+    return 'Deliver to · $kind';
+  }
+
+  @override
+  String get msChange => 'Change';
+
+  @override
+  String get msDelivery => 'Delivery';
+
+  @override
+  String msArriving(int min, int max) {
+    return 'Arriving in $min–$max mins';
+  }
+
+  @override
+  String get msPayWith => 'Pay with';
+
+  @override
+  String get msCash => 'Cash';
+
+  @override
+  String get msCashSub => 'Pay the rider on delivery';
+
+  @override
+  String get msPlaceOrder => 'Place order';
+
+  @override
+  String get msSearchingAll => 'Searching all stores';
+
+  @override
+  String msSearchingIn(Object name) {
+    return 'Searching only in $name';
+  }
+
+  @override
+  String get msStoreH => 'Store';
+
+  @override
+  String msItemsFrom(Object store) {
+    return 'Items from $store';
+  }
+
+  @override
+  String get msOtherMarts => 'Other marts near you';
+
+  @override
+  String msFoundIn(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Found in $n stores near you',
+      one: 'Found in 1 store near you',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get msViewStore => 'View store';
+
+  @override
+  String msBranchT(Object branch) {
+    return 'Switch to the $branch branch?';
+  }
+
+  @override
+  String msBranchB(Object store, Object old, Object branch) {
+    return '$store $old doesn\'t deliver to this address. Your cart will be cleared and you\'ll shop from the $branch branch.';
+  }
+
+  @override
+  String get msBranchGoneT => 'Change the delivery address?';
+
+  @override
+  String msBranchGoneB(Object store) {
+    return '$store doesn\'t deliver to this address. Your cart will be cleared.';
+  }
+
+  @override
+  String get msBranchYes => 'Clear cart and switch';
+
+  @override
+  String get msBranchNo => 'Keep current address';
+
+  @override
+  String get msAddressT => 'Delivery address';
+
+  @override
+  String get msAddAddress => 'Add a new address';
+
+  @override
+  String get msCartEmptyB => 'Add items from a store to see them here.';
+
+  @override
+  String get msBrowseStores => 'Browse stores';
 }

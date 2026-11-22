@@ -419,6 +419,14 @@ const _artScale = {
   'diffuser': 1.0,
 };
 
+/// Other shops' category keys drawn with the closest still life.
+const _sceneAlias = <String, String>{
+  'dish': 'kitchen',
+  'floor': 'solutions',
+  'paper': 'bathroom',
+  'fresh': 'fragrance',
+};
+
 final _categoryScenes = <String, List<_Item>>{
   'solutions': const [
     _Item('disinfectant', 118, 0.92, 0),
@@ -514,7 +522,11 @@ class SceneArt extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _Svg(
-    _scene(_categoryScenes[categoryKey] ?? _categoryScenes['solutions']!),
+    _scene(
+      _categoryScenes[categoryKey] ??
+          _categoryScenes[_sceneAlias[categoryKey]] ??
+          _categoryScenes['solutions']!,
+    ),
   );
 }
 

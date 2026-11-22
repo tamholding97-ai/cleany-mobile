@@ -87,9 +87,43 @@ final shopRepositoryProvider = Provider<ShopRepository>((ref) {
 /// The shops (`GET /shop/stores`): empty or one while the API has one
 /// shop. Kept for the session; pull to refresh reads it again.
 final shopStoresProvider = FutureProvider<List<Storefront>>((ref) async {
-  final r = await ref.watch(shopRepositoryProvider).stores();
+  // The branches that deliver to the chosen address.
+  try {
+    await ref.watch(shopAddressesProvider.future);
+  } catch (_) {
+    // No addresses (offline, signed out): the server's default branches.
+  }
+  final address = ref.watch(shopDeliveryAddressProvider);
+  final r = await ref.watch(shopRepositoryProvider).stores(address: address);
   return r.when(success: (s) => s, error: (e) => throw e);
 });
+
+/// The address the Shop delivers to: the one picked on the Shop page,
+/// else the default saved one; null for a guest or none saved.
+class ShopDeliveryAddress extends Notifier<ShopAddress?> {
+  ShopAddress? _picked;
+
+  @override
+  ShopAddress? build() {
+    final list = ref.watch(shopAddressesProvider).value ?? const [];
+    final picked = _picked;
+    if (picked != null && list.any((a) => a.id == picked.id)) return picked;
+    for (final a in list) {
+      if (a.isDefault) return a;
+    }
+    return list.isEmpty ? null : list.first;
+  }
+
+  void pick(ShopAddress a) {
+    _picked = a;
+    state = a;
+  }
+}
+
+final shopDeliveryAddressProvider =
+    NotifierProvider<ShopDeliveryAddress, ShopAddress?>(
+      ShopDeliveryAddress.new,
+    );
 
 /// Several shops: the shop list, the shop pages and `store` on each call.
 /// False while the list loads, on an error and with one shop.
@@ -148,6 +182,19 @@ final shopCategoryProductsProvider = FutureProvider.autoDispose
       final r = await ref
           .watch(shopRepositoryProvider)
           .categoryProducts(category);
+      return r.when(success: (p) => p, error: (e) => throw e);
+    });
+
+/// One category of the open store in a [sort] order (screen 3).
+final shopSortedProductsProvider = FutureProvider.autoDispose
+    .family<List<ShopProduct>, ({String category, String sort})>((
+      ref,
+      k,
+    ) async {
+      ref.watch(shopCurrentStoreProvider);
+      final r = await ref
+          .watch(shopRepositoryProvider)
+          .categoryProducts(k.category, sort: k.sort);
       return r.when(success: (p) => p, error: (e) => throw e);
     });
 

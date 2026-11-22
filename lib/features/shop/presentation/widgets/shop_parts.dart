@@ -253,6 +253,14 @@ class _ProductCardState extends ConsumerState<ProductCard> {
     }
     // The rating as a share of happy customers, when there are reviews.
     final likes = p.reviews > 0 ? (p.rating / 5 * 100).round() : null;
+    // Several shops: the offer ("15% OFF", "Buy 1 Get 1"), else "Best
+    // seller", as a tag on the picture.
+    final multi = ref.watch(shopMultiStoreProvider);
+    final tag = p.offer != null
+        ? fmt.l(p.offer!.label)
+        : multi && p.best
+        ? l.msBestSellerTag
+        : null;
     return Semantics(
       button: true,
       label: fmt.l(p.name),
@@ -275,7 +283,13 @@ class _ProductCardState extends ConsumerState<ProductCard> {
                   fit: StackFit.expand,
                   children: [
                     art,
-                    if (likes != null && !out && p.state != StockState.low)
+                    if (tag != null && !out && p.state != StockState.low)
+                      PositionedDirectional(
+                        top: 8,
+                        start: 8,
+                        child: OfferBadge(label: tag),
+                      )
+                    else if (likes != null && !out && p.state != StockState.low)
                       PositionedDirectional(
                         top: 8,
                         start: 8,
@@ -374,7 +388,7 @@ class _ProductCardState extends ConsumerState<ProductCard> {
                 ],
               ],
             ),
-            if (p.best) ...[
+            if (p.best && !multi) ...[
               const SizedBox(height: 2),
               Text(
                 '\u{1F525} ${l.spBestSeller}',

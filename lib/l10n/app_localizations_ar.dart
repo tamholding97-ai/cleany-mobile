@@ -6028,4 +6028,223 @@ class AppLocalizationsAr extends AppLocalizations {
   String msOpenShop(Object shop) {
     return 'افتح $shop';
   }
+
+  @override
+  String get msDeliverTo => 'التوصيل إلى';
+
+  @override
+  String get msSetAddress => 'حدّد عنوانك';
+
+  @override
+  String get msSearchAllPh => 'ابحث عن منظفات، علامات، متاجر…';
+
+  @override
+  String get msBigBrands => 'علامات كبرى قريبة منك';
+
+  @override
+  String get msFilterOffers => 'عروض';
+
+  @override
+  String get msFilterFast => 'أقل من 30 دقيقة';
+
+  @override
+  String msOpenNow(int n) {
+    return '$n مفتوح الآن';
+  }
+
+  @override
+  String msBranchKm(Object branch, Object km) {
+    return 'فرع $branch · $km كم';
+  }
+
+  @override
+  String msBranchOnly(Object branch) {
+    return 'فرع $branch';
+  }
+
+  @override
+  String msServing(Object branch) {
+    return 'فرع $branch · يخدم منطقتك';
+  }
+
+  @override
+  String msOpensTomorrowAt(Object time) {
+    return 'يفتح غدًا الساعة $time';
+  }
+
+  @override
+  String msOpensAtTime(Object time) {
+    return 'يفتح الساعة $time';
+  }
+
+  @override
+  String get msDeliveryTime => 'مدة التوصيل';
+
+  @override
+  String get msDeliveryFeeT => 'رسوم التوصيل';
+
+  @override
+  String get msMinOrderT => 'الحد الأدنى للطلب';
+
+  @override
+  String get msFree => 'مجاني';
+
+  @override
+  String get msNone => 'لا يوجد';
+
+  @override
+  String get msShopByCats => 'تسوّق حسب الفئات';
+
+  @override
+  String get msBestNear => 'الأكثر مبيعًا بالقرب منك';
+
+  @override
+  String get msSortBy => 'ترتيب حسب';
+
+  @override
+  String get msSortRecommended => 'المقترح';
+
+  @override
+  String get msSortPriceAsc => 'السعر: من الأقل إلى الأعلى';
+
+  @override
+  String get msSortPriceDesc => 'السعر: من الأعلى إلى الأقل';
+
+  @override
+  String get msSortName => 'الاسم: أ–ي';
+
+  @override
+  String get msSortOffers => 'العروض أولًا';
+
+  @override
+  String get msBestSellerTag => 'الأكثر مبيعًا';
+
+  @override
+  String get msViewCart => 'عرض السلة';
+
+  @override
+  String get msCartT => 'السلة';
+
+  @override
+  String get msPaySummary => 'ملخص الدفع';
+
+  @override
+  String get msCartTotal => 'مجموع السلة';
+
+  @override
+  String get msDiscount => 'الخصم';
+
+  @override
+  String get msTotalAmount => 'المبلغ الإجمالي';
+
+  @override
+  String get msCheckoutBtn => 'إتمام الطلب';
+
+  @override
+  String get msFeeHelp => 'عن رسوم التوصيل';
+
+  @override
+  String get msReadFees => 'اقرأ عن الرسوم';
+
+  @override
+  String get msGotIt => 'فهمت';
+
+  @override
+  String msDeliverToKind(Object kind) {
+    return 'التوصيل إلى · $kind';
+  }
+
+  @override
+  String get msChange => 'تغيير';
+
+  @override
+  String get msDelivery => 'التوصيل';
+
+  @override
+  String msArriving(int min, int max) {
+    return 'يصل خلال $min–$max دقيقة';
+  }
+
+  @override
+  String get msPayWith => 'الدفع عبر';
+
+  @override
+  String get msCash => 'نقدًا';
+
+  @override
+  String get msCashSub => 'ادفع للمندوب عند التوصيل';
+
+  @override
+  String get msPlaceOrder => 'تأكيد الطلب';
+
+  @override
+  String get msSearchingAll => 'البحث في كل المتاجر';
+
+  @override
+  String msSearchingIn(Object name) {
+    return 'البحث في $name فقط';
+  }
+
+  @override
+  String get msStoreH => 'المتجر';
+
+  @override
+  String msItemsFrom(Object store) {
+    return 'منتجات من $store';
+  }
+
+  @override
+  String get msOtherMarts => 'متاجر أخرى قريبة منك';
+
+  @override
+  String msFoundIn(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'موجود في $n متجرًا قريبًا منك',
+      few: 'موجود في $n متاجر قريبة منك',
+      two: 'موجود في متجرين قريبين منك',
+      one: 'موجود في متجر واحد قريب منك',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get msViewStore => 'عرض المتجر';
+
+  @override
+  String msBranchT(Object branch) {
+    return 'الانتقال إلى فرع $branch؟';
+  }
+
+  @override
+  String msBranchB(Object store, Object old, Object branch) {
+    return 'فرع $old من $store لا يوصّل إلى هذا العنوان. ستُفرغ سلتك وستتسوّق من فرع $branch.';
+  }
+
+  @override
+  String get msBranchGoneT => 'تغيير عنوان التوصيل؟';
+
+  @override
+  String msBranchGoneB(Object store) {
+    return '$store لا يوصّل إلى هذا العنوان. ستُفرغ سلتك.';
+  }
+
+  @override
+  String get msBranchYes => 'أفرغ السلة وانتقل';
+
+  @override
+  String get msBranchNo => 'أبقِ العنوان الحالي';
+
+  @override
+  String get msAddressT => 'عنوان التوصيل';
+
+  @override
+  String get msAddAddress => 'إضافة عنوان جديد';
+
+  @override
+  String get msCartEmptyB => 'أضف منتجات من أحد المتاجر لتظهر هنا.';
+
+  @override
+  String get msBrowseStores => 'تصفّح المتاجر';
 }

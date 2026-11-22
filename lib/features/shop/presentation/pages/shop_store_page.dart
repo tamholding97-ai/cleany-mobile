@@ -9,19 +9,23 @@ import '../../../../core/theme/css_paint.dart';
 import '../../../../core/theme/custom_colors.dart';
 import '../../../../core/theme/design_tokens.dart';
 import '../../../../core/utils/i18n.dart';
+import '../../../../core/widgets/app_image.dart';
+import '../../../../core/widgets/buttons.dart';
 import '../../../../core/widgets/icons.dart';
-import '../../../../core/widgets/pills.dart';
+import '../../../../core/widgets/press_scale.dart';
 import '../../../../core/widgets/screen.dart';
+import '../../../../core/widgets/surfaces.dart';
 import '../../domain/entities/shop_entities.dart';
 import '../providers/shop_providers.dart';
 import '../viewmodels/shop_store.dart';
+import '../widgets/product_art.dart';
 import '../widgets/shop_parts.dart';
 import '../widgets/shop_skeletons.dart';
 import '../widgets/store_parts.dart';
 
-/// One shop of several: its cover and card, its categories as tabs that
-/// stay under the bar, and its products. The basket bar floats at the
-/// bottom. A closed shop can be browsed and filled; ordering waits.
+/// Screen 2, one store (the branch that delivers to the address): its
+/// banner with back and a search of this store, the info card over the
+/// banner, "Shop by categories" and "Best sellers near you".
 class ShopStorePage extends ConsumerStatefulWidget {
   const ShopStorePage({super.key, required this.id});
 
@@ -54,7 +58,7 @@ class _ShopStorePageState extends ConsumerState<ShopStorePage> {
     final stores = ref.watch(shopStoresProvider);
     final front = ref.watch(shopStorefrontProvider(widget.id));
     if (stores.hasValue && front == null) {
-      // A link to a shop that isn't (or is no longer) listed.
+      // A link to a store that doesn't deliver here (or is gone).
       final l = context.l10n;
       return ShopNotFound(
         icon: AppIcon.store,
@@ -72,355 +76,275 @@ class _ShopStorePageState extends ConsumerState<ShopStorePage> {
   }
 }
 
-class _StoreView extends ConsumerStatefulWidget {
+class _StoreView extends StatelessWidget {
   const _StoreView({required this.store, required this.data});
 
   final Storefront store;
   final ShopData data;
 
   @override
-  ConsumerState<_StoreView> createState() => _StoreViewState();
-}
-
-class _StoreViewState extends ConsumerState<_StoreView> {
-  final _scroll = ScrollController();
-  final _tabsKey = GlobalKey();
-  final _sectionKeys = <String, GlobalKey>{};
-  final _chipKeys = <String, GlobalKey>{};
-  bool _scrolled = false;
-  bool _pinned = false;
-  String? _active;
-
-  static const _tabsH = 52.0;
-
-  @override
-  void initState() {
-    super.initState();
-    _scroll.addListener(_onScroll);
-  }
-
-  @override
-  void dispose() {
-    _scroll.dispose();
-    super.dispose();
-  }
-
-  double get _barH => MediaQuery.paddingOf(context).top + 54;
-
-  double? _topOf(GlobalKey key) {
-    final box = key.currentContext?.findRenderObject() as RenderBox?;
-    if (box == null || !box.attached) return null;
-    return box.localToGlobal(Offset.zero).dy;
-  }
-
-  void _onScroll() {
-    final cover = _coverH(context);
-    final scrolled = _scroll.offset > cover - _barH - 20;
-    final tabsTop = _topOf(_tabsKey);
-    final pinned = tabsTop != null && tabsTop <= _barH;
-    String? active;
-    for (final e in _sectionKeys.entries) {
-      final top = _topOf(e.value);
-      if (top != null && top <= _barH + _tabsH + 12) active = e.key;
-    }
-    if (scrolled != _scrolled || pinned != _pinned || active != _active) {
-      final moved = active != _active;
-      setState(() {
-        _scrolled = scrolled;
-        _pinned = pinned;
-        _active = active;
-      });
-      if (moved && active != null) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          final chip = _chipKeys[active]?.currentContext;
-          if (chip != null && chip.mounted) {
-            Scrollable.ensureVisible(
-              chip,
-              alignment: 0.5,
-              duration: const Duration(milliseconds: 250),
-              curve: Motion.ease,
-            );
-          }
-        });
-      }
-    }
-  }
-
-  void _jump(String key) {
-    final top = _topOf(_sectionKeys[key]!);
-    if (top == null) return;
-    final target = (_scroll.offset + top - _barH - _tabsH - 4).clamp(
-      0.0,
-      _scroll.position.maxScrollExtent,
-    );
-    _scroll.animateTo(
-      target,
-      duration: const Duration(milliseconds: 420),
-      curve: Motion.ease,
-    );
-  }
-
-  static double _coverH(BuildContext context) =>
-      MediaQuery.paddingOf(context).top + 170;
-
-  @override
   Widget build(BuildContext context) {
-    final s = widget.store;
-    final data = widget.data;
+    final s = store;
     final l = context.l10n;
-    final fmt = context.fmt;
-    final type = context.type;
     final cat = data.catalog;
     final sat = MediaQuery.paddingOf(context).top;
     final sab = MediaQuery.paddingOf(context).bottom;
-    final coverH = _coverH(context);
-    final sections = [
+    final bannerH = sat + 176;
+    final categories = [
       for (final c in cat.categories)
-        if (cat.products.where((p) => p.category == c.key).toList()
-            case final ps when ps.isNotEmpty)
-          (category: c, products: ps),
+        if (cat.products.any((p) => p.category == c.key)) c,
     ];
-    for (final x in sections) {
-      _sectionKeys.putIfAbsent(x.category.key, GlobalKey.new);
-      _chipKeys.putIfAbsent(x.category.key, GlobalKey.new);
-    }
     final best = [
       for (final p in cat.products)
-        if (p.best) p,
+        if (p.best || p.offer != null) p,
     ];
     final open = s.open && cat.open;
-    final mine = data.cart.store?.id == s.id;
-    final count = data.cart.count;
-
-    Widget tabs({required bool pinned}) => SizedBox(
-      height: _tabsH,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: kGutter, vertical: 8),
-        itemCount: sections.length,
-        separatorBuilder: (_, _) => Gaps.x8,
-        itemBuilder: (context, i) {
-          final k = sections[i].category.key;
-          return AppChip(
-            key: pinned ? _chipKeys[k] : null,
-            label: fmt.l(sections[i].category.name),
-            on: (_active ?? sections.first.category.key) == k,
-            onTap: () => _jump(k),
-          );
-        },
-      ),
-    );
-
-    return Screen(
-      children: [
-        Expanded(
-          child: Stack(
-            children: [
-              AppScroll(
-                expanded: false,
-                controller: _scroll,
-                onRefresh: () => refreshShop(context),
-                children: [
-                  SizedBox(
-                    height: coverH - 26,
-                    child: OverflowBox(
-                      alignment: Alignment.topCenter,
-                      minHeight: coverH,
-                      maxHeight: coverH,
+    return ScrolledBuilder(
+      threshold: bannerH - sat - 54,
+      builder: (context, scrolled) => Screen(
+        children: [
+          Expanded(
+            child: Stack(
+              children: [
+                AppScroll(
+                  expanded: false,
+                  onRefresh: () => refreshShop(context),
+                  children: [
+                    SizedBox(
+                      height: bannerH + 96,
                       child: Stack(
-                        fit: StackFit.expand,
+                        clipBehavior: Clip.none,
                         children: [
-                          StoreCover(cover: s.cover, dim: !open),
-                          const DecoratedBox(
-                            decoration: BoxDecoration(
-                              gradient: CssLinearGradient(
-                                angle: 180,
-                                colors: [Color(0x3317120E), Color(0x0017120E)],
-                                stops: [0, 0.5],
-                              ),
+                          Positioned(
+                            left: 0,
+                            right: 0,
+                            top: 0,
+                            height: bannerH,
+                            child: Stack(
+                              fit: StackFit.expand,
+                              children: [
+                                StoreCover(cover: s.cover, dim: !open),
+                                const DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    gradient: CssLinearGradient(
+                                      angle: 180,
+                                      colors: [
+                                        Color(0x3317120E),
+                                        Color(0x0017120E),
+                                      ],
+                                      stops: [0, 0.55],
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
+                          ),
+                          PositionedDirectional(
+                            start: kGutter,
+                            end: kGutter,
+                            top: bannerH - 70,
+                            child: _InfoCard(store: s, open: open),
                           ),
                         ],
                       ),
                     ),
-                  ),
-                  CssBox(
-                    color: CustomColors.paper,
-                    radius: const BorderRadius.vertical(
-                      top: Radius.circular(26),
-                    ),
-                    padding: const EdgeInsets.fromLTRB(kGutter, 0, kGutter, 0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Transform.translate(
-                              offset: const Offset(0, -30),
-                              child: StoreLogo(
-                                name: s.name,
-                                logo: s.logo,
-                                size: 68,
-                                ring: true,
-                              ),
-                            ),
-                            Gaps.x14,
-                            Expanded(
-                              child: Padding(
-                                padding: const EdgeInsets.only(top: 14),
-                                child: Text(
-                                  fmt.l(s.name),
-                                  style: type.displayFont(
-                                    size: 24,
-                                    weight: 650,
-                                    em: -0.02,
-                                    height: 1.15,
-                                    color: CustomColors.ink,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
+                    if (categories.isNotEmpty) ...[
+                      const SizedBox(height: 30),
+                      SecHead(title: l.msShopByCats),
+                      Pad(
+                        child: _CategoryGrid(
+                          categories: categories,
+                          onOpen: (k) =>
+                              context.pushTo(AppRoutes.shopCategoryOf(k)),
                         ),
-                        if (s.tagline != null)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 10),
-                            child: Text(
-                              fmt.l(s.tagline),
-                              style: type.bodyFont(
-                                size: 14,
-                                height: type.baseHeight,
-                                color: CustomColors.ink3,
-                              ),
-                            ),
-                          ),
-                        StoreMeta(store: s),
-                        if ((s.freeOver ?? 0) > 0 && (s.deliveryFee ?? 0) > 0)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 8),
-                            child: Text(
-                              l.msFreeOver(fmt.money(s.freeOver!)),
-                              style: type.bodyFont(
-                                size: 13,
-                                weight: 600,
-                                height: type.baseHeight,
-                                color: CustomColors.goldInk,
-                              ),
-                            ),
-                          ),
-                        if (!open) ...[Gaps.y12, _ClosedNote(store: s)],
-                      ],
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(kGutter, 16, kGutter, 0),
-                    child: _SearchIn(
-                      label: l.msSearchIn(fmt.l(s.name)),
-                      onTap: () => context.pushTo(AppRoutes.shopFindIn(s.id)),
-                    ),
-                  ),
-                  if (sections.length > 1)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 6),
-                      child: Opacity(
-                        key: _tabsKey,
-                        opacity: _pinned ? 0 : 1,
-                        child: tabs(pinned: false),
                       ),
-                    )
-                  else
-                    SizedBox(key: _tabsKey, height: 8),
-                  if (best.isNotEmpty) ...[
-                    const SizedBox(height: 14),
-                    SecHead(title: l.spBest),
-                    ProductRail(
-                      products: best,
-                      onOpen: (p) => context.pushTo(AppRoutes.productOf(p.id)),
-                    ),
+                    ],
+                    if (best.isNotEmpty) ...[
+                      const SizedBox(height: 26),
+                      SecHead(
+                        title: l.msBestNear,
+                        action: l.seeAll,
+                        onAction: () =>
+                            context.pushTo(AppRoutes.shopCategoryOf('best')),
+                      ),
+                      ProductRail(
+                        products: best,
+                        onOpen: (p) =>
+                            context.pushTo(AppRoutes.productOf(p.id)),
+                      ),
+                    ],
+                    const EndSpace(small: true),
+                    if (data.cart.count > 0) const SizedBox(height: 72),
                   ],
-                  for (final x in sections) ...[
-                    SizedBox(key: _sectionKeys[x.category.key], height: 22),
-                    SecHead(title: fmt.l(x.category.name)),
-                    ProductGrid(
-                      products: x.products,
-                      onOpen: (p) => context.pushTo(AppRoutes.productOf(p.id)),
-                    ),
-                  ],
-                  const EndSpace(small: true),
-                  if (count > 0) const SizedBox(height: 80),
-                ],
-              ),
-              // The tabs, kept under the bar once they scroll up to it.
-              PositionedDirectional(
-                top: sat + 54,
-                start: 0,
-                end: 0,
-                child: IgnorePointer(
-                  ignoring: !_pinned,
-                  child: AnimatedOpacity(
-                    opacity: _pinned && sections.length > 1 ? 1 : 0,
-                    duration: const Duration(milliseconds: 180),
-                    child: CssBox(
-                      color: const Color(0xF2FAF7F2),
-                      shadows: const [
-                        CssShadow(y: 1, color: CustomColors.line),
-                      ],
-                      child: tabs(pinned: true),
-                    ),
+                ),
+                AppNavBar(
+                  over: true,
+                  glass: true,
+                  scrolled: scrolled,
+                  title: context.fmt.l(s.name),
+                  right: AppIconButton(
+                    icon: AppIcon.search,
+                    label: l.msSearchIn(context.fmt.l(s.name)),
+                    variant: scrolled
+                        ? IconButtonVariant.plain
+                        : IconButtonVariant.glass,
+                    onPressed: () => context.pushTo(AppRoutes.shopFindIn(s.id)),
                   ),
                 ),
-              ),
-              AppNavBar(
-                over: true,
-                glass: true,
-                scrolled: _scrolled,
-                title: fmt.l(s.name),
-                right: CartButton(count: count, glass: !_scrolled),
-              ),
-              PositionedDirectional(
-                start: 0,
-                end: 0,
-                bottom: sab + 12,
-                child: StoreCartBar(key: ValueKey(mine)),
-              ),
-            ],
+                PositionedDirectional(
+                  start: 0,
+                  end: 0,
+                  bottom: sab + 12,
+                  child: const StoreCartBar(),
+                ),
+              ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
 
-/// A closed shop: browse and fill the basket; ordering opens later.
-class _ClosedNote extends StatelessWidget {
-  const _ClosedNote({required this.store});
+/// The card over the banner: logo, name, "{branch} branch · serving your
+/// area", and three tiles (time, fee, minimum). A closed store says when
+/// it opens.
+class _InfoCard extends StatelessWidget {
+  const _InfoCard({required this.store, required this.open});
 
   final Storefront store;
+  final bool open;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final name = context.fmt.l(store.name);
-    final at = store.opensAt;
+    final fmt = context.fmt;
+    final type = context.type;
+    final s = store;
+    final fee = s.deliveryFee;
     return CssBox(
-      color: CustomColors.warnSoft,
-      radius: const BorderRadius.all(Radius.circular(16)),
-      padding: const EdgeInsets.all(12),
-      child: Row(
+      color: CustomColors.card,
+      radius: const BorderRadius.all(Radius.circular(22)),
+      shadows: const [...Shadows.sh2, CssShadow.line(CustomColors.line)],
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              StoreLogo(name: s.name, logo: s.logo, size: 54),
+              Gaps.x12,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      fmt.l(s.name),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: type.displayFont(
+                        size: 20,
+                        weight: 650,
+                        em: -0.01,
+                        height: 1.2,
+                        color: CustomColors.ink,
+                      ),
+                    ),
+                    if (s.branch != null || !open)
+                      Text(
+                        !open && s.opensAt != null
+                            ? '${l.msClosed} · ${storeOpensText(context, s.opensAt!)}'
+                            : l.msServing(fmt.l(s.branch)),
+                        maxLines: 2,
+                        style: type.bodyFont(
+                          size: 12.5,
+                          height: type.baseHeight,
+                          color: open ? CustomColors.ink3 : CustomColors.warn,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          Gaps.y12,
+          Row(
+            children: [
+              Expanded(
+                child: _Tile(
+                  label: l.msDeliveryTime,
+                  value: s.etaMin == null || s.etaMax == null
+                      ? '—'
+                      : l.msEta(s.etaMin!, s.etaMax!),
+                ),
+              ),
+              Gaps.x8,
+              Expanded(
+                child: _Tile(
+                  label: l.msDeliveryFeeT,
+                  value: fee == null
+                      ? '—'
+                      : fee <= 0
+                      ? l.msFree
+                      : fmt.money(fee),
+                  good: fee != null && fee <= 0,
+                ),
+              ),
+              Gaps.x8,
+              Expanded(
+                child: _Tile(
+                  label: l.msMinOrderT,
+                  value: (s.minOrder ?? 0) > 0
+                      ? fmt.money(s.minOrder!)
+                      : l.msNone,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Tile extends StatelessWidget {
+  const _Tile({required this.label, required this.value, this.good = false});
+
+  final String label, value;
+  final bool good;
+
+  @override
+  Widget build(BuildContext context) {
+    final type = context.type;
+    return CssBox(
+      color: CustomColors.paper2,
+      radius: const BorderRadius.all(Radius.circular(14)),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Ic(AppIcon.moon, size: 18, color: CustomColors.warn),
-          Gaps.x10,
-          Expanded(
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: type.bodyFont(
+              size: 11.5,
+              height: 1.3,
+              color: CustomColors.ink3,
+            ),
+          ),
+          const SizedBox(height: 2),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
             child: Text(
-              at == null
-                  ? l.msClosedNoteNoTime(name)
-                  : l.msClosedNote(name, storeOpensText(context, at)),
-              style: context.type.bodyFont(
-                size: 13,
-                height: context.type.baseHeight,
-                color: CustomColors.warn,
+              value,
+              maxLines: 1,
+              style: type.bodyFont(
+                size: 14.5,
+                weight: 700,
+                height: 1.3,
+                color: good ? CustomColors.ok : CustomColors.ink,
               ),
             ),
           ),
@@ -430,43 +354,67 @@ class _ClosedNote extends StatelessWidget {
   }
 }
 
-class _SearchIn extends StatelessWidget {
-  const _SearchIn({required this.label, required this.onTap});
+/// "Shop by categories": four to a row, a picture (or the drawn still
+/// life) over the name.
+class _CategoryGrid extends StatelessWidget {
+  const _CategoryGrid({required this.categories, required this.onOpen});
 
-  final String label;
-  final VoidCallback onTap;
+  final List<ShopCategory> categories;
+  final ValueChanged<String> onOpen;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    label: label,
-    child: GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: CssBox(
-        height: 46,
-        color: CustomColors.paper2,
-        radius: const BorderRadius.all(Radius.circular(14)),
-        padding: const EdgeInsets.symmetric(horizontal: 14),
-        child: Row(
-          children: [
-            const Ic(AppIcon.search, size: 18, color: CustomColors.ink3),
-            Gaps.x10,
-            Expanded(
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: context.type.bodyFont(
-                  size: 14.5,
-                  height: context.type.baseHeight,
-                  color: CustomColors.ink3,
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      const gap = 10.0;
+      final w = (box.maxWidth - gap * 3) / 4;
+      return Wrap(
+        spacing: gap,
+        runSpacing: 14,
+        children: [
+          for (final c in categories)
+            SizedBox(
+              width: w,
+              child: Semantics(
+                button: true,
+                label: context.fmt.l(c.name),
+                child: PressScale(
+                  scale: 0.95,
+                  onTap: () => onOpen(c.key),
+                  child: Column(
+                    children: [
+                      ArtTile(
+                        category: c.key,
+                        width: w,
+                        height: w,
+                        radius: const BorderRadius.all(Radius.circular(18)),
+                        shadows: cardShadows,
+                        child: c.photo != null
+                            ? AppImage(c.photo!, fit: BoxFit.cover)
+                            : Padding(
+                                padding: const EdgeInsets.all(4),
+                                child: SceneArt(categoryKey: c.key),
+                              ),
+                      ),
+                      Gaps.y6,
+                      Text(
+                        context.fmt.l(c.name),
+                        textAlign: TextAlign.center,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.type.bodyFont(
+                          size: 12.5,
+                          weight: 550,
+                          height: 1.25,
+                          color: CustomColors.ink,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
-          ],
-        ),
-      ),
-    ),
+        ],
+      );
+    },
   );
 }

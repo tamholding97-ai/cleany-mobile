@@ -8,7 +8,6 @@ import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/css_paint.dart';
 import '../../../../core/theme/custom_colors.dart';
 import '../../../../core/theme/design_tokens.dart';
-import '../../../../core/utils/i18n.dart';
 import '../../../../core/widgets/icons.dart';
 import '../../../../core/widgets/media.dart';
 import '../../../../core/widgets/pills.dart';
@@ -19,10 +18,12 @@ import '../providers/shop_providers.dart';
 import '../viewmodels/shop_store.dart';
 import '../widgets/shop_order_tracker.dart';
 import '../widgets/shop_parts.dart';
+import '../widgets/shop_text.dart';
 import '../widgets/store_parts.dart';
 
-/// The Shop tab with several shops: search, the shops' tags, the shops
-/// with an offer, then every shop (open first). A shop opens its page.
+/// Screen 1, the Shop page with several shops: where it delivers, search,
+/// big brands near you, filters (Offers · Free delivery · Under 30 mins,
+/// all must match) and every store, the closed ones last.
 class ShopStoresPage extends ConsumerStatefulWidget {
   const ShopStoresPage({super.key});
 
@@ -30,34 +31,34 @@ class ShopStoresPage extends ConsumerStatefulWidget {
   ConsumerState<ShopStoresPage> createState() => _ShopStoresPageState();
 }
 
+enum _Filter { offers, free, fast }
+
 class _ShopStoresPageState extends ConsumerState<ShopStoresPage> {
-  /// The chosen tag, as shown (in the member's language); null: all.
-  String? _tag;
+  final _on = <_Filter>{};
+  final _allKey = GlobalKey();
 
   void _open(Storefront s) => context.pushTo(AppRoutes.shopStoreOf(s.id));
+
+  bool _matches(Storefront s) =>
+      (!_on.contains(_Filter.offers) || s.offer != null) &&
+      (!_on.contains(_Filter.free) || s.freeDelivery) &&
+      (!_on.contains(_Filter.fast) || (s.etaMax ?? 999) <= 30);
 
   @override
   Widget build(BuildContext context) {
     final stores = ref.watch(shopStoresProvider).value ?? const [];
     final data = ref.watch(shopStoreProvider).value;
     final l = context.l10n;
-    final fmt = context.fmt;
     final type = context.type;
-    final tags = <String>{
-      for (final s in stores)
-        for (final t in s.tags) fmt.l(t),
-    }.toList();
-    final tag = tags.contains(_tag) ? _tag : null;
     final shown = [
       for (final open in [true, false])
         for (final s in stores)
-          if (s.open == open &&
-              (tag == null || s.tags.any((t) => fmt.l(t) == tag)))
-            s,
+          if (s.open == open && _matches(s)) s,
     ];
-    final featured = [
+    final openNow = shown.where((s) => s.open).length;
+    final big = [
       for (final s in stores)
-        if (s.open && s.promo != null) s,
+        if (s.featured && s.open) s,
     ];
     final orders = data?.orders ?? const <ShopOrder>[];
     final count = data?.cart.count ?? 0;
@@ -83,39 +84,13 @@ class _ShopStoresPageState extends ConsumerState<ShopStoresPage> {
                     Padding(
                       padding: const EdgeInsets.fromLTRB(
                         kGutter,
-                        14,
+                        8,
                         kGutter,
                         0,
                       ),
                       child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  l.msListT,
-                                  style: type.displayFont(
-                                    size: 31,
-                                    weight: 650,
-                                    em: -0.025,
-                                    height: 1.05,
-                                    color: CustomColors.ink,
-                                  ),
-                                ),
-                                Gaps.y6,
-                                Text(
-                                  l.msListSub,
-                                  style: type.bodyFont(
-                                    size: 14,
-                                    height: type.baseHeight,
-                                    color: CustomColors.ink3,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
+                          const Expanded(child: _DeliverTo()),
                           Gaps.x12,
                           CartButton(count: count),
                         ],
@@ -129,68 +104,94 @@ class _ShopStoresPageState extends ConsumerState<ShopStoresPage> {
                         0,
                       ),
                       child: _SearchPill(
-                        label: l.msSearchPh,
+                        label: l.msSearchAllPh,
                         onTap: () => context.pushTo(AppRoutes.shopFind),
                       ),
                     ),
-                    if (tags.isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 14),
-                        child: ChipsRow(
-                          scroll: true,
-                          bleed: false,
-                          children: [
-                            AppChip(
-                              label: l.msAll,
-                              on: tag == null,
-                              onTap: () => setState(() => _tag = null),
-                            ),
-                            for (final t in tags)
-                              AppChip(
-                                label: t,
-                                on: tag == t,
-                                onTap: () =>
-                                    setState(() => _tag = tag == t ? null : t),
-                              ),
-                          ],
-                        ),
+                    if (big.isNotEmpty) ...[
+                      const SizedBox(height: 24),
+                      SecHead(
+                        title: l.msBigBrands,
+                        action: l.seeAll,
+                        onAction: () {
+                          final c = _allKey.currentContext;
+                          if (c != null) {
+                            Scrollable.ensureVisible(
+                              c,
+                              duration: const Duration(milliseconds: 420),
+                              curve: Motion.ease,
+                            );
+                          }
+                        },
                       ),
-                    if (tag == null && featured.isNotEmpty) ...[
-                      const SizedBox(height: 22),
-                      Pad(child: Eyebrow(l.msFeatured)),
                       SizedBox(
-                        height: 158,
+                        height: 206,
                         child: ListView.separated(
                           scrollDirection: Axis.horizontal,
                           padding: const EdgeInsets.fromLTRB(
                             kGutter,
-                            8,
-                            kGutter,
                             4,
+                            kGutter,
+                            6,
                           ),
-                          itemCount: featured.length,
+                          itemCount: big.length,
                           separatorBuilder: (_, _) => Gaps.x12,
                           itemBuilder: (context, i) => FadeUp(
-                            delay: Duration(milliseconds: 60 * i),
+                            delay: Duration(milliseconds: 50 * i),
                             child: SizedBox(
-                              width: featured.length == 1
-                                  ? MediaQuery.sizeOf(context).width -
-                                        kGutter * 2
-                                  : 290,
-                              child: StoreFeaturedCard(
-                                store: featured[i],
-                                onOpen: () => _open(featured[i]),
+                              width: 264,
+                              child: BigBrandCard(
+                                store: big[i],
+                                onOpen: () => _open(big[i]),
                               ),
                             ),
                           ),
                         ),
                       ),
                     ],
-                    const SizedBox(height: 22),
-                    SecHead(
-                      title: tag ?? l.msAllShops,
-                      action: l.msShopsN(shown.length),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 18),
+                      child: ChipsRow(
+                        scroll: true,
+                        bleed: false,
+                        children: [
+                          for (final (f, icon, label) in [
+                            (_Filter.offers, AppIcon.tag, l.msFilterOffers),
+                            (_Filter.free, AppIcon.truck, l.msFreeDelivery),
+                            (_Filter.fast, AppIcon.lightning, l.msFilterFast),
+                          ])
+                            AppChip(
+                              label: label,
+                              icon: icon,
+                              on: _on.contains(f),
+                              onTap: () => setState(
+                                () => _on.contains(f)
+                                    ? _on.remove(f)
+                                    : _on.add(f),
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
+                    SizedBox(key: _allKey, height: 20),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: kGutter),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Expanded(child: Text(l.msAllShops, style: type.h2)),
+                          Text(
+                            l.msOpenNow(openNow),
+                            style: type.bodyFont(
+                              size: 13,
+                              height: type.baseHeight,
+                              color: CustomColors.ink3,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Gaps.y12,
                     if (shown.isEmpty)
                       Padding(
                         padding: const EdgeInsets.fromLTRB(
@@ -210,11 +211,11 @@ class _ShopStoresPageState extends ConsumerState<ShopStoresPage> {
                         child: Column(
                           children: [
                             for (var i = 0; i < shown.length; i++) ...[
-                              if (i > 0) Gaps.y16,
+                              if (i > 0) Gaps.y10,
                               FadeUp(
-                                key: ValueKey('${tag ?? ''}:${shown[i].id}'),
-                                delay: Duration(milliseconds: 40 * i),
-                                child: StoreCard(
+                                key: ValueKey('${_on.length}:${shown[i].id}'),
+                                delay: Duration(milliseconds: 30 * i),
+                                child: StoreRow(
                                   store: shown[i],
                                   onOpen: () => _open(shown[i]),
                                 ),
@@ -251,7 +252,6 @@ class _ShopStoresPageState extends ConsumerState<ShopStoresPage> {
                       ),
                     ],
                     const EndSpace(),
-                    // The basket bar and the live order's tracker.
                     if (count > 0) const SizedBox(height: 72),
                     const TrackerSpace(),
                   ],
@@ -271,7 +271,69 @@ class _ShopStoresPageState extends ConsumerState<ShopStoresPage> {
   }
 }
 
-/// The search bar that opens the search across the shops.
+/// "Deliver to · Home · Al Sadd ⌄": opens the address sheet.
+class _DeliverTo extends ConsumerWidget {
+  const _DeliverTo();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final type = context.type;
+    final a = ref.watch(shopDeliveryAddressProvider);
+    final where = a == null
+        ? l.msSetAddress
+        : '${context.addrLabel(a)} · ${context.addrLine(a)}';
+    return Semantics(
+      button: true,
+      label: '${l.msDeliverTo}: $where',
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => showDeliverToSheet(context, ref),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l.msDeliverTo,
+              style: type.bodyFont(
+                size: 12.5,
+                height: type.baseHeight,
+                color: CustomColors.ink3,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Row(
+              children: [
+                const Ic(
+                  AppIcon.pinFill,
+                  size: 17,
+                  color: CustomColors.goldInk,
+                ),
+                Gaps.x6,
+                Flexible(
+                  child: Text(
+                    where,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: type.bodyFont(
+                      size: 16,
+                      weight: 650,
+                      height: 1.25,
+                      color: CustomColors.ink,
+                    ),
+                  ),
+                ),
+                Gaps.x4,
+                const Ic(AppIcon.caretDown, size: 16, color: CustomColors.ink2),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The search bar that opens the search across the stores.
 class _SearchPill extends StatelessWidget {
   const _SearchPill({required this.label, required this.onTap});
 

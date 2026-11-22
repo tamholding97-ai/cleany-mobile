@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/router/app_page.dart';
@@ -11,6 +12,10 @@ import 'presentation/pages/shop_category_page.dart';
 import 'presentation/pages/shop_store_page.dart';
 import 'presentation/pages/shop_find_page.dart';
 import 'presentation/pages/shop_tab_page.dart';
+import 'presentation/pages/store_cart_page.dart';
+import 'presentation/pages/store_category_page.dart';
+import 'presentation/pages/store_checkout_page.dart';
+import 'presentation/providers/shop_providers.dart';
 import 'presentation/pages/shop_order_page.dart';
 import 'presentation/pages/shop_orders_page.dart';
 import 'presentation/pages/shop_search_page.dart';
@@ -22,7 +27,10 @@ final shopRoutes = <RouteBase>[
     path: AppRoutes.shopCategory,
     pageBuilder: (_, s) => AppPage(
       key: s.pageKey,
-      child: ShopCategoryPage(categoryKey: s.pathParameters['key']!),
+      child: _ByShops(
+        one: ShopCategoryPage(categoryKey: s.pathParameters['key']!),
+        many: StoreCategoryPage(categoryKey: s.pathParameters['key']!),
+      ),
     ),
   ),
   GoRoute(
@@ -47,16 +55,25 @@ final shopRoutes = <RouteBase>[
     path: AppRoutes.shopFind,
     pageBuilder: (_, s) => AppPage(
       key: s.pageKey,
-      child: ShopFindPage(store: s.uri.queryParameters['store']),
+      child: ShopFindPage(
+        store: s.uri.queryParameters['store'],
+        category: s.uri.queryParameters['category'],
+      ),
     ),
   ),
   GoRoute(
     path: AppRoutes.cart,
-    pageBuilder: (_, s) => AppPage(key: s.pageKey, child: CartPage()),
+    pageBuilder: (_, s) => AppPage(
+      key: s.pageKey,
+      child: const _ByShops(one: CartPage(), many: StoreCartPage()),
+    ),
   ),
   GoRoute(
     path: AppRoutes.checkout,
-    pageBuilder: (_, s) => AppPage(key: s.pageKey, child: CheckoutPage()),
+    pageBuilder: (_, s) => AppPage(
+      key: s.pageKey,
+      child: const _ByShops(one: CheckoutPage(), many: StoreCheckoutPage()),
+    ),
   ),
   GoRoute(
     path: AppRoutes.orderPlaced,
@@ -80,3 +97,14 @@ final shopRoutes = <RouteBase>[
 
 /// This feature's tab root, under `app_router.dart`'s `StatefulShellRoute`.
 const Widget kShopTabRoot = ShopTabPage();
+
+/// With several shops, the store pages ([many]); else today's ([one]).
+class _ByShops extends ConsumerWidget {
+  const _ByShops({required this.one, required this.many});
+
+  final Widget one, many;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) =>
+      ref.watch(shopMultiStoreProvider) ? many : one;
+}

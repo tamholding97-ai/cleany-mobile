@@ -11,12 +11,15 @@ import 'shop_search_provider.dart';
 /// (`GET /shop/search`). An API without the route: the open shop's
 /// loaded catalogue, as the Shop's search always did.
 final shopFindProvider = FutureProvider.autoDispose
-    .family<ShopSearchResult, ({String q, String? store})>((ref, k) async {
+    .family<ShopSearchResult, ({String q, String? store, String? category})>((
+      ref,
+      k,
+    ) async {
       final q = k.q.trim();
       if (q.length < 2) return ShopSearchResult.empty;
       final r = await ref
           .watch(shopRepositoryProvider)
-          .search(q, store: k.store);
+          .search(q, store: k.store, category: k.category);
       if (r != null) return r.when(success: (x) => x, error: (e) => throw e);
       final data = await ref.watch(shopStoreProvider.future);
       final found = searchShop(q, max: 30, catalog: data.catalog);
@@ -25,7 +28,8 @@ final shopFindProvider = FutureProvider.autoDispose
         products: [
           for (final id in found.products)
             if (data.catalog.productOf(id) case final p?)
-              (product: p, store: null),
+              if (k.category == null || p.category == k.category)
+                (product: p, store: null),
         ],
       );
     });

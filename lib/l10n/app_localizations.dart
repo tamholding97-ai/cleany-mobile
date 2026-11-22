@@ -10123,6 +10123,372 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open {shop}'**
   String msOpenShop(Object shop);
+
+  /// No description provided for @msDeliverTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Deliver to'**
+  String get msDeliverTo;
+
+  /// No description provided for @msSetAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Set your address'**
+  String get msSetAddress;
+
+  /// No description provided for @msSearchAllPh.
+  ///
+  /// In en, this message translates to:
+  /// **'Search detergents, brands, stores…'**
+  String get msSearchAllPh;
+
+  /// No description provided for @msBigBrands.
+  ///
+  /// In en, this message translates to:
+  /// **'Big brands near you'**
+  String get msBigBrands;
+
+  /// No description provided for @msFilterOffers.
+  ///
+  /// In en, this message translates to:
+  /// **'Offers'**
+  String get msFilterOffers;
+
+  /// No description provided for @msFilterFast.
+  ///
+  /// In en, this message translates to:
+  /// **'Under 30 mins'**
+  String get msFilterFast;
+
+  /// No description provided for @msOpenNow.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} open now'**
+  String msOpenNow(int n);
+
+  /// No description provided for @msBranchKm.
+  ///
+  /// In en, this message translates to:
+  /// **'{branch} branch · {km} km'**
+  String msBranchKm(Object branch, Object km);
+
+  /// No description provided for @msBranchOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'{branch} branch'**
+  String msBranchOnly(Object branch);
+
+  /// No description provided for @msServing.
+  ///
+  /// In en, this message translates to:
+  /// **'{branch} branch · serving your area'**
+  String msServing(Object branch);
+
+  /// No description provided for @msOpensTomorrowAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens tomorrow at {time}'**
+  String msOpensTomorrowAt(Object time);
+
+  /// No description provided for @msOpensAtTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens at {time}'**
+  String msOpensAtTime(Object time);
+
+  /// No description provided for @msDeliveryTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery time'**
+  String get msDeliveryTime;
+
+  /// No description provided for @msDeliveryFeeT.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery fee'**
+  String get msDeliveryFeeT;
+
+  /// No description provided for @msMinOrderT.
+  ///
+  /// In en, this message translates to:
+  /// **'Min. order'**
+  String get msMinOrderT;
+
+  /// No description provided for @msFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get msFree;
+
+  /// No description provided for @msNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get msNone;
+
+  /// No description provided for @msShopByCats.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop by categories'**
+  String get msShopByCats;
+
+  /// No description provided for @msBestNear.
+  ///
+  /// In en, this message translates to:
+  /// **'Best sellers near you'**
+  String get msBestNear;
+
+  /// No description provided for @msSortBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by'**
+  String get msSortBy;
+
+  /// No description provided for @msSortRecommended.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended'**
+  String get msSortRecommended;
+
+  /// No description provided for @msSortPriceAsc.
+  ///
+  /// In en, this message translates to:
+  /// **'Price: low to high'**
+  String get msSortPriceAsc;
+
+  /// No description provided for @msSortPriceDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Price: high to low'**
+  String get msSortPriceDesc;
+
+  /// No description provided for @msSortName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name: A–Z'**
+  String get msSortName;
+
+  /// No description provided for @msSortOffers.
+  ///
+  /// In en, this message translates to:
+  /// **'Offers first'**
+  String get msSortOffers;
+
+  /// No description provided for @msBestSellerTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Best seller'**
+  String get msBestSellerTag;
+
+  /// No description provided for @msViewCart.
+  ///
+  /// In en, this message translates to:
+  /// **'View cart'**
+  String get msViewCart;
+
+  /// No description provided for @msCartT.
+  ///
+  /// In en, this message translates to:
+  /// **'Cart'**
+  String get msCartT;
+
+  /// No description provided for @msPaySummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment summary'**
+  String get msPaySummary;
+
+  /// No description provided for @msCartTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Cart total'**
+  String get msCartTotal;
+
+  /// No description provided for @msDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount'**
+  String get msDiscount;
+
+  /// No description provided for @msTotalAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Total amount'**
+  String get msTotalAmount;
+
+  /// No description provided for @msCheckoutBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Checkout'**
+  String get msCheckoutBtn;
+
+  /// No description provided for @msFeeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'About the delivery fee'**
+  String get msFeeHelp;
+
+  /// No description provided for @msReadFees.
+  ///
+  /// In en, this message translates to:
+  /// **'Read about fees'**
+  String get msReadFees;
+
+  /// No description provided for @msGotIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get msGotIt;
+
+  /// No description provided for @msDeliverToKind.
+  ///
+  /// In en, this message translates to:
+  /// **'Deliver to · {kind}'**
+  String msDeliverToKind(Object kind);
+
+  /// No description provided for @msChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get msChange;
+
+  /// No description provided for @msDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery'**
+  String get msDelivery;
+
+  /// No description provided for @msArriving.
+  ///
+  /// In en, this message translates to:
+  /// **'Arriving in {min}–{max} mins'**
+  String msArriving(int min, int max);
+
+  /// No description provided for @msPayWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay with'**
+  String get msPayWith;
+
+  /// No description provided for @msCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash'**
+  String get msCash;
+
+  /// No description provided for @msCashSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay the rider on delivery'**
+  String get msCashSub;
+
+  /// No description provided for @msPlaceOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Place order'**
+  String get msPlaceOrder;
+
+  /// No description provided for @msSearchingAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching all stores'**
+  String get msSearchingAll;
+
+  /// No description provided for @msSearchingIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching only in {name}'**
+  String msSearchingIn(Object name);
+
+  /// No description provided for @msStoreH.
+  ///
+  /// In en, this message translates to:
+  /// **'Store'**
+  String get msStoreH;
+
+  /// No description provided for @msItemsFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Items from {store}'**
+  String msItemsFrom(Object store);
+
+  /// No description provided for @msOtherMarts.
+  ///
+  /// In en, this message translates to:
+  /// **'Other marts near you'**
+  String get msOtherMarts;
+
+  /// No description provided for @msFoundIn.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{Found in 1 store near you} other{Found in {n} stores near you}}'**
+  String msFoundIn(int n);
+
+  /// No description provided for @msViewStore.
+  ///
+  /// In en, this message translates to:
+  /// **'View store'**
+  String get msViewStore;
+
+  /// No description provided for @msBranchT.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to the {branch} branch?'**
+  String msBranchT(Object branch);
+
+  /// No description provided for @msBranchB.
+  ///
+  /// In en, this message translates to:
+  /// **'{store} {old} doesn\'t deliver to this address. Your cart will be cleared and you\'ll shop from the {branch} branch.'**
+  String msBranchB(Object store, Object old, Object branch);
+
+  /// No description provided for @msBranchGoneT.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the delivery address?'**
+  String get msBranchGoneT;
+
+  /// No description provided for @msBranchGoneB.
+  ///
+  /// In en, this message translates to:
+  /// **'{store} doesn\'t deliver to this address. Your cart will be cleared.'**
+  String msBranchGoneB(Object store);
+
+  /// No description provided for @msBranchYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear cart and switch'**
+  String get msBranchYes;
+
+  /// No description provided for @msBranchNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep current address'**
+  String get msBranchNo;
+
+  /// No description provided for @msAddressT.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery address'**
+  String get msAddressT;
+
+  /// No description provided for @msAddAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a new address'**
+  String get msAddAddress;
+
+  /// No description provided for @msCartEmptyB.
+  ///
+  /// In en, this message translates to:
+  /// **'Add items from a store to see them here.'**
+  String get msCartEmptyB;
+
+  /// No description provided for @msBrowseStores.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse stores'**
+  String get msBrowseStores;
 }
 
 class _AppLocalizationsDelegate
