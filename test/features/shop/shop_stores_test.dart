@@ -16,6 +16,7 @@ import 'package:cleany/features/shop/presentation/pages/shop_tab_page.dart';
 import 'package:cleany/features/shop/presentation/providers/shop_providers.dart';
 import 'package:cleany/features/shop/presentation/viewmodels/shop_store.dart';
 import 'package:cleany/features/shop/presentation/widgets/shop_parts.dart';
+import 'package:cleany/features/shop/presentation/widgets/store_parts.dart';
 import 'package:cleany/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -36,7 +37,7 @@ class _OneShop extends SampleShopRepository {
   _OneShop() : super(delay: (_, _) async {});
 
   @override
-  Future<ApiResult<List<Storefront>>> stores() async =>
+  Future<ApiResult<List<Storefront>>> stores({ShopAddress? address}) async =>
       const ApiResult.success([]);
 }
 
@@ -69,6 +70,7 @@ Future<void> _pump(
         shopRepositoryProvider.overrideWith((ref) => repo),
         shopCustomerIdProvider.overrideWith((ref) async => null),
         shopNextVisitProvider.overrideWith((ref) async => null),
+        shopAddressesProvider.overrideWith((ref) async => const []),
       ],
       child: MaterialApp.router(
         routerConfig: router,
@@ -92,34 +94,95 @@ Future<void> _settle(WidgetTester tester) async {
 
 void main() {
   group('sample shops', () {
-    test('three shops; Al Meera is closed with when it opens', () async {
+    test('the stores of the document; Family Food Centre is closed', () async {
       final r = (await _sample().stores()).dataOrNull!;
-      expect(r.map((s) => s.id), ['cleany', 'lulu', 'almeera']);
-      final meera = r.last;
-      expect(meera.open, isFalse);
-      expect(meera.opensAt, isNotNull);
-      expect(r[1].minOrder, 40);
-      expect(r[1].tags, isNotEmpty);
+      expect(r.map((s) => s.id), [
+        'lulu',
+        'carrefour',
+        'almeera',
+        'monoprix',
+        'cleanpro',
+        'cleany',
+        'familyfood',
+      ]);
+      final family = r.last;
+      expect(family.open, isFalse);
+      expect(family.opensAt, isNotNull);
+      final lulu = r.first;
+      expect(lulu.minOrder, 30);
+      expect(lulu.freeDelivery, isTrue);
+      expect(lulu.offer?.label.en, '20% OFF');
+      expect(lulu.branch?.en, 'Al Gharrafa');
+      expect(lulu.featured, isTrue);
+    });
+
+    test('the branch follows the delivery address', () async {
+      const lusail = ShopAddress(
+        id: 'a_office',
+        kind: 'work',
+        propertyType: 'office',
+        area: 'lusail',
+        zone: '69',
+        street: '301',
+        building: '18',
+        buildingName: 'Marina',
+        unit: '1802',
+      );
+      final ids = (await _sample().stores(address: lusail)).dataOrNull!
+          .map((s) => s.id);
+      expect(ids, contains('lulul'));
+      expect(ids, isNot(contains('lulu')));
+    });
+
+    test(
+      'offers come off the cart; free delivery keeps the usual fee',
+      () async {
+        final repo = _sample();
+        await repo.add('lulu-ariel-powder', 1);
+        final cart = (await repo.add('lulu-downy', 2)).dataOrNull!;
+        expect(cart.subtotal, 77);
+        expect(cart.discount, closeTo(6.3 + 17.5, 0.001));
+        expect(cart.fee, 0);
+        expect(cart.feeBefore, 9);
+        expect(cart.total, closeTo(77 - 23.8, 0.001));
+        expect(cart.feeInfo?.url, isNotNull);
+      },
+    );
+
+    test('sort by price and offers', () async {
+      final repo = _sample()..useStore('lulu');
+      final asc = (await repo.categoryProducts(
+        'laundry',
+        sort: 'price_asc',
+      )).dataOrNull!;
+      for (var i = 1; i < asc.length; i++) {
+        expect(asc[i].price, greaterThanOrEqualTo(asc[i - 1].price));
+      }
+      final offers = (await repo.categoryProducts(
+        'laundry',
+        sort: 'offers',
+      )).dataOrNull!;
+      expect(offers.first.offer, isNotNull);
     });
 
     test('each shop has its own catalogue', () async {
-      final repo = _sample()..useStore('lulu');
+      final repo = _sample()..useStore('almeera');
       final c = (await repo.catalog()).dataOrNull!;
-      expect(c.products.length, inInclusiveRange(8, 12));
-      expect(c.products.every((p) => p.id.startsWith('lulu-')), isTrue);
-      expect(c.products.any((p) => p.percentOff != null), isTrue);
+      expect(c.categories.length, 8);
+      expect(c.products.every((p) => p.id.startsWith('almeera-')), isTrue);
+      expect(c.products.any((p) => p.offer != null), isTrue);
       expect(c.products.any((p) => p.state == StockState.out), isTrue);
     });
 
     test('one shop per basket: another shop asks, replace clears', () async {
       final repo = _sample();
       await repo.add('degreaser', 1);
-      final clash = await repo.add('lulu-dish', 1);
+      final clash = await repo.add('lulu-fairy', 1);
       expect(clash.errorOrNull?.errorCode, 'cart_other_store');
       expect((await repo.cart()).dataOrNull!.store?.id, 'cleany');
-      final cart = (await repo.add('lulu-dish', 1, replace: true)).dataOrNull!;
+      final cart = (await repo.add('lulu-fairy', 1, replace: true)).dataOrNull!;
       expect(cart.store?.id, 'lulu');
-      expect(cart.lines.map((l) => l.id), ['lulu-dish']);
+      expect(cart.lines.map((l) => l.id), ['lulu-fairy']);
       expect(cart.toMin, greaterThan(0));
     });
 
@@ -162,6 +225,11 @@ void main() {
             'open': false,
             'opensAt': '2026-11-22T05:00:00Z',
             'tags': ['Groceries'],
+            'brand': 'lulu',
+            'branch': {'name': 'Al Gharrafa'},
+            'distanceKm': 3.2,
+            'offer': {'type': 'pct', 'value': 20, 'label': '20% OFF'},
+            'featured': true,
           },
           {'id': 's2', 'name': 'Al Meera', 'open': true},
         ],
@@ -173,6 +241,10 @@ void main() {
       expect(s.first.opensAt, DateTime.utc(2026, 11, 22, 5));
       expect(s.last.deliveryFee, isNull);
       expect(s.last.minOrder, isNull);
+      expect(s.first.branch?.en, 'Al Gharrafa');
+      expect(s.first.offer?.isPct, isTrue);
+      expect(s.first.featured, isTrue);
+      expect(s.first.brand, 'lulu');
     });
 
     test('409 CART_OTHER_STORE, then replace: true', () async {
@@ -194,6 +266,9 @@ void main() {
           'total': 23,
           'store': {'id': 'lulu', 'name': 'Lulu'},
           'minOrder': 40,
+          'discount': 2,
+          'feeBefore': 9,
+          'feeInfo': {'heading': 'Delivery fee', 'text': 'Based on distance.'},
         },
       );
       final first = await repo.add('p2', 1);
@@ -202,11 +277,20 @@ void main() {
       verify(() => remote.setQty('p2', 1, replace: true)).called(1);
       expect(cart.store?.id, 'lulu');
       expect(cart.toMin, 29);
+      expect(cart.discount, 2);
+      expect(cart.feeBefore, 9);
+      expect(cart.feeInfo?.heading?.en, 'Delivery fee');
+      expect(cart.feeInfo?.url, isNull);
     });
 
     test('no /shop/search: null, the caller searches the catalogue', () async {
-      when(() => remote.search(any(), store: any(named: 'store')))
-          .thenThrow(const NotFoundException());
+      when(
+        () => remote.search(
+          any(),
+          store: any(named: 'store'),
+          category: any(named: 'category'),
+        ),
+      ).thenThrow(const NotFoundException());
       expect(await repo.search('dish'), isNull);
     });
   });
@@ -216,11 +300,19 @@ void main() {
       await _pump(tester, const ShopTabPage(), _sample());
       expect(find.text('Shops'), findsWidgets);
       expect(find.text('Lulu Hypermarket'), findsWidgets);
-      expect(find.text('Al Meera'), findsOneWidget);
-      expect(find.textContaining('Closed'), findsOneWidget);
-      await tester.ensureVisible(find.text('Al Meera'));
+      // Big brands near you, then All stores.
+      expect(find.text('Al Meera'), findsNWidgets(2));
+      expect(find.text('Closed'), findsOneWidget);
+      expect(find.text('6 open now'), findsOneWidget);
+      // Filters: Free delivery AND Under 30 mins.
+      await tester.ensureVisible(find.text('Free delivery').first);
+      await tester.tap(find.text('Free delivery').first);
+      await tester.tap(find.text('Under 30 mins'));
       await _settle(tester);
-      await tester.tap(find.text('Al Meera'));
+      expect(find.text('1 open now'), findsOneWidget);
+      await tester.ensureVisible(find.text('Al Meera').last);
+      await _settle(tester);
+      await tester.tap(find.text('Al Meera').last);
       await _settle(tester);
       expect(find.text('store almeera'), findsOneWidget);
     });
@@ -249,7 +341,7 @@ void main() {
           child: TextButton(
             onPressed: () async {
               final p =
-                  (await ref.read(shopRepositoryProvider).product('lulu-dish'))
+                  (await ref.read(shopRepositoryProvider).product('lulu-fairy'))
                       .dataOrNull!;
               if (context.mounted) await addToCart(context, ref, p);
             },
@@ -282,11 +374,38 @@ void main() {
       await _settle(tester);
       final cart = (await repo.cart()).dataOrNull!;
       expect(cart.store?.id, 'lulu');
-      expect(cart.lines.single.id, 'lulu-dish');
+      expect(cart.lines.single.id, 'lulu-fairy');
       final container = ProviderScope.containerOf(
         tester.element(find.text('add lulu')),
       );
       expect(container.read(shopStoreProvider).value?.cart.store?.id, 'lulu');
+    });
+  });
+
+  group('payment summary and the fee sheet', () {
+    testWidgets('discount in green, Free with the usual fee struck through, '
+        'the (?) opens the fee sheet', (tester) async {
+      final repo = _sample();
+      await repo.add('lulu-ariel-powder', 1);
+      final cart = (await repo.cart()).dataOrNull!;
+      await _pump(
+        tester,
+        Material(
+          child: SingleChildScrollView(child: PaySummary(cart: cart)),
+        ),
+        repo,
+      );
+      expect(find.text('Cart total'), findsOneWidget);
+      expect(find.text('Discount'), findsOneWidget);
+      expect(find.text('Free'), findsOneWidget);
+      expect(find.text('Total amount'), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('About the delivery fee'));
+      await _settle(tester);
+      expect(find.text("We're changing how our fees work"), findsOneWidget);
+      expect(find.text('Read about fees'), findsOneWidget);
+      await tester.tap(find.text('Got it'));
+      await _settle(tester);
+      expect(find.text("We're changing how our fees work"), findsNothing);
     });
   });
 }
