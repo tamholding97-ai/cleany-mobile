@@ -1,106 +1,101 @@
-# Shop: several shops — the customer flow
+# Shop: several stores — the customer flow
 
-The Shop tab holds several shops (Cleany, Lulu, Al Meera…). This is the flow the app implements; the backend contract is `docs/backend-shop-stores.md` (C170).
+This is the flow the app implements, following the owner's design document "Cleaning Items Shop – App Screens & User Flow" (22 Nov 2026) for structure and content, in Cleany's own design (colours, type, cards, sheets, icons, motion, the Cleany image placeholder). The backend contract is `docs/backend-shop-stores.md` (C170).
 
-## The rules
+## Rules
 
-1. **One shop or none listed** (`GET /shop/stores` missing, empty or one shop): the Shop is the single Cleany shop exactly as before. No list, no shop header, no `store` sent.
-2. **Two or more shops:** the Shop tab opens on the shop list.
-3. **One shop per basket.** Adding from another shop asks first; nothing is cleared without the customer saying so.
-4. **A closed shop can be browsed and its basket filled;** ordering waits until it opens ("Opens 8:00 AM").
-5. **Minimum order:** below the shop's minimum, the basket says how much more is needed and checkout stays off.
-6. Nothing is invented: what a shop doesn't send (logo, cover, rating, time, fee, minimum) isn't shown. A missing logo shows the shop's initial; a missing cover shows the Cleany placeholder.
+1. **One store or none listed** (`GET /shop/stores` missing, empty or one store): the Shop is today's single Cleany shop. No store screens, no `store` sent.
+2. **Two or more:** the screens below.
+3. **The customer never picks a branch.** For the delivery address the server sends, per brand, the branch that delivers there (open, fastest). Prices, stock, offers, time and fee are that branch's.
+4. **One branch per basket.** Adding from another asks first; nothing is cleared without a yes.
+5. **Closed stores** stay listed (last, greyed, "Closed", "Opens tomorrow at 7:00 AM"); they can be browsed and filled, not ordered from.
+6. **Minimum order:** below it the cart bar and the cart say "Add QAR X more to order" and checkout stays off.
+7. **Cash only** for now (card hidden until the gateway).
+8. Nothing invented: what the server doesn't send isn't shown. No logo → the store's initials on gold; no banner or photo → the Cleany placeholder; no `feeInfo` → no (?).
 
 ## Map
 
 ```mermaid
-flowchart TD
-  Entry[Shop tab] --> Stores{GET /shop/stores}
-  Stores -- "404 / 0 / 1 shop" --> One[One shop, as before]
-  Stores -- "2+ shops" --> List[Shop list]
-  Stores -- offline --> Offline[Offline state + Retry]
-  List --> Search[Search: shops + products]
-  List --> Store[Shop page]
-  Search --> Store
-  Search -->|product| StoreP[Shop page under the product] --> Product
-  Store --> Product[Product]
-  Store -->|search in shop| Search
-  Product -->|add| Add{Basket from another shop?}
-  Store -->|"+ on a card"| Add
-  Add -- no --> Basket[Basket bar: logo, name, total]
-  Add -- yes --> Sheet[Start a new basket?]
-  Sheet -- Keep my basket --> Store
-  Sheet -- Clear basket and add --> Basket
-  Basket --> Cart[Cart: from {shop}]
-  Cart -->|"below minimum / closed"| Blocked[Note; checkout off]
-  Cart -->|signed out| Gate[Sign-in gate, then back to checkout]
-  Cart --> Checkout[Checkout: from {shop}] --> Placed[Order placed] --> Track[Tracker + order page show the shop]
-  Track -->|Order again| Add
+flowchart LR
+  Tab[Shop tab] --> S{GET /shop/stores?addressId}
+  S -- "404 / 0 / 1" --> One[Today's single shop]
+  S -- offline --> Off[No connection + Retry]
+  S -- "2+" --> P1[1 Shop page]
+  P1 -->|Deliver to| Addr[Address sheet] -->|branch still covers| P1
+  Addr -->|basket branch doesn't cover| Branch[Switch branch? clear cart] --> P1
+  P1 -->|search| Q7[7/8 Search all stores]
+  P1 --> P2[2 Store page]
+  Q7 --> P2
+  P2 -->|search icon| Q9[9 Search in store]
+  P2 --> P3[3 Category page]
+  P3 -->|search icon| Q10[10 Search in category]
+  P2 & P3 & Q7 & Q9 & Q10 -->|"+"| Add{Basket from another store?}
+  Add -- no --> Bar[Cart bar: N items · View cart · total]
+  Add -- yes --> NB[Start a new basket?] -->|Clear basket and add| Bar
+  Bar --> P4[4 Cart] -->|?| P5[5 Delivery fee sheet]
+  P4 --> P6[6 Checkout] -->|?| P5
+  P6 --> Placed[Order placed] --> Track[Tracker and order page show the store]
 ```
 
-## Steps
+## Screens
 
-### 1. Entry
-- **Shop tab.** Loads `GET /shop/stores` (skeleton meanwhile: the list's shape in sample mode, the shop's against the API, since one shop is today's answer).
-  - Offline: "No connection" with Retry.
-  - Any other failure of the list: the one shop, as before.
-- Home's Shop entries open the Shop tab.
-
-### 2. Shop list
+### 1. Shop page
 Top to bottom:
-1. Title "Shops", the line under it, the basket button.
-2. Search bar "Search shops and products" → **Search** (step 7).
-3. Filter chips: "All" + every tag the shops send. A chip filters the list; tapping it again clears it. No match: "No shops match — Try another filter."
-4. **Featured** (only with no filter): open shops that send an offer (`promo`), as wide covers with the logo, name, ★ rating and time.
-5. "All shops · N shops": a card per shop, open shops first:
-   cover · logo over its lower edge · name · tagline · ★ rating (count) · "25–35 min" · "Delivery QAR 12" or "Free delivery" · "Min. order QAR 40" · "Free delivery over QAR 100" · offer ribbon.
-   A closed shop is greyed with "Closed · Opens 8:00 AM" (or "Tomorrow 8:00 AM").
-6. "Your orders": the latest two, each with its shop.
-7. The **basket bar** floats above the tab bar (and above the live-order tracker) while the basket has items: the basket's shop logo and name, "3 items" or "Add QAR 18 more to order", the subtotal → Cart.
+1. **Deliver to** "Home · Al Sadd ⌄" and the cart button. Tapping opens the saved addresses (and "Add a new address"); a new address reloads the stores for it (see Branch change).
+2. **Search** "Search detergents, brands, stores…" → screen 7/8.
+3. **Big brands near you** (`featured`, open): wide cards — banner, logo over its edge, name, "branch · time · fee", offer badge. "See all" scrolls to All stores.
+4. **Filters**: Offers · Free delivery · Under 30 mins. Several can be on; a store must match all.
+5. **All stores** with "N open now" (open stores matching the filters): a row per store — picture/logo, name, "branch · distance", time and fee on one line, the offer badge. Closed stores last, greyed, a dark "Closed" badge instead of the offer, and "Opens tomorrow at 7:00 AM" instead of time and fee. No match: "No shops match — Try another filter".
+6. Your orders (latest two, with their store), the cart bar, the live-order tracker.
 
-Pull to refresh reads the shops, the basket and the orders again. Empty list: "No shops yet".
+Pull to refresh reloads stores, basket and orders. Skeleton while loading; offline → "No connection" + Retry.
 
-### 3. Shop page
-- Cover (collapsing under the bar), logo overlapping the card, name, tagline, info row (rating, time, fee, minimum), "Free delivery over …".
-- Closed: a note "{shop} is closed now. You can browse and fill your basket; ordering opens at 8:00 AM."
-- "Search in {shop}" → Search limited to this shop.
-- Category tabs: they stay under the bar once scrolled to it; a tab scrolls to its category, and the tab follows the scroll.
-- Best sellers, then each category's products (the existing product cards, with "−20%" and the old price struck through when the shop sends `wasPrice`).
-- The basket bar at the bottom.
-- Back returns to the list (or to Search, if opened from there).
+### 2. Store page
+- Banner (collapsing under the bar) with back (start) and search (end, this store only).
+- Info card over the banner: logo, name, "Al Gharrafa branch · serving your area" (closed: "Closed · Opens tomorrow at 7:00 AM"), tiles **Delivery time · Delivery fee · Min. order**.
+- **Shop by categories**: 4 to a row, the category's photo (or the drawn still life) and its name → screen 3.
+- **Best sellers near you**: a row of product cards (offer tag, +) and See all.
+- No favourites. Cart bar at the bottom.
 
-### 4. Product
-As today. Opened from a shop page or from Search; from Search the shop page is put under it, so Back lands in that shop.
+### 3. Category page
+- Bar: back, the category name, "Lulu Hypermarket · Al Gharrafa", search (this category only).
+- **Sort by** ⇅ → sheet: Recommended, Price: low to high, Price: high to low, Name: A–Z, Offers first.
+- Products two to a row: picture, offer tag ("15% OFF", "Buy 1 Get 1") or "Best seller", price, name, size; + turns into − qty +.
+- Cart bar "N items · View cart · QAR total".
 
-### 5. Adding to the basket and the conflict
-- Basket empty or from the same shop: added, toast "Added …".
-- Basket from another shop: the server answers `CART_OTHER_STORE` (sample: the same). A sheet:
-  - **Start a new basket?**
-  - "Your basket has items from {shop}. Adding this item will clear it." + "A basket holds items from one shop at a time."
-  - **Clear basket and add** (primary) → the cart is emptied and the item added (`replace: true`).
-  - **Keep my basket** → nothing changes.
-- Order again ("Buy again") of an order from another shop: the same sheet ("Ordering this again will clear it.", "Clear basket and reorder").
+### 4. Cart
+- Bar: "Cart" and "Store · Branch".
+- Items: picture, name, size, price after the offer with the regular one struck through, − qty + (the − on 1 is a bin: 0 removes).
+- Notes when needed: "Add QAR X more to order", the store's closed note.
+- **Payment summary**: Cart total; Discount (green, only with an offer); Delivery fee with (?) — "Free" with the usual fee struck through when free; Total amount.
+- "Checkout · QAR total" (off below the minimum, while closed or short of stock). A guest goes through the sign-in gate and comes back.
 
-### 6. Cart and checkout
-- Cart: "From {shop}" with its logo under the title; lines; the free-delivery progress bar ("QAR X more for free delivery"); the minimum-order note "Add QAR X more to order"; the closed note. Checkout is off while below the minimum, while the shop is closed, or while a line is short of stock.
-- Signed-out guest: the basket works (by device); Checkout opens the sign-in gate and comes back to checkout after signing in. If the member's own basket was from another shop, the guest's basket (the newest) is kept.
-- Checkout: "From {shop}" above the items; delivery, payment (cash only for now) and total as today; the delivery times and quote are the basket's shop's.
+### 5. Delivery fee sheet
+From the (?): the server's title, a drawn delivery bike, the heading and text, "Read about fees" (only with a page URL) and "Got it".
 
-### 7. Search
-- From the list: across all shops. From a shop: that shop only.
-- Before 2 letters: recent searches (on this device, per member; "Clear" empties them). One letter: "Type at least 2 letters."
-- Typing waits 300 ms, then: shimmer → **Shops** (logo, name, rating, time, fee) then **Products** (picture, name, size, price, its shop).
-- No results: "No results for "…"" and the shops' tags as suggestions.
-- Offline: the error with Retry.
-- Against an API without `/shop/search`: today's search over the open shop's loaded catalogue.
+### 6. Checkout
+1. Address card: a drawn map with the pin, "Deliver to · Home", the address, the flat/building line, **Change** (the address sheet; a branch change asks first).
+2. Delivery: "Arriving in 20–40 mins" (the store's time).
+3. Pay with: **Cash** "Pay the rider on delivery" (card hidden until the gateway).
+4. Payment summary as in the cart.
+5. Fixed "Place order · QAR total" (loader while placing; a failure is a toast and a line on the page). Then Order placed.
 
-### 8. Orders and tracking
-- Every order row, the order page header and the live-order tracker above the tab bar show the shop's name (when the order carries one).
-- Pushes and banners as today.
+### 7–10. Search
+Every results screen: the query in the box with ×, and a line under it: "Searching all stores" / "Searching only in Lulu Hypermarket" / "Searching only in Laundry". Before two letters: recent searches (this device, per member; Clear). Waits 300 ms after typing; skeleton; offline error + Retry; no result: "No results for "…"" with the stores' tags as suggestions.
+- **7 — a store's name, from the Shop page:** "Store" with its row, "Items from <store>" (See all → the store), "Other marts near you".
+- **8 — a product, from the Shop page:** "Found in N stores near you"; per store: logo, name, time, fee, **View store**, and a row of its matching items.
+- **9 — from a store:** that store's matching products, two to a row.
+- **10 — from a category:** that category's matching products, two to a row.
+A product opened from 7/8 opens inside its store (the store page under it). Against an API without `/shop/search`: the open store's catalogue is searched as today.
 
-### 9. Links
-- `/shop/store/{id}` opens that shop; an unknown shop says so with a button back to the shops.
-- `/shop/product/{id}` opens the product; Back returns to the Shop.
+## Basket conflict
+Adding (or "Order again") from another branch: sheet **Start a new basket?** — "Your basket has items from {store}. Adding this item will clear it." · "A basket holds items from one shop at a time." · **Clear basket and add** / **Keep my basket**. API: 409 `CART_OTHER_STORE`, then `replace: true`.
 
-### 10. One-shop fallback
-With one shop (today's API): the Shop tab is today's page — title "Cleany Shop", search, categories, best sellers, products — with no list, no shop header, no basket bar and no `store` in any request. The conflict sheet still shows if the server ever answers `CART_OTHER_STORE`.
+## Branch change
+Changing the address (Shop page or checkout): the app reads the stores for the new address. If the basket's branch isn't among them, a sheet in the same style asks **Switch to the {branch} branch?** — "{store} {old branch} doesn't deliver to this address. Your cart will be cleared and you'll shop from the {branch} branch." · **Clear cart and switch** / **Keep current address**. Keep: nothing changes. No branch of that brand: "Change the delivery address?" with the same choice.
+
+## Orders and tracking
+Order rows, the order page and the live-order tracker show the store.
+
+## Links
+`/shop/store/{id}` opens a store (one that doesn't deliver to the address says so, with a way back). `/shop/product/{id}` opens the product.
