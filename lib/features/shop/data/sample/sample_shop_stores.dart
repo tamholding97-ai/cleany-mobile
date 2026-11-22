@@ -543,7 +543,7 @@ const _laundryWords = {
 Map<String, String> _also(String store) => {
   for (final p in _base)
     '$store-${p.key}': [
-      if (p.cat == 'laundry') _laundryWords['detergent']!,
+      if (p.art == 'detergent') _laundryWords['detergent']!,
       if (p.cat == 'dish') 'dishes plates صحون',
     ].join(' '),
 };

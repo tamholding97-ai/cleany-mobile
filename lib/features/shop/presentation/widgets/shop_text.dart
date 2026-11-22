@@ -154,6 +154,10 @@ extension ShopText on BuildContext {
           ),
         };
 
+  /// The address's area alone ("Al Sadd"), for "Deliver to".
+  String addrArea(ShopAddress a) =>
+      BK.optLabel('areas', areaToKit(a.area) ?? a.area, fmt.isAr ? 'ar' : 'en');
+
   /// `addrLine`.
   String addrLine(ShopAddress a) => [
     if (a.buildingName.isNotEmpty) iso(a.buildingName),

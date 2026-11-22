@@ -138,9 +138,13 @@ class ShopStoreStack extends Notifier<List<String>> {
   @override
   List<String> build() => const [];
 
-  void enter(String id) => state = [...state, id];
+  void enter(String id) {
+    if (ref.mounted) state = [...state, id];
+  }
 
   void leave(String id) {
+    // The app (or a test) may be gone by the time a page closes.
+    if (!ref.mounted) return;
     final i = state.lastIndexOf(id);
     if (i < 0) return;
     state = [...state]..removeAt(i);

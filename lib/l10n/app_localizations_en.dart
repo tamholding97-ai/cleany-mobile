@@ -5852,7 +5852,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get msFeatured => 'Featured';
 
   @override
-  String get msAllShops => 'All shops';
+  String get msAllShops => 'All stores';
 
   @override
   String msShopsN(int n) {

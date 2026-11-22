@@ -282,7 +282,7 @@ class _DeliverTo extends ConsumerWidget {
     final a = ref.watch(shopDeliveryAddressProvider);
     final where = a == null
         ? l.msSetAddress
-        : '${context.addrLabel(a)} · ${context.addrLine(a)}';
+        : '${context.addrLabel(a)} · ${context.addrArea(a)}';
     return Semantics(
       button: true,
       label: '${l.msDeliverTo}: $where',

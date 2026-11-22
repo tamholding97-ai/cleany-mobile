@@ -82,7 +82,11 @@ class StoreLogo extends StatelessWidget {
         .toList();
     final initials = words.isEmpty
         ? '·'
-        : words.take(2).map((w) => w.characters.first).join().toUpperCase();
+        : words
+              .take(context.fmt.isAr ? 1 : 2)
+              .map((w) => w.characters.first)
+              .join()
+              .toUpperCase();
     final src = logo;
     Widget box = CssBox(
       width: size,

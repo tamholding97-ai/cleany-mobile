@@ -9881,7 +9881,7 @@ abstract class AppLocalizations {
   /// No description provided for @msAllShops.
   ///
   /// In en, this message translates to:
-  /// **'All shops'**
+  /// **'All stores'**
   String get msAllShops;
 
   /// No description provided for @msShopsN.

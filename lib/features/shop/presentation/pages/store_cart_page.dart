@@ -169,8 +169,7 @@ class StoreCartPage extends ConsumerWidget {
   );
 }
 
-/// A button with its label at the start and the total at the end:
-/// "Checkout          QAR 100.70".
+/// A button with its label and the total: "Checkout · QAR 100.70".
 class TotalButton extends StatelessWidget {
   const TotalButton({
     super.key,
@@ -197,9 +196,12 @@ class TotalButton extends StatelessWidget {
       block: true,
       loading: busy,
       onPressed: onPressed,
+      // The button sizes its own content: label · total, centred.
       child: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Expanded(child: Text(label, style: style)),
+          Text(label, style: style),
+          Text('  ·  ', style: style),
           Money(total, exact: true, style: style),
         ],
       ),
