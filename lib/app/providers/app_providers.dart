@@ -144,8 +144,17 @@ final dioClientProvider = Provider<DioClient>((ref) {
     ),
     // Last, so it logs the request exactly as sent (Authorization
     // included) — see AppLoggingInterceptor.
-    AppLoggingInterceptor(ref.watch(appLoggerProvider)),
+    // Full API log (headers and bodies, secrets masked) in debug runs, and
+    // in a profile/release run started with --dart-define=API_LOGS=true.
+    // Never on in store builds: the flag isn't passed to `flutter build`.
+    _apiLogs
+        ? AppLoggingInterceptor(AppLogger.always(), verbose: true)
+        : AppLoggingInterceptor(ref.watch(appLoggerProvider)),
   ]);
 
   return client;
 });
+
+/// `flutter run --profile --dart-define=API_LOGS=true`: every API call in
+/// full, outside debug builds too.
+const _apiLogs = bool.fromEnvironment('API_LOGS');

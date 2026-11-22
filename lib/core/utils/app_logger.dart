@@ -20,6 +20,19 @@ class AppLogger {
             level: kReleaseMode ? Level.warning : Level.debug,
           );
 
+  /// Prints everything (debug level) in any build mode: the API log of a
+  /// profile or release run started with `--dart-define=API_LOGS=true`.
+  AppLogger.always()
+    : _logger = Logger(
+        filter: ProductionFilter(),
+        printer: PrettyPrinter(
+          methodCount: 0,
+          colors: false,
+          printEmojis: false,
+        ),
+        level: Level.debug,
+      );
+
   final Logger _logger;
 
   void debug(String message) => _logger.d(message);
