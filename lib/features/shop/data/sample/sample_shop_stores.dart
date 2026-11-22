@@ -1,44 +1,62 @@
-// The demo shops for `SAMPLE_DATA=true`: Cleany (the original catalogue),
-// Lulu and Al Meera, each with its own categories, products, fees and
-// hours. Against the API every value here comes from `GET /shop/stores`
-// and `GET /shop?store=` instead.
+// The demo shops for `SAMPLE_DATA=true`, as in the Shop design document
+// (22 Nov): Lulu, Carrefour, Al Meera, Monoprix, CleanPro Supplies, Family
+// Food Centre (closed) and Cleany's own shop, each with the eight
+// categories and its own prices and offers. Against the API every value
+// here comes from `GET /shop/stores` and `GET /shop?store=` instead.
 import '../../../../core/utils/i18n.dart' show Bilingual;
 import '../../domain/entities/shop_entities.dart';
 import 'sample_shop_catalog.dart';
 
-/// One demo shop: its card (`GET /shop/stores`) and its catalogue.
+/// One demo branch: its card (`GET /shop/stores`) and its catalogue.
 class SampleStoreSeed {
   const SampleStoreSeed({
     required this.id,
+    required this.brand,
     required this.name,
-    required this.tagline,
     required this.tags,
     required this.rating,
     required this.ratingCount,
     required this.eta,
     required this.fee,
-    required this.freeOver,
     required this.minOrder,
     required this.categories,
     required this.products,
-    this.promo,
+    this.branch,
+    this.distanceKm,
+    this.tagline,
+    this.feeBefore,
+    this.freeOver,
+    this.offer,
+    this.featured = false,
     this.closedUntilHour,
+    this.areas,
     this.also = const {},
   });
 
-  final String id;
-  final Bilingual name, tagline;
-  final Bilingual? promo;
+  final String id, brand;
+  final Bilingual name;
+  final Bilingual? branch, tagline;
+  final num? distanceKm;
   final List<Bilingual> tags;
   final double rating;
   final int ratingCount;
   final (int, int) eta;
-  final num fee, freeOver, minOrder;
+
+  /// Today's fee; [feeBefore] the usual one when it's waived.
+  final num fee;
+  final num? feeBefore, freeOver;
+  final num minOrder;
+  final ProductOffer? offer;
+  final bool featured;
   final List<ShopCategory> categories;
   final List<ShopSeedProduct> products;
 
-  /// Closed now, opening at this hour (Qatar time) next.
+  /// Closed until this hour (Qatar time) tomorrow.
   final int? closedUntilHour;
+
+  /// The areas this branch delivers to instead of its brand's main one;
+  /// null: the brand's main branch.
+  final Set<String>? areas;
 
   /// Extra search words per product.
   final Map<String, String> also;
@@ -46,7 +64,7 @@ class SampleStoreSeed {
 
 const _cleanyId = 'cleany';
 
-/// The product's shop: its id's prefix (`lulu-dish` → `lulu`), Cleany's
+/// The product's branch: its id's prefix (`lulu-fairy` → `lulu`); Cleany's
 /// own products have none.
 String sampleStoreOf(String productId) {
   final i = productId.indexOf('-');
@@ -58,44 +76,684 @@ String sampleStoreOf(String productId) {
 SampleStoreSeed sampleStore(String id) =>
     sampleStores.firstWhere((s) => s.id == id, orElse: () => sampleStores[0]);
 
-/// Cleany's offers: the price before the discount.
-const _cleanyWas = <String, num>{'diffuser': 85, 'cloths': 30, 'candle': 55};
+/// The fee sheet's words (screen 5).
+const sampleFeeInfo = FeeInfo(
+  title: Bilingual(
+    "We're changing how our fees work",
+    'نغيّر طريقة احتساب الرسوم',
+  ),
+  heading: Bilingual('Delivery fee', 'رسوم التوصيل'),
+  text: Bilingual(
+    'This fee is based on your location and how far you are from the store.',
+    'تعتمد هذه الرسوم على موقعك وبُعدك عن المتجر.',
+  ),
+  url: 'https://cleany.qa/fees',
+);
 
-List<ShopSeedProduct> _cleanyProducts() => [
-  for (final p in shopProducts)
-    _cleanyWas[p.id] == null
-        ? p
-        : ShopSeedProduct(
-            id: p.id,
-            category: p.category,
-            art: p.art,
-            name: p.name,
-            size: p.size,
-            price: p.price,
-            stock: p.stock,
-            rating: p.rating,
-            reviews: p.reviews,
-            desc: p.desc,
-            how: p.how,
-            best: p.best,
-            team: p.team,
-            wasPrice: _cleanyWas[p.id],
-          ),
+// ------------------------------------------------------------ categories
+ShopCategory _cat(String key, String en, String ar, int t1, int t2) =>
+    ShopCategory(
+      key: key,
+      name: Bilingual(en, ar),
+      desc: const Bilingual('', ''),
+      tint1: t1,
+      tint2: t2,
+    );
+
+final _categories = <ShopCategory>[
+  _cat('laundry', 'Laundry', 'الغسيل', 0xFFE4EEF2, 0xFFCDDFE7),
+  _cat('dish', 'Dish-washing', 'غسيل الصحون', 0xFFE6F0E6, 0xFFCFE3D0),
+  _cat('floor', 'Floor & surface', 'الأرضيات والأسطح', 0xFFE8EAF4, 0xFFD3D8EC),
+  _cat(
+    'bathroom',
+    'Bathroom & toilet',
+    'الحمّام والمرحاض',
+    0xFFF2EDE0,
+    0xFFE7DCC2,
+  ),
+  _cat('kitchen', 'Kitchen cleaners', 'منظفات المطبخ', 0xFFF4E6EA, 0xFFEBD1D8),
+  _cat('paper', 'Tissues & paper', 'المناديل والورق', 0xFFEDEEF0, 0xFFDDDFE3),
+  _cat('fresh', 'Air fresheners', 'معطرات الجو', 0xFFEDE8F5, 0xFFDCD3EE),
+  _cat('tools', 'Mops & tools', 'المماسح والأدوات', 0xFFE3EFEC, 0xFFCDE2DC),
 ];
+
+// ------------------------------------------------------------ products
+class _P {
+  const _P(
+    this.key,
+    this.cat,
+    this.art,
+    this.en,
+    this.ar,
+    this.size,
+    this.sizeAr,
+    this.price, {
+    this.offer,
+    this.best = false,
+  });
+
+  final String key, cat, art, en, ar, size, sizeAr;
+  final num price;
+  final ProductOffer? offer;
+  final bool best;
+}
+
+ProductOffer _pct(int n) =>
+    ProductOffer(type: 'pct', value: n, label: Bilingual('$n% OFF', 'خصم $n%'));
+const _bogo = ProductOffer(
+  type: 'bogo',
+  label: Bilingual('Buy 1 Get 1', 'اشترِ 1 واحصل على 1'),
+);
+
+final _base = <_P>[
+  // Laundry (screen 3).
+  _P(
+    'ariel-powder',
+    'laundry',
+    'detergent',
+    'Ariel Washing Powder Original',
+    'مسحوق غسيل أريال الأصلي',
+    '5 kg',
+    '5 كغ',
+    42,
+    offer: _pct(15),
+  ),
+  const _P(
+    'persil-liquid',
+    'laundry',
+    'detergent',
+    'Persil Liquid Detergent',
+    'منظف بيرسيل السائل',
+    '3 L',
+    '3 لتر',
+    36.5,
+  ),
+  const _P(
+    'comfort',
+    'laundry',
+    'softener',
+    'Comfort Fabric Softener',
+    'منعّم الأقمشة كومفورت',
+    '2 L',
+    '2 لتر',
+    18.25,
+    best: true,
+  ),
+  const _P(
+    'vanish',
+    'laundry',
+    'stain',
+    'Vanish Stain Remover',
+    'مزيل البقع فانيش',
+    '1 L',
+    '1 لتر',
+    21,
+  ),
+  const _P(
+    'tide-powder',
+    'laundry',
+    'detergent',
+    'Tide Automatic Powder',
+    'مسحوق تايد الأوتوماتيكي',
+    '3 kg',
+    '3 كغ',
+    29.75,
+  ),
+  const _P(
+    'downy',
+    'laundry',
+    'softener',
+    'Downy Concentrate Softener',
+    'منعّم داوني المركّز',
+    '1.5 L',
+    '1.5 لتر',
+    17.5,
+    offer: _bogo,
+  ),
+  const _P(
+    'dettol-laundry',
+    'laundry',
+    'disinfectant',
+    'Dettol Laundry Sanitiser',
+    'معقّم الغسيل ديتول',
+    '1.5 L',
+    '1.5 لتر',
+    24,
+  ),
+  const _P(
+    'omo-liquid',
+    'laundry',
+    'detergent',
+    'Omo Liquid Detergent',
+    'منظف أومو السائل',
+    '2.5 L',
+    '2.5 لتر',
+    27.25,
+  ),
+  const _P(
+    'ariel-liquid',
+    'laundry',
+    'detergent',
+    'Ariel Liquid Detergent',
+    'منظف أريال السائل',
+    '2 L',
+    '2 لتر',
+    31,
+  ),
+  const _P(
+    'persil-powder',
+    'laundry',
+    'detergent',
+    'Persil Powder',
+    'مسحوق بيرسيل',
+    '1 kg',
+    '1 كغ',
+    19.5,
+  ),
+  const _P(
+    'omo-powder',
+    'laundry',
+    'detergent',
+    'Omo Washing Powder',
+    'مسحوق غسيل أومو',
+    '2.5 kg',
+    '2.5 كغ',
+    22,
+  ),
+  const _P(
+    'tide-liquid',
+    'laundry',
+    'detergent',
+    'Tide Liquid Original',
+    'تايد السائل الأصلي',
+    '1.8 L',
+    '1.8 لتر',
+    24.5,
+  ),
+  const _P(
+    'ariel-pods',
+    'laundry',
+    'detergent',
+    'Ariel Pods',
+    'كبسولات أريال',
+    '30 pcs',
+    '30 حبة',
+    45,
+  ),
+  // Dish-washing.
+  const _P(
+    'fairy',
+    'dish',
+    'dish',
+    'Fairy Dish Liquid Lemon',
+    'سائل الصحون فيري بالليمون',
+    '1.5 L',
+    '1.5 لتر',
+    14.75,
+    best: true,
+  ),
+  const _P(
+    'finish',
+    'dish',
+    'dish',
+    'Finish Dishwasher Tablets',
+    'أقراص فينيش لغسالة الصحون',
+    '40 pcs',
+    '40 قرصًا',
+    39,
+  ),
+  const _P(
+    'pril',
+    'dish',
+    'dish',
+    'Pril Dish Liquid Apple',
+    'سائل الصحون بريل بالتفاح',
+    '1 L',
+    '1 لتر',
+    9.5,
+  ),
+  // Floor & surface.
+  const _P(
+    'dettol',
+    'floor',
+    'disinfectant',
+    'Dettol Antiseptic Liquid',
+    'سائل ديتول المطهّر',
+    '1 L',
+    '1 لتر',
+    28.5,
+    best: true,
+  ),
+  const _P(
+    'flash',
+    'floor',
+    'surface',
+    'Flash All-Purpose Cleaner',
+    'منظف فلاش متعدد الاستخدامات',
+    '1 L',
+    '1 لتر',
+    12.25,
+  ),
+  const _P(
+    'dettol-floor',
+    'floor',
+    'surface',
+    'Dettol Floor Cleaner Pine',
+    'منظف الأرضيات ديتول بالصنوبر',
+    '1.8 L',
+    '1.8 لتر',
+    16,
+  ),
+  // Bathroom & toilet.
+  _P(
+    'harpic',
+    'bathroom',
+    'toilet',
+    'Harpic Toilet Cleaner',
+    'منظف المرحاض هاربيك',
+    '750 ml',
+    '750 مل',
+    11.5,
+    offer: _pct(10),
+  ),
+  const _P(
+    'domestos',
+    'bathroom',
+    'toilet',
+    'Domestos Thick Bleach',
+    'مبيّض دومستوس الكثيف',
+    '750 ml',
+    '750 مل',
+    10.75,
+  ),
+  const _P(
+    'cif-bath',
+    'bathroom',
+    'bathroom',
+    'Cif Bathroom Spray',
+    'بخاخ الحمّام سِف',
+    '500 ml',
+    '500 مل',
+    13.25,
+  ),
+  // Kitchen cleaners.
+  const _P(
+    'cif-cream',
+    'kitchen',
+    'kitchen',
+    'Cif Cream Lemon',
+    'كريم سِف بالليمون',
+    '500 ml',
+    '500 مل',
+    9.75,
+  ),
+  const _P(
+    'mr-muscle',
+    'kitchen',
+    'degreaser',
+    'Mr Muscle Kitchen Cleaner',
+    'منظف المطبخ مستر ماسل',
+    '500 ml',
+    '500 مل',
+    14.5,
+  ),
+  const _P(
+    'oven',
+    'kitchen',
+    'kitchen',
+    'Easy-Off Oven Cleaner',
+    'منظف الفرن إيزي أوف',
+    '400 ml',
+    '400 مل',
+    22,
+  ),
+  // Tissues & paper.
+  const _P(
+    'kleenex',
+    'paper',
+    'wipes',
+    'Kleenex Facial Tissues',
+    'مناديل كلينكس',
+    '3 × 150',
+    '3 × 150',
+    15,
+    offer: _bogo,
+  ),
+  const _P(
+    'fine-towels',
+    'paper',
+    'wipes',
+    'Fine Kitchen Towels',
+    'مناشف المطبخ فاين',
+    '4 rolls',
+    '4 لفات',
+    12.5,
+  ),
+  const _P(
+    'wet-wipes',
+    'paper',
+    'wipes',
+    'Dettol Wet Wipes',
+    'مناديل ديتول المبللة',
+    '80 pcs',
+    '80 منديلًا',
+    13,
+  ),
+  // Air fresheners.
+  const _P(
+    'glade',
+    'fresh',
+    'roomspray',
+    'Glade Air Freshener Lavender',
+    'معطر الجو جليد باللافندر',
+    '300 ml',
+    '300 مل',
+    9.25,
+  ),
+  const _P(
+    'airwick',
+    'fresh',
+    'diffuser',
+    'Air Wick Reed Diffuser',
+    'فواحة أعواد إير ويك',
+    '30 ml',
+    '30 مل',
+    24,
+  ),
+  const _P(
+    'oud',
+    'fresh',
+    'roomspray',
+    'Oud Room Spray',
+    'بخاخ الغرف بالعود',
+    '250 ml',
+    '250 مل',
+    35,
+  ),
+  // Mops & tools.
+  const _P(
+    'spin-mop',
+    'tools',
+    'brush',
+    'Vileda Spin Mop Set',
+    'طقم ممسحة فيليدا الدوّارة',
+    '1 set',
+    'طقم واحد',
+    119,
+  ),
+  const _P(
+    'sponges',
+    'tools',
+    'sponge',
+    'Scotch-Brite Sponges',
+    'إسفنج سكوتش برايت',
+    '6 pcs',
+    '6 قطع',
+    11,
+  ),
+  const _P(
+    'cloths',
+    'tools',
+    'cloths',
+    'Microfibre Cloths',
+    'قطع مايكروفايبر',
+    '6 pcs',
+    '6 قطع',
+    18,
+  ),
+];
+
+const _how = Bilingual(
+  'Follow the directions on the pack.',
+  'اتبع الإرشادات المكتوبة على العبوة.',
+);
+
+/// A branch's products: [keys] of the base list (all when null), prices
+/// times [factor], [offers] replacing the base ones, [stock] per key.
+List<ShopSeedProduct> _products(
+  String store, {
+  Set<String>? keys,
+  num factor = 1,
+  Map<String, ProductOffer?> offers = const {},
+  Map<String, int> stock = const {},
+}) => [
+  for (final p in _base)
+    if (keys == null || keys.contains(p.key))
+      ShopSeedProduct(
+        id: '$store-${p.key}',
+        category: p.cat,
+        art: p.art,
+        name: Bilingual(p.en, p.ar),
+        size: Bilingual(p.size, p.sizeAr),
+        price: ((p.price * factor) * 4).round() / 4,
+        stock: stock[p.key] ?? 40,
+        rating: 0,
+        reviews: 0,
+        desc: Bilingual(p.en, p.ar),
+        how: _how,
+        best: p.best,
+        offer: offers.containsKey(p.key) ? offers[p.key] : p.offer,
+      ),
+];
+
+const _laundryWords = {
+  'detergent': 'detergent washing powder laundry منظف مسحوق غسيل',
+};
+
+Map<String, String> _also(String store) => {
+  for (final p in _base)
+    '$store-${p.key}': [
+      if (p.cat == 'laundry') _laundryWords['detergent']!,
+      if (p.cat == 'dish') 'dishes plates صحون',
+    ].join(' '),
+};
+
+Bilingual _b(String en, String ar) => Bilingual(en, ar);
 
 final sampleStores = <SampleStoreSeed>[
   SampleStoreSeed(
+    id: 'lulu',
+    brand: 'lulu',
+    name: _b('Lulu Hypermarket', 'لولو هايبرماركت'),
+    branch: _b('Al Gharrafa', 'الغرافة'),
+    distanceKm: 3.2,
+    tags: [_b('Groceries', 'بقالة'), _b('Cleaning', 'تنظيف')],
+    rating: 4.6,
+    ratingCount: 3870,
+    eta: (25, 35),
+    fee: 0,
+    feeBefore: 9,
+    minOrder: 30,
+    offer: _pct(20),
+    featured: true,
+    categories: _categories,
+    products: _products('lulu', stock: {'vanish': 4}),
+    also: _also('lulu'),
+  ),
+  SampleStoreSeed(
+    id: 'lulul',
+    brand: 'lulu',
+    name: _b('Lulu Hypermarket', 'لولو هايبرماركت'),
+    branch: _b('Lusail', 'لوسيل'),
+    distanceKm: 1.9,
+    tags: [_b('Groceries', 'بقالة'), _b('Cleaning', 'تنظيف')],
+    rating: 4.6,
+    ratingCount: 1420,
+    eta: (20, 30),
+    fee: 0,
+    feeBefore: 9,
+    minOrder: 30,
+    offer: _pct(20),
+    featured: true,
+    areas: const {'lusail', 'khor', 'wakrah'},
+    categories: _categories,
+    products: _products('lulul', factor: 1.02),
+    also: _also('lulul'),
+  ),
+  SampleStoreSeed(
+    id: 'carrefour',
+    brand: 'carrefour',
+    name: _b('Carrefour', 'كارفور'),
+    branch: _b('City Center', 'سيتي سنتر'),
+    distanceKm: 2.1,
+    tags: [_b('Groceries', 'بقالة'), _b('Offers', 'عروض')],
+    rating: 4.5,
+    ratingCount: 2960,
+    eta: (20, 30),
+    fee: 5,
+    freeOver: 100,
+    minOrder: 25,
+    offer: _bogo,
+    featured: true,
+    categories: _categories,
+    products: _products(
+      'carrefour',
+      keys: {
+        'tide-powder',
+        'ariel-liquid',
+        'persil-powder',
+        'comfort',
+        'downy',
+        'fairy',
+        'finish',
+        'flash',
+        'dettol',
+        'harpic',
+        'domestos',
+        'cif-cream',
+        'mr-muscle',
+        'kleenex',
+        'fine-towels',
+        'glade',
+        'sponges',
+        'cloths',
+      },
+      offers: {'ariel-liquid': _bogo, 'downy': null},
+    ),
+    also: _also('carrefour'),
+  ),
+  SampleStoreSeed(
+    id: 'almeera',
+    brand: 'almeera',
+    name: _b('Al Meera', 'الميرة'),
+    branch: _b('Al Sadd', 'السد'),
+    distanceKm: 0.8,
+    tags: [_b('Groceries', 'بقالة'), _b('Local', 'محلي')],
+    rating: 4.4,
+    ratingCount: 2015,
+    eta: (15, 25),
+    fee: 0,
+    feeBefore: 7,
+    minOrder: 20,
+    featured: true,
+    categories: _categories,
+    products: _products(
+      'almeera',
+      keys: {
+        'omo-powder',
+        'tide-liquid',
+        'ariel-pods',
+        'persil-liquid',
+        'vanish',
+        'fairy',
+        'pril',
+        'dettol-floor',
+        'flash',
+        'domestos',
+        'cif-bath',
+        'cif-cream',
+        'wet-wipes',
+        'fine-towels',
+        'oud',
+        'airwick',
+        'sponges',
+      },
+      offers: {'oud': _pct(15)},
+      stock: {'ariel-pods': 3, 'airwick': 0},
+    ),
+    also: _also('almeera'),
+  ),
+  SampleStoreSeed(
+    id: 'monoprix',
+    brand: 'monoprix',
+    name: _b('Monoprix', 'مونوبري'),
+    branch: _b('The Pearl', 'اللؤلؤة'),
+    distanceKm: 6.4,
+    tags: [_b('Premium', 'مميّز'), _b('Groceries', 'بقالة')],
+    rating: 4.7,
+    ratingCount: 860,
+    eta: (35, 45),
+    fee: 9,
+    freeOver: 150,
+    minOrder: 40,
+    categories: _categories,
+    products: _products(
+      'monoprix',
+      factor: 1.12,
+      keys: {
+        'persil-liquid',
+        'ariel-pods',
+        'comfort',
+        'finish',
+        'fairy',
+        'dettol',
+        'cif-bath',
+        'oven',
+        'kleenex',
+        'airwick',
+        'oud',
+        'cloths',
+        'spin-mop',
+      },
+      stock: {'finish': 0},
+    ),
+    also: _also('monoprix'),
+  ),
+  SampleStoreSeed(
+    id: 'cleanpro',
+    brand: 'cleanpro',
+    name: _b('CleanPro Supplies', 'كلين برو للمستلزمات'),
+    branch: _b('Industrial Area', 'المنطقة الصناعية'),
+    distanceKm: 4.9,
+    tags: [_b('Professional', 'للمحترفين'), _b('Cleaning', 'تنظيف')],
+    rating: 4.8,
+    ratingCount: 412,
+    eta: (30, 40),
+    fee: 7,
+    freeOver: 120,
+    minOrder: 50,
+    offer: _pct(10),
+    categories: _categories,
+    products: _products(
+      'cleanpro',
+      factor: 0.95,
+      keys: {
+        'dettol',
+        'flash',
+        'dettol-floor',
+        'harpic',
+        'domestos',
+        'mr-muscle',
+        'oven',
+        'spin-mop',
+        'sponges',
+        'cloths',
+        'tide-powder',
+        'fairy',
+      },
+      offers: {'spin-mop': _pct(10)},
+    ),
+    also: _also('cleanpro'),
+  ),
+  SampleStoreSeed(
     id: _cleanyId,
-    name: const Bilingual('Cleany Shop', 'متجر كليني'),
-    tagline: const Bilingual(
+    brand: _cleanyId,
+    name: _b('Cleany Shop', 'متجر كليني'),
+    tagline: _b(
       'What our teams use, delivered to your door',
       'ما تستخدمه فرقنا، يصلك إلى باب بيتك',
     ),
-    tags: const [
-      Bilingual('Cleaning', 'تنظيف'),
-      Bilingual('Fragrance', 'معطرات'),
-      Bilingual('Pro picks', 'اختيار المحترفين'),
-    ],
+    tags: [_b('Cleaning', 'تنظيف'), _b('Pro picks', 'اختيار المحترفين')],
     rating: 4.9,
     ratingCount: 1240,
     eta: (25, 35),
@@ -103,480 +761,54 @@ final sampleStores = <SampleStoreSeed>[
     freeOver: ShopRules.freeOver,
     // The original shop keeps its rules: no minimum.
     minOrder: 0,
-    promo: const Bilingual('Free with your visit', 'مجانًا مع زيارتك'),
     categories: shopCategories,
-    products: _cleanyProducts(),
+    products: shopProducts,
     also: shopProductAlso,
   ),
-  const SampleStoreSeed(
-    id: 'lulu',
-    name: Bilingual('Lulu Hypermarket', 'لولو هايبرماركت'),
-    tagline: Bilingual(
-      'Household essentials at everyday prices',
-      'مستلزمات البيت بأسعار كل يوم',
+  SampleStoreSeed(
+    id: 'familyfood',
+    brand: 'familyfood',
+    name: _b('Family Food Centre', 'فاميلي فود سنتر'),
+    branch: _b('Old Airport', 'المطار القديم'),
+    distanceKm: 2.7,
+    tags: [_b('Groceries', 'بقالة')],
+    rating: 4.3,
+    ratingCount: 1120,
+    eta: (25, 40),
+    fee: 6,
+    minOrder: 30,
+    closedUntilHour: 7,
+    categories: _categories,
+    products: _products(
+      'familyfood',
+      factor: 0.97,
+      keys: {
+        'omo-powder',
+        'tide-powder',
+        'fairy',
+        'pril',
+        'flash',
+        'harpic',
+        'kleenex',
+        'glade',
+        'sponges',
+      },
     ),
-    tags: [
-      Bilingual('Groceries', 'بقالة'),
-      Bilingual('Cleaning', 'تنظيف'),
-      Bilingual('Offers', 'عروض'),
-    ],
-    rating: 4.6,
-    ratingCount: 3870,
-    eta: (35, 50),
-    fee: 12,
-    freeOver: 100,
-    minOrder: 40,
-    promo: Bilingual('Up to 25% off', 'خصم حتى 25%'),
-    categories: [
-      ShopCategory(
-        key: 'lulu.household',
-        name: Bilingual('Household', 'المنزل'),
-        desc: Bilingual('Cleaners and sprays.', 'منظفات وبخاخات.'),
-        tint1: 0xFFE4EEF0,
-        tint2: 0xFFCDE0E4,
-      ),
-      ShopCategory(
-        key: 'lulu.laundry',
-        name: Bilingual('Laundry', 'الغسيل'),
-        desc: Bilingual('Powders, gels and softeners.', 'مساحيق وجل ومنعّمات.'),
-        tint1: 0xFFECE8F6,
-        tint2: 0xFFDAD3F0,
-      ),
-      ShopCategory(
-        key: 'lulu.kitchen',
-        name: Bilingual('Kitchen & paper', 'المطبخ والمناديل'),
-        desc: Bilingual(
-          'Dish care, sponges, wipes.',
-          'غسيل الصحون والإسفنج والمناديل.',
-        ),
-        tint1: 0xFFF5EBDD,
-        tint2: 0xFFEBD8BE,
-      ),
-    ],
-    products: [
-      ShopSeedProduct(
-        id: 'lulu-surface',
-        category: 'lulu.household',
-        art: 'surface',
-        name: Bilingual('Lemon Multi-Surface Spray', 'بخاخ الأسطح بالليمون'),
-        size: Bilingual('1 L', '1 لتر'),
-        price: 9.5,
-        wasPrice: 12.5,
-        stock: 60,
-        rating: 4.5,
-        reviews: 412,
-        desc: Bilingual(
-          'An everyday lemon spray for tables, counters and appliances.',
-          'بخاخ يومي برائحة الليمون للطاولات والأسطح والأجهزة.',
-        ),
-        how: Bilingual(
-          'Spray and wipe with a dry cloth.',
-          'رشّه وامسحه بقطعة قماش جافة.',
-        ),
-        best: true,
-      ),
-      ShopSeedProduct(
-        id: 'lulu-glass',
-        category: 'lulu.household',
-        art: 'glass',
-        name: Bilingual('Streak-Free Glass Cleaner', 'منظف الزجاج بدون خطوط'),
-        size: Bilingual('750 ml', '750 مل'),
-        price: 8,
-        stock: 45,
-        rating: 4.4,
-        reviews: 198,
-        desc: Bilingual(
-          'For windows, mirrors and glass tables.',
-          'للنوافذ والمرايا والطاولات الزجاجية.',
-        ),
-        how: Bilingual(
-          'Spray from 20 cm, wipe in circles.',
-          'رشّه من مسافة 20 سم وامسحه بحركة دائرية.',
-        ),
-      ),
-      ShopSeedProduct(
-        id: 'lulu-disinfectant',
-        category: 'lulu.household',
-        art: 'disinfectant',
-        name: Bilingual('Antibacterial Disinfectant', 'مطهر مضاد للبكتيريا'),
-        size: Bilingual('2 L', '2 لتر'),
-        price: 21,
-        stock: 4,
-        rating: 4.7,
-        reviews: 633,
-        desc: Bilingual(
-          'Kills 99.9% of germs on floors and hard surfaces.',
-          'يقضي على 99.9% من الجراثيم على الأرضيات والأسطح الصلبة.',
-        ),
-        how: Bilingual(
-          'Dilute one cap in 5 L of water for floors.',
-          'خفّف غطاءً واحدًا في 5 لترات ماء للأرضيات.',
-        ),
-      ),
-      ShopSeedProduct(
-        id: 'lulu-detergent',
-        category: 'lulu.laundry',
-        art: 'detergent',
-        name: Bilingual(
-          'Automatic Washing Powder',
-          'مسحوق الغسيل الأوتوماتيكي',
-        ),
-        size: Bilingual('3 kg', '3 كغ'),
-        price: 32,
-        wasPrice: 39,
-        stock: 30,
-        rating: 4.6,
-        reviews: 921,
-        desc: Bilingual(
-          'Deep clean for whites and colours, front and top loaders.',
-          'تنظيف عميق للملابس البيضاء والملوّنة، لكل الغسالات.',
-        ),
-        how: Bilingual(
-          'One scoop for a normal load.',
-          'مكيال واحد لحمولة عادية.',
-        ),
-        best: true,
-      ),
-      ShopSeedProduct(
-        id: 'lulu-softener',
-        category: 'lulu.laundry',
-        art: 'softener',
-        name: Bilingual('Spring Fabric Softener', 'منعّم الأقمشة بعطر الربيع'),
-        size: Bilingual('3 L', '3 لتر'),
-        price: 18,
-        stock: 25,
-        rating: 4.5,
-        reviews: 305,
-        desc: Bilingual(
-          'Soft, fresh laundry that lasts for days.',
-          'غسيل ناعم ومنعش يدوم لأيام.',
-        ),
-        how: Bilingual(
-          'Pour into the softener drawer.',
-          'اسكبه في درج المنعّم.',
-        ),
-      ),
-      ShopSeedProduct(
-        id: 'lulu-stain',
-        category: 'lulu.laundry',
-        art: 'stain',
-        name: Bilingual('Oxi Stain Remover', 'مزيل البقع بالأكسجين'),
-        size: Bilingual('1 kg', '1 كغ'),
-        price: 24,
-        stock: 0,
-        rating: 4.3,
-        reviews: 147,
-        desc: Bilingual(
-          'Lifts tough stains in cold water.',
-          'يزيل البقع الصعبة بالماء البارد.',
-        ),
-        how: Bilingual(
-          'Add half a scoop with your detergent.',
-          'أضف نصف مكيال مع مسحوق الغسيل.',
-        ),
-      ),
-      ShopSeedProduct(
-        id: 'lulu-dish',
-        category: 'lulu.kitchen',
-        art: 'dish',
-        name: Bilingual(
-          'Dishwashing Liquid, Lemon',
-          'سائل غسيل الصحون بالليمون',
-        ),
-        size: Bilingual('1.5 L', '1.5 لتر'),
-        price: 11,
-        stock: 80,
-        rating: 4.7,
-        reviews: 1106,
-        desc: Bilingual(
-          'Concentrated, cuts grease fast and is gentle on hands.',
-          'مركّز، يزيل الدهون بسرعة ولطيف على اليدين.',
-        ),
-        how: Bilingual(
-          'A few drops on a wet sponge.',
-          'بضع قطرات على إسفنجة مبللة.',
-        ),
-        best: true,
-      ),
-      ShopSeedProduct(
-        id: 'lulu-sponge',
-        category: 'lulu.kitchen',
-        art: 'sponge',
-        name: Bilingual('Scrub Sponges, 10 pack', 'إسفنج تنظيف، 10 قطع'),
-        size: Bilingual('10 pieces', '10 قطع'),
-        price: 7.5,
-        stock: 120,
-        rating: 4.4,
-        reviews: 256,
-        desc: Bilingual(
-          'Two-sided sponges for pots and pans.',
-          'إسفنج بوجهين للقدور والمقالي.',
-        ),
-        how: Bilingual(
-          'Rinse and dry between uses.',
-          'اشطفه وجفّفه بين الاستخدامات.',
-        ),
-      ),
-      ShopSeedProduct(
-        id: 'lulu-wipes',
-        category: 'lulu.kitchen',
-        art: 'wipes',
-        name: Bilingual('Kitchen Wipes, 3 pack', 'مناديل المطبخ، 3 عبوات'),
-        size: Bilingual('3 × 80', '3 × 80'),
-        price: 19,
-        wasPrice: 24,
-        stock: 40,
-        rating: 4.5,
-        reviews: 188,
-        desc: Bilingual(
-          'Thick wipes for quick clean-ups.',
-          'مناديل سميكة للتنظيف السريع.',
-        ),
-        how: Bilingual(
-          'Wipe and let the surface dry.',
-          'امسح واترك السطح يجف.',
-        ),
-      ),
-      ShopSeedProduct(
-        id: 'lulu-cloths',
-        category: 'lulu.kitchen',
-        art: 'cloths',
-        name: Bilingual('Microfibre Cloths, 6 pack', 'قطع مايكروفايبر، 6 قطع'),
-        size: Bilingual('6 pieces', '6 قطع'),
-        price: 15,
-        stock: 50,
-        rating: 4.6,
-        reviews: 340,
-        desc: Bilingual(
-          'Lint-free cloths for every room.',
-          'قطع لا تترك وبرًا لكل الغرف.',
-        ),
-        how: Bilingual(
-          'Machine wash at 40°, no softener.',
-          'تُغسل في الغسالة على 40° بدون منعّم.',
-        ),
-      ),
-    ],
-    also: {
-      'lulu-dish': 'dishes plates washing up صحون جلي',
-      'lulu-detergent': 'washing powder laundry غسيل مسحوق',
-      'lulu-surface': 'spray cleaner lemon بخاخ منظف ليمون',
-    },
-  ),
-  const SampleStoreSeed(
-    id: 'almeera',
-    name: Bilingual('Al Meera', 'الميرة'),
-    tagline: Bilingual('Your neighbourhood market', 'سوق الحي القريب منك'),
-    tags: [
-      Bilingual('Groceries', 'بقالة'),
-      Bilingual('Bathroom', 'الحمّام'),
-      Bilingual('Local', 'محلي'),
-    ],
-    rating: 4.5,
-    ratingCount: 2015,
-    eta: (20, 30),
-    fee: 8,
-    freeOver: 80,
-    minOrder: 25,
-    closedUntilHour: 8,
-    categories: [
-      ShopCategory(
-        key: 'almeera.essentials',
-        name: Bilingual('Essentials', 'الأساسيات'),
-        desc: Bilingual('Everyday cleaners.', 'منظفات كل يوم.'),
-        tint1: 0xFFE6F0E8,
-        tint2: 0xFFCFE3D4,
-      ),
-      ShopCategory(
-        key: 'almeera.bathroom',
-        name: Bilingual('Bathroom', 'الحمّام'),
-        desc: Bilingual('Toilet and shower care.', 'العناية بالمرحاض والدش.'),
-        tint1: 0xFFE3ECF4,
-        tint2: 0xFFCFDEEE,
-      ),
-      ShopCategory(
-        key: 'almeera.fragrance',
-        name: Bilingual('Home fragrance', 'معطرات البيت'),
-        desc: Bilingual(
-          'Oud, bakhoor and air fresheners.',
-          'العود والبخور ومعطرات الجو.',
-        ),
-        tint1: 0xFFF4EAD6,
-        tint2: 0xFFE9D6B0,
-      ),
-    ],
-    products: [
-      ShopSeedProduct(
-        id: 'almeera-degreaser',
-        category: 'almeera.essentials',
-        art: 'degreaser',
-        name: Bilingual('Kitchen Degreaser', 'مزيل دهون المطبخ'),
-        size: Bilingual('500 ml', '500 مل'),
-        price: 12,
-        stock: 30,
-        rating: 4.5,
-        reviews: 97,
-        desc: Bilingual(
-          'For hobs, hoods and tiles.',
-          'للمواقد والشفاطات والبلاط.',
-        ),
-        how: Bilingual(
-          'Spray, wait a minute, wipe.',
-          'رشّه وانتظر دقيقة ثم امسحه.',
-        ),
-        best: true,
-      ),
-      ShopSeedProduct(
-        id: 'almeera-surface',
-        category: 'almeera.essentials',
-        art: 'surface',
-        name: Bilingual('Floor Cleaner, Jasmine', 'منظف الأرضيات بالياسمين'),
-        size: Bilingual('3 L', '3 لتر'),
-        price: 16,
-        wasPrice: 19,
-        stock: 22,
-        rating: 4.6,
-        reviews: 154,
-        desc: Bilingual(
-          'Fresh jasmine scent for tiles and marble.',
-          'رائحة الياسمين المنعشة للبلاط والرخام.',
-        ),
-        how: Bilingual(
-          'One cap in a bucket of water.',
-          'غطاء واحد في دلو ماء.',
-        ),
-      ),
-      ShopSeedProduct(
-        id: 'almeera-brush',
-        category: 'almeera.essentials',
-        art: 'brush',
-        name: Bilingual('Scrubbing Brush', 'فرشاة تنظيف'),
-        size: Bilingual('1 piece', 'قطعة واحدة'),
-        price: 9,
-        stock: 18,
-        rating: 4.2,
-        reviews: 41,
-        desc: Bilingual(
-          'Firm bristles for grout and corners.',
-          'شعيرات قوية للفواصل والزوايا.',
-        ),
-        how: Bilingual(
-          'Use with a cleaner, rinse after.',
-          'استخدمها مع منظف ثم اشطفها.',
-        ),
-      ),
-      ShopSeedProduct(
-        id: 'almeera-toilet',
-        category: 'almeera.bathroom',
-        art: 'toilet',
-        name: Bilingual('Toilet Gel, Pine', 'جل المرحاض بالصنوبر'),
-        size: Bilingual('750 ml', '750 مل'),
-        price: 10,
-        stock: 35,
-        rating: 4.4,
-        reviews: 120,
-        desc: Bilingual(
-          'Thick gel that clings under the rim.',
-          'جل كثيف يلتصق تحت الحافة.',
-        ),
-        how: Bilingual(
-          'Squeeze under the rim, brush after 10 minutes.',
-          'اضغطه تحت الحافة ونظّفه بالفرشاة بعد 10 دقائق.',
-        ),
-        best: true,
-      ),
-      ShopSeedProduct(
-        id: 'almeera-bathroom',
-        category: 'almeera.bathroom',
-        art: 'bathroom',
-        name: Bilingual('Shower & Tile Spray', 'بخاخ الدش والبلاط'),
-        size: Bilingual('750 ml', '750 مل'),
-        price: 14,
-        stock: 3,
-        rating: 4.5,
-        reviews: 66,
-        desc: Bilingual(
-          'Removes soap scum and limescale.',
-          'يزيل بقايا الصابون والترسبات الكلسية.',
-        ),
-        how: Bilingual(
-          'Spray, leave 2 minutes, rinse.',
-          'رشّه واتركه دقيقتين ثم اشطفه.',
-        ),
-      ),
-      ShopSeedProduct(
-        id: 'almeera-wipes',
-        category: 'almeera.bathroom',
-        art: 'wipes',
-        name: Bilingual('Bathroom Wipes', 'مناديل الحمّام'),
-        size: Bilingual('60 wipes', '60 منديلًا'),
-        price: 8.5,
-        stock: 0,
-        rating: 4.1,
-        reviews: 33,
-        desc: Bilingual(
-          'Quick wipes for sinks and taps.',
-          'مناديل سريعة للمغاسل والحنفيات.',
-        ),
-        how: Bilingual('Wipe and let dry.', 'امسح واتركه يجف.'),
-      ),
-      ShopSeedProduct(
-        id: 'almeera-roomspray',
-        category: 'almeera.fragrance',
-        art: 'roomspray',
-        name: Bilingual('Oud Air Freshener', 'معطر جو بالعود'),
-        size: Bilingual('300 ml', '300 مل'),
-        price: 15,
-        wasPrice: 20,
-        stock: 40,
-        rating: 4.8,
-        reviews: 512,
-        desc: Bilingual(
-          'A warm oud scent for majlis and bedrooms.',
-          'رائحة عود دافئة للمجلس وغرف النوم.',
-        ),
-        how: Bilingual('Two sprays into the air.', 'رشّتان في الهواء.'),
-        best: true,
-      ),
-      ShopSeedProduct(
-        id: 'almeera-diffuser',
-        category: 'almeera.fragrance',
-        art: 'diffuser',
-        name: Bilingual('Amber Reed Diffuser', 'فواحة أعواد بالعنبر'),
-        size: Bilingual('150 ml', '150 مل'),
-        price: 45,
-        stock: 12,
-        rating: 4.7,
-        reviews: 88,
-        desc: Bilingual('Lasts up to eight weeks.', 'تدوم حتى ثمانية أسابيع.'),
-        how: Bilingual(
-          'Turn the reeds once a week.',
-          'اقلب الأعواد مرة كل أسبوع.',
-        ),
-      ),
-      ShopSeedProduct(
-        id: 'almeera-candle',
-        category: 'almeera.fragrance',
-        art: 'candle',
-        name: Bilingual('Bakhoor Scented Candle', 'شمعة معطرة بالبخور'),
-        size: Bilingual('200 g', '200 غ'),
-        price: 29,
-        stock: 15,
-        rating: 4.6,
-        reviews: 74,
-        desc: Bilingual(
-          'Hand-poured soy wax, 40 hours.',
-          'شمع صويا مصبوب يدويًا، 40 ساعة.',
-        ),
-        how: Bilingual(
-          'Trim the wick before each use.',
-          'قصّ الفتيل قبل كل استخدام.',
-        ),
-      ),
-    ],
-    also: {
-      'almeera-roomspray': 'air freshener oud scent معطر جو عود',
-      'almeera-toilet': 'wc toilet مرحاض حمام',
-    },
+    also: _also('familyfood'),
   ),
 ];
+
+/// The branches for an address in [area] (null: none set): per brand,
+/// the branch whose [SampleStoreSeed.areas] has it, else the main one.
+List<SampleStoreSeed> sampleStoresFor(String? area) {
+  final out = <SampleStoreSeed>[];
+  final brands = <String>{};
+  for (final s in sampleStores) {
+    if (!brands.add(s.brand)) continue;
+    final local = sampleStores.where(
+      (x) => x.brand == s.brand && (x.areas?.contains(area) ?? false),
+    );
+    out.add(local.isNotEmpty ? local.first : s);
+  }
+  return out;
+}

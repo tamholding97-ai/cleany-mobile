@@ -121,8 +121,8 @@ class SampleShopRepository implements ShopRepository {
     if (hour == null) {
       return (open: true, opensAt: null, closesAt: _at(today, 23 * 60));
     }
-    var at = _at(today, hour * 60);
-    if (!at.isAfter(t)) at = _at(_addDays(today, 1), hour * 60);
+    // Closed for the day: it opens tomorrow at [hour].
+    final at = _at(_addDays(today, 1), hour * 60);
     return (open: false, opensAt: at, closesAt: null);
   }
 
@@ -143,14 +143,24 @@ class SampleShopRepository implements ShopRepository {
       open: h.open,
       opensAt: h.opensAt,
       closesAt: h.closesAt,
-      promo: st.promo,
+      brand: st.brand,
+      branch: st.branch,
+      distanceKm: st.distanceKm,
+      offer: st.offer,
+      featured: st.featured,
     );
   }
 
+  /// The delivery address's area the shops were last read for.
+  String? _area;
+
   @override
-  Future<ApiResult<List<Storefront>>> stores() async {
+  Future<ApiResult<List<Storefront>>> stores({ShopAddress? address}) async {
     await _delay(120, 260);
-    return ApiResult.success([for (final st in sampleStores) _front(st)]);
+    _area = address?.area;
+    return ApiResult.success([
+      for (final st in sampleStoresFor(_area)) _front(st),
+    ]);
   }
 
   static bool _hit(String q, List<String> texts) {
@@ -161,27 +171,37 @@ class SampleShopRepository implements ShopRepository {
   }
 
   @override
-  Future<ApiResult<ShopSearchResult>?> search(String q, {String? store}) async {
+  Future<ApiResult<ShopSearchResult>?> search(
+    String q, {
+    String? store,
+    String? category,
+  }) async {
     await _delay(120, 260);
     if (q.trim().length < 2) {
       return const ApiResult.success(ShopSearchResult.empty);
     }
     final shops = <Storefront>[];
     final products = <({ShopProduct product, StoreRef? store})>[];
-    for (final st in sampleStores) {
-      if (store != null && st.id != store) continue;
+    final open = sampleStoresFor(_area);
+    for (final st in store == null ? open : [sampleStore(store)]) {
       final front = _front(st);
       if (store == null &&
           _hit(q, [
             st.name.en,
             st.name.ar,
-            st.tagline.en,
-            st.tagline.ar,
+            st.brand,
             for (final t in st.tags) '${t.en} ${t.ar}',
           ])) {
         shops.add(front);
       }
+      // A store's name: its best items come with it.
+      final named = store == null && shops.any((x) => x.id == st.id);
       for (final p in st.products) {
+        if (category != null && p.category != category) continue;
+        if (named && (p.best || p.offer != null)) {
+          products.add((product: _toEntity(p), store: front.ref));
+          continue;
+        }
         final cat = st.categories.where((c) => c.key == p.category).firstOrNull;
         if (_hit(q, [
           p.name.en,
@@ -196,7 +216,7 @@ class SampleShopRepository implements ShopRepository {
     }
     ShopTints.put([for (final st in sampleStores) ...st.categories]);
     return ApiResult.success(
-      ShopSearchResult(shops: shops, products: products.take(30).toList()),
+      ShopSearchResult(shops: shops, products: products.take(60).toList()),
     );
   }
 
@@ -309,8 +329,9 @@ class SampleShopRepository implements ShopRepository {
 
   static num feeFor(ShopSettings s, num subtotal, {required bool visit}) {
     if (visit || subtotal <= 0) return 0;
-    final over = s.freeOver ?? ShopRules.freeOver;
-    return subtotal >= over ? 0 : s.fee ?? ShopRules.fee;
+    final over = s.freeOver;
+    if (over != null && subtotal >= over) return 0;
+    return s.fee ?? ShopRules.fee;
   }
 
   ShopProduct? _view(String id) {
@@ -338,6 +359,7 @@ class SampleShopRepository implements ShopRepository {
       best: p.best,
       team: p.team,
       wasPrice: p.wasPrice,
+      offer: p.offer,
     );
   }
 
@@ -353,25 +375,44 @@ class SampleShopRepository implements ShopRepository {
           price: p.price,
           total: _r2(p.price * x.qty),
           left: p.left,
+          discount: offerOff(p, x.qty),
         ),
   ];
+
+  /// What [p]'s offer takes off [qty] of it: a percentage, or every
+  /// second one free.
+  static num offerOff(ShopProduct p, int qty) {
+    final o = p.offer;
+    if (o == null || qty <= 0) return 0;
+    if (o.isPct) return _r2(p.price * qty * o.value! / 100);
+    if (o.isBogo) return _r2((qty ~/ 2) * p.price);
+    return 0;
+  }
 
   ShopCart _totals(List<CartLine> lines, {bool visit = false}) {
     final storeId = _cartStore;
     final st = sampleStore(storeId ?? _store);
     final settings = _settingsOf(st.id);
     final subtotal = _r2(lines.fold<num>(0, (s, l) => s + l.total));
-    final fee = feeFor(settings, subtotal, visit: visit);
+    final discount = _r2(lines.fold<num>(0, (s, l) => s + l.discount));
+    final net = _r2(subtotal - discount);
+    final fee = feeFor(settings, net, visit: visit);
+    final over = st.freeOver;
     return ShopCart(
       lines: lines,
       count: lines.fold(0, (s, l) => s + l.qty),
       subtotal: subtotal,
       fee: fee,
-      total: _r2(subtotal + fee),
+      total: _r2(net + fee),
+      discount: discount,
+      feeBefore: lines.isEmpty || fee > 0 || visit
+          ? null
+          : st.feeBefore ?? (st.fee > 0 ? st.fee : null),
+      feeInfo: storeId == null || storeId == 'cleany' ? null : sampleFeeInfo,
       freeOver: settings.freeOver,
       baseFee: settings.fee,
-      toFree: subtotal > 0 && subtotal < st.freeOver
-          ? _r2(st.freeOver - subtotal)
+      toFree: over != null && net > 0 && net < over && st.fee > 0
+          ? _r2(over - net)
           : 0,
       store: storeId == null ? null : _front(st).ref,
       minOrder: st.minOrder > 0 ? st.minOrder : null,
@@ -412,15 +453,51 @@ class SampleShopRepository implements ShopRepository {
   }
 
   @override
-  Future<ApiResult<List<ShopProduct>>> categoryProducts(String category) async {
+  Future<ApiResult<List<ShopProduct>>> categoryProducts(
+    String category, {
+    String sort = 'recommended',
+  }) async {
     await _delay(30, 80);
     final all = [for (final p in sampleStore(_store).products) _toEntity(p)];
-    return ApiResult.success([
+    final list = [
       for (final p in all)
         if (category == 'all' ||
             (category == 'best' ? p.best : p.category == category))
           p,
-    ]);
+    ];
+    return ApiResult.success(sortProducts(list, sort));
+  }
+
+  /// `sort`: the shop's order, by price, by name, or offers first.
+  static List<ShopProduct> sortProducts(List<ShopProduct> list, String sort) {
+    final order = {for (var i = 0; i < list.length; i++) list[i].id: i};
+    int keep(ShopProduct a, ShopProduct b) =>
+        order[a.id]!.compareTo(order[b.id]!);
+    final out = [...list];
+    switch (sort) {
+      case 'price_asc':
+        out.sort((a, b) {
+          final c = a.price.compareTo(b.price);
+          return c != 0 ? c : keep(a, b);
+        });
+      case 'price_desc':
+        out.sort((a, b) {
+          final c = b.price.compareTo(a.price);
+          return c != 0 ? c : keep(a, b);
+        });
+      case 'name':
+        out.sort(
+          (a, b) => a.name.en.toLowerCase().compareTo(b.name.en.toLowerCase()),
+        );
+      case 'offers':
+        out.sort((a, b) {
+          final c = (b.offer != null ? 1 : 0).compareTo(
+            a.offer != null ? 1 : 0,
+          );
+          return c != 0 ? c : keep(a, b);
+        });
+    }
+    return out;
   }
 
   @override
@@ -561,6 +638,16 @@ class SampleShopRepository implements ShopRepository {
           fee: 0,
         );
         addr = v.address;
+      case AsapChoice():
+        final a = r.address;
+        if (a == null) return ApiResult.error(sampleError('no_address'));
+        del = OrderDelivery(
+          isVisit: false,
+          from: t.add(Duration(minutes: st.eta.$1)),
+          to: t.add(Duration(minutes: st.eta.$2)),
+          fee: _totals(lines).fee,
+        );
+        addr = a;
       case WindowChoice(:final day, :final slot):
         final s = _findSlot(t, day, slot);
         if (s == null) return ApiResult.error(sampleError('window_closed'));

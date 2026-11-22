@@ -162,7 +162,45 @@ ShopProduct shopProductFromJson(Map<String, dynamic> j) {
     team: j['usedByTeam'] == true,
     photo: _photo(j['photo']),
     wasPrice: _numOr(j['wasPrice']),
+    offer: shopOfferFromJson(j['offer']),
   );
+}
+
+/// `offer {type, value, label}` (a product's or a shop's); a plain
+/// string is its label.
+ProductOffer? shopOfferFromJson(Object? v) {
+  if (v is String && v.isNotEmpty) {
+    return ProductOffer(type: 'text', label: _bi(v));
+  }
+  final m = _map(v);
+  final label = _str(m['label']);
+  if (label == null) return null;
+  return ProductOffer(
+    type: _str(m['type']) ?? 'text',
+    value: _numOr(m['value']),
+    label: _bi(label),
+  );
+}
+
+/// `feeInfo {title, heading, text, url}`: null without a text.
+FeeInfo? feeInfoFromJson(Object? v) {
+  final m = _map(v);
+  final text = _str(m['text']);
+  if (text == null) return null;
+  final title = _str(m['title']);
+  final heading = _str(m['heading']);
+  return FeeInfo(
+    title: title == null ? null : _bi(title),
+    heading: heading == null ? null : _bi(heading),
+    text: _bi(text),
+    url: _str(m['url']),
+  );
+}
+
+/// A name the API sends as a string or as `{name}`.
+Bilingual? _nameOf(Object? v) {
+  final s = v is Map ? _str(v['name']) : _str(v);
+  return s == null ? null : _bi(s);
 }
 
 /// An image the API sends as a URL or as `{small, medium, large}`.
@@ -173,7 +211,12 @@ StoreRef? storeRefFromJson(Object? v) {
   final m = _map(v);
   final id = _str(m['id']);
   if (id == null) return null;
-  return StoreRef(id: id, name: _bi(m['name']), logo: _image(m['logo']));
+  return StoreRef(
+    id: id,
+    name: _bi(m['name']),
+    logo: _image(m['logo']),
+    branch: _nameOf(m['branch']),
+  );
 }
 
 /// One shop of `GET /shop/stores` (C170). What isn't sent isn't shown.
@@ -186,7 +229,7 @@ Storefront storefrontFromJson(Map<String, dynamic> j) {
     id: '${j['id']}',
     name: _bi(j['name']),
     logo: _image(j['logo']),
-    cover: _image(j['cover']),
+    cover: _image(j['banner'] ?? j['cover']),
     tagline: tagline == null ? null : _bi(tagline),
     tags: [
       for (final t in _list(j['tags']))
@@ -203,6 +246,11 @@ Storefront storefrontFromJson(Map<String, dynamic> j) {
     opensAt: _time(j['opensAt']),
     closesAt: _time(j['closesAt']),
     promo: promo == null ? null : _bi(promo),
+    brand: j['brand'] is Map ? _str(j['brand']['id']) : _str(j['brand']),
+    branch: _nameOf(j['branch']),
+    distanceKm: _numOr(j['distanceKm']),
+    offer: shopOfferFromJson(j['offer']),
+    featured: j['featured'] == true,
   );
 }
 
@@ -236,6 +284,7 @@ ShopCatalog shopCatalogFromJson(Map<String, dynamic> j) {
             desc: _bi(m['description']),
             tint1: tint == null ? 0xFFF1ECE4 : _mix(tint, 0.82),
             tint2: tint == null ? 0xFFE6DED2 : _mix(tint, 0.64),
+            photo: _photo(m['photo']),
           );
         }(),
     ],
@@ -270,6 +319,7 @@ ShopCart shopCartFromJson(Map<String, dynamic> j, {num? baseFee}) {
           price: p.price,
           total: _num(m['total'] ?? p.price * qty),
           left: p.left,
+          discount: _num(m['discount']),
         );
       }(),
   ];
@@ -284,6 +334,9 @@ ShopCart shopCartFromJson(Map<String, dynamic> j, {num? baseFee}) {
     toFree: _num(j['toFree']),
     store: lines.isEmpty ? null : storeRefFromJson(j['store']),
     minOrder: _numOr(j['minOrder']),
+    discount: _num(j['discount']),
+    feeBefore: _numOr(j['feeBefore']),
+    feeInfo: feeInfoFromJson(j['feeInfo']),
   );
 }
 
@@ -650,9 +703,12 @@ class ApiShopRepository implements ShopRepository {
       e.errorCode == 'NOT_FOUND';
 
   @override
-  Future<ApiResult<List<Storefront>>> stores() async {
+  Future<ApiResult<List<Storefront>>> stores({ShopAddress? address}) async {
     try {
-      final rows = await _remote.stores();
+      final id = address?.id;
+      final rows = id == null || id.isEmpty
+          ? await _remote.stores()
+          : await _remote.stores(addressId: id);
       return ApiResult.success([for (final r in rows) storefrontFromJson(r)]);
     } on AppException catch (e) {
       if (_missing(e)) return const ApiResult.success([]);
@@ -674,10 +730,20 @@ class ApiShopRepository implements ShopRepository {
   }
 
   @override
-  Future<ApiResult<ShopSearchResult>?> search(String q, {String? store}) async {
+  Future<ApiResult<ShopSearchResult>?> search(
+    String q, {
+    String? store,
+    String? category,
+  }) async {
     try {
       return ApiResult.success(
-        shopSearchFromJson(await _remote.search(q, store: store)),
+        shopSearchFromJson(
+          await _remote.search(
+            q,
+            store: store,
+            category: category == null ? null : _apiCat(category),
+          ),
+        ),
       );
     } on AppException catch (e) {
       if (_missing(e)) return null;
@@ -696,16 +762,20 @@ class ApiShopRepository implements ShopRepository {
   });
 
   @override
-  Future<ApiResult<List<ShopProduct>>> categoryProducts(String category) =>
-      _guard(() async {
-        final json = await _remote.categoryProducts(
-          category: category == 'best' || category == 'all'
-              ? null
-              : _apiCat(category),
-          bestSeller: category == 'best',
-        );
-        return shopCatalogFromJson(json).products;
-      });
+  Future<ApiResult<List<ShopProduct>>> categoryProducts(
+    String category, {
+    String sort = 'recommended',
+  }) => _guard(() async {
+    final json = await _remote.categoryProducts(
+      category: category == 'best' || category == 'all'
+          ? null
+          : _apiCat(category),
+      bestSeller: category == 'best',
+      // The shop's own order is the default: nothing sent.
+      sort: sort == 'recommended' ? null : sort,
+    );
+    return shopCatalogFromJson(json).products;
+  });
 
   @override
   Future<ApiResult<ShopProduct>> product(String id) =>
@@ -821,8 +891,9 @@ class ApiShopRepository implements ShopRepository {
         'type': 'visit',
         'bookingId': bookingId,
       },
+      AsapChoice() => {'type': 'asap'},
     },
-    if (r.delivery is WindowChoice && r.address != null)
+    if (r.delivery is! VisitChoice && r.address != null)
       'addressId': r.address!.id,
     'payMethod': r.payMethod,
     'expectTotal': r.expectTotal,

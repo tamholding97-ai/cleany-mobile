@@ -28,11 +28,15 @@ class ShopCategory extends Equatable {
     required this.desc,
     required this.tint1,
     required this.tint2,
+    this.photo,
   });
 
   final String key;
   final Bilingual name, desc;
   final int tint1, tint2;
+
+  /// The category's picture (URL), when the shop sends one.
+  final String? photo;
 
   @override
   List<Object?> get props => [key];
@@ -56,9 +60,14 @@ class ShopProduct extends Equatable {
     this.team = false,
     this.photo,
     this.wasPrice,
+    this.offer,
   });
 
   final String id, category, art;
+
+  /// The shop's offer on it (`offer {type, value, label}`): "15% OFF",
+  /// "Buy 1 Get 1". The cart takes it off the line.
+  final ProductOffer? offer;
   final Bilingual name, size, desc, how;
   final num price;
   final int left;
@@ -100,10 +109,20 @@ class ShopProduct extends Equatable {
     team: team,
     photo: photo,
     wasPrice: wasPrice,
+    offer: offer,
   );
 
   @override
-  List<Object?> get props => [id, price, wasPrice, left, state, desc, how];
+  List<Object?> get props => [
+    id,
+    price,
+    wasPrice,
+    offer,
+    left,
+    state,
+    desc,
+    how,
+  ];
 }
 
 class ShopSettings extends Equatable {
@@ -170,6 +189,7 @@ class CartLine extends Equatable {
     required this.price,
     required this.total,
     required this.left,
+    this.discount = 0,
   });
 
   final ShopProduct product;
@@ -177,10 +197,16 @@ class CartLine extends Equatable {
   final num price, total;
   final int left;
 
+  /// What the product's offer takes off this line (0: none).
+  final num discount;
+
+  /// The line after its offer.
+  num get net => ((total - discount) * 100).round() / 100;
+
   String get id => product.id;
 
   @override
-  List<Object?> get props => [product, qty, price, total, left];
+  List<Object?> get props => [product, qty, price, total, left, discount];
 }
 
 /// `shop.cart()` / `shop.quote()`: lines and the server's totals.
@@ -196,6 +222,9 @@ class ShopCart extends Equatable {
     required this.toFree,
     this.store,
     this.minOrder,
+    this.discount = 0,
+    this.feeBefore,
+    this.feeInfo,
   });
 
   static const empty = ShopCart(
@@ -224,6 +253,16 @@ class ShopCart extends Equatable {
   /// The shop's minimum order (`minOrder`), when it has one.
   final num? minOrder;
 
+  /// What the offers take off (`discount`); [subtotal] is before it.
+  final num discount;
+
+  /// The usual delivery fee when [fee] is waived (`feeBefore`): shown
+  /// struck through next to "Free".
+  final num? feeBefore;
+
+  /// The (?) sheet's words about the fee (`feeInfo`); null: no (?).
+  final FeeInfo? feeInfo;
+
   /// How much more reaches [minOrder]; 0 when it's reached or none.
   num get toMin {
     final m = minOrder;
@@ -248,6 +287,9 @@ class ShopCart extends Equatable {
     toFree,
     store,
     minOrder,
+    discount,
+    feeBefore,
+    feeInfo,
   ];
 }
 
@@ -406,6 +448,11 @@ class WindowChoice extends DeliveryChoice {
   const WindowChoice({required this.day, required this.slot});
 
   final String day, slot;
+}
+
+/// As soon as the shop can (several shops): `{type: asap}`.
+class AsapChoice extends DeliveryChoice {
+  const AsapChoice();
 }
 
 class VisitChoice extends DeliveryChoice {
@@ -784,16 +831,52 @@ class ShopOrderEvent extends Equatable {
 /// repository that read them.
 /// A shop as a cart or an order names it: `store {id, name, logo}`.
 class StoreRef extends Equatable {
-  const StoreRef({required this.id, required this.name, this.logo});
+  const StoreRef({
+    required this.id,
+    required this.name,
+    this.logo,
+    this.branch,
+  });
 
   final String id;
   final Bilingual name;
+
+  /// The branch's name ("Al Gharrafa"), when the brand has branches.
+  final Bilingual? branch;
 
   /// An image URL or asset; null: the placeholder.
   final String? logo;
 
   @override
-  List<Object?> get props => [id, name.en, name.ar, logo];
+  List<Object?> get props => [id, name.en, name.ar, logo, branch?.en];
+}
+
+/// An offer: a product's ("15% OFF", "Buy 1 Get 1") or a shop's badge.
+/// [type] `pct` (with [value] percent), `bogo`, or `text`.
+class ProductOffer extends Equatable {
+  const ProductOffer({required this.type, required this.label, this.value});
+
+  final String type;
+  final Bilingual label;
+  final num? value;
+
+  bool get isPct => type == 'pct' && (value ?? 0) > 0;
+  bool get isBogo => type == 'bogo';
+
+  @override
+  List<Object?> get props => [type, value, label.en, label.ar];
+}
+
+/// The delivery fee's (?) sheet (`feeInfo`): the server's words and its
+/// fees page.
+class FeeInfo extends Equatable {
+  const FeeInfo({this.title, this.heading, this.text, this.url});
+
+  final Bilingual? title, heading, text;
+  final String? url;
+
+  @override
+  List<Object?> get props => [title?.en, heading?.en, text?.en, url];
 }
 
 /// One shop in the Shop tab (`GET /shop/stores`). Everything but [id],
@@ -817,10 +900,31 @@ class Storefront extends Equatable {
     this.opensAt,
     this.closesAt,
     this.promo,
+    this.brand,
+    this.branch,
+    this.distanceKm,
+    this.offer,
+    this.featured = false,
   });
 
   final String id;
   final Bilingual name;
+
+  /// The brand this branch belongs to (`brand`): a brand has one branch
+  /// per area; the server sends the one that delivers to the address.
+  final String? brand;
+
+  /// The branch's name ("Al Gharrafa") and how far it is.
+  final Bilingual? branch;
+  final num? distanceKm;
+
+  /// The shop's offer badge ("20% OFF", "Buy 1 Get 1").
+  final ProductOffer? offer;
+
+  /// Shown under "Big brands near you".
+  final bool featured;
+
+  /// The banner (`banner`, or `cover`).
   final String? logo, cover;
   final Bilingual? tagline, promo;
   final List<Bilingual> tags;
@@ -833,7 +937,10 @@ class Storefront extends Equatable {
   final bool open;
   final DateTime? opensAt, closesAt;
 
-  StoreRef get ref => StoreRef(id: id, name: name, logo: logo);
+  StoreRef get ref => StoreRef(id: id, name: name, logo: logo, branch: branch);
+
+  /// Free delivery now.
+  bool get freeDelivery => deliveryFee != null && deliveryFee! <= 0;
 
   @override
   List<Object?> get props => [

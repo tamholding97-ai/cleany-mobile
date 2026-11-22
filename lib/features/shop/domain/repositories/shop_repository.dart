@@ -20,7 +20,10 @@ abstract interface class ShopRepository {
   /// The shops (`GET /shop/stores`). Empty or one: the Shop is one shop,
   /// as before (no list, no `store` sent). An API without the route
   /// answers an empty list.
-  Future<ApiResult<List<Storefront>>> stores();
+  ///
+  /// For [address] (the delivery address): per brand, the branch that
+  /// delivers there (open, fastest). Null: the server's default.
+  Future<ApiResult<List<Storefront>>> stores({ShopAddress? address});
 
   /// The shop [catalog], [categoryProducts] and [product] read; null for
   /// the one shop (nothing sent).
@@ -30,13 +33,23 @@ abstract interface class ShopRepository {
   /// Shops and products across the shops (`GET /shop/search`), or within
   /// [store]. Null when the API has no search: the caller searches the
   /// loaded catalogue instead.
-  Future<ApiResult<ShopSearchResult>?> search(String q, {String? store});
+  /// [category] limits it to one category of [store].
+  Future<ApiResult<ShopSearchResult>?> search(
+    String q, {
+    String? store,
+    String? category,
+  });
 
   Future<ApiResult<ShopCatalog>> catalog();
 
   /// One category's products ([category] a category key, `best` for the
   /// best sellers, `all` for everything).
-  Future<ApiResult<List<ShopProduct>>> categoryProducts(String category);
+  /// [sort]: `recommended` (the shop's order), `price_asc`, `price_desc`,
+  /// `name`, `offers`.
+  Future<ApiResult<List<ShopProduct>>> categoryProducts(
+    String category, {
+    String sort = 'recommended',
+  });
 
   Future<ApiResult<ShopProduct>> product(String id);
 

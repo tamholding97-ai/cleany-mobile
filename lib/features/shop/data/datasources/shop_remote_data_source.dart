@@ -24,10 +24,12 @@ class ShopRemoteDataSource {
   String? cartStore;
 
   /// `GET /shop/stores`: the shops (a plain list, or `{items}`).
-  Future<List<Map<String, dynamic>>> stores() async {
+  /// For [addressId]: per brand, the branch delivering there.
+  Future<List<Map<String, dynamic>>> stores({String? addressId}) async {
     final list = await _dioClient.unwrap(
       () => _dioClient.get(
         ApiEndpoints.shopStores,
+        queryParameters: {'addressId': ?addressId},
         // Its absence isn't an error to show: the Shop stays one shop.
         options: DioClient.silent(_public),
       ),
@@ -39,9 +41,13 @@ class ShopRemoteDataSource {
   }
 
   /// `GET /shop/search?q=&store=`.
-  Future<Map<String, dynamic>> search(String q, {String? store}) => _get(
+  Future<Map<String, dynamic>> search(
+    String q, {
+    String? store,
+    String? category,
+  }) => _get(
     ApiEndpoints.shopSearch,
-    query: {'q': q, 'store': ?store, 'pageSize': 30},
+    query: {'q': q, 'store': ?store, 'category': ?category, 'pageSize': 30},
     options: DioClient.silent(_public),
   );
 
@@ -92,6 +98,7 @@ class ShopRemoteDataSource {
   Future<Map<String, dynamic>> categoryProducts({
     String? category,
     bool bestSeller = false,
+    String? sort,
   }) async {
     Future<Map<String, dynamic>> page(int n) => _get(
       ApiEndpoints.shop,
@@ -99,6 +106,7 @@ class ShopRemoteDataSource {
         'pageSize': 100,
         if (n > 1) 'page': n,
         'store': ?store,
+        'sort': ?sort,
         'category': ?category,
         if (bestSeller) 'bestSeller': true,
       },
