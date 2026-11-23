@@ -10489,6 +10489,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Browse stores'**
   String get msBrowseStores;
+
+  /// No description provided for @trkHeadingStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Heading to store'**
+  String get trkHeadingStore;
+
+  /// No description provided for @trkHeadingYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Heading to you'**
+  String get trkHeadingYou;
+
+  /// No description provided for @trkArrivesIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrives in {n} min'**
+  String trkArrivesIn(int n);
+
+  /// No description provided for @trkAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Order accepted'**
+  String get trkAccepted;
+
+  /// No description provided for @trkPacking.
+  ///
+  /// In en, this message translates to:
+  /// **'Packing your order'**
+  String get trkPacking;
+
+  /// No description provided for @trkPickedUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Picked up'**
+  String get trkPickedUp;
+
+  /// No description provided for @trkEta.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated arrival {range}'**
+  String trkEta(Object range);
+
+  /// No description provided for @trkEtaUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated arrival {range}'**
+  String trkEtaUpdated(Object range);
+
+  /// No description provided for @trkEtaOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Originally {range}'**
+  String trkEtaOriginal(Object range);
+
+  /// No description provided for @trkStepAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted'**
+  String get trkStepAccepted;
+
+  /// No description provided for @trkStepPacking.
+  ///
+  /// In en, this message translates to:
+  /// **'Packing'**
+  String get trkStepPacking;
+
+  /// No description provided for @trkStepOnWay.
+  ///
+  /// In en, this message translates to:
+  /// **'On the way'**
+  String get trkStepOnWay;
+
+  /// No description provided for @trkStepDelivered.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered'**
+  String get trkStepDelivered;
+
+  /// No description provided for @trkCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Call'**
+  String get trkCall;
+
+  /// No description provided for @trkCallName.
+  ///
+  /// In en, this message translates to:
+  /// **'Call {name}'**
+  String trkCallName(Object name);
+
+  /// No description provided for @trkDeliverTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Deliver to {label}'**
+  String trkDeliverTo(Object label);
+
+  /// No description provided for @trkMoreItems.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 more item} other{{n} more items}}'**
+  String trkMoreItems(int n);
+
+  /// No description provided for @trkFewerItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Show fewer'**
+  String get trkFewerItems;
+
+  /// No description provided for @trkOrderSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Order summary'**
+  String get trkOrderSummary;
+
+  /// No description provided for @trkRecenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Recenter the map'**
+  String get trkRecenter;
+
+  /// No description provided for @trkPaidCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash on delivery'**
+  String get trkPaidCash;
+
+  /// No description provided for @trkCourier.
+  ///
+  /// In en, this message translates to:
+  /// **'Your courier'**
+  String get trkCourier;
 }
 
 class _AppLocalizationsDelegate

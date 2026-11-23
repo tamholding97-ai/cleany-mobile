@@ -6238,4 +6238,90 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get msBrowseStores => 'Browse stores';
+
+  @override
+  String get trkHeadingStore => 'Heading to store';
+
+  @override
+  String get trkHeadingYou => 'Heading to you';
+
+  @override
+  String trkArrivesIn(int n) {
+    return 'Arrives in $n min';
+  }
+
+  @override
+  String get trkAccepted => 'Order accepted';
+
+  @override
+  String get trkPacking => 'Packing your order';
+
+  @override
+  String get trkPickedUp => 'Picked up';
+
+  @override
+  String trkEta(Object range) {
+    return 'Estimated arrival $range';
+  }
+
+  @override
+  String trkEtaUpdated(Object range) {
+    return 'Updated arrival $range';
+  }
+
+  @override
+  String trkEtaOriginal(Object range) {
+    return 'Originally $range';
+  }
+
+  @override
+  String get trkStepAccepted => 'Accepted';
+
+  @override
+  String get trkStepPacking => 'Packing';
+
+  @override
+  String get trkStepOnWay => 'On the way';
+
+  @override
+  String get trkStepDelivered => 'Delivered';
+
+  @override
+  String get trkCall => 'Call';
+
+  @override
+  String trkCallName(Object name) {
+    return 'Call $name';
+  }
+
+  @override
+  String trkDeliverTo(Object label) {
+    return 'Deliver to $label';
+  }
+
+  @override
+  String trkMoreItems(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n more items',
+      one: '1 more item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trkFewerItems => 'Show fewer';
+
+  @override
+  String get trkOrderSummary => 'Order summary';
+
+  @override
+  String get trkRecenter => 'Recenter the map';
+
+  @override
+  String get trkPaidCash => 'Cash on delivery';
+
+  @override
+  String get trkCourier => 'Your courier';
 }

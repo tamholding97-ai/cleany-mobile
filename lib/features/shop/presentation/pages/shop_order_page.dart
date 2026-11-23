@@ -23,6 +23,8 @@ import '../viewmodels/shop_store.dart';
 import '../widgets/product_art.dart';
 import '../widgets/shop_parts.dart';
 import '../widgets/store_parts.dart';
+import '../viewmodels/shop_tracking.dart';
+import 'shop_live_order.dart';
 import '../widgets/shop_skeletons.dart';
 import '../widgets/shop_text.dart';
 import '../../../../app/providers/refresh_actions.dart';
@@ -39,9 +41,13 @@ const _stepIcon = {
 
 /// `ShopOrder`: tracking an order.
 class ShopOrderPage extends ConsumerWidget {
-  const ShopOrderPage({super.key, required this.id});
+  const ShopOrderPage({super.key, required this.id, this.details = false});
 
   final String id;
+
+  /// The order's full details ("Order summary" from the live page): never
+  /// the map.
+  final bool details;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => ShopGate(
@@ -57,15 +63,16 @@ class ShopOrderPage extends ConsumerWidget {
           onAction: () => context.goTab(AppRoutes.shopTab),
         );
       }
-      return _Tracking(order: o);
+      return _Tracking(order: o, details: details);
     },
   );
 }
 
 class _Tracking extends ConsumerWidget {
-  const _Tracking({required this.order});
+  const _Tracking({required this.order, this.details = false});
 
   final ShopOrder order;
+  final bool details;
 
   String _payLine(BuildContext context) {
     final o = order;
@@ -176,6 +183,27 @@ class _Tracking extends ConsumerWidget {
         ? l.spEtaLate
         : l.spEta(context.orderWhen(o, inside: true));
     final payLine = _payLine(context);
+    // Accepted and on its way (not with a visit): the live map, once the
+    // server sends where the courier is. Before that, or without it: this
+    // page as it was.
+    final live =
+        !details &&
+        !visit &&
+        (o.status == ShopStatus.confirmed ||
+            o.status == ShopStatus.packed ||
+            o.status == ShopStatus.out);
+    if (live) {
+      final tracking = ref.watch(shopTrackingProvider(o.id)).value;
+      if (tracking != null && tracking.hasMap) {
+        return LiveOrderView(
+          order: o,
+          tracking: tracking,
+          payLine: payLine,
+          onCancel: o.canCancel ? () => _cancel(context, ref) : null,
+          onHelp: () => showContactSheet(context),
+        );
+      }
+    }
     final cancelled = o.status == ShopStatus.cancelled;
     final driver = o.driverName;
     final due =

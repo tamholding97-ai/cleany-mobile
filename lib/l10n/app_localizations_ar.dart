@@ -6247,4 +6247,92 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get msBrowseStores => 'تصفّح المتاجر';
+
+  @override
+  String get trkHeadingStore => 'في الطريق إلى المتجر';
+
+  @override
+  String get trkHeadingYou => 'في الطريق إليك';
+
+  @override
+  String trkArrivesIn(int n) {
+    return 'يصل خلال $n دقيقة';
+  }
+
+  @override
+  String get trkAccepted => 'تم قبول الطلب';
+
+  @override
+  String get trkPacking => 'جارٍ تجهيز طلبك';
+
+  @override
+  String get trkPickedUp => 'تم الاستلام';
+
+  @override
+  String trkEta(Object range) {
+    return 'الوصول المتوقع $range';
+  }
+
+  @override
+  String trkEtaUpdated(Object range) {
+    return 'موعد الوصول المحدّث $range';
+  }
+
+  @override
+  String trkEtaOriginal(Object range) {
+    return 'الموعد السابق $range';
+  }
+
+  @override
+  String get trkStepAccepted => 'مقبول';
+
+  @override
+  String get trkStepPacking => 'التجهيز';
+
+  @override
+  String get trkStepOnWay => 'في الطريق';
+
+  @override
+  String get trkStepDelivered => 'تم التوصيل';
+
+  @override
+  String get trkCall => 'اتصال';
+
+  @override
+  String trkCallName(Object name) {
+    return 'اتصل بـ$name';
+  }
+
+  @override
+  String trkDeliverTo(Object label) {
+    return 'التوصيل إلى $label';
+  }
+
+  @override
+  String trkMoreItems(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n منتجًا آخر',
+      few: '$n منتجات أخرى',
+      two: 'منتجان آخران',
+      one: 'منتج آخر',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trkFewerItems => 'عرض أقل';
+
+  @override
+  String get trkOrderSummary => 'ملخص الطلب';
+
+  @override
+  String get trkRecenter => 'إعادة توسيط الخريطة';
+
+  @override
+  String get trkPaidCash => 'الدفع نقدًا عند التوصيل';
+
+  @override
+  String get trkCourier => 'المندوب';
 }

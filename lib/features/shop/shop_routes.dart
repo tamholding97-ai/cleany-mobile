@@ -90,7 +90,10 @@ final shopRoutes = <RouteBase>[
     path: AppRoutes.shopOrder,
     pageBuilder: (_, s) => AppPage(
       key: s.pageKey,
-      child: ShopOrderPage(id: s.pathParameters['id']!),
+      child: ShopOrderPage(
+        id: s.pathParameters['id']!,
+        details: s.uri.queryParameters['details'] == '1',
+      ),
     ),
   ),
 ];
