@@ -9,18 +9,15 @@ import '../../../../core/theme/css_paint.dart';
 import '../../../../core/theme/custom_colors.dart';
 import '../../../../core/theme/design_tokens.dart';
 import '../../../../core/utils/i18n.dart';
-import '../../../../core/widgets/app_image.dart';
 import '../../../../core/widgets/buttons.dart';
 import '../../../../core/widgets/icons.dart';
-import '../../../../core/widgets/press_scale.dart';
 import '../../../../core/widgets/screen.dart';
-import '../../../../core/widgets/surfaces.dart';
 import '../../domain/entities/shop_entities.dart';
 import '../providers/shop_providers.dart';
 import '../viewmodels/shop_store.dart';
-import '../widgets/product_art.dart';
 import '../widgets/shop_parts.dart';
 import '../widgets/shop_skeletons.dart';
+import '../widgets/store_category_grid.dart';
 import '../widgets/store_parts.dart';
 
 /// Screen 2, one store (the branch that delivers to the address): its
@@ -151,12 +148,10 @@ class _StoreView extends StatelessWidget {
                     if (categories.isNotEmpty) ...[
                       const SizedBox(height: 30),
                       SecHead(title: l.msShopByCats),
-                      Pad(
-                        child: _CategoryGrid(
-                          categories: categories,
-                          onOpen: (k) =>
-                              context.pushTo(AppRoutes.shopCategoryOf(k)),
-                        ),
+                      StoreCategoryGrid(
+                        categories: categories,
+                        onOpen: (k) =>
+                            context.pushTo(AppRoutes.shopCategoryOf(k)),
                       ),
                     ],
                     if (best.isNotEmpty) ...[
@@ -352,69 +347,4 @@ class _Tile extends StatelessWidget {
       ),
     );
   }
-}
-
-/// "Shop by categories": four to a row, a picture (or the drawn still
-/// life) over the name.
-class _CategoryGrid extends StatelessWidget {
-  const _CategoryGrid({required this.categories, required this.onOpen});
-
-  final List<ShopCategory> categories;
-  final ValueChanged<String> onOpen;
-
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, box) {
-      const gap = 10.0;
-      final w = (box.maxWidth - gap * 3) / 4;
-      return Wrap(
-        spacing: gap,
-        runSpacing: 14,
-        children: [
-          for (final c in categories)
-            SizedBox(
-              width: w,
-              child: Semantics(
-                button: true,
-                label: context.fmt.l(c.name),
-                child: PressScale(
-                  scale: 0.95,
-                  onTap: () => onOpen(c.key),
-                  child: Column(
-                    children: [
-                      ArtTile(
-                        category: c.key,
-                        width: w,
-                        height: w,
-                        radius: const BorderRadius.all(Radius.circular(18)),
-                        shadows: cardShadows,
-                        child: c.photo != null
-                            ? AppImage(c.photo!, fit: BoxFit.cover)
-                            : Padding(
-                                padding: const EdgeInsets.all(4),
-                                child: SceneArt(categoryKey: c.key),
-                              ),
-                      ),
-                      Gaps.y6,
-                      Text(
-                        context.fmt.l(c.name),
-                        textAlign: TextAlign.center,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: context.type.bodyFont(
-                          size: 12.5,
-                          weight: 550,
-                          height: 1.25,
-                          color: CustomColors.ink,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-        ],
-      );
-    },
-  );
 }
