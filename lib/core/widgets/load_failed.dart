@@ -42,8 +42,11 @@ class LoadFailed extends StatelessWidget {
 
 /// [loading] while [error] is null, else [LoadFailed]: the one switch every
 /// skeleton goes through.
-Widget loadingOr(Object? error, Widget loading, {EdgeInsetsGeometry? padding}) =>
-    error == null
+Widget loadingOr(
+  Object? error,
+  Widget loading, {
+  EdgeInsetsGeometry? padding,
+}) => error == null
     ? loading
     : LoadFailed(
         error: error,
