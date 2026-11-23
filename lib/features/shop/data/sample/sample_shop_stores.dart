@@ -812,3 +812,31 @@ List<SampleStoreSeed> sampleStoresFor(String? area) {
   }
   return out;
 }
+
+/// Where the demo branches are (for the live map).
+const sampleStoreLocations = <String, (double, double)>{
+  'lulu': (25.3291, 51.4593),
+  'lulul': (25.4192, 51.4905),
+  'carrefour': (25.3262, 51.5311),
+  'almeera': (25.2863, 51.4992),
+  'monoprix': (25.3708, 51.5512),
+  'cleanpro': (25.2004, 51.4403),
+  'cleany': (25.2901, 51.5302),
+  'familyfood': (25.2582, 51.5601),
+};
+
+/// A point in each delivery area (the demo addresses have no pin).
+const sampleAreaPoints = <String, (double, double)>{
+  'sadd': (25.2836, 51.5064),
+  'pearl': (25.3721, 51.5503),
+  'lusail': (25.4205, 51.4887),
+  'westbay': (25.3203, 51.5302),
+  'waab': (25.2610, 51.4790),
+  'msheireb': (25.2866, 51.5268),
+  'wakrah': (25.1712, 51.6033),
+  'rayyan': (25.2920, 51.4240),
+  'gharrafa': (25.3402, 51.4410),
+  'educity': (25.3150, 51.4390),
+  'oldairport': (25.2560, 51.5560),
+  'khor': (25.6830, 51.4970),
+};

@@ -254,6 +254,53 @@ Storefront storefrontFromJson(Map<String, dynamic> j) {
   );
 }
 
+GeoPoint? _geo(Object? v) {
+  final m = _map(v);
+  final lat = _numOr(m['lat']);
+  final lng = _numOr(m['lng']);
+  if (lat == null || lng == null) return null;
+  return GeoPoint(
+    lat.toDouble(),
+    lng.toDouble(),
+    heading: _numOr(m['heading'])?.toDouble(),
+    at: _time(m['at']),
+  );
+}
+
+/// `GET /shop/orders/{id}/track`'s `data` (C171).
+ShopTracking shopTrackingFromJson(Map<String, dynamic> j) {
+  final eta = _map(j['eta']);
+  final first = _map(j['etaOriginal']);
+  final d = _map(j['driver']);
+  final dest = _map(j['destination']);
+  final store = _map(j['store']);
+  final name = _str(d['name']);
+  final vehicle = _str(d['vehicle']);
+  return ShopTracking(
+    stage: _str(j['stage']) ?? 'placed',
+    etaFrom: _time(eta['min']),
+    etaTo: _time(eta['max']),
+    etaOriginalFrom: _time(first['min']),
+    etaOriginalTo: _time(first['max']),
+    driver: name == null
+        ? null
+        : TrackDriver(
+            name: name,
+            phone: _str(d['phone']),
+            photo: _image(d['photo']),
+            vehicle: vehicle == null ? null : _bi(vehicle),
+            plate: _str(d['plate']),
+            location: _geo(d['location']),
+          ),
+    store: storeRefFromJson(store),
+    storeLocation: _geo(store['location']),
+    destination: _geo(dest),
+    destinationLabel: _str(dest['label']),
+    destinationAddress: _str(dest['address']),
+    polyline: _str(j['polyline']),
+  );
+}
+
 /// `GET /shop/search`'s `data`.
 ShopSearchResult shopSearchFromJson(Map<String, dynamic> j) => ShopSearchResult(
   shops: [for (final s in _list(j['shops'])) storefrontFromJson(_map(s))],
@@ -991,6 +1038,19 @@ class ApiShopRepository implements ShopRepository {
     _orders[id] = o;
     return o;
   });
+
+  @override
+  Future<ApiResult<ShopTracking?>> tracking(String id) async {
+    try {
+      return ApiResult.success(shopTrackingFromJson(await _remote.track(id)));
+    } on AppException catch (e) {
+      // No tracking for this order (yet): today's page, no map.
+      if (_missing(e)) return const ApiResult.success(null);
+      return ApiResult.error(_recode(e));
+    } catch (e) {
+      return ApiResult.error(UnknownException(e.toString()));
+    }
+  }
 
   @override
   Future<ApiResult<ShopOrder>> cancel(String id) => _guard(() async {

@@ -990,3 +990,107 @@ abstract final class ShopTints {
   static (int, int)? of(String? category) =>
       category == null ? null : _tints[category];
 }
+
+/// A point on the map: `{lat, lng}` (and the driver's `heading`, `at`).
+class GeoPoint extends Equatable {
+  const GeoPoint(this.lat, this.lng, {this.heading, this.at});
+
+  final double lat, lng;
+
+  /// Degrees from north, clockwise.
+  final double? heading;
+  final DateTime? at;
+
+  @override
+  List<Object?> get props => [lat, lng, heading, at];
+}
+
+/// Who brings the order (`driver`), as the live tracking sends it.
+class TrackDriver extends Equatable {
+  const TrackDriver({
+    required this.name,
+    this.phone,
+    this.photo,
+    this.vehicle,
+    this.plate,
+    this.location,
+  });
+
+  final String name;
+  final String? phone, photo, plate;
+  final Bilingual? vehicle;
+  final GeoPoint? location;
+
+  @override
+  List<Object?> get props => [name, phone, photo, vehicle?.en, plate, location];
+}
+
+/// `GET /shop/orders/{id}/track`: the live order. The arrival times are
+/// the server's (Google Routes on the backend), never worked out here.
+class ShopTracking extends Equatable {
+  const ShopTracking({
+    required this.stage,
+    this.etaFrom,
+    this.etaTo,
+    this.etaOriginalFrom,
+    this.etaOriginalTo,
+    this.driver,
+    this.store,
+    this.storeLocation,
+    this.destination,
+    this.destinationLabel,
+    this.destinationAddress,
+    this.polyline,
+  });
+
+  /// `placed`, `accepted`, `packing`, `picked_up`, `on_the_way`,
+  /// `delivered`, `cancelled`.
+  final String stage;
+  final DateTime? etaFrom, etaTo, etaOriginalFrom, etaOriginalTo;
+  final TrackDriver? driver;
+  final StoreRef? store;
+  final GeoPoint? storeLocation, destination;
+  final String? destinationLabel, destinationAddress;
+
+  /// The route, Google's encoded polyline; null: a straight line.
+  final String? polyline;
+
+  static const live = {'accepted', 'packing', 'picked_up', 'on_the_way'};
+
+  bool get isLive => live.contains(stage);
+  bool get isDone => stage == 'delivered' || stage == 'cancelled';
+
+  /// The driver has the items: heading to the customer.
+  bool get pickedUp => stage == 'picked_up' || stage == 'on_the_way';
+
+  /// A map needs the driver's position.
+  bool get hasMap => isLive && driver?.location != null;
+
+  /// The arrival moved from the first promise.
+  bool get etaUpdated =>
+      etaOriginalFrom != null &&
+      etaFrom != null &&
+      (etaOriginalFrom != etaFrom || etaOriginalTo != etaTo);
+
+  /// 0 accepted · 1 packing · 2 on the way · 3 delivered.
+  int get step => switch (stage) {
+    'packing' => 1,
+    'picked_up' || 'on_the_way' => 2,
+    'delivered' => 3,
+    _ => 0,
+  };
+
+  @override
+  List<Object?> get props => [
+    stage,
+    etaFrom,
+    etaTo,
+    etaOriginalFrom,
+    etaOriginalTo,
+    driver,
+    store,
+    storeLocation,
+    destination,
+    polyline,
+  ];
+}

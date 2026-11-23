@@ -86,6 +86,10 @@ abstract interface class ShopRepository {
 
   Future<ApiResult<ShopOrder>> order(String id);
 
+  /// The live tracking (`GET /shop/orders/{id}/track`); null when the
+  /// server has none for it (404, or no tracking yet).
+  Future<ApiResult<ShopTracking?>> tracking(String id);
+
   /// Until the order is packed; an online payment is refunded.
   Future<ApiResult<ShopOrder>> cancel(String id);
 
