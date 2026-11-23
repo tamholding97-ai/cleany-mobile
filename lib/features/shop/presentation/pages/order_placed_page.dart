@@ -104,7 +104,11 @@ class _Placed extends StatelessWidget {
                     child: Column(
                       children: [
                         const _Burst(),
-                        Eyebrow(l.shopT, onDark: true, inline: false),
+                        Eyebrow(
+                          o.store == null ? l.shopT : fmt.l(o.store!.name),
+                          onDark: true,
+                          inline: false,
+                        ),
                         const SizedBox(height: 10),
                         BalancedText(
                           l.spPlacedT,
