@@ -78,7 +78,7 @@
 
         <meta-data
             android:name="com.google.android.geo.API_KEY"
-            android:value="AIzaSyC8w3yn6EDxIRycQc-oLTKQ_pJFkhmIMrQ" />
+            android:value="AIzaSyBxkTYtbdwZhfp8MuJLZ9vaZmy_0pN2sPY" />
 
     </application>
 </manifest>

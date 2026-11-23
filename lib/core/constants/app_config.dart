@@ -14,6 +14,7 @@ class AppConfig {
     required this.environment,
     this.useSampleData = false,
     this.mapsKey = '',
+    this.mapsKeyIos = '',
   });
 
   factory AppConfig.fromDotEnv() {
@@ -45,6 +46,7 @@ class AppConfig {
       useSampleData:
           dotenv.env[EnvKeys.sampleData]?.trim().toLowerCase() == 'true',
       mapsKey: dotenv.env[EnvKeys.googleMapsKey]?.trim() ?? '',
+      mapsKeyIos: dotenv.env[EnvKeys.googleMapsKeyIos]?.trim() ?? '',
     );
   }
 
@@ -59,4 +61,7 @@ class AppConfig {
   /// Google Maps web services (Places search, geocoding) for the address
   /// map. Empty: the address form falls back to the drawn map.
   final String mapsKey;
+
+  /// The same for iOS (a key restricted to the iOS bundle ids).
+  final String mapsKeyIos;
 }

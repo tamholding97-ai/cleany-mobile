@@ -108,7 +108,9 @@ class _DialogCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       if (icon != null) ...[
-                        Center(child: _Badge(tone: tone, icon: icon!)),
+                        Center(
+                          child: _Badge(tone: tone, icon: icon!),
+                        ),
                         const SizedBox(height: 18),
                       ],
                       Text(

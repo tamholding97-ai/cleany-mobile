@@ -49,8 +49,9 @@ String apiErrorText(BuildContext context, AppException e) {
     'SLOT_TAKEN' || 'slot_taken' => l.bfESlotTaken,
     'OUT_OF_STOCK' => l.spEOut,
     'PRICE_CHANGED' || 'price_changed' => l.spEPriceChanged,
-    'WINDOW_CLOSED' || 'NO_DELIVERY_TIME' || 'window_closed' =>
-      l.spEWindowClosed,
+    'WINDOW_CLOSED' ||
+    'NO_DELIVERY_TIME' ||
+    'window_closed' => l.spEWindowClosed,
     'SHOP_CLOSED' || 'shop_closed' => l.spEShopClosed,
     _ => localizedAppMessage(context, e.message),
   };

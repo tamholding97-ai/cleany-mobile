@@ -5,4 +5,5 @@ abstract final class EnvKeys {
   static const String environment = 'ENVIRONMENT';
   static const String sampleData = 'SAMPLE_DATA';
   static const String googleMapsKey = 'GOOGLE_MAPS_KEY';
+  static const String googleMapsKeyIos = 'GOOGLE_MAPS_KEY_IOS';
 }
