@@ -99,3 +99,9 @@ Order rows, the order page and the live-order tracker show the store.
 
 ## Links
 `/shop/store/{id}` opens a store (one that doesn't deliver to the address says so, with a way back). `/shop/product/{id}` opens the product.
+
+## Live tracking (C171)
+Once an order is accepted and the server sends the courier's position (`GET /shop/orders/{id}/track`, read every 10 s while the page is open and the app is on screen; at once on a push or on coming back; stopped when delivered):
+- **Map** over the top half: the store (its initials on gold), home, the courier (a drawn scooter turned to its heading, gliding between reads) with a bubble "Heading to store" / "Heading to you · Arrives in 13 min", the route (the server's polyline, else a dashed line to the next stop). Back (top start), Recenter (bottom end). The camera keeps the courier and the next stop in view and follows until the customer moves the map.
+- **Sheet** (drag up): "#CS-2026-0160 · Heading to you"; "Estimated arrival 5:18–5:28 PM", or "Updated arrival 5:14–5:24 PM" with "Originally 5:18–5:28 PM" struck under it; four steps Accepted → Packing → On the way → Delivered (the current part fills as it goes); the courier (photo or initials, name, "Motorcycle · 33103", **Call** only, no chat); "Deliver to Home" and the address (no edit); the store (→ its page); Total with the payment, the first three items "2 × …", "N more items", **Order summary** (today's order page); Cancel (when allowed) and Help.
+- Before acceptance, without a courier position (or no `/track`): today's order page. After delivery: today's page ("Delivered …", delivery photos, rating, Order again).

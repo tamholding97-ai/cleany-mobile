@@ -252,3 +252,66 @@ How the app shows it (design screens 7–10):
 - [ ] Orders: `delivery {type: asap}`, `store`, `CART_BRANCH_CHANGED`, `BELOW_MIN_ORDER`
 - [ ] `GET /shop/search` grouped as above
 - [ ] Partner API: `store` on Shop orders; who fulfils which branch
+
+## 9. Live tracking (C171)
+
+Once a Shop order is accepted, the customer app shows it live on a map: the store, the delivery address and the courier moving between them, with the arrival time. The app reads this every 10 s while the order page is open and the app is on screen (and at once on a push or on coming back); it stops when the order is delivered or cancelled.
+
+### Customer API: `GET /shop/orders/{id}/track`
+
+```json
+{
+  "success": true,
+  "data": {
+    "stage": "on_the_way",
+    "eta": {"min": "2026-11-23T14:14:00Z", "max": "2026-11-23T14:24:00Z"},
+    "etaOriginal": {"min": "2026-11-23T14:18:00Z", "max": "2026-11-23T14:28:00Z"},
+    "driver": {
+      "name": "Ahmed Khan",
+      "phone": "+97455550123",
+      "photo": {"small": "…", "medium": "…", "large": "…"},
+      "vehicle": "Motorcycle",
+      "plate": "33103",
+      "location": {"lat": 25.3021, "lng": 51.4987, "heading": 128, "at": "2026-11-23T14:02:11Z"}
+    },
+    "store": {"id": "lulu-gharrafa", "name": "Lulu Hypermarket", "branch": "Al Gharrafa", "logo": {"…": "…"},
+              "location": {"lat": 25.3291, "lng": 51.4593}},
+    "destination": {"lat": 25.2836, "lng": 51.5064, "label": "Home", "address": "Building 24, Street 850, Zone 38, Al Sadd"},
+    "polyline": "_p~iF~ps|U_ulLnnqC_mqNvxq`@"
+  }
+}
+```
+
+| Field | Notes |
+|---|---|
+| `stage` | `placed` · `accepted` · `packing` · `picked_up` · `on_the_way` · `delivered` · `cancelled`. The app shows the map from `accepted` to `on_the_way` once `driver.location` is there. Before the courier has the items, the bubble on the courier says "Heading to store"; after `picked_up`, "Heading to you · Arrives in 13 min". |
+| `eta {min, max}` | Instants. **Computed by the backend** (Google Routes API with the backend's own key, from the courier's last position, via the store before pickup). The app never computes arrival times. |
+| `etaOriginal {min, max}` | The first promise (at acceptance). When `eta` differs, the app shows "Updated arrival 5:14–5:24 PM" with "Originally 5:18–5:28 PM" under it. |
+| `driver` | `name`, `phone` (the app's only contact: a Call button; no chat), `photo` (image or null), `vehicle` (per `Accept-Language`), `plate`, `location {lat, lng, heading (degrees from north), at}` (null until the courier's app has sent one). |
+| `store` | `{id, name, branch, logo, location {lat, lng}}`. |
+| `destination` | The delivery point `{lat, lng}` and, optionally, `label` and `address` (else the app uses the order's address). |
+| `polyline` | Optional: Google's encoded polyline of the route ahead (courier → store before pickup, courier → customer after). Without it the app draws a dashed straight line. |
+
+- No tracking for the order (not accepted, a delivery with a cleaning visit, or not built yet): **404 `ROUTE_NOT_FOUND` / `SHOP_ORDER_NOT_FOUND`**. The app then shows the order page as today, without a map.
+- After `delivered`, keep answering with `stage: delivered` and no `location` (the app shows "Delivered at…", the delivery photos, rating and Order again).
+- Cache it a few seconds if you like; the app reads it at most every 10 s per open order page.
+
+### Partner API: the courier's position
+
+The courier's partner app sends its position while the delivery is active (heading to the store, `picked_up`, `on_the_way`):
+
+```http
+POST /staff/deliveries/{id}/location
+{"lat": 25.3021, "lng": 51.4987, "heading": 128, "speed": 8.4, "accuracy": 12, "at": "2026-11-23T14:02:11Z"}
+```
+
+- Every 5–10 s while active; it stops at `delivered` (or cancelled).
+- The backend keeps the last point per delivery (older `at` than the stored one: ignore) and recomputes `eta` with the Routes API when it needs to (e.g. every minute or when the courier has moved more than ~200 m).
+- **409 `DELIVERY_NOT_ACTIVE`** when the delivery isn't heading to the store, picked up or on the way; 404 when it isn't this courier's.
+- Answer `{success: true}` quickly (no body needed).
+
+### Checklist (live tracking)
+
+- [ ] `GET /shop/orders/{id}/track` with `stage`, `eta`, `etaOriginal`, `driver` (+ `location`), `store` (+ `location`), `destination`, optional `polyline`
+- [ ] ETA from the Routes API on the backend
+- [ ] Partner: `POST /staff/deliveries/{id}/location`, 409 when not active
