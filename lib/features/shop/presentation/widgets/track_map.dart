@@ -40,23 +40,22 @@ List<LatLng> decodePolyline(String encoded) {
   return out;
 }
 
-/// The live map: the store, the home, the driver (rotated by heading,
-/// moving smoothly between reads) with a bubble, and the route (the
-/// server's polyline, else a dashed straight line). The camera keeps the
-/// driver and the next stop in view and follows, until the customer
-/// moves the map; [TrackMapState.recenter] brings it back.
+/// The live map, shown only once the order is on its way: the home, the
+/// driver (rotated by heading, moving smoothly between reads) with a
+/// bubble, and the route to the customer (the server's polyline, else a
+/// dashed straight line). The camera keeps the driver and the home in
+/// view and follows, until the customer moves the map;
+/// [TrackMapState.recenter] brings it back.
 class TrackMap extends ConsumerStatefulWidget {
   const TrackMap({
     super.key,
     required this.tracking,
     required this.bubble,
-    required this.storeName,
     this.bottomInset = 0,
   });
 
   final ShopTracking tracking;
   final String bubble;
-  final String storeName;
 
   /// The part of the map under the sheet: kept out of the camera's fit.
   final double bottomInset;
@@ -74,7 +73,7 @@ class TrackMapState extends ConsumerState<TrackMap>
   )..addListener(() => setState(() {}));
   bool _follow = true;
   GeoPoint? _from, _to;
-  BitmapDescriptor? _store, _home, _driver, _bubble;
+  BitmapDescriptor? _home, _driver, _bubble;
   String? _bubbleText;
 
   GeoPoint? get _driverAt {
@@ -116,14 +115,10 @@ class TrackMapState extends ConsumerState<TrackMap>
   }
 
   Future<void> _icons() async {
-    final store = await _bitmap(const Size(52, 52), (c, s) {
-      _storeIcon(c, s, widget.storeName);
-    });
     final home = await _bitmap(const Size(46, 46), _homeIcon);
     final driver = await _bitmap(const Size(46, 46), _scooterIcon);
     if (!mounted) return;
     setState(() {
-      _store = store;
       _home = home;
       _driver = driver;
     });
@@ -164,11 +159,11 @@ class TrackMapState extends ConsumerState<TrackMap>
     if (mounted && _bubbleText == text) setState(() => _bubble = icon);
   }
 
-  /// The driver and where it goes next (the store before pickup).
+  /// The driver and the home it is heading to.
   List<LatLng> _focus() {
     final t = widget.tracking;
     final d = _to;
-    final next = t.pickedUp ? t.destination : t.storeLocation;
+    final next = t.destination;
     return [
       if (d != null) LatLng(d.lat, d.lng),
       if (next != null) LatLng(next.lat, next.lng),
@@ -214,9 +209,8 @@ class TrackMapState extends ConsumerState<TrackMap>
   Widget build(BuildContext context) {
     final t = widget.tracking;
     final d = _driverAt;
-    final store = t.storeLocation;
     final home = t.destination;
-    final next = t.pickedUp ? home : store;
+    final next = home;
     final route = t.polyline != null && t.polyline!.isNotEmpty
         ? decodePolyline(t.polyline!)
         : null;
@@ -264,13 +258,6 @@ class TrackMapState extends ConsumerState<TrackMap>
             ),
         },
         markers: {
-          if (store != null && _store != null)
-            Marker(
-              markerId: const MarkerId('store'),
-              position: LatLng(store.lat, store.lng),
-              icon: _store!,
-              anchor: const Offset(0.5, 0.5),
-            ),
           if (home != null && _home != null)
             Marker(
               markerId: const MarkerId('home'),
@@ -320,38 +307,6 @@ Future<BitmapDescriptor> _bitmap(
     width: size.width,
     height: size.height,
   );
-}
-
-void _storeIcon(Canvas c, Size s, String name) {
-  final r = RRect.fromRectAndRadius(
-    Offset.zero & s,
-    Radius.circular(s.width * 0.3),
-  );
-  c.drawRRect(r, Paint()..color = CustomColors.card);
-  final inner = r.deflate(3);
-  c.drawRRect(
-    inner,
-    Paint()
-      ..shader = const LinearGradient(
-        colors: [Color(0xFFE6CD98), CustomColors.gold, Color(0xFFA9853F)],
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-      ).createShader(inner.outerRect),
-  );
-  final words = name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
-  final initials = words.take(2).map((w) => w.characters.first).join();
-  final tp = TextPainter(
-    text: TextSpan(
-      text: initials.toUpperCase(),
-      style: const TextStyle(
-        fontSize: 17,
-        fontWeight: FontWeight.w700,
-        color: CustomColors.night,
-      ),
-    ),
-    textDirection: TextDirection.ltr,
-  )..layout();
-  tp.paint(c, Offset((s.width - tp.width) / 2, (s.height - tp.height) / 2));
 }
 
 void _homeIcon(Canvas c, Size s) {

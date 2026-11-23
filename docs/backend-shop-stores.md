@@ -255,7 +255,7 @@ How the app shows it (design screens 7–10):
 
 ## 9. Live tracking (C171)
 
-Once a Shop order is accepted, the customer app shows it live on a map: the store, the delivery address and the courier moving between them, with the arrival time. The app reads this every 10 s while the order page is open and the app is on screen (and at once on a push or on coming back); it stops when the order is delivered or cancelled.
+**The customer map starts at `on_the_way`** (owner, 24 Nov): once the courier has set the delivery on its way, the customer app shows it live on a map: the courier moving to the delivery address, with the arrival time. The app reads this every 10 s **only while the stage is `on_the_way`**, the order page is open and the app is on screen (and at once on a push or on coming back); it stops when the order is delivered or cancelled. Before that (`placed`, `accepted`, `packing`, `picked_up`) the app shows the normal order page with its steps and reads `/track` only when it refreshes the order itself (no 10 s poll). The order's own status should be `out` from `on_the_way`, and a push (`shop_out`) when the courier sets it on its way lets the map open at once.
 
 ### Customer API: `GET /shop/orders/{id}/track`
 
@@ -284,13 +284,13 @@ Once a Shop order is accepted, the customer app shows it live on a map: the stor
 
 | Field | Notes |
 |---|---|
-| `stage` | `placed` · `accepted` · `packing` · `picked_up` · `on_the_way` · `delivered` · `cancelled`. The app shows the map from `accepted` to `on_the_way` once `driver.location` is there. Before the courier has the items, the bubble on the courier says "Heading to store"; after `picked_up`, "Heading to you · Arrives in 13 min". |
-| `eta {min, max}` | Instants. **Computed by the backend** (Google Routes API with the backend's own key, from the courier's last position, via the store before pickup). The app never computes arrival times. |
+| `stage` | `placed` · `accepted` · `packing` · `picked_up` · `on_the_way` · `delivered` · `cancelled`. The app shows the map **only at `on_the_way`**, once `driver.location` is there; the bubble says "Heading to you · Arrives in 13 min". Earlier stages: no map (the steps only), so `driver.location` isn't needed before `on_the_way`. |
+| `eta {min, max}` | Instants. **Computed by the backend** (Google Routes API with the backend's own key). Before `on_the_way`: the promise from the order. From `on_the_way`: from the courier's last position to the customer. The app never computes arrival times. |
 | `etaOriginal {min, max}` | The first promise (at acceptance). When `eta` differs, the app shows "Updated arrival 5:14–5:24 PM" with "Originally 5:18–5:28 PM" under it. |
 | `driver` | `name`, `phone` (the app's only contact: a Call button; no chat), `photo` (image or null), `vehicle` (per `Accept-Language`), `plate`, `location {lat, lng, heading (degrees from north), at}` (null until the courier's app has sent one). |
 | `store` | `{id, name, branch, logo, location {lat, lng}}`. |
 | `destination` | The delivery point `{lat, lng}` and, optionally, `label` and `address` (else the app uses the order's address). |
-| `polyline` | Optional: Google's encoded polyline of the route ahead (courier → store before pickup, courier → customer after). Without it the app draws a dashed straight line. |
+| `polyline` | Optional, only at `on_the_way`: Google's encoded polyline of the route ahead, **courier → customer only**. Without it the app draws a dashed straight line. |
 
 - No tracking for the order (not accepted, a delivery with a cleaning visit, or not built yet): **404 `ROUTE_NOT_FOUND` / `SHOP_ORDER_NOT_FOUND`**. The app then shows the order page as today, without a map.
 - After `delivered`, keep answering with `stage: delivered` and no `location` (the app shows "Delivered at…", the delivery photos, rating and Order again).
@@ -298,20 +298,21 @@ Once a Shop order is accepted, the customer app shows it live on a map: the stor
 
 ### Partner API: the courier's position
 
-The courier's partner app sends its position while the delivery is active (heading to the store, `picked_up`, `on_the_way`):
+The courier's partner app sends its position **only while the delivery is `on_the_way`** (from the moment the courier sets it on its way until delivered):
 
 ```http
 POST /staff/deliveries/{id}/location
 {"lat": 25.3021, "lng": 51.4987, "heading": 128, "speed": 8.4, "accuracy": 12, "at": "2026-11-23T14:02:11Z"}
 ```
 
-- Every 5–10 s while active; it stops at `delivered` (or cancelled).
+- Every 5–10 s while on the way; it stops at `delivered` (or cancelled).
 - The backend keeps the last point per delivery (older `at` than the stored one: ignore) and recomputes `eta` with the Routes API when it needs to (e.g. every minute or when the courier has moved more than ~200 m).
-- **409 `DELIVERY_NOT_ACTIVE`** when the delivery isn't heading to the store, picked up or on the way; 404 when it isn't this courier's.
+- **409 `DELIVERY_NOT_ACTIVE`** when the delivery isn't `on_the_way`; 404 when it isn't this courier's.
 - Answer `{success: true}` quickly (no body needed).
 
 ### Checklist (live tracking)
 
 - [ ] `GET /shop/orders/{id}/track` with `stage`, `eta`, `etaOriginal`, `driver` (+ `location`), `store` (+ `location`), `destination`, optional `polyline`
-- [ ] ETA from the Routes API on the backend
-- [ ] Partner: `POST /staff/deliveries/{id}/location`, 409 when not active
+- [ ] ETA from the Routes API on the backend, courier → customer, from `on_the_way`
+- [ ] `polyline` courier → customer only; map and poll start at `on_the_way` (order status `out` + `shop_out` push then)
+- [ ] Partner: `POST /staff/deliveries/{id}/location` only while `on_the_way`, 409 `DELIVERY_NOT_ACTIVE` otherwise

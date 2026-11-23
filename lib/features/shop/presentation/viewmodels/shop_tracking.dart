@@ -8,10 +8,11 @@ import '../../domain/entities/shop_entities.dart';
 import '../providers/shop_providers.dart';
 import 'shop_store.dart';
 
-/// The live tracking of one order while its page is open: read every
-/// [every] while the order is live and the app is on screen; at once on
-/// coming back and on a push; stopped once delivered or cancelled. A
-/// failed read keeps what the page shows (the next tick tries again).
+/// The live tracking of one order while its page is open. Read every
+/// [every] only while the order is `on_the_way` and the app is on screen;
+/// before that (picked up), read again when the order itself is refreshed
+/// (the Shop's normal order refresh), on a push and on coming back; stopped
+/// once delivered or cancelled. A failed read keeps what the page shows.
 class ShopTrackingController extends AsyncNotifier<ShopTracking?> {
   ShopTrackingController(this.orderId);
 
@@ -46,6 +47,13 @@ class ShopTrackingController extends AsyncNotifier<ShopTracking?> {
     ref.listen(shopOrderEventsProvider, (_, next) {
       if (next.value?.order.id == orderId) unawaited(refresh());
     });
+    // Not on its way yet: follow the order's own refresh instead of a poll.
+    ref.listen(shopStoreProvider, (_, next) {
+      final t = state.value;
+      if (next.hasValue && (t == null || !(t.onTheWay || t.isDone))) {
+        unawaited(refresh());
+      }
+    });
     final first = await _read();
     _schedule(first);
     return first;
@@ -59,7 +67,7 @@ class ShopTrackingController extends AsyncNotifier<ShopTracking?> {
   void _schedule([ShopTracking? now]) {
     _timer?.cancel();
     final t = now ?? state.value;
-    if (t != null && t.isDone) return;
+    if (t == null || !t.onTheWay) return;
     final life = WidgetsBinding.instance.lifecycleState;
     if (life != null && life != AppLifecycleState.resumed) return;
     _timer = Timer.periodic(every, (_) => unawaited(refresh()));
@@ -71,8 +79,10 @@ class ShopTrackingController extends AsyncNotifier<ShopTracking?> {
       if (!ref.mounted) return;
       final was = state.value?.stage;
       state = AsyncData(next);
-      if (next == null || next.isDone) {
+      if (next == null || !next.onTheWay) {
         _timer?.cancel();
+      } else if (!polling) {
+        _schedule(next);
       }
       // A new stage: the order (its status, photos) is read again too.
       if (next != null && next.stage != was) {

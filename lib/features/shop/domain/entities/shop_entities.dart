@@ -1052,7 +1052,8 @@ class ShopTracking extends Equatable {
   final GeoPoint? storeLocation, destination;
   final String? destinationLabel, destinationAddress;
 
-  /// The route, Google's encoded polyline; null: a straight line.
+  /// The route ahead, courier → customer, Google's encoded polyline;
+  /// null: a straight line.
   final String? polyline;
 
   static const live = {'accepted', 'packing', 'picked_up', 'on_the_way'};
@@ -1063,8 +1064,12 @@ class ShopTracking extends Equatable {
   /// The driver has the items: heading to the customer.
   bool get pickedUp => stage == 'picked_up' || stage == 'on_the_way';
 
-  /// A map needs the driver's position.
-  bool get hasMap => isLive && driver?.location != null;
+  /// The courier has set the delivery on its way: the only stage with a
+  /// live map and a /track poll (owner, 24 Nov).
+  bool get onTheWay => stage == 'on_the_way';
+
+  /// A map needs the order on its way and the driver's position.
+  bool get hasMap => onTheWay && driver?.location != null;
 
   /// The arrival moved from the first promise.
   bool get etaUpdated =>

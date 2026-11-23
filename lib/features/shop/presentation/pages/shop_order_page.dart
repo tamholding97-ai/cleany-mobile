@@ -183,15 +183,11 @@ class _Tracking extends ConsumerWidget {
         ? l.spEtaLate
         : l.spEta(context.orderWhen(o, inside: true));
     final payLine = _payLine(context);
-    // Accepted and on its way (not with a visit): the live map, once the
-    // server sends where the courier is. Before that, or without it: this
-    // page as it was.
-    final live =
-        !details &&
-        !visit &&
-        (o.status == ShopStatus.confirmed ||
-            o.status == ShopStatus.packed ||
-            o.status == ShopStatus.out);
+    // Out for delivery (not with a visit): the live map once the courier
+    // has set it on its way (`on_the_way`) and sent where they are. Before
+    // that (placed, accepted, packing, picked up), or without it: this
+    // page with its steps, refreshed like any order.
+    final live = !details && !visit && o.status == ShopStatus.out;
     if (live) {
       final tracking = ref.watch(shopTrackingProvider(o.id)).value;
       if (tracking != null && tracking.hasMap) {

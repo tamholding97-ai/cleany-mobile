@@ -13,6 +13,7 @@ import 'package:cleany/features/shop/domain/entities/shop_entities.dart';
 import 'package:cleany/features/shop/presentation/pages/shop_live_order.dart';
 import 'package:cleany/features/shop/presentation/pages/shop_order_page.dart';
 import 'package:cleany/features/shop/presentation/providers/shop_providers.dart';
+import 'package:cleany/features/shop/presentation/viewmodels/shop_store.dart';
 import 'package:cleany/features/shop/presentation/viewmodels/shop_tracking.dart';
 import 'package:cleany/features/shop/presentation/widgets/track_map.dart';
 import 'package:cleany/l10n/app_localizations.dart';
@@ -148,13 +149,19 @@ void main() {
         ).hasMap,
         isTrue,
       );
-      expect(
-        _t(
-          'delivered',
-          driver: const TrackDriver(name: 'A', location: at),
-        ).hasMap,
-        isFalse,
-      );
+      // Only on the way: before that, no map even with a position.
+      for (final stage in ['accepted', 'packing', 'picked_up', 'delivered']) {
+        expect(
+          _t(
+            stage,
+            driver: const TrackDriver(name: 'A', location: at),
+          ).hasMap,
+          isFalse,
+          reason: stage,
+        );
+      }
+      expect(_t('on_the_way').onTheWay, isTrue);
+      expect(_t('picked_up').onTheWay, isFalse);
     });
 
     testWidgets('titles and bubble', (tester) async {
@@ -173,7 +180,8 @@ void main() {
       expect(trackStageTitle(ctx, _t('accepted')), 'Order accepted');
       expect(trackStageTitle(ctx, _t('packing')), 'Packing your order');
       expect(trackStageTitle(ctx, _t('on_the_way')), 'Heading to you');
-      expect(trackBubble(ctx, _t('packing'), now), 'Heading to store');
+      // No "Heading to store": the map starts on the way.
+      expect(trackBubble(ctx, _t('on_the_way'), now), 'Heading to you');
       expect(
         trackBubble(
           ctx,
@@ -257,7 +265,10 @@ void main() {
       expect(find.text('Help with this order'), findsWidgets);
     });
 
-    testWidgets('accepted, the courier moving: the live page', (tester) async {
+    testWidgets('accepted and packing: today\'s page and no /track poll; '
+        'on the way: the live map and the poll; delivered: both go', (
+      tester,
+    ) async {
       var now = _t0;
       final repo = SampleShopRepository(
         delay: (_, _) async {},
@@ -265,29 +276,43 @@ void main() {
       );
       final id = await _order(repo);
       await _pump(tester, _app(repo, id));
-      expect(find.byType(LiveOrderView), findsOneWidget);
-      expect(find.textContaining('Order accepted'), findsOneWidget);
-      expect(find.text('Call'), findsOneWidget);
-      // Heading to the customer.
-      now = _t0.add(const Duration(seconds: 30));
+      expect(find.byType(LiveOrderView), findsNothing);
+      expect(find.byType(TrackMap), findsNothing);
+      expect(find.text('Help with this order'), findsWidgets);
       final c = ProviderScope.containerOf(
-        tester.element(find.byType(LiveOrderView)),
+        tester.element(find.byType(ShopOrderPage)),
       );
-      await c.read(shopTrackingProvider(id).notifier).refresh();
-      for (var i = 0; i < 10; i++) {
-        await tester.pump(const Duration(milliseconds: 100));
+      Future<void> orderRefresh() async {
+        await c.read(shopStoreProvider.notifier).refresh();
+        for (var i = 0; i < 10; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
       }
+
+      // Packing: still today's page.
+      now = _t0.add(const Duration(seconds: 10));
+      await orderRefresh();
+      expect(find.byType(LiveOrderView), findsNothing);
+      expect((await repo.tracking(id)).dataOrNull?.stage, 'packing');
+
+      // The courier sets it on its way: the live page, heading to the home.
+      now = _t0.add(const Duration(seconds: 30));
+      await orderRefresh();
+      expect(find.byType(LiveOrderView), findsOneWidget);
       expect(find.textContaining('Heading to you'), findsWidgets);
       expect(find.textContaining('Updated arrival'), findsOneWidget);
-      // Ten minutes on: delivered; the poll stops, the map goes.
-      now = _t0.add(const Duration(minutes: 10));
+      expect(find.text('Call'), findsOneWidget);
       final n = c.read(shopTrackingProvider(id).notifier);
       expect(n.polling, isTrue);
+      final t = (await repo.tracking(id)).dataOrNull!;
+      expect(t.stage, 'on_the_way');
+      expect(t.driver?.location, isNotNull);
+
+      // Delivered: the poll stops, the map goes.
+      now = _t0.add(const Duration(minutes: 3));
       await n.refresh();
       expect(n.polling, isFalse);
-      for (var i = 0; i < 10; i++) {
-        await tester.pump(const Duration(milliseconds: 100));
-      }
+      await orderRefresh();
       expect((await repo.tracking(id)).dataOrNull?.stage, 'delivered');
       expect(find.byType(LiveOrderView), findsNothing);
       await tester.pumpWidget(const SizedBox());

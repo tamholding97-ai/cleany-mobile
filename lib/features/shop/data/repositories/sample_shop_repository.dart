@@ -735,6 +735,8 @@ class SampleShopRepository implements ShopRepository {
       store: _front(st).ref,
     );
     _orders.insert(0, _Order(idem: r.idempotencyKey, userId: me, value: order));
+    // An "as soon as possible" delivery runs the live demo's timeline.
+    if (!order.isVisit && r.delivery is AsapChoice) _trackStart[order.id] = t;
     _carts[_cartKey] = [];
     _events.add(ShopOrderEvent(kind: 'shop_placed', order: order));
     return ApiResult.success(order.id);
@@ -790,11 +792,13 @@ class SampleShopRepository implements ShopRepository {
   }
 
   // ---------------------------------------------------------- live tracking
-  /// When each order's demo delivery started (its first tracking read).
+  /// When each order's demo delivery started: placed in this session (its
+  /// placing), else its first tracking read.
   final _trackStart = <String, DateTime>{};
 
-  /// The demo delivery's seconds: accepted, packing, picked up, delivered.
-  static const trackPacking = 8, trackPickedUp = 18, trackDelivered = 60;
+  /// The demo delivery's seconds from placing: packing, set on the way by
+  /// the courier (the map starts), delivered.
+  static const trackPacking = 8, trackOnTheWay = 18, trackDelivered = 90;
 
   static GeoPoint _lerp(GeoPoint a, GeoPoint b, double t) =>
       GeoPoint(a.lat + (b.lat - a.lat) * t, a.lng + (b.lng - a.lng) * t);
@@ -823,6 +827,7 @@ class SampleShopRepository implements ShopRepository {
   @override
   Future<ApiResult<ShopTracking?>> tracking(String id) async {
     await _delay(30, 80);
+    _tick();
     final o = _mine(id);
     if (o == null) return ApiResult.error(sampleError('not_found'));
     final order = o.value;
@@ -832,27 +837,20 @@ class SampleShopRepository implements ShopRepository {
     final t = _now();
     final start = _trackStart[id] ??= t;
     final sec = t.difference(start).inMilliseconds / 1000;
-    final live = order.isLive;
-    final stage = !live
-        ? order.status == ShopStatus.cancelled
-              ? 'cancelled'
-              : 'delivered'
-        : sec >= trackDelivered
-        ? 'delivered'
-        : sec >= trackPickedUp + 4
-        ? 'on_the_way'
-        : sec >= trackPickedUp
-        ? 'picked_up'
-        : sec >= trackPacking
-        ? 'packing'
-        : 'accepted';
+    final stage = switch (order.status) {
+      ShopStatus.packed => 'packing',
+      ShopStatus.out => 'on_the_way',
+      ShopStatus.delivered => 'delivered',
+      ShopStatus.cancelled => 'cancelled',
+      _ => 'accepted',
+    };
     final storeId = order.store?.id ?? 'cleany';
     final st = sampleStore(storeId);
     final sp = sampleStoreLocations[storeId] ?? sampleStoreLocations['cleany']!;
     final hp = sampleAreaPoints[order.address.area] ?? (25.2854, 51.5310);
     final store = GeoPoint(sp.$1, sp.$2);
     final home = GeoPoint(hp.$1, hp.$2);
-    final from = GeoPoint(store.lat + 0.011, store.lng - 0.008);
+    // Courier → customer only: the courier sends a position once on the way.
     final route = [
       store,
       GeoPoint(store.lat + (home.lat - store.lat) * 0.3, store.lng),
@@ -863,27 +861,18 @@ class SampleShopRepository implements ShopRepository {
       GeoPoint(home.lat, store.lng + (home.lng - store.lng) * 0.85),
       home,
     ];
-    final GeoPoint driverAt = switch (stage) {
-      'accepted' || 'packing' => _along([from, store], sec / trackPickedUp, t),
-      'picked_up' => GeoPoint(
-        store.lat,
-        store.lng,
-        heading: _bearing(store, route[1]),
-        at: t,
-      ),
-      _ => _along(
-        route,
-        (sec - trackPickedUp - 4) / (trackDelivered - trackPickedUp - 4),
-        t,
-      ),
-    };
+    final onTheWay = stage == 'on_the_way';
+    final driverAt = onTheWay
+        ? _along(
+            route,
+            (sec - trackOnTheWay) / (trackDelivered - trackOnTheWay),
+            t,
+          )
+        : null;
     // The first promise from the order; once on the way, 4 min sooner.
     final firstFrom = start.add(Duration(minutes: st.eta.$1));
     final firstTo = start.add(Duration(minutes: st.eta.$2));
-    final sooner = stage == 'on_the_way' || stage == 'picked_up'
-        ? const Duration(minutes: 4)
-        : Duration.zero;
-    _followTrack(o, stage, t);
+    final sooner = onTheWay ? const Duration(minutes: 4) : Duration.zero;
     return ApiResult.success(
       ShopTracking(
         stage: stage,
@@ -896,51 +885,11 @@ class SampleShopRepository implements ShopRepository {
           phone: '+97455550123',
           vehicle: const Bilingual('Motorcycle', 'دراجة نارية'),
           plate: '33103',
-          location: stage == 'delivered' || stage == 'cancelled'
-              ? null
-              : driverAt,
+          location: driverAt,
         ),
         store: order.store ?? _front(st).ref,
         storeLocation: store,
         destination: home,
-      ),
-    );
-  }
-
-  /// The order follows the demo delivery: packed, out, delivered.
-  void _followTrack(_Order o, String stage, DateTime t) {
-    final want = switch (stage) {
-      'packing' => ShopStatus.packed,
-      'picked_up' || 'on_the_way' => ShopStatus.out,
-      'delivered' => ShopStatus.delivered,
-      _ => null,
-    };
-    if (want == null || o.value.status == want || !o.value.isLive) return;
-    const order = [ShopStatus.confirmed, ShopStatus.packed, ShopStatus.out];
-    if (want != ShopStatus.delivered &&
-        order.indexOf(want) <= order.indexOf(o.value.status)) {
-      return;
-    }
-    o.value = o.value.copyWith(
-      status: want,
-      history: [
-        ...o.value.history,
-        OrderStep(status: want, at: t, by: 'cleany'),
-      ],
-      deliveredAt: want == ShopStatus.delivered ? t : null,
-      payment:
-          want == ShopStatus.delivered && o.value.payment.method == ShopPay.cash
-          ? o.value.payment.copyWith(status: 'collected', paidAt: t)
-          : null,
-    );
-    _events.add(
-      ShopOrderEvent(
-        kind: switch (want) {
-          ShopStatus.packed => 'shop_packed',
-          ShopStatus.out => 'shop_out',
-          _ => 'shop_delivered',
-        },
-        order: o.value,
       ),
     );
   }
@@ -1046,6 +995,20 @@ class SampleShopRepository implements ShopRepository {
       }
       if (o.status == ShopStatus.out && b.status == 'completed') {
         return (status: ShopStatus.delivered, at: b.completedAt ?? t);
+      }
+      return null;
+    }
+    // An order placed in this session: the live demo's quick timeline.
+    if (_trackStart[o.id] case final start?) {
+      DateTime at(int sec) => start.add(Duration(seconds: sec));
+      if (o.status == ShopStatus.confirmed && !t.isBefore(at(trackPacking))) {
+        return (status: ShopStatus.packed, at: at(trackPacking));
+      }
+      if (o.status == ShopStatus.packed && !t.isBefore(at(trackOnTheWay))) {
+        return (status: ShopStatus.out, at: at(trackOnTheWay));
+      }
+      if (o.status == ShopStatus.out && !t.isBefore(at(trackDelivered))) {
+        return (status: ShopStatus.delivered, at: at(trackDelivered));
       }
       return null;
     }

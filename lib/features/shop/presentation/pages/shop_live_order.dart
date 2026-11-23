@@ -42,11 +42,10 @@ String trackStageTitle(BuildContext context, ShopTracking t) {
   };
 }
 
-/// The bubble on the driver: "Heading to store" / "Heading to you ·
-/// Arrives in 13 min" (from the server's arrival time).
+/// The bubble on the driver: "Heading to you · Arrives in 13 min" (from
+/// the server's arrival time). The map only shows once on the way.
 String trackBubble(BuildContext context, ShopTracking t, DateTime now) {
   final l = context.l10n;
-  if (!t.pickedUp) return l.trkHeadingStore;
   final at = t.etaFrom;
   if (at == null || !at.isAfter(now)) return l.trkHeadingYou;
   final min = (at.difference(now).inSeconds / 60).ceil();
@@ -90,7 +89,6 @@ class _LiveOrderViewState extends ConsumerState<LiveOrderView> {
     final l = context.l10n;
     final size = MediaQuery.sizeOf(context);
     final sat = MediaQuery.paddingOf(context).top;
-    final storeName = context.fmt.l(t.store?.name ?? o.store?.name);
     return Screen(
       child: Stack(
         children: [
@@ -102,7 +100,6 @@ class _LiveOrderViewState extends ConsumerState<LiveOrderView> {
             child: TrackMap(
               key: _map,
               tracking: t,
-              storeName: storeName,
               bubble: trackBubble(context, t, DateTime.now()),
               bottomInset: size.height * (_initial - _min),
             ),

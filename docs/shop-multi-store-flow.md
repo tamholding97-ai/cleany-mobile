@@ -34,7 +34,7 @@ flowchart LR
   Add -- yes --> NB[Start a new basket?] -->|Clear basket and add| Bar
   Bar --> P4[4 Cart] -->|?| P5[5 Delivery fee sheet]
   P4 --> P6[6 Checkout] -->|?| P5
-  P6 --> Placed[Order placed] --> Track[Tracker and order page show the store]
+  P6 --> Placed[Order placed] --> Track[Tracker and order page show the store] -->|on_the_way| Live[Live map: courier → home]
 ```
 
 ## Screens
@@ -101,7 +101,7 @@ Order rows, the order page and the live-order tracker show the store.
 `/shop/store/{id}` opens a store (one that doesn't deliver to the address says so, with a way back). `/shop/product/{id}` opens the product.
 
 ## Live tracking (C171)
-Once an order is accepted and the server sends the courier's position (`GET /shop/orders/{id}/track`, read every 10 s while the page is open and the app is on screen; at once on a push or on coming back; stopped when delivered):
-- **Map** over the top half: the store (its initials on gold), home, the courier (a drawn scooter turned to its heading, gliding between reads) with a bubble "Heading to store" / "Heading to you · Arrives in 13 min", the route (the server's polyline, else a dashed line to the next stop). Back (top start), Recenter (bottom end). The camera keeps the courier and the next stop in view and follows until the customer moves the map.
+**The map starts only once the courier has set the delivery on its way** (`stage: on_the_way`, owner 24 Nov). Before that (placed, accepted, packing, picked up) the order page is today's page with its steps, refreshed like any order (the Shop's 30 s order refresh, pushes, coming back); `/track` is read then only when the order itself is refreshed, never polled. From `on_the_way` until delivered, with the courier's position (`GET /shop/orders/{id}/track`, read every 10 s while the page is open and the app is on screen; at once on a push or on coming back; stopped when delivered):
+- **Map** over the top half: home and the courier (a drawn scooter turned to its heading, gliding between reads) with a bubble "Heading to you · Arrives in 13 min", the route courier → customer (the server's polyline, else a dashed line to the home). No store leg, no "Heading to store". Back (top start), Recenter (bottom end). The camera keeps the courier and the home in view and follows until the customer moves the map.
 - **Sheet** (drag up): "#CS-2026-0160 · Heading to you"; "Estimated arrival 5:18–5:28 PM", or "Updated arrival 5:14–5:24 PM" with "Originally 5:18–5:28 PM" struck under it; four steps Accepted → Packing → On the way → Delivered (the current part fills as it goes); the courier (photo or initials, name, "Motorcycle · 33103", **Call** only, no chat); "Deliver to Home" and the address (no edit); the store (→ its page); Total with the payment, the first three items "2 × …", "N more items", **Order summary** (today's order page); Cancel (when allowed) and Help.
-- Before acceptance, without a courier position (or no `/track`): today's order page. After delivery: today's page ("Delivered …", delivery photos, rating, Order again).
+- Before `on_the_way`, without a courier position (or no `/track`): today's order page. After delivery: today's page ("Delivered …", delivery photos, rating, Order again).
