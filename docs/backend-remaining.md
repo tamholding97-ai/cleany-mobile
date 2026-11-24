@@ -38,6 +38,10 @@ We checked every partner item again on the live partner API on 17 November ( ops
 | 🟡 | **P36** | Can't check: no order is `quote_accepted` on the live server (CLN-40058 is `quote_sent`). The spec now describes the right days and window. | Nothing; we'll test it on the next accepted quotation. |
 | 🟡 | **P43** | Can't check: `items[].photo` is sent but `null` on every Shop order and delivery, because none of the 18 products has a photo (C37). | Add product photos (Cleany's team); we'll check after. |
 | ⏳ | **P53** | The driver and inspector pickers list "Sample: …" staff (seed data). Backend, 21 Nov: they keep most services bookable until Cleany's real team is entered. | Remove them at go-live. |
+| 🔴 | **P56** | Live service off (24–25 Nov): `GET /staff/live`, `GET /shop/live` and the customer's `GET /shop/live` all answer `LIVE_OFF`. The apps fall back to refreshing (the shop's live map every 15 s, the customer's page every few seconds). | Turn on the Socket.IO service so `order` and `position` events reach the apps. |
+| 🟡 | **P57** | No driver set up: `GET /staff/me` → `driver: null` for E1003/E1004 (Cleany's team), so the app shows no "Taking deliveries" switch and `/shop/orders/{id}/candidates` can't put available drivers first. | Mark Cleany's delivery staff as drivers (`PATCH /team/{id}/driver`, dashboard). |
+| 🟡 | **P58** | The customer's `/track` drops `live` a few minutes after the last position, while the driver is still on the way (seen 24 Nov, CS-2026-0164: `live: null`, stage `on_the_way`). The partner app now sends the last place again every `every` s while standing still. | Please confirm how long a position stays live (the app sends one every 5 s; is a longer gap, e.g. offline, shown as stale rather than dropped?). |
+| 🟡 | **P59** | `POST /staff/deliveries/{id}/photo` says "open the camera only", but the server can't tell; the app allows camera or gallery (as for job photos). | Confirm gallery photos are acceptable, or we limit it to the camera. |
 
 ## Start here: the most important items
 
