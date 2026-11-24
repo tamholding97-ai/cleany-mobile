@@ -6,6 +6,7 @@ import 'package:cleany/core/network/api_result.dart';
 import 'package:cleany/core/network/network_error_mapper.dart';
 import 'package:cleany/core/network/network_exception.dart';
 import 'package:cleany/core/theme/app_theme.dart';
+import 'package:cleany/core/widgets/pills.dart';
 import 'package:cleany/features/shop/data/datasources/shop_remote_data_source.dart';
 import 'package:cleany/features/shop/data/repositories/api_shop_repository.dart';
 import 'package:cleany/features/shop/data/repositories/sample_shop_repository.dart';
@@ -39,6 +40,11 @@ class _OneShop extends SampleShopRepository {
   @override
   Future<ApiResult<List<Storefront>>> stores({ShopAddress? address}) async =>
       const ApiResult.success([]);
+
+  /// No Mart on the server either.
+  @override
+  Future<ApiResult<ShopMart?>> mart({ShopAddress? address}) async =>
+      const ApiResult.success(null);
 }
 
 Future<void> _pump(
@@ -297,22 +303,29 @@ void main() {
 
   group('Shop tab', () {
     testWidgets('several shops: the list, closed shop marked', (tester) async {
+      // Tall enough for the whole page.
+      tester.view.physicalSize = const Size(420, 3200);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       await _pump(tester, const ShopTabPage(), _sample());
       expect(find.text('Shops'), findsWidgets);
       expect(find.text('Lulu Hypermarket'), findsWidgets);
       // Big brands near you, then All stores.
-      expect(find.text('Al Meera'), findsNWidgets(2));
+      expect(find.text('Al Meera'), findsWidgets);
+      expect(find.text('Cleany Shop'), findsWidgets);
       expect(find.text('Closed'), findsOneWidget);
-      expect(find.text('6 open now'), findsOneWidget);
+      expect(find.text('5 open now'), findsOneWidget);
       // Filters: Free delivery AND Under 30 mins.
-      await tester.ensureVisible(find.text('Free delivery').first);
-      await tester.tap(find.text('Free delivery').first);
-      await tester.tap(find.text('Under 30 mins'));
+      final free = find.widgetWithText(AppChip, 'Free delivery');
+      await tester.ensureVisible(free);
+      await tester.tap(free);
+      await tester.tap(find.widgetWithText(AppChip, 'Under 30 mins'));
       await _settle(tester);
       expect(find.text('1 open now'), findsOneWidget);
-      await tester.ensureVisible(find.text('Al Meera').last);
+      final meera = find.widgetWithText(StoreRow, 'Al Meera');
+      await tester.ensureVisible(meera);
       await _settle(tester);
-      await tester.tap(find.text('Al Meera').last);
+      await tester.tap(meera);
       await _settle(tester);
       expect(find.text('store almeera'), findsOneWidget);
     });

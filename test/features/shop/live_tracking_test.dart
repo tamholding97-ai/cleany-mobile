@@ -1,4 +1,6 @@
 import 'package:cleany/app/providers/app_providers.dart';
+import 'package:cleany/app/providers/auth_session_provider.dart';
+import 'package:cleany/features/shop/data/live/shop_live_client.dart';
 import 'package:cleany/app/providers/boot_provider.dart';
 import 'package:cleany/app/router/app_page.dart';
 import 'package:cleany/app/router/app_routes.dart';
@@ -369,6 +371,49 @@ void main() {
       expect(r.dataOrNull, isNull);
     });
   });
+
+  test('live updates move the driver; the poll slows down', () async {
+    final socket = _Socket();
+    final repo = _LiveRepo();
+    final c = ProviderContainer(
+      overrides: [
+        sampleConfigOverride,
+        hiveServiceProvider.overrideWithValue(MemoryHiveService()),
+        shopRepositoryProvider.overrideWith((ref) => repo),
+        authSessionProvider.overrideWith(_SignedIn.new),
+        shopCustomerIdProvider.overrideWith((ref) async => 'u_1'),
+        shopNextVisitProvider.overrideWith((ref) async => null),
+        shopLiveClientProvider.overrideWith(
+          (ref) => ShopLiveClient(
+            repo,
+            socket: ({required url, required path, required auth}) => socket,
+          ),
+        ),
+      ],
+    );
+    addTearDown(c.dispose);
+    await c.read(authSessionProvider.future);
+    final sub = c.listen(shopTrackingProvider('o1'), (_, _) {});
+    addTearDown(sub.close);
+    await c.read(shopTrackingProvider('o1').future);
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+    final n = c.read(shopTrackingProvider('o1').notifier);
+    expect(n.live, isTrue);
+    socket.h['position']!({
+      'lat': 25.29,
+      'lng': 51.50,
+      'heading': 45,
+      'orders': [
+        {'id': 'o1', 'km': 1.2, 'etaMin': 5, 'eta': '2026-11-24T14:05:00Z'},
+      ],
+    });
+    await Future<void>.delayed(Duration.zero);
+    final t = c.read(shopTrackingProvider('o1')).value!;
+    expect(t.driver?.location?.lat, 25.29);
+    expect(t.driver?.location?.heading, 45);
+    expect(t.etaFrom, DateTime.utc(2026, 11, 24, 14, 5));
+    expect(t.km, 1.2);
+  });
 }
 
 ShopOrder _fakeOrder() => ShopOrder(
@@ -390,3 +435,42 @@ ShopOrder _fakeOrder() => ShopOrder(
   history: const [],
   placedAt: DateTime.utc(2026),
 );
+
+class _LiveRepo extends SampleShopRepository {
+  _LiveRepo() : super(delay: (_, _) async {});
+
+  @override
+  Future<ApiResult<ShopTracking?>> tracking(String id) async =>
+      const ApiResult.success(
+        ShopTracking(
+          stage: 'on_the_way',
+          driver: TrackDriver(name: 'Ahmed', location: GeoPoint(25.30, 51.49)),
+          destination: GeoPoint(25.28, 51.50),
+        ),
+      );
+
+  @override
+  Future<ApiResult<ShopLiveTicket?>> liveTicket() async =>
+      const ApiResult.success(
+        ShopLiveTicket(url: 'https://live.example', path: '/live', ticket: 't'),
+      );
+}
+
+class _Socket implements LiveSocket {
+  final h = <String, void Function(dynamic)>{};
+
+  @override
+  void on(String event, void Function(dynamic data) handler) =>
+      h[event] = handler;
+
+  @override
+  void connect() {}
+
+  @override
+  void dispose() {}
+}
+
+class _SignedIn extends AuthSessionController {
+  @override
+  Future<bool> build() async => true;
+}
