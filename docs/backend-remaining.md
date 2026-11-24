@@ -14,8 +14,10 @@ We checked every customer item again on the live customer API on 17 November (te
 
 | | # | Checked live | What's needed |
 |---|---|---|---|
-| 🆕 | **C170** | New (design document 22 Nov): the Shop becomes several stores, each shown as the branch that delivers to the customer's address. `/shop/stores` and `/shop/search` answer 404 today; the app falls back to the one shop. | Stores per address (branch per brand), `store` on every `/shop` call, offers and discounts, fee info, sort, one-branch cart (409 `CART_OTHER_STORE` + `replace`, `CART_BRANCH_CHANGED`), ASAP orders, grouped search. Contract: `docs/backend-shop-stores.md`. |
-| 🆕 | **C171** | New: live tracking of Shop orders. `/shop/orders/{id}/track` sends no courier position today; the app shows the order page without a map. | `GET /shop/orders/{id}/track` (stage, server-computed ETA and original ETA, courier with position, store and home points, optional polyline) and the partner `POST /staff/deliveries/{id}/location`. Contract: `docs/backend-shop-stores.md` §9. |
+| 🟡 | **C172** | Checked 24 Nov: `GET /shop/orders/{id}/track` sends the driver's `live.position` but no point for the **destination** (only `mapUrl`, a link) and none for the **serving branch**. The app reads the home from `mapUrl` and can't show the store on the map. | Add `destination {lat, lng}` (the address pin) and `branch {id, name, location {lat, lng}}` to `/track` (and the order). |
+| 🟡 | **C173** | `/track` has `live.eta` (one instant) or `tracking.eta`, but not the arrival **promised** at acceptance, so the app can't say "Updated arrival … · Originally …". | Send the first promise as instants (e.g. `etaOriginal {min, max}`, or `delivery.eta` as `{from, to}` instants) next to the live one. |
+| 🟡 | **C174** | `driver` on orders and `/track`: `name`, `phone` (under way only) and `plate` (null). No `photo` and no `vehicle` type. | Add `driver.photo {small, medium, large}` and `driver.vehicle` ("Motorcycle", in the request's language); fill `plate`. |
+| 🟡 | **C175** | Live 24 Nov: `/shop/mart` lists only Cleany's shop (`stores: []`, `brands: []`), so the app still shows the one Cleany shop. Cleany's shop has no `logo`/`cover` either. | Onboard the partner shops (with logos, covers, branches and areas) — dashboard content. |
 | 🟡 | **C161** | No company has a logo: `/companies` and `categories[].providers[].company` send `logo: null` for Cleany, Sidra and Najma (the app shows initials). | Upload each company's logo (Cleany's team / partners). |
 | 🟡 | **C162** | No category has `tips` (0 of 11): the "Good to know" list on a category page stays empty. | Add 2–4 short tips per category, EN + AR (Cleany's team). |
 | 🟡 | **C163** | Shop: 0 of 18 products have a `description`, and 0 of 6 Shop categories have a photo (the app draws a neutral illustration until photos come, see C37). | Product descriptions and Shop category photos, EN + AR (Cleany's team). |
@@ -43,8 +45,6 @@ We re-checked these on the live servers on 17 November. Full details for each nu
 
 | | # | What to do | Why it matters |
 |---|---|---|---|
-| 🆕 | **C170** | Several stores by branch in the Shop tab: build the endpoints in `docs/backend-shop-stores.md`. | The app is ready and waits for `GET /shop/stores` |
-| 🆕 | **C171** | Live tracking: `GET /shop/orders/{id}/track` with the courier's position and a Routes-API ETA, and the courier app's location endpoint (`docs/backend-shop-stores.md` §9). | The app shows the live map as soon as a position comes |
 | 🟡 | **C109, C116, C37, C108, C110, C118** | Dashboard content for Cleany's team: service summaries and what's included, area outlines, photos (services, products, Shop categories), family subtitles, the confirmation note, Cleany's "about". | Until filled, those parts of the apps stay hidden |
 | 🟡 | the rest | Smaller items: documentation, wording, seed data, Arabic names (sections 2–4). | Polish and clarity |
 
