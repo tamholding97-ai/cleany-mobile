@@ -116,6 +116,27 @@ class _ReturnFormState extends ConsumerState<ShopReturnFormPage> {
     super.dispose();
   }
 
+  /// What still stops the request (no item, no reason, a photo the
+  /// reason needs); null: it can go.
+  String? _problem(ReturnReasons? reasons) {
+    final l = context.l10n;
+    final reason = reasons?.reasons.where((r) => r.key == _reason).firstOrNull;
+    return !_qty.values.any((n) => n > 0)
+        ? l.rtPickItems
+        : reason == null
+        ? l.rtPickReason
+        : reason.photoRequired && _photos.isEmpty
+        ? l.rtPhotosNeeded
+        : null;
+  }
+
+  /// A change: the error shown goes once it's fixed (or names what's
+  /// still missing).
+  void _change(VoidCallback f, ReturnReasons? reasons) => setState(() {
+    f();
+    if (_err != null) _err = _problem(reasons);
+  });
+
   Future<void> _send(ReturnReasons reasons) async {
     final l = context.l10n;
     final items = [
@@ -123,13 +144,7 @@ class _ReturnFormState extends ConsumerState<ShopReturnFormPage> {
         if (e.value > 0) (productId: e.key, qty: e.value),
     ];
     final reason = reasons.reasons.where((r) => r.key == _reason).firstOrNull;
-    final err = items.isEmpty
-        ? l.rtPickItems
-        : reason == null
-        ? l.rtPickReason
-        : reason.photoRequired && _photos.isEmpty
-        ? l.rtPhotosNeeded
-        : null;
+    final err = _problem(reasons);
     if (err != null) {
       setState(() => _err = err);
       return;
@@ -206,7 +221,7 @@ class _ReturnFormState extends ConsumerState<ShopReturnFormPage> {
                         item: i,
                         value: _qty[i.id] ?? 0,
                         max: i.returnable ?? i.qty,
-                        onChanged: (n) => setState(() => _qty[i.id] = n),
+                        onChanged: (n) => _change(() => _qty[i.id] = n, rs),
                       ),
                       Gaps.y8,
                     ],
@@ -232,7 +247,7 @@ class _ReturnFormState extends ConsumerState<ShopReturnFormPage> {
                         RadioCard(
                           on: r.key == _reason,
                           title: r.label,
-                          onTap: () => setState(() => _reason = r.key),
+                          onTap: () => _change(() => _reason = r.key, rs),
                         ),
                         Gaps.y8,
                       ],
@@ -242,7 +257,7 @@ class _ReturnFormState extends ConsumerState<ShopReturnFormPage> {
                       PhotoPicker(
                         value: _photos,
                         max: rs.photosMax,
-                        onChanged: (v) => setState(() => _photos = v),
+                        onChanged: (v) => _change(() => _photos = v, rs),
                       ),
                     ],
                     Gaps.y16,

@@ -92,13 +92,21 @@ void main() {
     await tester.tap(find.text('Send return request'));
     await _settle(tester);
     expect(find.text('Choose a reason.'), findsOneWidget);
+    // Live check 24 Nov: an error goes once it's fixed (here it names
+    // the next thing missing).
+    await tester.tap(find.widgetWithText(RadioCard, 'Missing item'));
+    await _settle(tester);
+    expect(find.text('Choose a reason.'), findsNothing);
     // A damaged item needs a photo.
     await tester.tap(find.widgetWithText(RadioCard, 'Damaged'));
     await tester.tap(find.text('Send return request'));
     await _settle(tester);
     expect(find.text('Add at least one photo.'), findsOneWidget);
-    // A missing item needs none: sent, then its page.
+    // A missing item needs none: the error goes at once; sent, then its
+    // page.
     await tester.tap(find.widgetWithText(RadioCard, 'Missing item'));
+    await _settle(tester);
+    expect(find.text('Add at least one photo.'), findsNothing);
     await tester.tap(find.text('Send return request'));
     for (var i = 0; i < 20; i++) {
       await tester.pump(const Duration(milliseconds: 100));
