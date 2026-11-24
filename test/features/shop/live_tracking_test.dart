@@ -279,6 +279,9 @@ void main() {
       expect(find.byType(LiveOrderView), findsNothing);
       expect(find.byType(TrackMap), findsNothing);
       expect(find.text('Help with this order'), findsWidgets);
+      // "Order placed" and "Order confirmed" at 4:00 PM (Qatar), when it
+      // was placed; not the delivery window.
+      expect(find.textContaining('4:00 PM'), findsNWidgets(2));
       final c = ProviderScope.containerOf(
         tester.element(find.byType(ShopOrderPage)),
       );

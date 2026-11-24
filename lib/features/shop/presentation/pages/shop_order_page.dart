@@ -439,7 +439,8 @@ class _Timeline extends StatelessWidget {
     final o = order;
     final l = context.l10n;
     final fmt = context.fmt;
-    final ts = o.timeOf(s);
+    // "Order placed": when it was placed, never the delivery window.
+    final ts = o.timeOf(s) ?? (s == ShopStatus.placed ? o.placedAt : null);
     if (ts != null) {
       final paid = s == ShopStatus.confirmed
           ? ' · ${o.payment.method == ShopPay.online ? l.spTlPaid : l.spTlDue}'
