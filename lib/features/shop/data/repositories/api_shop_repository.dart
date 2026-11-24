@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import '../../../../core/network/api_result.dart';
 import '../../../../core/network/network_exception.dart';
@@ -905,6 +906,20 @@ class ApiShopRepository implements ShopRepository {
   ShopCart _cart = ShopCart.empty;
   final _orders = <String, ShopOrder>{};
 
+  /// What of each list row moves without its status (the step, the
+  /// payment, a return, the driver, what can be done): read again when
+  /// it changes.
+  final _orderRows = <String, String>{};
+
+  static String _rowKey(Map<String, dynamic> row) => jsonEncode([
+    row['status'],
+    row['stage'],
+    row['payment'],
+    row['returns'],
+    row['driver'],
+    row['can'],
+  ]);
+
   Future<ApiResult<T>> _guard<T>(Future<T> Function() call) async {
     try {
       return ApiResult.success(await call());
@@ -1312,6 +1327,7 @@ class ApiShopRepository implements ShopRepository {
     final lang = language?.call();
     if (lang != _ordersLanguage) {
       _orders.clear();
+      _orderRows.clear();
       _ordersLanguage = lang;
     }
     final out = <ShopOrder>[];
@@ -1320,11 +1336,14 @@ class ApiShopRepository implements ShopRepository {
       final before = _orders[id];
       final status = '${row['status']}';
       var o = before;
-      // The details again only for a new order or a status that moved:
-      // the list is polled while one is on its way.
-      if (o == null || o.status != status) {
+      // The details again only for a new order or one whose row moved
+      // (status, step, payment, return): the list is polled while one is
+      // on its way.
+      final key = _rowKey(row);
+      if (o == null || o.status != status || _orderRows[id] != key) {
         o = shopOrderFromJson(await _remote.order(id), slots: await _slots());
       }
+      _orderRows[id] = key;
       _orders[id] = o;
       if (before != null && before.status != o.status) {
         final kind = _eventOf[o.status];

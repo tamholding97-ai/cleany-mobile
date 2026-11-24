@@ -440,6 +440,22 @@ void main() {
       await repo.orders();
       verifyNever(() => remote.order('o1'));
 
+      // Live check 24 Nov: a return asked on the delivered order changes
+      // its `returns`, not its status: read again (no "Return items"
+      // after a return is under way).
+      final returned = {
+        ...delivered,
+        'returns': {'canAsk': false, 'state': 'requested'},
+      };
+      when(() => remote.orders()).thenAnswer(
+        (_) async => [
+          {...returned}..remove('items'),
+        ],
+      );
+      when(() => remote.order('o1')).thenAnswer((_) async => returned);
+      await repo.orders();
+      verify(() => remote.order('o1')).called(1);
+
       // QA D9: after switching language, read again (its names are in the
       // request's language), not the old language's copy.
       language = 'ar';
