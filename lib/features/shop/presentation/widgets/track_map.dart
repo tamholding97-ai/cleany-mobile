@@ -42,8 +42,7 @@ List<LatLng> decodePolyline(String encoded) {
 
 /// The live map, shown only once the order is on its way: the home, the
 /// driver (rotated by heading, moving smoothly between reads) with a
-/// bubble, and the route to the customer (the server's polyline, else a
-/// dashed straight line). The camera keeps the driver and the home in
+/// bubble, moving on the road; no route line (owner, 24 Nov). The camera keeps the driver and the home in
 /// view and follows, until the customer moves the map;
 /// [TrackMapState.recenter] brings it back.
 class TrackMap extends ConsumerStatefulWidget {
@@ -210,10 +209,6 @@ class TrackMapState extends ConsumerState<TrackMap>
     final t = widget.tracking;
     final d = _driverAt;
     final home = t.destination;
-    final next = home;
-    final route = t.polyline != null && t.polyline!.isNotEmpty
-        ? decodePolyline(t.polyline!)
-        : null;
     if (!ref.watch(shopLiveMapProvider)) {
       return const MapPinArt();
     }
@@ -240,23 +235,7 @@ class TrackMapState extends ConsumerState<TrackMap>
           Factory<OneSequenceGestureRecognizer>(EagerGestureRecognizer.new),
         },
         padding: EdgeInsets.only(bottom: widget.bottomInset),
-        polylines: {
-          if (route != null)
-            Polyline(
-              polylineId: const PolylineId('route'),
-              points: route,
-              color: CustomColors.goldInk,
-              width: 5,
-            )
-          else if (d != null && next != null)
-            Polyline(
-              polylineId: const PolylineId('line'),
-              points: [LatLng(d.lat, d.lng), LatLng(next.lat, next.lng)],
-              color: CustomColors.goldInk,
-              width: 4,
-              patterns: [PatternItem.dash(18), PatternItem.gap(12)],
-            ),
-        },
+        // No route line (owner, 24 Nov): only the rider moving on the road.
         markers: {
           if (home != null && _home != null)
             Marker(
