@@ -176,7 +176,8 @@ ProductOffer? shopOfferFromJson(Object? v) {
   final label = _str(m['label']);
   if (label == null) return null;
   return ProductOffer(
-    type: _str(m['type']) ?? 'text',
+    // Buy X, get Y free (`{buy, get, until, label}`).
+    type: _str(m['type']) ?? (m['buy'] != null ? 'bxgy' : 'text'),
     value: _numOr(m['value']),
     label: _bi(label),
   );
@@ -248,9 +249,35 @@ Storefront storefrontFromJson(Map<String, dynamic> j) {
     promo: promo == null ? null : _bi(promo),
     brand: j['brand'] is Map ? _str(j['brand']['id']) : _str(j['brand']),
     branch: _nameOf(j['branch']),
-    distanceKm: _numOr(j['distanceKm']),
-    offer: shopOfferFromJson(j['offer']),
-    featured: j['featured'] == true,
+    distanceKm:
+        _numOr(j['distanceKm']) ?? _numOr(_map(j['branch'])['distanceKm']),
+    // `offerPct`: the most % off among its products ("20% OFF").
+    offer:
+        shopOfferFromJson(j['offer']) ??
+        switch (_int(j['offerPct'])) {
+          final n? when n > 0 => ProductOffer(
+            type: 'pct',
+            value: n,
+            label: Bilingual('$n% OFF', 'خصم $n%'),
+          ),
+          _ => null,
+        },
+    featured: j['featured'] == true || j['bigBrand'] == true,
+    deliversHere: j['deliversHere'] is bool ? j['deliversHere'] as bool : null,
+  );
+}
+
+/// `GET /shop/mart`'s `data`.
+ShopMart shopMartFromJson(Map<String, dynamic> j) {
+  final featured = _map(j['featured']);
+  return ShopMart(
+    title: _str(j['title']),
+    intro: _str(j['intro']),
+    featured: featured.isEmpty ? null : storefrontFromJson(featured),
+    brands: [for (final s in _list(j['brands'])) storefrontFromJson(_map(s))],
+    stores: [for (final s in _list(j['stores'])) storefrontFromJson(_map(s))],
+    openCount: _int(j['openCount']),
+    shopOn: j['shopOn'] != false,
   );
 }
 
@@ -274,11 +301,19 @@ ShopTracking shopTrackingFromJson(Map<String, dynamic> j) {
   final d = _map(j['driver']);
   final dest = _map(j['destination']);
   final store = _map(j['store']);
+  final live = _map(j['live']);
+  final tracking = _map(j['tracking']);
   final name = _str(d['name']);
   final vehicle = _str(d['vehicle']);
+  // `live.position`: where the driver is now (null: none in 10 min).
+  final position = _geo(live['position']) ?? _geo(d['location']);
+  // The arrival: the live one, else the tracking's estimate.
+  final etaAt =
+      _time(live['eta']) ?? _time(eta['min']) ?? _time(tracking['eta']);
   return ShopTracking(
-    stage: _str(j['stage']) ?? 'placed',
-    etaFrom: _time(eta['min']),
+    stage: trackStageOf(_str(j['stage']) ?? _str(j['status'])),
+    stageLabel: _str(j['stageLabel']),
+    etaFrom: etaAt,
     etaTo: _time(eta['max']),
     etaOriginalFrom: _time(first['min']),
     etaOriginalTo: _time(first['max']),
@@ -290,28 +325,139 @@ ShopTracking shopTrackingFromJson(Map<String, dynamic> j) {
             photo: _image(d['photo']),
             vehicle: vehicle == null ? null : _bi(vehicle),
             plate: _str(d['plate']),
-            location: _geo(d['location']),
+            location: position,
           ),
     store: storeRefFromJson(store),
     storeLocation: _geo(store['location']),
-    destination: _geo(dest),
+    destination: _geo(dest) ?? pointOfMapUrl(_str(j['mapUrl'])),
     destinationLabel: _str(dest['label']),
     destinationAddress: _str(dest['address']),
     polyline: _str(j['polyline']),
+    km: _numOr(live['km']),
   );
 }
 
-/// `GET /shop/search`'s `data`.
-ShopSearchResult shopSearchFromJson(Map<String, dynamic> j) => ShopSearchResult(
-  shops: [for (final s in _list(j['shops'])) storefrontFromJson(_map(s))],
-  products: [
-    for (final p in _list(j['products']))
-      (
-        product: shopProductFromJson(_map(p)),
-        store: storeRefFromJson(_map(p)['store']),
-      ),
-  ],
-);
+/// A return (`/shop/returns`, `/shop/returns/{id}`).
+ShopReturn shopReturnFromJson(Map<String, dynamic> j) {
+  final refund = _map(j['refund']);
+  final order = _map(j['order']);
+  final shop = _map(j['shopDecision']);
+  final cleany = _map(j['cleany']);
+  final can = _map(j['can']);
+  final driver = _map(j['driver']);
+  return ShopReturn(
+    id: '${j['id']}',
+    ref: '${j['ref'] ?? ''}',
+    status: '${j['status'] ?? 'requested'}',
+    statusLabel: _str(j['statusLabel']),
+    orderId: _str(order['id']),
+    orderRef: _str(order['ref']),
+    store: storeRefFromJson(j['store']),
+    reason: _str(j['reason']),
+    reasonLabel: _str(j['reasonLabel']),
+    refundTotal: _numOr(refund['total']),
+    refundFee: _numOr(refund['deliveryFee']),
+    refundMethod: _str(refund['method']),
+    canCancel: can['cancel'] == true,
+    canEscalate: can['escalate'] == true,
+    escalateUntil: _time(j['escalateUntil']),
+    createdAt: _time(j['createdAt']),
+    itemCount: _int(j['itemCount']),
+    items: [
+      for (final i in _list(j['items']))
+        ReturnItem(
+          productId: '${_map(i)['productId'] ?? ''}',
+          name: '${_map(i)['name'] ?? ''}',
+          size: _str(_map(i)['size']),
+          qty: _int(_map(i)['qty']) ?? 1,
+          price: _numOr(_map(i)['price']),
+          total: _numOr(_map(i)['total']),
+          photo: _photo(_map(i)['photo']),
+        ),
+    ],
+    photos: [
+      for (final f in _list(j['photos']))
+        if (remoteFileFromJson(_map(f)) case final r?) r,
+    ],
+    history: [
+      for (final h in _list(j['history']))
+        if (_time(_map(h)['at']) case final at?)
+          (label: '${_map(h)['label'] ?? _map(h)['step'] ?? ''}', at: at),
+    ],
+    shopAccepted: shop['accepted'] is bool ? shop['accepted'] as bool : null,
+    shopReason: _str(shop['reason']),
+    cleanyDecision: _str(
+      cleany['decision'] is Map
+          ? _map(cleany['decision'])['text'] ??
+                _map(cleany['decision'])['decision']
+          : cleany['decision'],
+    ),
+    escalated: cleany.isNotEmpty,
+    driverName: _str(driver['name']),
+    driverPhone: _str(driver['phone']),
+  );
+}
+
+/// The server's delivery stages in the app's: `new` placed · `accepted`
+/// · `ready`/`driver_assigned` packing · `picked_up` · `on_the_way`/
+/// `arrived` on the way · `delivered` · `failed` · `rejected`/`cancelled`.
+String trackStageOf(String? stage) => switch (stage) {
+  'new' || 'placed' || null => 'placed',
+  'accepted' || 'confirmed' => 'accepted',
+  'ready' || 'driver_assigned' || 'packed' || 'packing' => 'packing',
+  'picked_up' => 'picked_up',
+  'on_the_way' ||
+  'arrived' ||
+  'out_for_delivery' ||
+  'with_team' => 'on_the_way',
+  'delivered' => 'delivered',
+  'failed' => 'failed',
+  'rejected' || 'cancelled' => 'cancelled',
+  final s => s,
+};
+
+/// The point in a map link (`…?q=25.28,51.50`, `…@25.28,51.50,…`,
+/// `…query=25.28%2C51.50`); null when it has none.
+GeoPoint? pointOfMapUrl(String? url) {
+  if (url == null) return null;
+  final u = Uri.decodeFull(url);
+  final m = RegExp(r'(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)').firstMatch(u);
+  if (m == null) return null;
+  final lat = double.tryParse(m[1]!), lng = double.tryParse(m[2]!);
+  if (lat == null || lng == null) return null;
+  return GeoPoint(lat, lng);
+}
+
+/// `GET /shop/search`'s `data`: `groups` by shop (the shops whose name
+/// matched first, `nameMatch`), or the `products` of one shop.
+ShopSearchResult shopSearchFromJson(Map<String, dynamic> j) {
+  final groups = [for (final g in _list(j['groups'])) _map(g)];
+  return ShopSearchResult(
+    shops: [
+      for (final g in groups)
+        if (g['nameMatch'] == true) storefrontFromJson(_map(g['store'])),
+      if (groups.isEmpty)
+        for (final s in _list(j['shops'])) storefrontFromJson(_map(s)),
+    ],
+    products: [
+      for (final g in groups)
+        for (final p in _list(g['products']))
+          (
+            product: shopProductFromJson(_map(p)),
+            store:
+                storeRefFromJson(_map(p)['store']) ??
+                storeRefFromJson(g['store']),
+          ),
+      if (groups.isEmpty)
+        for (final p in _list(j['products']))
+          (
+            product: shopProductFromJson(_map(p)),
+            store: storeRefFromJson(_map(p)['store']),
+          ),
+    ],
+    others: [for (final s in _list(j['others'])) storefrontFromJson(_map(s))],
+  );
+}
 
 /// `GET /shop`'s `data`.
 ShopCatalog shopCatalogFromJson(Map<String, dynamic> j) {
@@ -360,20 +506,29 @@ ShopCart shopCartFromJson(Map<String, dynamic> j, {num? baseFee}) {
         final m = _map(l);
         final p = shopProductFromJson(m);
         final qty = _int(m['qty']) ?? 0;
+        // The line's regular price (`wasPrice` when on offer); what it
+        // comes to (`total`, free units and offers taken off).
+        final net = _num(m['total'] ?? p.price * qty);
+        final before = (p.wasPrice ?? p.price) * qty;
+        final off = m['discount'] != null
+            ? _num(m['discount'])
+            : (before - net > 0.004 ? before - net : 0);
         return CartLine(
           product: p,
           qty: qty,
           price: p.price,
-          total: _num(m['total'] ?? p.price * qty),
+          total: net + off,
           left: p.left,
-          discount: _num(m['discount']),
+          discount: off,
         );
       }(),
   ];
   return ShopCart(
     lines: lines,
     count: _int(j['count']) ?? lines.fold<int>(0, (s, l) => s + l.qty),
-    subtotal: _num(j['subtotal']),
+    // "Cart total" is before the offers (`subtotalBefore`), the
+    // discount on its own line.
+    subtotal: _numOr(j['subtotalBefore']) ?? _num(j['subtotal']),
     fee: _num(j['fee']),
     total: _num(j['total']),
     freeOver: j['freeAll'] == true ? null : _numOr(j['freeOver']),
@@ -496,7 +651,21 @@ DeliveryOptions deliveryFromJson(
           address: shopAddressFromJson(_map(v['address'])),
         );
   }
-  return DeliveryOptions(days: days, visit: visit);
+  final now = _map(j['now']);
+  final nowEta = _map(now['eta']);
+  return DeliveryOptions(
+    days: days,
+    visit: visit,
+    now: now.isEmpty
+        ? null
+        : NowDelivery(
+            offered: now['offered'] == true,
+            available: now['available'] == true,
+            etaMin: _int(nowEta['min']),
+            etaMax: _int(nowEta['max']),
+            why: _str(now['why']),
+          ),
+  );
 }
 
 const _steps = {
@@ -528,10 +697,24 @@ ShopOrder shopOrderFromJson(
   final type = '${d['type'] ?? 'window'}';
   final visit = _map(d['visit']);
   final isVisit = type == 'visit';
-  final window = _windowOn(_str(d['day']), _str(d['slot']), slots);
+  final w = _map(d['window']);
+  final window =
+      _windowOn(_str(d['day']), _str(d['slot']), slots) ??
+      switch ((_time(w['from']), _time(w['to']))) {
+        (final a?, final b?) => (a, b),
+        _ => null,
+      };
   final vStart = _time(visit['startAt']);
-  final from = isVisit ? vStart : window?.$1;
-  final to = isVisit ? _time(visit['endAt']) ?? vStart : window?.$2;
+  // As soon as possible: the arrival it was given, from when placed.
+  final nowEta = _map(d['eta']);
+  final asap = type == 'now' && placedAt != null && nowEta.isNotEmpty
+      ? (
+          placedAt.add(Duration(minutes: _int(nowEta['min']) ?? 0)),
+          placedAt.add(Duration(minutes: _int(nowEta['max']) ?? 0)),
+        )
+      : null;
+  final from = isVisit ? vStart : asap?.$1 ?? window?.$1;
+  final to = isVisit ? _time(visit['endAt']) ?? vStart : asap?.$2 ?? window?.$2;
   final fallback = placedAt ?? DateTime.fromMillisecondsSinceEpoch(0);
   final total = _num(j['total']);
   final pay = _map(j['payment']);
@@ -555,6 +738,7 @@ ShopOrder shopOrderFromJson(
             price: _num(m['price']),
             qty: _int(m['qty']) ?? 1,
             total: _num(m['total']),
+            returnable: _int(m['returnable']),
           );
         }(),
     ],
@@ -599,6 +783,14 @@ ShopOrder shopOrderFromJson(
         ? _map(j['can'])['cancel'] as bool
         : null,
     driverName: _str(_map(j['driver'])['name']),
+    driverPhone: _str(_map(j['driver'])['phone']),
+    stage: _str(j['stage']),
+    stageLabel: _str(j['stageLabel']),
+    canReturn:
+        _map(j['returns'])['canAsk'] == true ||
+        _map(j['can'])['return'] == true,
+    returnWhy: _str(_map(j['returns'])['whyText']),
+    returnUntil: _time(_map(j['returns'])['until']),
     etaMin: _int(_map(j['tracking'])['etaMin']),
     etaAt: _time(_map(j['tracking'])['eta']),
     late: _map(j['tracking'])['late'] == true,
@@ -773,8 +965,118 @@ class ApiShopRepository implements ShopRepository {
   @override
   void useStore(String? id) {
     _store = id;
-    _remote.store = id;
+    // Cleany's own shop is GET /shop with no `store`.
+    _remote.store = id == _featuredId ? null : id;
   }
+
+  /// Cleany's own shop on the Mart (`featured`).
+  String? _featuredId;
+
+  @override
+  Future<ApiResult<ShopMart?>> mart({ShopAddress? address}) async {
+    final id = address?.id;
+    _remote.addressId = id == null || id.isEmpty ? null : id;
+    try {
+      final m = shopMartFromJson(await _remote.mart());
+      _featuredId = m.featured?.id;
+      return ApiResult.success(m);
+    } on AppException catch (e) {
+      if (_missing(e)) return const ApiResult.success(null);
+      return ApiResult.error(_recode(e));
+    } catch (e) {
+      return ApiResult.error(UnknownException(e.toString()));
+    }
+  }
+
+  @override
+  Future<ApiResult<ShopCart>> clearCart() =>
+      _guard(() async => _keep(await _remote.clearCart()));
+
+  @override
+  Future<ApiResult<ShopLiveTicket?>> liveTicket() async {
+    try {
+      final j = await _remote.live();
+      final url = _str(j['url']);
+      final ticket = _str(j['ticket']);
+      if (url == null || ticket == null) return const ApiResult.success(null);
+      return ApiResult.success(
+        ShopLiveTicket(
+          url: url,
+          path: _str(j['path']) ?? '/socket.io',
+          ticket: ticket,
+        ),
+      );
+    } on AppException catch (e) {
+      // The live service isn't set up: poll instead.
+      if (e.errorCode == 'LIVE_OFF' || _missing(e)) {
+        return const ApiResult.success(null);
+      }
+      return ApiResult.error(_recode(e));
+    } catch (e) {
+      return ApiResult.error(UnknownException(e.toString()));
+    }
+  }
+
+  @override
+  Future<ApiResult<ReturnReasons>> returnReasons() => _guard(() async {
+    final j = await _remote.returnReasons();
+    return ReturnReasons(
+      reasons: [
+        for (final r in _list(j['reasons']))
+          ReturnReason(
+            key: '${_map(r)['key']}',
+            label: '${_map(r)['label'] ?? _map(r)['key']}',
+            photoRequired: _map(r)['photoRequired'] == true,
+          ),
+      ],
+      photosMax: _int(j['photosMax']) ?? 4,
+    );
+  });
+
+  @override
+  Future<ApiResult<ShopReturn>> createReturn(
+    String orderId, {
+    required String reason,
+    required List<({String productId, int qty})> items,
+    List<String> photos = const [],
+    String? note,
+  }) => _guard(
+    () async => shopReturnFromJson(
+      await _remote.createReturn(
+        orderId,
+        reason: reason,
+        items: [
+          for (final x in items) {'productId': x.productId, 'qty': x.qty},
+        ],
+        photos: photos,
+        note: note,
+      ),
+    ),
+  );
+
+  @override
+  Future<ApiResult<List<ShopReturn>>> returns({String? tab, String? orderId}) =>
+      _guard(() async {
+        final page = await _remote.returns(tab: tab, orderId: orderId);
+        return [for (final r in page.items) shopReturnFromJson(r)];
+      });
+
+  @override
+  Future<ApiResult<ShopReturn>> returnOf(String id) =>
+      _guard(() async => shopReturnFromJson(await _remote.returnOf(id)));
+
+  @override
+  Future<ApiResult<ShopReturn>> escalateReturn(String id, {String? note}) =>
+      _guard(() async {
+        await _remote.escalateReturn(id, note: note);
+        return shopReturnFromJson(await _remote.returnOf(id));
+      });
+
+  @override
+  Future<ApiResult<ShopReturn>> cancelReturn(String id) => _guard(() async {
+    await _remote.cancelReturn(id);
+    return shopReturnFromJson(await _remote.returnOf(id));
+  });
 
   @override
   Future<ApiResult<ShopSearchResult>?> search(
@@ -938,7 +1240,8 @@ class ApiShopRepository implements ShopRepository {
         'type': 'visit',
         'bookingId': bookingId,
       },
-      AsapChoice() => {'type': 'asap'},
+      // Cleany Mart: as soon as possible.
+      AsapChoice() => {'type': 'now'},
     },
     if (r.delivery is! VisitChoice && r.address != null)
       'addressId': r.address!.id,

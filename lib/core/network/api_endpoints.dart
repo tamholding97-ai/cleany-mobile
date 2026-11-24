@@ -129,6 +129,18 @@ abstract final class ApiEndpoints {
   static String shopOrderCancel(String id) => '/shop/orders/$id/cancel';
   static String shopOrderBuyAgain(String id) => '/shop/orders/$id/buy-again';
 
+  /// Cleany Mart: the Shop page in one read.
+  static const shopMart = '/shop/mart';
+
+  /// A ticket for the live updates (Socket.IO).
+  static const shopLive = '/shop/live';
+  static String shopOrderReturns(String id) => '/shop/orders/$id/returns';
+  static const shopReturns = '/shop/returns';
+  static const shopReturnReasons = '/shop/returns/reasons';
+  static String shopReturn(String id) => '/shop/returns/$id';
+  static String shopReturnEscalate(String id) => '/shop/returns/$id/escalate';
+  static String shopReturnCancel(String id) => '/shop/returns/$id/cancel';
+
   // ---- saved addresses (Bearer) ----
   static const addresses = '/addresses';
   static String address(String id) => '/addresses/$id';

@@ -1,4 +1,7 @@
-import 'package:dio/dio.dart' show Options;
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:dio/dio.dart' show FormData, MultipartFile, Options;
 
 import '../../../../core/network/api_endpoints.dart';
 import '../../../../core/network/api_envelope.dart';
@@ -23,13 +26,82 @@ class ShopRemoteDataSource {
   /// The cart's shop, for delivery, quote and the order.
   String? cartStore;
 
+  /// Where the customer is (a saved address, signed in): the branches,
+  /// stock, fees and times follow it. Null: the server's default.
+  String? addressId;
+
+  Map<String, dynamic> get _where => {'addressId': ?addressId};
+
+  /// `GET /shop/mart`: the Shop page in one read.
+  Future<Map<String, dynamic>> mart() => _get(
+    ApiEndpoints.shopMart,
+    query: _where,
+    options: DioClient.silent(_public),
+  );
+
+  /// `DELETE /shop/cart`: the basket emptied.
+  Future<Map<String, dynamic>> clearCart() => _dioClient.unwrap(
+    () => _dioClient.delete(ApiEndpoints.shopCart),
+    fromJson: _map,
+  );
+
+  /// `GET /shop/live`: a ticket for Socket.IO (`url`, `path`, `ticket`).
+  Future<Map<String, dynamic>> live() => _get(ApiEndpoints.shopLive);
+
+  Future<Map<String, dynamic>> returnReasons() =>
+      _get(ApiEndpoints.shopReturnReasons);
+
+  /// multipart/form-data with `photos`; JSON without.
+  Future<Map<String, dynamic>> createReturn(
+    String orderId, {
+    required String reason,
+    required List<Map<String, dynamic>> items,
+    List<String> photos = const [],
+    String? note,
+  }) async {
+    final fields = <String, dynamic>{
+      'reason': reason,
+      'note': ?note,
+      'items': jsonEncode(items),
+    };
+    final files = [
+      for (final p in photos.take(4))
+        if (p.startsWith('/') && File(p).existsSync()) p,
+    ];
+    final Object data = files.isEmpty
+        ? {...fields, 'items': items}
+        : FormData.fromMap({
+            ...fields,
+            'photos': [for (final p in files) await MultipartFile.fromFile(p)],
+          });
+    return _post(ApiEndpoints.shopOrderReturns(orderId), data: data);
+  }
+
+  Future<Paged<Map<String, dynamic>>> returns({String? tab, String? orderId}) =>
+      _dioClient.unwrapPaged(
+        () => _dioClient.get(
+          ApiEndpoints.shopReturns,
+          queryParameters: {'tab': ?tab, 'orderId': ?orderId, 'pageSize': 50},
+        ),
+        item: (j) => j,
+      );
+
+  Future<Map<String, dynamic>> returnOf(String id) =>
+      _get(ApiEndpoints.shopReturn(id));
+
+  Future<Map<String, dynamic>> escalateReturn(String id, {String? note}) =>
+      _post(ApiEndpoints.shopReturnEscalate(id), data: {'note': ?note});
+
+  Future<Map<String, dynamic>> cancelReturn(String id) =>
+      _post(ApiEndpoints.shopReturnCancel(id));
+
   /// `GET /shop/stores`: the shops (a plain list, or `{items}`).
   /// For [addressId]: per brand, the branch delivering there.
   Future<List<Map<String, dynamic>>> stores({String? addressId}) async {
     final list = await _dioClient.unwrap(
       () => _dioClient.get(
         ApiEndpoints.shopStores,
-        queryParameters: {'addressId': ?addressId},
+        queryParameters: {'addressId': ?addressId ?? this.addressId},
         // Its absence isn't an error to show: the Shop stays one shop.
         options: DioClient.silent(_public),
       ),
@@ -47,7 +119,13 @@ class ShopRemoteDataSource {
     String? category,
   }) => _get(
     ApiEndpoints.shopSearch,
-    query: {'q': q, 'store': ?store, 'category': ?category, 'pageSize': 30},
+    query: {
+      'q': q,
+      'store': ?store,
+      'category': ?category,
+      'pageSize': 30,
+      ..._where,
+    },
     options: DioClient.silent(_public),
   );
 
@@ -76,7 +154,7 @@ class ShopRemoteDataSource {
   Future<Map<String, dynamic>> catalog() async {
     final first = await _get(
       ApiEndpoints.shop,
-      query: {'pageSize': 100, 'store': ?store},
+      query: {'pageSize': 100, 'store': ?store, ..._where},
       options: _public,
     );
     final products = [...(first['products'] as List? ?? const [])];
@@ -84,7 +162,7 @@ class ShopRemoteDataSource {
     for (var page = 2; page <= pages && page <= 10; page++) {
       final next = await _get(
         ApiEndpoints.shop,
-        query: {'pageSize': 100, 'page': page, 'store': ?store},
+        query: {'pageSize': 100, 'page': page, 'store': ?store, ..._where},
         options: _public,
       );
       products.addAll(next['products'] as List? ?? const []);
@@ -106,6 +184,7 @@ class ShopRemoteDataSource {
         'pageSize': 100,
         if (n > 1) 'page': n,
         'store': ?store,
+        ..._where,
         'sort': ?sort,
         'category': ?category,
         if (bestSeller) 'bestSeller': true,
@@ -125,7 +204,8 @@ class ShopRemoteDataSource {
   Future<Map<String, dynamic>> product(String id) =>
       _get(ApiEndpoints.shopProduct(id), options: _public);
 
-  Future<Map<String, dynamic>> cart() => _get(ApiEndpoints.shopCart);
+  Future<Map<String, dynamic>> cart() =>
+      _get(ApiEndpoints.shopCart, query: _where.isEmpty ? null : _where);
 
   /// 0 takes the product out.
   /// [replace] empties a cart holding another shop's items first.
@@ -139,14 +219,13 @@ class ShopRemoteDataSource {
       'productId': productId,
       'qty': qty,
       'store': ?store,
+      'addressId': ?addressId,
       if (replace) 'replace': true,
     },
   );
 
-  Future<Map<String, dynamic>> delivery() => _get(
-    ApiEndpoints.shopDelivery,
-    query: cartStore == null ? null : {'store': cartStore},
-  );
+  Future<Map<String, dynamic>> delivery() =>
+      _get(ApiEndpoints.shopDelivery, query: {'store': ?cartStore, ..._where});
 
   /// [delivery]: `{type: window, day, slot}` · `{type: standard}` ·
   /// `{type: visit, bookingId}`.
@@ -155,7 +234,11 @@ class ShopRemoteDataSource {
       // page, never as a toast.
       _post(
         ApiEndpoints.shopQuote,
-        data: {'delivery': delivery, 'store': ?cartStore},
+        data: {
+          'delivery': delivery,
+          'store': ?cartStore,
+          'addressId': ?addressId,
+        },
         options: DioClient.silent(),
       );
 

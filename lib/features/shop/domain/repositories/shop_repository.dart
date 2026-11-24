@@ -40,6 +40,38 @@ abstract interface class ShopRepository {
     String? category,
   });
 
+  /// The Shop page in one read (`GET /shop/mart`) for [address]; null
+  /// when the server has no Mart (the one shop, as before).
+  Future<ApiResult<ShopMart?>> mart({ShopAddress? address});
+
+  /// Empties the basket (`DELETE /shop/cart`).
+  Future<ApiResult<ShopCart>> clearCart();
+
+  /// A ticket for the live updates; null when the live service is off
+  /// (`LIVE_OFF`): poll the tracking instead.
+  Future<ApiResult<ShopLiveTicket?>> liveTicket();
+
+  Future<ApiResult<ReturnReasons>> returnReasons();
+
+  /// Asks to return [items] (`(productId, qty)`) of an order, with
+  /// [photos] (local paths).
+  Future<ApiResult<ShopReturn>> createReturn(
+    String orderId, {
+    required String reason,
+    required List<({String productId, int qty})> items,
+    List<String> photos = const [],
+    String? note,
+  });
+
+  /// [tab] `open` · `done`; null: all. [orderId]: one order's.
+  Future<ApiResult<List<ShopReturn>>> returns({String? tab, String? orderId});
+
+  Future<ApiResult<ShopReturn>> returnOf(String id);
+
+  Future<ApiResult<ShopReturn>> escalateReturn(String id, {String? note});
+
+  Future<ApiResult<ShopReturn>> cancelReturn(String id);
+
   Future<ApiResult<ShopCatalog>> catalog();
 
   /// One category's products ([category] a category key, `best` for the

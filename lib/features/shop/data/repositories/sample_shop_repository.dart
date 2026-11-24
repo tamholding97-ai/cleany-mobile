@@ -582,8 +582,24 @@ class SampleShopRepository implements ShopRepository {
     await _delay(30, 80);
     _tick();
     final t = _now();
+    // Mart shops deliver now; Cleany's own in day windows.
+    final store = _cartStore ?? _store;
+    final st = sampleStore(store);
+    final open = _hours(st).open;
     return ApiResult.success(
-      DeliveryOptions(days: windowsAt(t), visit: _visitAt(t)),
+      DeliveryOptions(
+        days: windowsAt(t),
+        visit: _visitAt(t),
+        now: store == 'cleany'
+            ? null
+            : NowDelivery(
+                offered: true,
+                available: open,
+                etaMin: st.eta.$1,
+                etaMax: st.eta.$2,
+                why: open ? null : 'closed',
+              ),
+      ),
     );
   }
 
@@ -789,6 +805,259 @@ class SampleShopRepository implements ShopRepository {
     return o == null
         ? ApiResult.error(sampleError('not_found'))
         : ApiResult.success(o.value);
+  }
+
+  // ---------------------------------------------------------- the Mart
+  @override
+  Future<ApiResult<ShopMart?>> mart({ShopAddress? address}) async {
+    await _delay(120, 260);
+    _area = address?.area;
+    final all = [for (final st in sampleStoresFor(_area)) _front(st)];
+    final featured = all.where((s) => s.id == 'cleany').firstOrNull;
+    final stores = [
+      for (final s in all)
+        if (s.id != 'cleany') s,
+    ];
+    return ApiResult.success(
+      ShopMart(
+        title: 'Cleany Mart',
+        featured: featured,
+        brands: [
+          for (final s in stores)
+            if (s.featured && s.open) s,
+        ],
+        stores: stores,
+        openCount: stores.where((s) => s.open).length,
+      ),
+    );
+  }
+
+  @override
+  Future<ApiResult<ShopCart>> clearCart() async {
+    await _delay(120, 260);
+    _carts[_cartKey] = [];
+    return ApiResult.success(_totals(_lines));
+  }
+
+  /// No live service in the sample: the page polls.
+  @override
+  Future<ApiResult<ShopLiveTicket?>> liveTicket() async =>
+      const ApiResult.success(null);
+
+  // ---------------------------------------------------------- returns
+  final _returns = <ShopReturn>[];
+  final _returnAt = <String, DateTime>{};
+  int _returnSeq = 101;
+
+  static const _reasons = ReturnReasons(
+    reasons: [
+      ReturnReason(key: 'damaged', label: 'Damaged', photoRequired: true),
+      ReturnReason(key: 'wrong_item', label: 'Wrong item', photoRequired: true),
+      ReturnReason(key: 'missing', label: 'Missing item'),
+      ReturnReason(key: 'expired', label: 'Expired', photoRequired: true),
+    ],
+  );
+
+  @override
+  Future<ApiResult<ReturnReasons>> returnReasons() async {
+    await _delay(60, 120);
+    return const ApiResult.success(_reasons);
+  }
+
+  ShopReturn _copyReturn(
+    ShopReturn r, {
+    required String status,
+    required String label,
+    bool canCancel = false,
+    bool canEscalate = false,
+    DateTime? escalateUntil,
+    bool? shopAccepted,
+    String? shopReason,
+    bool escalated = false,
+    String? driverName,
+    String? driverPhone,
+  }) => ShopReturn(
+    id: r.id,
+    ref: r.ref,
+    status: status,
+    statusLabel: label,
+    orderId: r.orderId,
+    orderRef: r.orderRef,
+    store: r.store,
+    reason: r.reason,
+    reasonLabel: r.reasonLabel,
+    refundTotal: r.refundTotal,
+    refundFee: r.refundFee,
+    refundMethod: r.refundMethod,
+    canCancel: canCancel,
+    canEscalate: canEscalate,
+    escalateUntil: escalateUntil,
+    items: r.items,
+    photos: r.photos,
+    history: [...r.history, (label: label, at: _now())],
+    shopAccepted: shopAccepted ?? r.shopAccepted,
+    shopReason: shopReason ?? r.shopReason,
+    escalated: escalated || r.escalated,
+    driverName: driverName,
+    driverPhone: driverPhone,
+    createdAt: r.createdAt,
+    itemCount: r.itemCount,
+  );
+
+  /// The demo shop answers after 15 s: an expired item is refused (to
+  /// escalate), anything else is accepted and collected.
+  ShopReturn _advance(ShopReturn r) {
+    final at = _returnAt[r.id];
+    if (r.status != 'requested' || at == null) return r;
+    if (_now().difference(at).inSeconds < 15) return r;
+    final rejected = r.reason == 'expired';
+    final next = rejected
+        ? _copyReturn(
+            r,
+            status: 'rejected',
+            label: 'Refused by the shop',
+            canEscalate: true,
+            escalateUntil: _now().add(const Duration(days: 3)),
+            shopAccepted: false,
+            shopReason: "Opened products can't be returned.",
+          )
+        : _copyReturn(
+            r,
+            status: 'accepted',
+            label: 'Accepted',
+            canCancel: true,
+            shopAccepted: true,
+            driverName: 'Ahmed Khan',
+            driverPhone: '+97455550123',
+          );
+    _returns[_returns.indexOf(r)] = next;
+    return next;
+  }
+
+  @override
+  Future<ApiResult<ShopReturn>> createReturn(
+    String orderId, {
+    required String reason,
+    required List<({String productId, int qty})> items,
+    List<String> photos = const [],
+    String? note,
+  }) async {
+    await _delay(500, 900);
+    final o = _mine(orderId);
+    if (o == null) return ApiResult.error(sampleError('not_found'));
+    if (o.value.status != ShopStatus.delivered) {
+      return ApiResult.error(sampleError('return_not_delivered'));
+    }
+    if (_returns.any(
+      (r) =>
+          r.orderId == orderId &&
+          !{'refunded', 'cancelled', 'rejected'}.contains(r.status),
+    )) {
+      return ApiResult.error(sampleError('return_open'));
+    }
+    final picked = [
+      for (final x in items)
+        if (o.value.items.where((i) => i.id == x.productId).firstOrNull
+            case final i?)
+          ReturnItem(
+            productId: i.id,
+            name: i.name.en,
+            size: i.size.en,
+            qty: x.qty,
+            price: i.price,
+            total: _r2(i.price * x.qty),
+          ),
+    ];
+    if (picked.isEmpty) {
+      return ApiResult.error(sampleValidation({'items': 'required'}));
+    }
+    final label = _reasons.reasons
+        .where((r) => r.key == reason)
+        .firstOrNull
+        ?.label;
+    final t = _now();
+    final n = _returnSeq++;
+    final id = 'rt_$n';
+    final count = picked.fold<int>(0, (s, x) => s + x.qty);
+    final whole = count == o.value.items.fold<int>(0, (s, x) => s + x.qty);
+    final itemsBack = _r2(picked.fold<num>(0, (s, x) => s + (x.total ?? 0)));
+    final r = ShopReturn(
+      id: id,
+      ref: 'RT-${Fmt.qatar(t).year}-0$n',
+      status: 'requested',
+      statusLabel: 'Requested',
+      orderId: orderId,
+      orderRef: o.value.ref,
+      store: o.value.store,
+      reason: reason,
+      reasonLabel: label,
+      refundTotal: _r2(itemsBack + (whole ? o.value.fee : 0)),
+      refundFee: whole ? o.value.fee : 0,
+      refundMethod: 'cash',
+      canCancel: true,
+      items: picked,
+      history: [(label: 'Requested', at: t)],
+      createdAt: t,
+      itemCount: count,
+    );
+    _returns.insert(0, r);
+    _returnAt[id] = t;
+    return ApiResult.success(r);
+  }
+
+  @override
+  Future<ApiResult<List<ShopReturn>>> returns({
+    String? tab,
+    String? orderId,
+  }) async {
+    await _delay(60, 120);
+    const done = {'rejected', 'refunded', 'cancelled'};
+    return ApiResult.success([
+      for (final r in [..._returns].map(_advance))
+        if ((orderId == null || r.orderId == orderId) &&
+            (tab == null || (tab == 'done') == done.contains(r.status)))
+          r,
+    ]);
+  }
+
+  @override
+  Future<ApiResult<ShopReturn>> returnOf(String id) async {
+    await _delay(60, 120);
+    final r = _returns.where((x) => x.id == id).firstOrNull;
+    return r == null
+        ? ApiResult.error(sampleError('not_found'))
+        : ApiResult.success(_advance(r));
+  }
+
+  @override
+  Future<ApiResult<ShopReturn>> escalateReturn(
+    String id, {
+    String? note,
+  }) async {
+    await _delay(300, 600);
+    final r = _returns.where((x) => x.id == id).firstOrNull;
+    if (r == null) return ApiResult.error(sampleError('not_found'));
+    if (!r.canEscalate) return ApiResult.error(sampleError('return_step'));
+    final next = _copyReturn(
+      r,
+      status: 'escalated',
+      label: 'With Cleany',
+      canCancel: true,
+      escalated: true,
+    );
+    _returns[_returns.indexOf(r)] = next;
+    return ApiResult.success(next);
+  }
+
+  @override
+  Future<ApiResult<ShopReturn>> cancelReturn(String id) async {
+    await _delay(300, 600);
+    final r = _returns.where((x) => x.id == id).firstOrNull;
+    if (r == null) return ApiResult.error(sampleError('not_found'));
+    if (!r.canCancel) return ApiResult.error(sampleError('return_step'));
+    final next = _copyReturn(r, status: 'cancelled', label: 'Cancelled');
+    _returns[_returns.indexOf(r)] = next;
+    return ApiResult.success(next);
   }
 
   // ---------------------------------------------------------- live tracking
@@ -1099,6 +1368,7 @@ class SampleShopRepository implements ShopRepository {
     final v = o.value;
     o.value = v.copyWith(
       deliveredAt: at,
+      canReturn: true,
       payment: v.payment.status == 'due'
           ? v.payment.copyWith(
               status: 'collected',

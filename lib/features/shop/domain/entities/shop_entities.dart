@@ -414,10 +414,13 @@ class ShopVisit extends Equatable {
 }
 
 class DeliveryOptions extends Equatable {
-  const DeliveryOptions({required this.days, this.visit});
+  const DeliveryOptions({required this.days, this.visit, this.now});
 
   final List<DeliveryDay> days;
   final ShopVisit? visit;
+
+  /// Delivered as soon as possible (`now`): null when not offered.
+  final NowDelivery? now;
 
   /// The first window still open, today or later.
   DeliverySlot? get firstOpen {
@@ -505,6 +508,7 @@ class OrderItem extends Equatable {
     required this.price,
     required this.qty,
     required this.total,
+    this.returnable,
     this.photo,
     this.category,
   });
@@ -518,6 +522,9 @@ class OrderItem extends Equatable {
   final num price;
   final int qty;
   final num total;
+
+  /// How many can still be returned (`returnable`); null: not said.
+  final int? returnable;
 
   @override
   List<Object?> get props => [id, price, qty];
@@ -670,9 +677,29 @@ class ShopOrder extends Equatable {
     this.cancelReason,
     this.cancelledBy,
     this.store,
+    this.stage,
+    this.stageLabel,
+    this.driverPhone,
+    this.canReturn = false,
+    this.returnWhy,
+    this.returnUntil,
   });
 
   final String id, ref;
+
+  /// The server's delivery stage (`stage`: accepted · ready ·
+  /// driver_assigned · picked_up · on_the_way · arrived · delivered ·
+  /// failed…) and its words.
+  final String? stage, stageLabel;
+
+  /// The driver's number, only while it's under way.
+  final String? driverPhone;
+
+  /// Items can be returned now (`returns.canAsk`), until [returnUntil];
+  /// [returnWhy]: why not, in words.
+  final bool canReturn;
+  final String? returnWhy;
+  final DateTime? returnUntil;
 
   /// The shop the order is from (`store`), with several shops.
   final StoreRef? store;
@@ -759,6 +786,7 @@ class ShopOrder extends Equatable {
     List<OrderStep>? history,
     DateTime? deliveredAt,
     DateTime? cancelledAt,
+    bool? canReturn,
   }) => ShopOrder(
     id: id,
     ref: ref,
@@ -784,6 +812,12 @@ class ShopOrder extends Equatable {
     cancelReason: cancelReason,
     cancelledBy: cancelledBy,
     store: store,
+    stage: status == null ? stage : null,
+    stageLabel: status == null ? stageLabel : null,
+    driverPhone: driverPhone,
+    canReturn: canReturn ?? this.canReturn,
+    returnWhy: returnWhy,
+    returnUntil: returnUntil,
   );
 
   @override
@@ -791,6 +825,8 @@ class ShopOrder extends Equatable {
     id,
     store,
     status,
+    stage,
+    canReturn,
     delivery,
     payment,
     driverName,
@@ -905,10 +941,15 @@ class Storefront extends Equatable {
     this.distanceKm,
     this.offer,
     this.featured = false,
+    this.deliversHere,
   });
 
   final String id;
   final Bilingual name;
+
+  /// One of its branches delivers to the address (`deliversHere`); null
+  /// without an address. False: listed last, can't be ordered from.
+  final bool? deliversHere;
 
   /// The brand this branch belongs to (`brand`): a brand has one branch
   /// per area; the server sends the one that delivers to the address.
@@ -962,7 +1003,14 @@ class Storefront extends Equatable {
 
 /// `GET /shop/search`: shops and products across the shops.
 class ShopSearchResult extends Equatable {
-  const ShopSearchResult({required this.shops, required this.products});
+  const ShopSearchResult({
+    required this.shops,
+    required this.products,
+    this.others = const [],
+  });
+
+  /// "Other marts near you" when a shop's name was typed (the server's).
+  final List<Storefront> others;
 
   static const empty = ShopSearchResult(shops: [], products: []);
 
@@ -1041,11 +1089,19 @@ class ShopTracking extends Equatable {
     this.destinationLabel,
     this.destinationAddress,
     this.polyline,
+    this.stageLabel,
+    this.km,
   });
 
   /// `placed`, `accepted`, `packing`, `picked_up`, `on_the_way`,
-  /// `delivered`, `cancelled`.
+  /// `delivered`, `failed`, `cancelled`.
   final String stage;
+
+  /// The stage in the server's words (`stageLabel`).
+  final String? stageLabel;
+
+  /// Kilometres left (`live.km`).
+  final num? km;
   final DateTime? etaFrom, etaTo, etaOriginalFrom, etaOriginalTo;
   final TrackDriver? driver;
   final StoreRef? store;
@@ -1059,7 +1115,8 @@ class ShopTracking extends Equatable {
   static const live = {'accepted', 'packing', 'picked_up', 'on_the_way'};
 
   bool get isLive => live.contains(stage);
-  bool get isDone => stage == 'delivered' || stage == 'cancelled';
+  bool get isDone =>
+      stage == 'delivered' || stage == 'cancelled' || stage == 'failed';
 
   /// The driver has the items: heading to the customer.
   bool get pickedUp => stage == 'picked_up' || stage == 'on_the_way';
@@ -1097,5 +1154,176 @@ class ShopTracking extends Equatable {
     storeLocation,
     destination,
     polyline,
+  ];
+}
+
+/// Delivered as soon as possible (`GET /shop/delivery` `now`).
+class NowDelivery extends Equatable {
+  const NowDelivery({
+    required this.offered,
+    required this.available,
+    this.etaMin,
+    this.etaMax,
+    this.why,
+  });
+
+  final bool offered, available;
+  final int? etaMin, etaMax;
+
+  /// not_offered · closed · not_delivered_here.
+  final String? why;
+
+  @override
+  List<Object?> get props => [offered, available, etaMin, etaMax, why];
+}
+
+/// `GET /shop/mart`: the Shop page in one read.
+class ShopMart extends Equatable {
+  const ShopMart({
+    required this.stores,
+    this.title,
+    this.intro,
+    this.featured,
+    this.brands = const [],
+    this.openCount,
+    this.shopOn = true,
+  });
+
+  final String? title, intro;
+
+  /// Cleany's own shop: the banner; it opens the shop with no `store`.
+  final Storefront? featured;
+  final List<Storefront> brands, stores;
+  final int? openCount;
+  final bool shopOn;
+
+  @override
+  List<Object?> get props => [
+    title,
+    featured,
+    brands,
+    stores,
+    openCount,
+    shopOn,
+  ];
+}
+
+/// A ticket for the live updates (`GET /shop/live`).
+class ShopLiveTicket extends Equatable {
+  const ShopLiveTicket({
+    required this.url,
+    required this.path,
+    required this.ticket,
+  });
+
+  final String url, path, ticket;
+
+  @override
+  List<Object?> get props => [url, path, ticket];
+}
+
+/// A return reason (`GET /shop/returns/reasons`).
+class ReturnReason extends Equatable {
+  const ReturnReason({
+    required this.key,
+    required this.label,
+    this.photoRequired = false,
+  });
+
+  final String key, label;
+  final bool photoRequired;
+
+  @override
+  List<Object?> get props => [key, label, photoRequired];
+}
+
+class ReturnReasons extends Equatable {
+  const ReturnReasons({required this.reasons, this.photosMax = 4});
+
+  final List<ReturnReason> reasons;
+  final int photosMax;
+
+  @override
+  List<Object?> get props => [reasons, photosMax];
+}
+
+class ReturnItem extends Equatable {
+  const ReturnItem({
+    required this.productId,
+    required this.name,
+    required this.qty,
+    this.size,
+    this.price,
+    this.total,
+    this.photo,
+  });
+
+  final String productId, name;
+  final String? size, photo;
+  final int qty;
+  final num? price, total;
+
+  @override
+  List<Object?> get props => [productId, qty];
+}
+
+/// A return of a Shop order (`/shop/returns`).
+class ShopReturn extends Equatable {
+  const ShopReturn({
+    required this.id,
+    required this.ref,
+    required this.status,
+    this.statusLabel,
+    this.orderId,
+    this.orderRef,
+    this.store,
+    this.reason,
+    this.reasonLabel,
+    this.refundTotal,
+    this.refundFee,
+    this.refundMethod,
+    this.canCancel = false,
+    this.canEscalate = false,
+    this.escalateUntil,
+    this.items = const [],
+    this.photos = const [],
+    this.history = const [],
+    this.shopAccepted,
+    this.shopReason,
+    this.cleanyDecision,
+    this.escalated = false,
+    this.driverName,
+    this.driverPhone,
+    this.createdAt,
+    this.itemCount,
+  });
+
+  /// requested · accepted · rejected · escalated · refunded · cancelled.
+  final String id, ref, status;
+  final String? statusLabel, orderId, orderRef, reason, reasonLabel;
+  final StoreRef? store;
+  final num? refundTotal, refundFee;
+  final String? refundMethod;
+  final bool canCancel, canEscalate;
+  final DateTime? escalateUntil, createdAt;
+  final List<ReturnItem> items;
+  final List<RemoteFile> photos;
+  final List<({String label, DateTime at})> history;
+  final bool? shopAccepted;
+  final String? shopReason;
+
+  /// Cleany's decision, once taken (final).
+  final String? cleanyDecision;
+  final bool escalated;
+  final String? driverName, driverPhone;
+  final int? itemCount;
+
+  @override
+  List<Object?> get props => [
+    id,
+    status,
+    canCancel,
+    canEscalate,
+    cleanyDecision,
   ];
 }
