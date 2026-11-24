@@ -6095,7 +6095,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get msSortBy => 'Sort by';
 
   @override
-  String get msSortRecommended => 'Recommended';
+  String get msSortRecommended => 'Featured';
 
   @override
   String get msSortPriceAsc => 'Price: low to high';
@@ -6107,7 +6107,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get msSortName => 'Name: A–Z';
 
   @override
-  String get msSortOffers => 'Offers first';
+  String get msSortBestSellers => 'Best sellers';
+
+  @override
+  String get msSortNewest => 'Newest';
 
   @override
   String get msBestSellerTag => 'Best seller';

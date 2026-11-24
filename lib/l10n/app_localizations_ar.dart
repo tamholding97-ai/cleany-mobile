@@ -6102,7 +6102,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get msSortBy => 'ترتيب حسب';
 
   @override
-  String get msSortRecommended => 'المقترح';
+  String get msSortRecommended => 'المميّز';
 
   @override
   String get msSortPriceAsc => 'السعر: من الأقل إلى الأعلى';
@@ -6114,7 +6114,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get msSortName => 'الاسم: أ–ي';
 
   @override
-  String get msSortOffers => 'العروض أولًا';
+  String get msSortBestSellers => 'الأكثر مبيعًا';
+
+  @override
+  String get msSortNewest => 'الأحدث';
 
   @override
   String get msBestSellerTag => 'الأكثر مبيعًا';

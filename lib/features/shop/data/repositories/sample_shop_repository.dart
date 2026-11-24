@@ -468,7 +468,8 @@ class SampleShopRepository implements ShopRepository {
     return ApiResult.success(sortProducts(list, sort));
   }
 
-  /// `sort`: the shop's order, by price, by name, or offers first.
+  /// `sort`: the shop's order, best sellers first, by price, by name, or
+  /// the newest first (as the server's GET /shop `sort`).
   static List<ShopProduct> sortProducts(List<ShopProduct> list, String sort) {
     final order = {for (var i = 0; i < list.length; i++) list[i].id: i};
     int keep(ShopProduct a, ShopProduct b) =>
@@ -489,13 +490,14 @@ class SampleShopRepository implements ShopRepository {
         out.sort(
           (a, b) => a.name.en.toLowerCase().compareTo(b.name.en.toLowerCase()),
         );
-      case 'offers':
+      case 'best_sellers':
         out.sort((a, b) {
-          final c = (b.offer != null ? 1 : 0).compareTo(
-            a.offer != null ? 1 : 0,
-          );
+          final c = (b.best ? 1 : 0).compareTo(a.best ? 1 : 0);
           return c != 0 ? c : keep(a, b);
         });
+      case 'newest':
+        // The sample has no dates: the last added first.
+        out.sort((a, b) => keep(b, a));
     }
     return out;
   }

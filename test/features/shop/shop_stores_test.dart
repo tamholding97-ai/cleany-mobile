@@ -164,11 +164,11 @@ void main() {
       for (var i = 1; i < asc.length; i++) {
         expect(asc[i].price, greaterThanOrEqualTo(asc[i - 1].price));
       }
-      final offers = (await repo.categoryProducts(
+      final best = (await repo.categoryProducts(
         'laundry',
-        sort: 'offers',
+        sort: 'best_sellers',
       )).dataOrNull!;
-      expect(offers.first.offer, isNotNull);
+      if (best.any((p) => p.best)) expect(best.first.best, isTrue);
     });
 
     test('each shop has its own catalogue', () async {

@@ -22,7 +22,16 @@ import '../widgets/shop_parts.dart';
 import '../widgets/shop_skeletons.dart';
 import '../widgets/store_parts.dart';
 
-const shopSorts = ['recommended', 'price_asc', 'price_desc', 'name', 'offers'];
+/// The server's orders (GET /shop `sort`): `recommended` sends none (the
+/// shop's own, "featured").
+const shopSorts = [
+  'recommended',
+  'best_sellers',
+  'price_asc',
+  'price_desc',
+  'name',
+  'newest',
+];
 
 String shopSortLabel(BuildContext context, String sort) {
   final l = context.l10n;
@@ -30,7 +39,8 @@ String shopSortLabel(BuildContext context, String sort) {
     'price_asc' => l.msSortPriceAsc,
     'price_desc' => l.msSortPriceDesc,
     'name' => l.msSortName,
-    'offers' => l.msSortOffers,
+    'best_sellers' => l.msSortBestSellers,
+    'newest' => l.msSortNewest,
     _ => l.msSortRecommended,
   };
 }

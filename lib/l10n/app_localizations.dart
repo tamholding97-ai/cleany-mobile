@@ -10247,7 +10247,7 @@ abstract class AppLocalizations {
   /// No description provided for @msSortRecommended.
   ///
   /// In en, this message translates to:
-  /// **'Recommended'**
+  /// **'Featured'**
   String get msSortRecommended;
 
   /// No description provided for @msSortPriceAsc.
@@ -10268,11 +10268,17 @@ abstract class AppLocalizations {
   /// **'Name: A–Z'**
   String get msSortName;
 
-  /// No description provided for @msSortOffers.
+  /// No description provided for @msSortBestSellers.
   ///
   /// In en, this message translates to:
-  /// **'Offers first'**
-  String get msSortOffers;
+  /// **'Best sellers'**
+  String get msSortBestSellers;
+
+  /// No description provided for @msSortNewest.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest'**
+  String get msSortNewest;
 
   /// No description provided for @msBestSellerTag.
   ///
