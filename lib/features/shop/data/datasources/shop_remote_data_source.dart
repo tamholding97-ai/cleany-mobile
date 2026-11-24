@@ -129,7 +129,10 @@ class ShopRemoteDataSource {
     options: DioClient.silent(_public),
   );
 
-  static final _public = Options(extra: {'skipAuth': true});
+  /// Public reads, as a guest. With a saved address (`addressId`) they
+  /// go signed in: the server finds the address only for its owner
+  /// ("This address doesn't exist." without the token).
+  Options get _public => Options(extra: {'skipAuth': addressId == null});
 
   Future<Map<String, dynamic>> _get(
     String path, {
