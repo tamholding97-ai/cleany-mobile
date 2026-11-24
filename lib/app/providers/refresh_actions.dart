@@ -47,7 +47,9 @@ Future<void> refreshShop(BuildContext context) async {
 Future<void> refreshShopStores(BuildContext context) async {
   final c = _c(context);
   if (!await pullOnline(context)) return;
-  c.invalidate(shopStoresProvider);
+  c
+    ..invalidate(shopMartProvider)
+    ..invalidate(shopStoresProvider);
   await (
     c.read(shopStoresProvider.future).then((_) {}, onError: (_) {}),
     c.read(shopStoreProvider.notifier).refresh(),

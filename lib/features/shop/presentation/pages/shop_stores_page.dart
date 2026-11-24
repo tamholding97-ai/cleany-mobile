@@ -46,20 +46,32 @@ class _ShopStoresPageState extends ConsumerState<ShopStoresPage> {
 
   @override
   Widget build(BuildContext context) {
-    final stores = ref.watch(shopStoresProvider).value ?? const [];
+    final mart = ref.watch(shopMartProvider).value;
+    final listed = ref.watch(shopStoresProvider).value ?? const [];
+    // Cleany Mart: Cleany's own shop is the banner; the rest are the list.
+    final featured = mart?.featured;
+    final stores = mart?.stores ?? listed;
     final data = ref.watch(shopStoreProvider).value;
     final l = context.l10n;
     final type = context.type;
+    bool here(Storefront s) => s.deliversHere != false;
+    // Open first, then closed; the ones that don't deliver here last.
     final shown = [
       for (final open in [true, false])
         for (final s in stores)
-          if (s.open == open && _matches(s)) s,
-    ];
-    final openNow = shown.where((s) => s.open).length;
-    final big = [
+          if (here(s) && s.open == open && _matches(s)) s,
       for (final s in stores)
-        if (s.featured && s.open) s,
+        if (!here(s) && _matches(s)) s,
     ];
+    final openNow = _on.isEmpty && mart?.openCount != null
+        ? mart!.openCount!
+        : shown.where((s) => s.open && here(s)).length;
+    final big =
+        mart?.brands ??
+        [
+          for (final s in stores)
+            if (s.featured && s.open) s,
+        ];
     final orders = data?.orders ?? const <ShopOrder>[];
     final count = data?.cart.count ?? 0;
     final sab = MediaQuery.paddingOf(context).bottom;
@@ -108,6 +120,18 @@ class _ShopStoresPageState extends ConsumerState<ShopStoresPage> {
                         onTap: () => context.pushTo(AppRoutes.shopFind),
                       ),
                     ),
+                    if (featured != null) ...[
+                      const SizedBox(height: 18),
+                      Pad(
+                        child: SizedBox(
+                          height: 206,
+                          child: BigBrandCard(
+                            store: featured,
+                            onOpen: () => _open(featured),
+                          ),
+                        ),
+                      ),
+                    ],
                     if (big.isNotEmpty) ...[
                       const SizedBox(height: 24),
                       SecHead(
@@ -217,7 +241,10 @@ class _ShopStoresPageState extends ConsumerState<ShopStoresPage> {
                                 delay: Duration(milliseconds: 30 * i),
                                 child: StoreRow(
                                   store: shown[i],
-                                  onOpen: () => _open(shown[i]),
+                                  // Not delivering here: listed, not open.
+                                  onOpen: here(shown[i])
+                                      ? () => _open(shown[i])
+                                      : null,
                                 ),
                               ),
                             ],

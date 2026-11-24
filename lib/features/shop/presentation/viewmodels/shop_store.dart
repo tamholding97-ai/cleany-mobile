@@ -158,6 +158,10 @@ class ShopStore extends AsyncNotifier<ShopData> {
   }) =>
       _then(ref.read(addToCartUseCaseProvider)(productId, n, replace: replace));
 
+  /// Empties the basket (`DELETE /shop/cart`).
+  Future<ApiResult<ShopCart>> clearCart() =>
+      _then(ref.read(shopRepositoryProvider).clearCart());
+
   Future<ApiResult<ShopCart>> setQty(String productId, int qty) =>
       _then(ref.read(setCartQtyUseCaseProvider)(productId, qty));
 

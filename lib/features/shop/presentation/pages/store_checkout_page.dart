@@ -96,11 +96,20 @@ class _StoreCheckoutPageState extends ConsumerState<StoreCheckoutPage> {
       final cart = data.cart;
       final address = ref.watch(shopDeliveryAddressProvider);
       final store = ref.watch(shopStorefrontProvider(cart.store?.id));
+      // The server's "now": can it deliver as soon as possible, and when.
+      final now = data.delivery.now;
       final ready =
           cart.lines.isNotEmpty &&
           address != null &&
           cart.toMin <= 0 &&
-          (store?.open ?? true);
+          (now?.available ?? (store?.open ?? true));
+      final why = now == null || now.available
+          ? null
+          : switch (now.why) {
+              'closed' => l.msNowClosed,
+              'not_delivered_here' => l.msNowNotHere,
+              _ => l.msNowNotOffered,
+            };
       return Screen(
         children: [
           AppNavBar(title: l.spCheckout, titleAlways: true),
@@ -113,7 +122,12 @@ class _StoreCheckoutPageState extends ConsumerState<StoreCheckoutPage> {
                   children: [
                     _AddressCard(address: address),
                     Gaps.y12,
-                    if (store?.etaMin != null && store?.etaMax != null) ...[
+                    if (why != null) ...[
+                      Note(icon: AppIcon.info, tone: NoteTone.warn, text: why),
+                      Gaps.y12,
+                    ],
+                    if ((now?.etaMin ?? store?.etaMin) != null &&
+                        (now?.etaMax ?? store?.etaMax) != null) ...[
                       CssBox(
                         color: CustomColors.card,
                         radius: _r20,
@@ -140,7 +154,10 @@ class _StoreCheckoutPageState extends ConsumerState<StoreCheckoutPage> {
                                 children: [
                                   Text(l.msDelivery, style: type.rowSub),
                                   Text(
-                                    l.msArriving(store!.etaMin!, store.etaMax!),
+                                    l.msArriving(
+                                      (now?.etaMin ?? store?.etaMin)!,
+                                      (now?.etaMax ?? store?.etaMax)!,
+                                    ),
                                     style: type.bodyFont(
                                       size: 15.5,
                                       weight: 650,

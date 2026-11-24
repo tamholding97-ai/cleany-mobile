@@ -10621,6 +10621,222 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your courier'**
   String get trkCourier;
+
+  /// No description provided for @msNotHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Doesn\'t deliver to your address'**
+  String get msNotHere;
+
+  /// No description provided for @msNowClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'The store is closed now: ordering opens when it opens.'**
+  String get msNowClosed;
+
+  /// No description provided for @msNowNotHere.
+  ///
+  /// In en, this message translates to:
+  /// **'This store doesn\'t deliver to your address.'**
+  String get msNowNotHere;
+
+  /// No description provided for @msNowNotOffered.
+  ///
+  /// In en, this message translates to:
+  /// **'This store doesn\'t deliver right away.'**
+  String get msNowNotOffered;
+
+  /// No description provided for @rtReturnItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Return items'**
+  String get rtReturnItems;
+
+  /// No description provided for @rtWhich.
+  ///
+  /// In en, this message translates to:
+  /// **'Which items?'**
+  String get rtWhich;
+
+  /// No description provided for @rtWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s wrong?'**
+  String get rtWhy;
+
+  /// No description provided for @rtPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos of the problem'**
+  String get rtPhotos;
+
+  /// No description provided for @rtPhotosNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one photo.'**
+  String get rtPhotosNeeded;
+
+  /// No description provided for @rtNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Anything to add? (optional)'**
+  String get rtNote;
+
+  /// No description provided for @rtSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Send return request'**
+  String get rtSubmit;
+
+  /// No description provided for @rtSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Return requested'**
+  String get rtSent;
+
+  /// No description provided for @rtMyReturns.
+  ///
+  /// In en, this message translates to:
+  /// **'My returns'**
+  String get rtMyReturns;
+
+  /// No description provided for @rtNoneT.
+  ///
+  /// In en, this message translates to:
+  /// **'No returns'**
+  String get rtNoneT;
+
+  /// No description provided for @rtNoneB.
+  ///
+  /// In en, this message translates to:
+  /// **'Returns you ask for show here.'**
+  String get rtNoneB;
+
+  /// No description provided for @rtMoneyBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Money back'**
+  String get rtMoneyBack;
+
+  /// No description provided for @rtMoneyCash.
+  ///
+  /// In en, this message translates to:
+  /// **'In cash, when the items are collected'**
+  String get rtMoneyCash;
+
+  /// No description provided for @rtDeliveryBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Includes the delivery fee {amount}'**
+  String rtDeliveryBack(Object amount);
+
+  /// No description provided for @rtShopDecision.
+  ///
+  /// In en, this message translates to:
+  /// **'The shop\'s answer'**
+  String get rtShopDecision;
+
+  /// No description provided for @rtCleanyDecision.
+  ///
+  /// In en, this message translates to:
+  /// **'Cleany\'s decision'**
+  String get rtCleanyDecision;
+
+  /// No description provided for @rtWithCleany.
+  ///
+  /// In en, this message translates to:
+  /// **'Cleany is reviewing it.'**
+  String get rtWithCleany;
+
+  /// No description provided for @rtEscalate.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask Cleany to review'**
+  String get rtEscalate;
+
+  /// No description provided for @rtEscalateUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'You can ask Cleany until {date}.'**
+  String rtEscalateUntil(Object date);
+
+  /// No description provided for @rtEscalateNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us why (optional)'**
+  String get rtEscalateNote;
+
+  /// No description provided for @rtEscalated.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to Cleany'**
+  String get rtEscalated;
+
+  /// No description provided for @rtCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel return'**
+  String get rtCancel;
+
+  /// No description provided for @rtCancelT.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this return?'**
+  String get rtCancelT;
+
+  /// No description provided for @rtCancelB.
+  ///
+  /// In en, this message translates to:
+  /// **'The items stay with you and nothing is refunded.'**
+  String get rtCancelB;
+
+  /// No description provided for @rtKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it'**
+  String get rtKeep;
+
+  /// No description provided for @rtCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Return cancelled'**
+  String get rtCancelled;
+
+  /// No description provided for @rtCollector.
+  ///
+  /// In en, this message translates to:
+  /// **'Collected by {name}'**
+  String rtCollector(Object name);
+
+  /// No description provided for @rtUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates'**
+  String get rtUpdates;
+
+  /// No description provided for @rtUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Returns possible until {date}'**
+  String rtUntil(Object date);
+
+  /// No description provided for @rtPickItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose at least one item.'**
+  String get rtPickItems;
+
+  /// No description provided for @rtPickReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a reason.'**
+  String get rtPickReason;
+
+  /// No description provided for @rtReturnRef.
+  ///
+  /// In en, this message translates to:
+  /// **'Return {ref}'**
+  String rtReturnRef(Object ref);
 }
 
 class _AppLocalizationsDelegate

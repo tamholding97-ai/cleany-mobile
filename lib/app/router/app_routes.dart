@@ -64,6 +64,11 @@ abstract final class AppRoutes {
 
   /// Search across the shops, or one shop's (`?store=`).
   static const shopFind = '/shop/find';
+
+  /// Returns of Shop orders.
+  static const shopReturns = '/shop/returns';
+  static const shopReturn = '/shop/returns/:id';
+  static const shopReturnNew = '/shop/orders/:id/return';
   static const cart = '/shop/cart';
   static const checkout = '/shop/checkout';
   static const orderPlaced = '/shop/placed/:id';
@@ -84,6 +89,9 @@ abstract final class AppRoutes {
   static String shopCategoryOf(String key) => '/shop/category/$key';
   static String productOf(String id) => '/shop/product/$id';
   static String shopStoreOf(String id) => '/shop/store/$id';
+  static String shopReturnOf(String id) => '/shop/returns/$id';
+  static String shopReturnNewOf(String orderId) =>
+      '/shop/orders/$orderId/return';
   static String shopFindIn(String? store) =>
       store == null ? shopFind : '$shopFind?store=$store';
   static String orderPlacedOf(String id) => '/shop/placed/$id';

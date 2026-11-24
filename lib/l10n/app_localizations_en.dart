@@ -6324,4 +6324,123 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trkCourier => 'Your courier';
+
+  @override
+  String get msNotHere => 'Doesn\'t deliver to your address';
+
+  @override
+  String get msNowClosed =>
+      'The store is closed now: ordering opens when it opens.';
+
+  @override
+  String get msNowNotHere => 'This store doesn\'t deliver to your address.';
+
+  @override
+  String get msNowNotOffered => 'This store doesn\'t deliver right away.';
+
+  @override
+  String get rtReturnItems => 'Return items';
+
+  @override
+  String get rtWhich => 'Which items?';
+
+  @override
+  String get rtWhy => 'What\'s wrong?';
+
+  @override
+  String get rtPhotos => 'Photos of the problem';
+
+  @override
+  String get rtPhotosNeeded => 'Add at least one photo.';
+
+  @override
+  String get rtNote => 'Anything to add? (optional)';
+
+  @override
+  String get rtSubmit => 'Send return request';
+
+  @override
+  String get rtSent => 'Return requested';
+
+  @override
+  String get rtMyReturns => 'My returns';
+
+  @override
+  String get rtNoneT => 'No returns';
+
+  @override
+  String get rtNoneB => 'Returns you ask for show here.';
+
+  @override
+  String get rtMoneyBack => 'Money back';
+
+  @override
+  String get rtMoneyCash => 'In cash, when the items are collected';
+
+  @override
+  String rtDeliveryBack(Object amount) {
+    return 'Includes the delivery fee $amount';
+  }
+
+  @override
+  String get rtShopDecision => 'The shop\'s answer';
+
+  @override
+  String get rtCleanyDecision => 'Cleany\'s decision';
+
+  @override
+  String get rtWithCleany => 'Cleany is reviewing it.';
+
+  @override
+  String get rtEscalate => 'Ask Cleany to review';
+
+  @override
+  String rtEscalateUntil(Object date) {
+    return 'You can ask Cleany until $date.';
+  }
+
+  @override
+  String get rtEscalateNote => 'Tell us why (optional)';
+
+  @override
+  String get rtEscalated => 'Sent to Cleany';
+
+  @override
+  String get rtCancel => 'Cancel return';
+
+  @override
+  String get rtCancelT => 'Cancel this return?';
+
+  @override
+  String get rtCancelB => 'The items stay with you and nothing is refunded.';
+
+  @override
+  String get rtKeep => 'Keep it';
+
+  @override
+  String get rtCancelled => 'Return cancelled';
+
+  @override
+  String rtCollector(Object name) {
+    return 'Collected by $name';
+  }
+
+  @override
+  String get rtUpdates => 'Updates';
+
+  @override
+  String rtUntil(Object date) {
+    return 'Returns possible until $date';
+  }
+
+  @override
+  String get rtPickItems => 'Choose at least one item.';
+
+  @override
+  String get rtPickReason => 'Choose a reason.';
+
+  @override
+  String rtReturnRef(Object ref) {
+    return 'Return $ref';
+  }
 }

@@ -86,7 +86,23 @@ final shopRepositoryProvider = Provider<ShopRepository>((ref) {
 
 /// The shops (`GET /shop/stores`): empty or one while the API has one
 /// shop. Kept for the session; pull to refresh reads it again.
+/// Cleany Mart (`GET /shop/mart`) for the delivery address: the Shop
+/// page in one read. Null: the server has no Mart.
+final shopMartProvider = FutureProvider<ShopMart?>((ref) async {
+  try {
+    await ref.watch(shopAddressesProvider.future);
+  } catch (_) {
+    // No addresses (offline, signed out): the server's default.
+  }
+  final address = ref.watch(shopDeliveryAddressProvider);
+  final r = await ref.watch(shopRepositoryProvider).mart(address: address);
+  return r.when(success: (m) => m, error: (e) => throw e);
+});
+
 final shopStoresProvider = FutureProvider<List<Storefront>>((ref) async {
+  // The Mart's shops: Cleany's own (featured) and every other one.
+  final mart = await ref.watch(shopMartProvider.future);
+  if (mart != null) return [?mart.featured, ...mart.stores];
   // The branches that deliver to the chosen address.
   try {
     await ref.watch(shopAddressesProvider.future);

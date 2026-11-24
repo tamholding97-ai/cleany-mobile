@@ -350,6 +350,23 @@ class _Tracking extends ConsumerWidget {
                       ),
                       Gaps.y8,
                     ],
+                    // Delivered: its items can be returned (the server
+                    // says when; why not, in its words).
+                    if (o.status == ShopStatus.delivered && o.canReturn) ...[
+                      AppButton(
+                        block: true,
+                        variant: ButtonVariant.soft,
+                        icon: AppIcon.undo,
+                        label: l.rtReturnItems,
+                        onPressed: () =>
+                            context.pushTo(AppRoutes.shopReturnNewOf(o.id)),
+                      ),
+                      Gaps.y8,
+                    ] else if (o.status == ShopStatus.delivered &&
+                        o.returnWhy != null) ...[
+                      Note(icon: AppIcon.info, text: o.returnWhy!),
+                      Gaps.y8,
+                    ],
                     AppButton(
                       block: true,
                       variant: ButtonVariant.ghost,

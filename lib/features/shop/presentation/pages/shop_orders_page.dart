@@ -37,7 +37,15 @@ class ShopOrdersPage extends ConsumerWidget {
         threshold: 40,
         builder: (context, scrolled) => Screen(
           children: [
-            AppNavBar(title: l.spMyOrders, scrolled: scrolled),
+            AppNavBar(
+              title: l.spMyOrders,
+              scrolled: scrolled,
+              right: AppIconButton(
+                icon: AppIcon.undo,
+                label: l.rtMyReturns,
+                onPressed: () => context.pushTo(AppRoutes.shopReturns),
+              ),
+            ),
             AppScroll(
               onRefresh: () => refreshShop(context),
               children: [

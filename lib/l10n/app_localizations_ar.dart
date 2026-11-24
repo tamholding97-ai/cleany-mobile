@@ -6335,4 +6335,122 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get trkCourier => 'المندوب';
+
+  @override
+  String get msNotHere => 'لا يوصّل إلى عنوانك';
+
+  @override
+  String get msNowClosed => 'المتجر مغلق الآن: يمكنك الطلب عند فتحه.';
+
+  @override
+  String get msNowNotHere => 'هذا المتجر لا يوصّل إلى عنوانك.';
+
+  @override
+  String get msNowNotOffered => 'هذا المتجر لا يوفّر التوصيل الفوري.';
+
+  @override
+  String get rtReturnItems => 'إرجاع منتجات';
+
+  @override
+  String get rtWhich => 'أي المنتجات؟';
+
+  @override
+  String get rtWhy => 'ما المشكلة؟';
+
+  @override
+  String get rtPhotos => 'صور المشكلة';
+
+  @override
+  String get rtPhotosNeeded => 'أضف صورة واحدة على الأقل.';
+
+  @override
+  String get rtNote => 'هل تريد إضافة شيء؟ (اختياري)';
+
+  @override
+  String get rtSubmit => 'إرسال طلب الإرجاع';
+
+  @override
+  String get rtSent => 'تم طلب الإرجاع';
+
+  @override
+  String get rtMyReturns => 'طلبات الإرجاع';
+
+  @override
+  String get rtNoneT => 'لا توجد طلبات إرجاع';
+
+  @override
+  String get rtNoneB => 'تظهر هنا طلبات الإرجاع التي تقدّمها.';
+
+  @override
+  String get rtMoneyBack => 'المبلغ المسترد';
+
+  @override
+  String get rtMoneyCash => 'نقدًا عند استلام المنتجات';
+
+  @override
+  String rtDeliveryBack(Object amount) {
+    return 'يشمل رسوم التوصيل $amount';
+  }
+
+  @override
+  String get rtShopDecision => 'رد المتجر';
+
+  @override
+  String get rtCleanyDecision => 'قرار كليني';
+
+  @override
+  String get rtWithCleany => 'كليني تراجع الطلب.';
+
+  @override
+  String get rtEscalate => 'اطلب مراجعة من كليني';
+
+  @override
+  String rtEscalateUntil(Object date) {
+    return 'يمكنك طلب مراجعة كليني حتى $date.';
+  }
+
+  @override
+  String get rtEscalateNote => 'أخبرنا بالسبب (اختياري)';
+
+  @override
+  String get rtEscalated => 'أُرسل إلى كليني';
+
+  @override
+  String get rtCancel => 'إلغاء الإرجاع';
+
+  @override
+  String get rtCancelT => 'إلغاء طلب الإرجاع؟';
+
+  @override
+  String get rtCancelB => 'تبقى المنتجات معك ولن يُسترد أي مبلغ.';
+
+  @override
+  String get rtKeep => 'أبقِه';
+
+  @override
+  String get rtCancelled => 'أُلغي طلب الإرجاع';
+
+  @override
+  String rtCollector(Object name) {
+    return 'يستلمها $name';
+  }
+
+  @override
+  String get rtUpdates => 'التحديثات';
+
+  @override
+  String rtUntil(Object date) {
+    return 'الإرجاع متاح حتى $date';
+  }
+
+  @override
+  String get rtPickItems => 'اختر منتجًا واحدًا على الأقل.';
+
+  @override
+  String get rtPickReason => 'اختر سببًا.';
+
+  @override
+  String rtReturnRef(Object ref) {
+    return 'إرجاع $ref';
+  }
 }

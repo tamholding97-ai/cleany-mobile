@@ -238,7 +238,9 @@ class StoreRow extends StatelessWidget {
   });
 
   final Storefront store;
-  final VoidCallback onOpen;
+
+  /// Null: shown dimmed, can't be opened (it doesn't deliver here).
+  final VoidCallback? onOpen;
   final Widget? trailing;
 
   @override
@@ -247,11 +249,13 @@ class StoreRow extends StatelessWidget {
     final fmt = context.fmt;
     final l = context.l10n;
     final s = store;
-    final closed = !s.open;
+    final away = s.deliversHere == false;
+    final closed = !s.open || away;
     final branch = storeBranchLine(context, s);
     return Semantics(
       button: true,
       label: fmt.l(s.name),
+      enabled: onOpen != null,
       child: PressScale(
         scale: 0.985,
         onTap: onOpen,
@@ -303,7 +307,7 @@ class StoreRow extends StatelessWidget {
                             ),
                           ),
                         ),
-                        if (closed)
+                        if (!s.open)
                           OfferBadge(label: l.msClosed, closed: true)
                         else if (s.offer case final o?)
                           OfferBadge(label: fmt.l(o.label)),
@@ -324,7 +328,18 @@ class StoreRow extends StatelessWidget {
                         ),
                       ),
                     Gaps.y4,
-                    if (closed)
+                    if (away)
+                      Text(
+                        l.msNotHere,
+                        maxLines: 2,
+                        style: type.bodyFont(
+                          size: 12.5,
+                          weight: 600,
+                          height: 1.3,
+                          color: CustomColors.warn,
+                        ),
+                      )
+                    else if (closed)
                       Text(
                         s.opensAt == null
                             ? l.msClosed
@@ -1188,9 +1203,10 @@ Future<bool> changeDeliveryAddress(
         yesIcon: AppIcon.pin,
       );
       if (!ok || !context.mounted) return false;
-      final store = ref.read(shopStoreProvider.notifier);
-      for (final line in [...?cart?.lines]) {
-        await store.setQty(line.id, 0);
+      final cleared = await ref.read(shopStoreProvider.notifier).clearCart();
+      if (cleared.errorOrNull case final e? when context.mounted) {
+        AppToast.error(context.shopError(e));
+        return false;
       }
     }
   }

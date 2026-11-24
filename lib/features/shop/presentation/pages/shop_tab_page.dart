@@ -90,6 +90,17 @@ class _ShopTabPageState extends ConsumerState<ShopTabPage> {
         onAction: () => context.goTab(AppRoutes.homeTab),
       );
     }
+    // The Shop switched off on the server (`shopOn` false).
+    if (ref.watch(shopMartProvider).value?.shopOn == false) {
+      final l = context.l10n;
+      return ShopNotFound(
+        icon: AppIcon.store,
+        title: l.spClosedT,
+        body: l.spClosedB,
+        actionLabel: l.backHome,
+        onAction: () => context.goTab(AppRoutes.homeTab),
+      );
+    }
     final stores = ref.watch(shopStoresProvider);
     if (stores.value case final list?) {
       return list.length >= 2 ? const ShopStoresPage() : const ShopHomePage();

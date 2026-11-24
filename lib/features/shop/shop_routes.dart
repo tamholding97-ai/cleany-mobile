@@ -11,11 +11,13 @@ import 'presentation/pages/product_page.dart';
 import 'presentation/pages/shop_category_page.dart';
 import 'presentation/pages/shop_store_page.dart';
 import 'presentation/pages/shop_find_page.dart';
+import 'presentation/pages/shop_returns_pages.dart';
 import 'presentation/pages/shop_tab_page.dart';
 import 'presentation/pages/store_cart_page.dart';
 import 'presentation/pages/store_category_page.dart';
 import 'presentation/pages/store_checkout_page.dart';
 import 'presentation/providers/shop_providers.dart';
+import 'presentation/viewmodels/shop_store.dart';
 import 'presentation/pages/shop_order_page.dart';
 import 'presentation/pages/shop_orders_page.dart';
 import 'presentation/pages/shop_search_page.dart';
@@ -62,6 +64,25 @@ final shopRoutes = <RouteBase>[
     ),
   ),
   GoRoute(
+    path: AppRoutes.shopReturns,
+    pageBuilder: (_, s) =>
+        AppPage(key: s.pageKey, child: const ShopReturnsPage()),
+  ),
+  GoRoute(
+    path: AppRoutes.shopReturn,
+    pageBuilder: (_, s) => AppPage(
+      key: s.pageKey,
+      child: ShopReturnPage(id: s.pathParameters['id']!),
+    ),
+  ),
+  GoRoute(
+    path: AppRoutes.shopReturnNew,
+    pageBuilder: (_, s) => AppPage(
+      key: s.pageKey,
+      child: ShopReturnFormPage(orderId: s.pathParameters['id']!),
+    ),
+  ),
+  GoRoute(
     path: AppRoutes.cart,
     pageBuilder: (_, s) => AppPage(
       key: s.pageKey,
@@ -72,7 +93,10 @@ final shopRoutes = <RouteBase>[
     path: AppRoutes.checkout,
     pageBuilder: (_, s) => AppPage(
       key: s.pageKey,
-      child: const _ByShops(one: CheckoutPage(), many: StoreCheckoutPage()),
+      child: const _ByShops(
+        one: CheckoutPage(),
+        many: _NowOr(now: StoreCheckoutPage(), windows: CheckoutPage()),
+      ),
     ),
   ),
   GoRoute(
@@ -110,4 +134,19 @@ class _ByShops extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) =>
       ref.watch(shopMultiStoreProvider) ? many : one;
+}
+
+/// The basket's shop delivers now (`GET /shop/delivery` `now`): the store
+/// checkout; else (Cleany's own shop, in day windows) the window one.
+class _NowOr extends ConsumerWidget {
+  const _NowOr({required this.now, required this.windows});
+
+  final Widget now, windows;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final offered =
+        ref.watch(shopStoreProvider).value?.delivery.now?.offered ?? false;
+    return offered ? now : windows;
+  }
 }
