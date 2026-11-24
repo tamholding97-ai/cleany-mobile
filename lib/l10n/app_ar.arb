@@ -3305,7 +3305,7 @@
   "msBrowseStores": "تصفّح المتاجر",
   "trkHeadingStore": "في الطريق إلى المتجر",
   "trkHeadingYou": "في الطريق إليك",
-  "trkArrivesIn": "يصل خلال {n} دقيقة",
+  "trkArrivesIn": "{n, plural, =1{يصل خلال دقيقة} =2{يصل خلال دقيقتين} few{يصل خلال {n} دقائق} other{يصل خلال {n} دقيقة}}",
   "@trkArrivesIn": {"placeholders": {"n": {"type": "int"}}},
   "trkAccepted": "تم قبول الطلب",
   "trkPacking": "جارٍ تجهيز طلبك",

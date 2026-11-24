@@ -6259,7 +6259,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String trkArrivesIn(int n) {
-    return 'يصل خلال $n دقيقة';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'يصل خلال $n دقيقة',
+      few: 'يصل خلال $n دقائق',
+      two: 'يصل خلال دقيقتين',
+      one: 'يصل خلال دقيقة',
+    );
+    return '$_temp0';
   }
 
   @override
