@@ -16,7 +16,6 @@ We checked every customer item again on the live customer API on 17 November (te
 |---|---|---|---|
 | 🟡 | **C172** | Checked 24 Nov: `GET /shop/orders/{id}/track` sends the driver's `live.position` but no point for the **destination** (only `mapUrl`, a link) and none for the **serving branch**. The app reads the home from `mapUrl` and can't show the store on the map. | Add `destination {lat, lng}` (the address pin) and `branch {id, name, location {lat, lng}}` to `/track` (and the order). |
 | 🟡 | **C173** | `/track` has `live.eta` (one instant) or `tracking.eta`, but not the arrival **promised** at acceptance, so the app can't say "Updated arrival … · Originally …". | Send the first promise as instants (e.g. `etaOriginal {min, max}`, or `delivery.eta` as `{from, to}` instants) next to the live one. |
-| 🟡 | **C174** | `driver` on orders and `/track`: `name`, `phone` (under way only) and `plate` (null). No `photo` and no `vehicle` type. | Add `driver.photo {small, medium, large}` and `driver.vehicle` ("Motorcycle", in the request's language); fill `plate`. |
 | 🟡 | **C175** | Live 24 Nov: `/shop/mart` lists only Cleany's shop (`stores: []`, `brands: []`), so the app still shows the one Cleany shop. Cleany's shop has no `logo`/`cover` either. | Onboard the partner shops (with logos, covers, branches and areas) — dashboard content. |
 | 🟡 | **C161** | No company has a logo: `/companies` and `categories[].providers[].company` send `logo: null` for Cleany, Sidra and Najma (the app shows initials). | Upload each company's logo (Cleany's team / partners). |
 | 🟡 | **C162** | No category has `tips` (0 of 11): the "Good to know" list on a category page stays empty. | Add 2–4 short tips per category, EN + AR (Cleany's team). |
@@ -38,10 +37,8 @@ We checked every partner item again on the live partner API on 17 November ( ops
 | 🟡 | **P36** | Can't check: no order is `quote_accepted` on the live server (CLN-40058 is `quote_sent`). The spec now describes the right days and window. | Nothing; we'll test it on the next accepted quotation. |
 | 🟡 | **P43** | Can't check: `items[].photo` is sent but `null` on every Shop order and delivery, because none of the 18 products has a photo (C37). | Add product photos (Cleany's team); we'll check after. |
 | ⏳ | **P53** | The driver and inspector pickers list "Sample: …" staff (seed data). Backend, 21 Nov: they keep most services bookable until Cleany's real team is entered. | Remove them at go-live. |
-| 🔴 | **P56** | Live service off (24–25 Nov): `GET /staff/live`, `GET /shop/live` and the customer's `GET /shop/live` all answer `LIVE_OFF`. The apps fall back to refreshing (the shop's live map every 15 s, the customer's page every few seconds). | Turn on the Socket.IO service so `order` and `position` events reach the apps. |
-| 🟡 | **P57** | No driver set up: `GET /staff/me` → `driver: null` for E1003/E1004 (Cleany's team), so the app shows no "Taking deliveries" switch and `/shop/orders/{id}/candidates` can't put available drivers first. | Mark Cleany's delivery staff as drivers (`PATCH /team/{id}/driver`, dashboard). |
-| 🟡 | **P58** | The customer's `/track` drops `live` a few minutes after the last position, while the driver is still on the way (seen 24 Nov, CS-2026-0164: `live: null`, stage `on_the_way`). The partner app now sends the last place again every `every` s while standing still. | Please confirm how long a position stays live (the app sends one every 5 s; is a longer gap, e.g. offline, shown as stale rather than dropped?). |
-| 🟡 | **P59** | `POST /staff/deliveries/{id}/photo` says "open the camera only", but the server can't tell; the app allows camera or gallery (as for job photos). | Confirm gallery photos are acceptable, or we limit it to the camera. |
+| 🔴 | **P56** | Live service still off (rechecked 25 Nov, after delivery 8): `GET /shop/live` answers `LIVE_OFF` ("Live updates aren't on yet"); `/staff/live` and the customer's `/shop/live` answered the same on 24–25 Nov. The apps fall back to refreshing (shop map every 15 s, customer page every few seconds). | Turn on the Socket.IO service so `order` and `position` events reach the apps. |
+| 🟡 | **P57** | No driver set up (still so 25 Nov: `isDriver: false`, so no driver photo can be set for E1003/E1004): `GET /staff/me` → `driver: null` for E1003/E1004 (Cleany's team), so the app shows no "Taking deliveries" switch and `/shop/orders/{id}/candidates` can't put available drivers first. | Mark Cleany's delivery staff as drivers (`PATCH /team/{id}/driver`, dashboard). |
 
 ## Start here: the most important items
 
@@ -62,6 +59,8 @@ We re-checked these on the live servers on 17 November. Full details for each nu
 ---
 
 ## 2. The server does something wrong (P2)
+
+**Closed 25 Nov (after delivery 8):** C174 (`driver.photo {url, updatedAt}` on orders and `/track`, private, `GET /shop/orders/{id}/driver-photo`; the app shows it), P58 (answered: positions stay live while under way; the partner app re-sends the last place while standing still), P59 (answered: the delivery photo is camera only; the app opens the camera only, and "can't take the photo" goes to the shop).
 
 **Checked and closed 20 Nov:** P51 (parallel assigns of one member to overlapping visits: one 200, the other `MEMBER_NOT_FREE`), P52 (repeated accept/assign answer 200 with the order), P49 (`AMOUNT_TOO_HIGH` EN/AR, nothing recorded), C141 (an item added while an order is placed stays in the cart). Thank you.
 
