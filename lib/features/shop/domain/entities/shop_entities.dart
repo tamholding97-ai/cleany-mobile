@@ -225,6 +225,7 @@ class ShopCart extends Equatable {
     this.discount = 0,
     this.feeBefore,
     this.feeInfo,
+    this.largeOrder,
   });
 
   static const empty = ShopCart(
@@ -263,6 +264,10 @@ class ShopCart extends Equatable {
   /// The (?) sheet's words about the fee (`feeInfo`); null: no (?).
   final FeeInfo? feeInfo;
 
+  /// A large order (`largeOrder.text`, after delivery 8): "20 items or
+  /// more: 15 more minutes to get it ready"; null: not one.
+  final String? largeOrder;
+
   /// How much more reaches [minOrder]; 0 when it's reached or none.
   num get toMin {
     final m = minOrder;
@@ -290,6 +295,7 @@ class ShopCart extends Equatable {
     discount,
     feeBefore,
     feeInfo,
+    largeOrder,
   ];
 }
 

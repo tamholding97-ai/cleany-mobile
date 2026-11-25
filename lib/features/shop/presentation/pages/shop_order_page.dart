@@ -196,7 +196,7 @@ class _Tracking extends ConsumerWidget {
           tracking: tracking,
           payLine: payLine,
           onCancel: o.canCancel ? () => _cancel(context, ref) : null,
-          onHelp: () => showContactSheet(context),
+          onHelp: () => _help(context, o),
         );
       }
     }
@@ -372,7 +372,7 @@ class _Tracking extends ConsumerWidget {
                       variant: ButtonVariant.ghost,
                       icon: AppIcon.headset,
                       label: l.spHelp,
-                      onPressed: () => showContactSheet(context),
+                      onPressed: () => _help(context, o),
                     ),
                   ],
                 ),
@@ -983,3 +983,8 @@ void _openReceipt(BuildContext context, ShopOrder o) {
     },
   );
 }
+
+/// "Help with this order": a request about it (Cleany Mart, after
+/// delivery 8: the shop reads it on the order, with its photos).
+void _help(BuildContext context, ShopOrder o) =>
+    context.pushTo('${AppRoutes.newTicket}?shopOrderId=${o.id}');

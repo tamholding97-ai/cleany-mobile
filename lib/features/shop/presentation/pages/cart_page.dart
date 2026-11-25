@@ -149,6 +149,12 @@ class CartPage extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        // A large order (the server's words): more time
+                        // to get it ready.
+                        if (cart.largeOrder case final big?) ...[
+                          Note(icon: AppIcon.clock, text: big),
+                          Gaps.y12,
+                        ],
                         if (toMin > 0) ...[
                           Note(
                             icon: AppIcon.bag,

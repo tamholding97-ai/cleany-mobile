@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/router/app_page.dart';
 import '../../../../app/router/app_routes.dart';
+import '../../../../app/providers/private_file_provider.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/css_paint.dart';
 import '../../../../core/theme/custom_colors.dart';
@@ -408,13 +409,13 @@ class _StepDot extends StatelessWidget {
 
 /// The courier: photo (or initials), name, "Motorcycle · 33103", and a
 /// Call button. No chat.
-class DriverRow extends StatelessWidget {
+class DriverRow extends ConsumerWidget {
   const DriverRow({super.key, required this.driver});
 
   final TrackDriver driver;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final type = context.type;
     final d = driver;
@@ -430,9 +431,22 @@ class DriverRow extends StatelessWidget {
             child: SizedBox(
               width: 48,
               height: 48,
-              child: d.photo != null
-                  ? AppImage(d.photo!, fit: BoxFit.cover)
-                  : Avatar(name: d.name),
+              child: switch (d.photo) {
+                // The API's private file (`/api/v1/shop/orders/…/driver-
+                // photo?v=…`): with the customer's token; initials while
+                // it loads or when it can't.
+                final url?
+                    when !url.startsWith('http') || url.contains('/api/v1/') =>
+                  Image(
+                    image: ref.watch(privateImageProvider(url)),
+                    fit: BoxFit.cover,
+                    frameBuilder: (_, child, frame, sync) =>
+                        frame == null && !sync ? Avatar(name: d.name) : child,
+                    errorBuilder: (_, _, _) => Avatar(name: d.name),
+                  ),
+                final url? => AppImage(url, fit: BoxFit.cover),
+                null => Avatar(name: d.name),
+              },
             ),
           ),
           Gaps.x12,

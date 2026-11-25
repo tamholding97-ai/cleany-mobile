@@ -208,6 +208,14 @@ Bilingual? _nameOf(Object? v) {
 /// An image the API sends as a URL or as `{small, medium, large}`.
 String? _image(Object? v) => v is Map ? _photo(v) : _str(v);
 
+/// The driver's photo (after delivery 8): `{url, updatedAt}`, a private
+/// file loaded with the customer's token (`url` carries `v`, so a new
+/// photo isn't a cached old one); an older reply: sizes or a plain URL.
+String? driverPhotoOf(Object? v) {
+  final m = _map(v);
+  return _str(m['url']) ?? _image(v);
+}
+
 /// `store {id, name, logo}` on a cart, an order or a search hit.
 StoreRef? storeRefFromJson(Object? v) {
   final m = _map(v);
@@ -323,7 +331,7 @@ ShopTracking shopTrackingFromJson(Map<String, dynamic> j) {
         : TrackDriver(
             name: name,
             phone: _str(d['phone']),
-            photo: _image(d['photo']),
+            photo: driverPhotoOf(d['photo']),
             vehicle: vehicle == null ? null : _bi(vehicle),
             plate: _str(d['plate']),
             location: position,
@@ -540,6 +548,7 @@ ShopCart shopCartFromJson(Map<String, dynamic> j, {num? baseFee}) {
     discount: _num(j['discount']),
     feeBefore: _numOr(j['feeBefore']),
     feeInfo: feeInfoFromJson(j['feeInfo']),
+    largeOrder: _str(_map(j['largeOrder'])['text']),
   );
 }
 
