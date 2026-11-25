@@ -6446,4 +6446,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String rtReturnRef(Object ref) {
     return 'Return $ref';
   }
+
+  @override
+  String get srAboutOrder => 'Which order';
+
+  @override
+  String get srChooseOrder => 'Choose the order';
+
+  @override
+  String get srNoOrders => 'No Cleany Shop orders yet.';
 }

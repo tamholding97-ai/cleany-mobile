@@ -20,6 +20,7 @@ abstract interface class SupportRepository {
   /// Fails with validation on `type`, `description` or `contactPhone`.
   Future<ApiResult<Ticket>> create({
     String? bookingId,
+    String? shopOrderId,
     required String? type,
     required String description,
     List<String> photos,

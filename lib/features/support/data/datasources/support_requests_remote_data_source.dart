@@ -37,6 +37,7 @@ class SupportRequestsRemoteDataSource {
     required String type,
     required String description,
     String? bookingId,
+    String? shopOrderId,
     String? contactPhone,
     List<String> photos = const [],
   }) async {
@@ -44,6 +45,7 @@ class SupportRequestsRemoteDataSource {
       'type': type,
       'description': description,
       'bookingId': ?bookingId,
+      'shopOrderId': ?shopOrderId,
       'contactPhone': ?contactPhone,
     };
     final files = [

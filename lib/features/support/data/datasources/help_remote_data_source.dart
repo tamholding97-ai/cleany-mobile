@@ -80,6 +80,7 @@ HelpContent helpFromJson(Map<dynamic, dynamic> json) {
               str(map(t)['name']) ?? key,
             ),
             aboutBooking: map(t)['aboutBooking'] == true,
+            aboutShopOrder: map(t)['aboutShopOrder'] == true,
           ),
     ],
     limits: SupportLimits(

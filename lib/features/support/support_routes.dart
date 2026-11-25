@@ -23,7 +23,10 @@ final supportRoutes = <RouteBase>[
     path: AppRoutes.newTicket,
     pageBuilder: (_, s) => AppPage(
       key: s.pageKey,
-      child: NewTicketPage(bookingId: s.uri.queryParameters['bookingId']),
+      child: NewTicketPage(
+        bookingId: s.uri.queryParameters['bookingId'],
+        shopOrderId: s.uri.queryParameters['shopOrderId'],
+      ),
     ),
   ),
   GoRoute(

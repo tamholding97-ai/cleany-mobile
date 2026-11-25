@@ -134,7 +134,8 @@ class _TicketCard extends StatelessWidget {
             Text(ticketTitle(context, t), style: type.body.weight(600)),
             Text(
               '${context.fmt.dayMonth(t.createdAt)}'
-              '${b != null ? ' · ${b.ref}' : ''}',
+              '${b != null ? ' · ${b.ref}' : ''}'
+              '${t.shopOrderRef != null ? ' · ${t.shopOrderRef}' : ''}',
               style: muted,
             ),
             if (t.hasReply)

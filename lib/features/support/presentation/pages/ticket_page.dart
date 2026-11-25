@@ -173,6 +173,21 @@ class TicketPage extends ConsumerWidget {
                     icon: AppIcon.call,
                     text: l.careCallsOn(t.contactPhone!),
                   ),
+                // The Cleany Mart order it's about.
+                if (t.shopOrderId != null)
+                  AppGroup(
+                    children: [
+                      AppRow(
+                        icon: AppIcon.bag,
+                        title: l.srAboutOrder,
+                        sub: t.shopOrderRef,
+                        chevron: true,
+                        onTap: () => context.pushTo(
+                          AppRoutes.shopOrderOf(t.shopOrderId!),
+                        ),
+                      ),
+                    ],
+                  ),
                 if (b != null)
                   AppGroup(
                     children: [

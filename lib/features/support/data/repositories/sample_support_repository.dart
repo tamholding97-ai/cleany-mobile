@@ -107,6 +107,7 @@ class SampleSupportRepository implements SupportRepository {
   @override
   Future<ApiResult<Ticket>> create({
     String? bookingId,
+    String? shopOrderId,
     required String? type,
     required String description,
     List<String> photos = const [],

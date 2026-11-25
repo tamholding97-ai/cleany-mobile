@@ -3372,5 +3372,8 @@
   "rtPickItems": "اختر منتجًا واحدًا على الأقل.",
   "rtPickReason": "اختر سببًا.",
   "rtReturnRef": "إرجاع {ref}",
-  "@rtReturnRef": {"placeholders": {"ref": {}}}
+  "@rtReturnRef": {"placeholders": {"ref": {}}},
+  "srAboutOrder": "أي طلب",
+  "srChooseOrder": "اختر الطلب",
+  "srNoOrders": "لا توجد طلبات من متجر كليني بعد."
 }

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../shop/presentation/viewmodels/shop_store.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../app/router/app_page.dart';
 import '../../../../app/router/app_routes.dart';
@@ -32,9 +33,12 @@ import '../providers/support_providers.dart';
 
 /// The prototype's `NewTicket`.
 class NewTicketPage extends ConsumerStatefulWidget {
-  const NewTicketPage({super.key, this.bookingId});
+  const NewTicketPage({super.key, this.bookingId, this.shopOrderId});
 
   final String? bookingId;
+
+  /// Opened from a Cleany Mart order ("Help with this order").
+  final String? shopOrderId;
 
   @override
   ConsumerState<NewTicketPage> createState() => _NewTicketPageState();
@@ -46,6 +50,7 @@ class _NewTicketPageState extends ConsumerState<NewTicketPage> {
   bool _phoneFilled = false;
   bool _picked = false;
   String? _bookingId;
+  String? _shopOrderId;
   String? _type;
   List<String> _photos = const [];
   Map<String, String> _fe = const {};
@@ -67,10 +72,14 @@ class _NewTicketPageState extends ConsumerState<NewTicketPage> {
   Future<void> _submit(
     List<AccountBooking> recent, {
     required bool aboutBooking,
+    bool aboutShopOrder = false,
   }) async {
     final l = context.l10n;
+    final shopOrder = _shopOrderId ?? widget.shopOrderId;
     final f = <String, String>{
       if (_type == null) 'type': l.errType,
+      // The API needs the order with a request about one (`shop_order`).
+      if (aboutShopOrder && shopOrder == null) 'shopOrder': l.srChooseOrder,
       // The API's `limits.description` (5–2000 today).
       if (_desc.text.trim().length < (_limits.descriptionMin ?? 1))
         'desc': l.errShort,
@@ -86,6 +95,7 @@ class _NewTicketPageState extends ConsumerState<NewTicketPage> {
         .create(
           // Only for a type about a booking (`requestTypes[].aboutBooking`).
           bookingId: aboutBooking ? _selected(recent) : null,
+          shopOrderId: aboutShopOrder ? shopOrder : null,
           type: _type!,
           description: _desc.text,
           photos: _photos,
@@ -130,6 +140,17 @@ class _NewTicketPageState extends ConsumerState<NewTicketPage> {
     final selected = _selected(recent);
     final aboutBooking =
         types.where((x) => x.key == _type).firstOrNull?.aboutBooking ?? false;
+    // Opened from a shop order: the type about one, chosen.
+    if (_type == null && widget.shopOrderId != null) {
+      final t = types.where((x) => x.aboutShopOrder).firstOrNull;
+      if (t != null) _type = t.key;
+    }
+    final aboutShopOrder =
+        types.where((x) => x.key == _type).firstOrNull?.aboutShopOrder ?? false;
+    final shopOrders = [...?ref.watch(shopStoreProvider).value?.orders]
+        .take(6)
+        .toList();
+    final shopOrder = _shopOrderId ?? widget.shopOrderId;
     void pick(String? id) => setState(() {
       _picked = true;
       _bookingId = id;
@@ -163,6 +184,28 @@ class _NewTicketPageState extends ConsumerState<NewTicketPage> {
                           onChanged: (v) => setState(() => _type = v),
                         ),
                 ),
+                // Which Cleany Mart order: needed for a type about one.
+                if (aboutShopOrder)
+                  Field(
+                    label: l.srAboutOrder,
+                    required: true,
+                    error: _fe['shopOrder'],
+                    child: shopOrders.isEmpty
+                        ? Text(l.srNoOrders, style: context.type.small)
+                        : ChipsRow(
+                            children: [
+                              for (final o in shopOrders)
+                                AppChip(
+                                  label: o.ref,
+                                  on: shopOrder == o.id,
+                                  onTap: () => setState(() {
+                                    _shopOrderId = o.id;
+                                    _fe = {..._fe}..remove('shopOrder');
+                                  }),
+                                ),
+                            ],
+                          ),
+                  ),
                 // Which booking: only for a type about one.
                 if (aboutBooking)
                   Field(
@@ -254,7 +297,11 @@ class _NewTicketPageState extends ConsumerState<NewTicketPage> {
                 variant: ButtonVariant.ink,
                 loading: _busy,
                 label: l.sendRequest,
-                onPressed: () => _submit(recent, aboutBooking: aboutBooking),
+                onPressed: () => _submit(
+                  recent,
+                  aboutBooking: aboutBooking,
+                  aboutShopOrder: aboutShopOrder,
+                ),
               ),
             ),
           ],

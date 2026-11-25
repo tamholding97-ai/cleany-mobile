@@ -72,12 +72,17 @@ Ticket ticketFromJson(Map<String, dynamic> j, {List<String>? photos}) {
     );
   }
   final booking = j['booking'];
+  final shop = j['shopOrder'] is Map
+      ? (j['shopOrder'] as Map).cast<String, dynamic>()
+      : const <String, dynamic>{};
   return Ticket(
     id: '${j['id']}',
     ref: '${j['ref'] ?? ''}',
     bookingId: booking is Map
         ? _str(booking['id'])
         : _str(j['bookingId']) ?? _str(booking),
+    shopOrderId: _str(shop['id']) ?? _str(j['shopOrderId']),
+    shopOrderRef: _str(shop['ref']),
     type: _str(j['type']) ?? '',
     description: '${j['description'] ?? ''}',
     photos: photos ?? const [],
@@ -175,6 +180,7 @@ class ApiSupportRepository implements SupportRepository {
   @override
   Future<ApiResult<Ticket>> create({
     String? bookingId,
+    String? shopOrderId,
     required String? type,
     required String description,
     List<String> photos = const [],
@@ -185,6 +191,7 @@ class ApiSupportRepository implements SupportRepository {
       type: type ?? '',
       description: description.trim(),
       bookingId: bookingId,
+      shopOrderId: shopOrderId,
       contactPhone: digits.isEmpty
           ? null
           : digits.length == 8
@@ -198,6 +205,7 @@ class ApiSupportRepository implements SupportRepository {
       'type': type ?? '',
       'description': description.trim(),
       'bookingId': bookingId,
+      'shopOrderId': shopOrderId,
       'contactPhone': contactPhone,
       'createdAt': DateTime.now().toUtc().toIso8601String(),
       ...j,

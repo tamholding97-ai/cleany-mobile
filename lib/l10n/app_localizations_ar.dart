@@ -6464,4 +6464,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String rtReturnRef(Object ref) {
     return 'إرجاع $ref';
   }
+
+  @override
+  String get srAboutOrder => 'أي طلب';
+
+  @override
+  String get srChooseOrder => 'اختر الطلب';
+
+  @override
+  String get srNoOrders => 'لا توجد طلبات من متجر كليني بعد.';
 }

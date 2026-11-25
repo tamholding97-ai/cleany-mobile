@@ -10843,6 +10843,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Return {ref}'**
   String rtReturnRef(Object ref);
+
+  /// No description provided for @srAboutOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Which order'**
+  String get srAboutOrder;
+
+  /// No description provided for @srChooseOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the order'**
+  String get srChooseOrder;
+
+  /// No description provided for @srNoOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'No Cleany Shop orders yet.'**
+  String get srNoOrders;
 }
 
 class _AppLocalizationsDelegate

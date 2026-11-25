@@ -28,6 +28,8 @@ class Ticket {
     required this.id,
     required this.ref,
     this.bookingId,
+    this.shopOrderId,
+    this.shopOrderRef,
     required this.type,
     required this.description,
     this.photos = const [],
@@ -41,6 +43,9 @@ class Ticket {
 
   final String id, ref, type, description, status;
   final String? bookingId, contactPhone;
+
+  /// The Cleany Mart order it's about (`shopOrder {id, ref}`).
+  final String? shopOrderId, shopOrderRef;
   final List<String> photos;
   final DateTime createdAt;
   final List<TicketStep> history;
@@ -72,6 +77,8 @@ class Ticket {
     id: id,
     ref: ref,
     bookingId: bookingId,
+    shopOrderId: shopOrderId,
+    shopOrderRef: shopOrderRef,
     type: type,
     description: description,
     photos: photos,
@@ -128,11 +135,15 @@ class SupportRequestType {
     required this.icon,
     required this.name,
     this.aboutBooking = false,
+    this.aboutShopOrder = false,
   });
 
   final String key, icon;
   final Bilingual name;
   final bool aboutBooking;
+
+  /// About a Cleany Mart order (`aboutShopOrder`): the order is needed.
+  final bool aboutShopOrder;
 }
 
 /// `GET /support` `limits`; null: the server didn't say.

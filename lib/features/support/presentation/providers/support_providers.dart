@@ -122,6 +122,7 @@ class SupportStore extends AsyncNotifier<PaginatedState<Ticket>>
 
   Future<ApiResult<Ticket>> create({
     String? bookingId,
+    String? shopOrderId,
     required String type,
     required String description,
     required List<String> photos,
@@ -131,6 +132,7 @@ class SupportStore extends AsyncNotifier<PaginatedState<Ticket>>
         .read(supportRepositoryProvider)
         .create(
           bookingId: bookingId,
+          shopOrderId: shopOrderId,
           type: type,
           description: description,
           photos: photos,

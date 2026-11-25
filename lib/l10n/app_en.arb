@@ -3471,5 +3471,8 @@
   "rtPickItems": "Choose at least one item.",
   "rtPickReason": "Choose a reason.",
   "rtReturnRef": "Return {ref}",
-  "@rtReturnRef": {"placeholders": {"ref": {}}}
+  "@rtReturnRef": {"placeholders": {"ref": {}}},
+  "srAboutOrder": "Which order",
+  "srChooseOrder": "Choose the order",
+  "srNoOrders": "No Cleany Shop orders yet."
 }
