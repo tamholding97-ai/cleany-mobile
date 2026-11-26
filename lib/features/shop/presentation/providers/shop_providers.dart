@@ -141,10 +141,12 @@ final shopDeliveryAddressProvider =
       ShopDeliveryAddress.new,
     );
 
-/// Several shops: the shop list, the shop pages and `store` on each call.
-/// False while the list loads, on an error and with one shop.
+/// The Cleany Mart pages (the shop list, the shop pages, `store` on each
+/// call) whenever the server has a shop to list (owner, 26 Nov: the new
+/// page always, even with Cleany's shop alone). False while the list
+/// loads, on an error and with none.
 final shopMultiStoreProvider = Provider<bool>(
-  (ref) => (ref.watch(shopStoresProvider).value?.length ?? 0) >= 2,
+  (ref) => (ref.watch(shopStoresProvider).value?.length ?? 0) >= 1,
 );
 
 /// The shop pages open, bottom to top: the top one is the shop the Shop's

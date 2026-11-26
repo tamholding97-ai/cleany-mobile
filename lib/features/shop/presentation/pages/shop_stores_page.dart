@@ -173,84 +173,90 @@ class _ShopStoresPageState extends ConsumerState<ShopStoresPage> {
                         ),
                       ),
                     ],
-                    Padding(
-                      padding: const EdgeInsets.only(top: 18),
-                      child: ChipsRow(
-                        scroll: true,
-                        bleed: false,
-                        children: [
-                          for (final (f, icon, label) in [
-                            (_Filter.offers, AppIcon.tag, l.msFilterOffers),
-                            (_Filter.free, AppIcon.truck, l.msFreeDelivery),
-                            (_Filter.fast, AppIcon.lightning, l.msFilterFast),
-                          ])
-                            AppChip(
-                              label: label,
-                              icon: icon,
-                              on: _on.contains(f),
-                              onTap: () => setState(
-                                () => _on.contains(f)
-                                    ? _on.remove(f)
-                                    : _on.add(f),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                    SizedBox(key: _allKey, height: 20),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: kGutter),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Expanded(child: Text(l.msAllShops, style: type.h2)),
-                          Text(
-                            l.msOpenNow(openNow),
-                            style: type.bodyFont(
-                              size: 13,
-                              height: type.baseHeight,
-                              color: CustomColors.ink3,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Gaps.y12,
-                    if (shown.isEmpty)
+                    // No other shop yet (only Cleany's, the banner): no
+                    // filters and no empty "All stores".
+                    if (stores.isNotEmpty) ...[
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(
-                          kGutter,
-                          10,
-                          kGutter,
-                          0,
-                        ),
-                        child: Empty(
-                          icon: AppIcon.store,
-                          title: stores.isEmpty ? l.msEmptyT : l.msNoMatchT,
-                          body: stores.isEmpty ? l.msEmptyB : l.msNoMatchB,
-                        ),
-                      )
-                    else
-                      Pad(
-                        child: Column(
+                        padding: const EdgeInsets.only(top: 18),
+                        child: ChipsRow(
+                          scroll: true,
+                          bleed: false,
                           children: [
-                            for (var i = 0; i < shown.length; i++) ...[
-                              if (i > 0) Gaps.y10,
-                              FadeUp(
-                                key: ValueKey('${_on.length}:${shown[i].id}'),
-                                delay: Duration(milliseconds: 30 * i),
-                                child: StoreRow(
-                                  store: shown[i],
-                                  // Not delivering here: listed, not open.
-                                  onOpen: here(shown[i])
-                                      ? () => _open(shown[i])
-                                      : null,
+                            for (final (f, icon, label) in [
+                              (_Filter.offers, AppIcon.tag, l.msFilterOffers),
+                              (_Filter.free, AppIcon.truck, l.msFreeDelivery),
+                              (_Filter.fast, AppIcon.lightning, l.msFilterFast),
+                            ])
+                              AppChip(
+                                label: label,
+                                icon: icon,
+                                on: _on.contains(f),
+                                onTap: () => setState(
+                                  () => _on.contains(f)
+                                      ? _on.remove(f)
+                                      : _on.add(f),
                                 ),
                               ),
-                            ],
                           ],
                         ),
                       ),
+                      SizedBox(key: _allKey, height: 20),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: kGutter,
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Expanded(child: Text(l.msAllShops, style: type.h2)),
+                            Text(
+                              l.msOpenNow(openNow),
+                              style: type.bodyFont(
+                                size: 13,
+                                height: type.baseHeight,
+                                color: CustomColors.ink3,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Gaps.y12,
+                      if (shown.isEmpty)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                            kGutter,
+                            10,
+                            kGutter,
+                            0,
+                          ),
+                          child: Empty(
+                            icon: AppIcon.store,
+                            title: stores.isEmpty ? l.msEmptyT : l.msNoMatchT,
+                            body: stores.isEmpty ? l.msEmptyB : l.msNoMatchB,
+                          ),
+                        )
+                      else
+                        Pad(
+                          child: Column(
+                            children: [
+                              for (var i = 0; i < shown.length; i++) ...[
+                                if (i > 0) Gaps.y10,
+                                FadeUp(
+                                  key: ValueKey('${_on.length}:${shown[i].id}'),
+                                  delay: Duration(milliseconds: 30 * i),
+                                  child: StoreRow(
+                                    store: shown[i],
+                                    // Not delivering here: listed, not open.
+                                    onOpen: here(shown[i])
+                                        ? () => _open(shown[i])
+                                        : null,
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                    ],
                     if (orders.isNotEmpty) ...[
                       const SizedBox(height: 26),
                       SecHead(
