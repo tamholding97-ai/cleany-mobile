@@ -313,7 +313,10 @@ ShopTracking shopTrackingFromJson(Map<String, dynamic> j) {
   final live = _map(j['live']);
   final tracking = _map(j['tracking']);
   final name = _str(d['name']);
-  final vehicle = _str(d['vehicle']);
+  // `vehicle { key, name }` (25 Nov; a plain word before).
+  final vehicle = d['vehicle'] is Map
+      ? _str(_map(d['vehicle'])['name'])
+      : _str(d['vehicle']);
   // `live.position`: where the driver is now (null: none in 10 min).
   final position = _geo(live['position']) ?? _geo(d['location']);
   // The arrival: the live one, else the tracking's estimate.
@@ -337,7 +340,8 @@ ShopTracking shopTrackingFromJson(Map<String, dynamic> j) {
             location: position,
           ),
     store: storeRefFromJson(store),
-    storeLocation: _geo(store['location']),
+    // `branch { name, lat, lng }`: where it comes from (25 Nov, C172).
+    storeLocation: _geo(store['location']) ?? _geo(j['branch']),
     destination: _geo(dest) ?? pointOfMapUrl(_str(j['mapUrl'])),
     destinationLabel: _str(dest['label']),
     destinationAddress: _str(dest['address']),

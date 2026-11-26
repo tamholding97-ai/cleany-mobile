@@ -14,8 +14,6 @@ We checked every customer item again on the live customer API on 17 November (te
 
 | | # | Checked live | What's needed |
 |---|---|---|---|
-| 🟡 | **C172** | Still open 25 Nov (CS-2026-0166 `/track`: no `destination`, `store`/branch location). Checked 24 Nov: `GET /shop/orders/{id}/track` sends the driver's `live.position` but no point for the **destination** (only `mapUrl`, a link) and none for the **serving branch**. The app reads the home from `mapUrl` and can't show the store on the map. | Add `destination {lat, lng}` (the address pin) and `branch {id, name, location {lat, lng}}` to `/track` (and the order). |
-| 🟡 | **C173** | Still open 25 Nov (no `etaOriginal`/promised arrival on `/track`). `/track` has `live.eta` (one instant) or `tracking.eta`, but not the arrival **promised** at acceptance, so the app can't say "Updated arrival … · Originally …". | Send the first promise as instants (e.g. `etaOriginal {min, max}`, or `delivery.eta` as `{from, to}` instants) next to the live one. |
 | 🟡 | **C175** | Live 24 Nov: `/shop/mart` lists only Cleany's shop (`stores: []`, `brands: []`), so the app still shows the one Cleany shop. Cleany's shop has no `logo`/`cover` either. | Onboard the partner shops (with logos, covers, branches and areas) — dashboard content. |
 | 🟡 | **C161** | No company has a logo: `/companies` and `categories[].providers[].company` send `logo: null` for Cleany, Sidra and Najma (the app shows initials). | Upload each company's logo (Cleany's team / partners). |
 | 🟡 | **C162** | No category has `tips` (0 of 11): the "Good to know" list on a category page stays empty. | Add 2–4 short tips per category, EN + AR (Cleany's team). |

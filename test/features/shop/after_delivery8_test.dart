@@ -36,6 +36,32 @@ void main() {
     expect(none.driver?.photo, isNull);
   });
 
+  test('25 Nov: destination, branch, promised arrival, vehicle, plate', () {
+    final t = shopTrackingFromJson({
+      'status': 'out_for_delivery',
+      'stage': 'on_the_way',
+      'driver': {
+        'name': 'Ana Reyes',
+        'plate': '33103',
+        'vehicle': {'key': 'motorcycle', 'name': 'Motorcycle'},
+      },
+      'destination': {'lat': 25.37, 'lng': 51.55},
+      'branch': {'name': 'Al Gharrafa', 'lat': 25.33, 'lng': 51.46},
+      'etaOriginal': {
+        'min': '2026-11-25T14:18:00Z',
+        'max': '2026-11-25T14:28:00Z',
+      },
+      'live': {'eta': '2026-11-25T14:14:00Z'},
+      'mapUrl': 'https://maps.google.com/?q=1,1',
+    });
+    expect(t.destination?.lat, 25.37);
+    expect(t.storeLocation?.lng, 51.46);
+    expect(t.etaOriginalFrom, DateTime.utc(2026, 11, 25, 14, 18));
+    expect(t.etaOriginalTo, DateTime.utc(2026, 11, 25, 14, 28));
+    expect(t.driver?.vehicle?.en, 'Motorcycle');
+    expect(t.driver?.plate, '33103');
+  });
+
   test('a large order: the server\'s words on the cart', () {
     final c = shopCartFromJson({
       'lines': [],
