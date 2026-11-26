@@ -78,8 +78,6 @@ class _ShopStoresPageState extends ConsumerState<ShopStoresPage> {
     ];
     final orders = data?.orders ?? const <ShopOrder>[];
     final count = data?.cart.count ?? 0;
-    final sab = MediaQuery.paddingOf(context).bottom;
-    final tracker = ref.watch(shopTrackerInsetProvider);
     return ScrolledBuilder(
       threshold: 60,
       builder: (context, scrolled) => Screen(
@@ -277,16 +275,11 @@ class _ShopStoresPageState extends ConsumerState<ShopStoresPage> {
                       ),
                     ],
                     const EndSpace(),
-                    if (count > 0) const SizedBox(height: 72),
                     const TrackerSpace(),
                   ],
                 ),
-                PositionedDirectional(
-                  start: 0,
-                  end: 0,
-                  bottom: sab + 72 + tracker,
-                  child: const StoreCartBar(),
-                ),
+                // No cart bar here (owner, 26 Nov): the cart button at the top
+                // already shows the basket.
               ],
             ),
           ),
