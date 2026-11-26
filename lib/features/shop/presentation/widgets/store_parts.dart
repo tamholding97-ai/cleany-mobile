@@ -370,10 +370,18 @@ class StoreRow extends StatelessWidget {
 /// "Big brands near you": a banner with the logo over its edge, the name,
 /// and "branch · time · fee".
 class BigBrandCard extends StatelessWidget {
-  const BigBrandCard({super.key, required this.store, required this.onOpen});
+  const BigBrandCard({
+    super.key,
+    required this.store,
+    required this.onOpen,
+    this.tagline = false,
+  });
 
   final Storefront store;
   final VoidCallback onOpen;
+
+  /// The shop's tagline under its name (the Mart's banner shop).
+  final bool tagline;
 
   @override
   Widget build(BuildContext context) {
@@ -385,8 +393,10 @@ class BigBrandCard extends StatelessWidget {
     final line = [
       if (s.branch != null) fmt.l(s.branch),
       if (s.etaMin != null && s.etaMax != null) l.msEta(s.etaMin!, s.etaMax!),
-      if (fee != null) fee <= 0 ? l.msFreeDelivery : fmt.money(fee),
+      if (fee != null)
+        fee <= 0 ? l.msFreeDelivery : '${l.msDelivery} ${fmt.money(fee)}',
     ].join(' · ');
+    final words = tagline && s.tagline != null ? fmt.l(s.tagline) : null;
     return Semantics(
       button: true,
       label: fmt.l(s.name),
@@ -446,6 +456,19 @@ class BigBrandCard extends StatelessWidget {
                           color: CustomColors.ink,
                         ),
                       ),
+                      if (words != null && words.isNotEmpty) ...[
+                        Gaps.y4,
+                        Text(
+                          words,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: type.bodyFont(
+                            size: 13,
+                            height: 1.3,
+                            color: CustomColors.ink2,
+                          ),
+                        ),
+                      ],
                       Gaps.y4,
                       Text(
                         line,

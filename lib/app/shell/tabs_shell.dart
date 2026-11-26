@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/theme/custom_colors.dart';
@@ -8,7 +9,9 @@ import '../../features/bookings/bookings_routes.dart';
 import '../../features/catalog/catalog_routes.dart';
 import '../../features/home/home_routes.dart';
 import '../../features/profile/profile_routes.dart';
+import '../../features/shop/presentation/providers/shop_providers.dart';
 import '../../features/shop/shop_routes.dart';
+import '../providers/boot_provider.dart';
 import '../router/app_page.dart';
 import '../router/app_routes.dart';
 
@@ -82,11 +85,21 @@ class _TabsShellState extends State<_TabsShell>
   // Paper behind the fade, as in the design: otherwise a switch starts
   // from the empty window, which is black.
   @override
-  Widget build(BuildContext context) => ColoredBox(
-    color: CustomColors.paper,
-    child: FadeTransition(
-      opacity: _c.drive(CurveTween(curve: Motion.ease)),
-      child: widget.shell,
+  Widget build(BuildContext context) => Consumer(
+    builder: (context, ref, child) {
+      // Read the Shop (Cleany Mart) in the background from the start, so
+      // the Shop tab opens at once instead of loading then.
+      if (ref.watch(shopEnabledProvider)) {
+        ref.listen(shopStoresProvider, (_, _) {});
+      }
+      return child!;
+    },
+    child: ColoredBox(
+      color: CustomColors.paper,
+      child: FadeTransition(
+        opacity: _c.drive(CurveTween(curve: Motion.ease)),
+        child: widget.shell,
+      ),
     ),
   );
 }

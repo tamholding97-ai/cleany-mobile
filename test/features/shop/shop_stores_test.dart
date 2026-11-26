@@ -314,7 +314,7 @@ void main() {
       expect(find.text('Al Meera'), findsWidgets);
       expect(find.text('Cleany Shop'), findsWidgets);
       expect(find.text('Closed'), findsOneWidget);
-      expect(find.text('5 open now'), findsOneWidget);
+      expect(find.text('6 open now'), findsOneWidget);
       // Filters: Free delivery AND Under 30 mins.
       final free = find.widgetWithText(AppChip, 'Free delivery');
       await tester.ensureVisible(free);

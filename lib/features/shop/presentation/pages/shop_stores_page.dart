@@ -48,9 +48,10 @@ class _ShopStoresPageState extends ConsumerState<ShopStoresPage> {
   Widget build(BuildContext context) {
     final mart = ref.watch(shopMartProvider).value;
     final listed = ref.watch(shopStoresProvider).value ?? const [];
-    // Cleany Mart: Cleany's own shop is the banner; the rest are the list.
+    // Owner, 26 Nov: the design's page always: Cleany's own shop is one of
+    // the stores (in Big brands and All stores), not a banner of its own.
     final featured = mart?.featured;
-    final stores = mart?.stores ?? listed;
+    final stores = mart == null ? listed : [?featured, ...mart.stores];
     final data = ref.watch(shopStoreProvider).value;
     final l = context.l10n;
     final type = context.type;
@@ -63,15 +64,18 @@ class _ShopStoresPageState extends ConsumerState<ShopStoresPage> {
       for (final s in stores)
         if (!here(s) && _matches(s)) s,
     ];
-    final openNow = _on.isEmpty && mart?.openCount != null
-        ? mart!.openCount!
-        : shown.where((s) => s.open && here(s)).length;
-    final big =
-        mart?.brands ??
-        [
-          for (final s in stores)
-            if (s.featured && s.open) s,
-        ];
+    // Counted here: the server's `openCount` leaves Cleany's own shop out.
+    final openNow = shown.where((s) => s.open && here(s)).length;
+    final brands = mart?.brands ?? const <Storefront>[];
+    final big = [
+      // Cleany's shop first, then the server's big brands.
+      if (featured != null && featured.open && here(featured)) featured,
+      for (final s in brands)
+        if (s.id != featured?.id) s,
+      if (mart == null)
+        for (final s in stores)
+          if (s.featured && s.open) s,
+    ];
     final orders = data?.orders ?? const <ShopOrder>[];
     final count = data?.cart.count ?? 0;
     final sab = MediaQuery.paddingOf(context).bottom;
@@ -120,18 +124,6 @@ class _ShopStoresPageState extends ConsumerState<ShopStoresPage> {
                         onTap: () => context.pushTo(AppRoutes.shopFind),
                       ),
                     ),
-                    if (featured != null) ...[
-                      const SizedBox(height: 18),
-                      Pad(
-                        child: SizedBox(
-                          height: 206,
-                          child: BigBrandCard(
-                            store: featured,
-                            onOpen: () => _open(featured),
-                          ),
-                        ),
-                      ),
-                    ],
                     if (big.isNotEmpty) ...[
                       const SizedBox(height: 24),
                       SecHead(

@@ -17,7 +17,6 @@ import '../../../../core/widgets/sheets.dart';
 import '../../../../core/widgets/toast.dart';
 import '../../../bookings/presentation/widgets/booking_api_parts.dart'
     show RemoteFilesCard;
-import '../../../support/presentation/widgets/contact_sheet.dart';
 import '../../domain/entities/shop_entities.dart';
 import '../viewmodels/shop_store.dart';
 import '../widgets/product_art.dart';
