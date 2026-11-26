@@ -103,7 +103,9 @@ class _ShopTabPageState extends ConsumerState<ShopTabPage> {
     }
     final stores = ref.watch(shopStoresProvider);
     if (stores.value case final list?) {
-      return list.length >= 2 ? const ShopStoresPage() : const ShopHomePage();
+      // Owner, 26 Nov: the Cleany Mart page whenever a shop is listed
+      // (Cleany's alone too); today's page only with none.
+      return list.isNotEmpty ? const ShopStoresPage() : const ShopHomePage();
     }
     final e = stores.error;
     if (e != null && !stores.isLoading) {
