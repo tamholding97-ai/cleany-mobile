@@ -26,6 +26,10 @@ abstract final class SettingsKeys {
   /// The Shop tab has been opened on this device: its dot goes.
   static const String shopSeen = 'shop_seen';
 
+  /// The server's last word on the Shop tab (`shop.enabled`): the tab shows
+  /// from the first frame instead of popping in once `/app/config` answers.
+  static const String shopEnabled = 'shop_enabled';
+
   /// Recent Shop searches, per member (`shop_recent:u_1`, `:guest`).
   static const String shopRecent = 'shop_recent';
 

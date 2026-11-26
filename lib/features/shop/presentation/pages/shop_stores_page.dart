@@ -163,8 +163,35 @@ class _ShopStoresPageState extends ConsumerState<ShopStoresPage> {
                         ),
                       ),
                     ],
-                    // No other shop yet (only Cleany's, the banner): no
-                    // filters and no empty "All stores".
+                    if (orders.isNotEmpty) ...[
+                      const SizedBox(height: 24),
+                      SecHead(
+                        title: l.spYourOrders,
+                        action: orders.length > 2 ? l.seeAll : null,
+                        onAction: () => context.pushTo(AppRoutes.shopOrders),
+                      ),
+                      Pad(
+                        child: Column(
+                          children: [
+                            for (
+                              var i = 0;
+                              i < orders.length && i < 2;
+                              i++
+                            ) ...[
+                              if (i > 0) Gaps.y8,
+                              OrderRow(
+                                order: orders[i],
+                                onOpen: () => context.pushTo(
+                                  AppRoutes.shopOrderOf(orders[i].id),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ],
+                    // Owner, 26 Nov: Big brands, your orders, then the
+                    // filters and All stores (none listed: neither).
                     if (stores.isNotEmpty) ...[
                       Padding(
                         padding: const EdgeInsets.only(top: 18),
@@ -246,33 +273,6 @@ class _ShopStoresPageState extends ConsumerState<ShopStoresPage> {
                             ],
                           ),
                         ),
-                    ],
-                    if (orders.isNotEmpty) ...[
-                      const SizedBox(height: 26),
-                      SecHead(
-                        title: l.spYourOrders,
-                        action: orders.length > 2 ? l.seeAll : null,
-                        onAction: () => context.pushTo(AppRoutes.shopOrders),
-                      ),
-                      Pad(
-                        child: Column(
-                          children: [
-                            for (
-                              var i = 0;
-                              i < orders.length && i < 2;
-                              i++
-                            ) ...[
-                              if (i > 0) Gaps.y8,
-                              OrderRow(
-                                order: orders[i],
-                                onOpen: () => context.pushTo(
-                                  AppRoutes.shopOrderOf(orders[i].id),
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
                     ],
                     const EndSpace(),
                     const TrackerSpace(),
