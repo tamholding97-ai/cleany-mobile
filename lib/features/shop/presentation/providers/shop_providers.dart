@@ -99,6 +99,21 @@ final shopMartProvider = FutureProvider<ShopMart?>((ref) async {
   return r.when(success: (m) => m, error: (e) => throw e);
 });
 
+/// The stores for a set of filters (`GET /shop/stores?filter=`, C176):
+/// [keys] the filter keys joined by commas, in order.
+final shopFilteredStoresProvider = FutureProvider.autoDispose
+    .family<StoresPage, String>((ref, keys) async {
+      final address = ref.watch(shopDeliveryAddressProvider);
+      final r = await ref
+          .watch(shopRepositoryProvider)
+          .storesPage(
+            address: address,
+            filters: keys.isEmpty ? const [] : keys.split(','),
+            pageSize: 50,
+          );
+      return r.when(success: (x) => x, error: (e) => throw e);
+    });
+
 final shopStoresProvider = FutureProvider<List<Storefront>>((ref) async {
   // The Mart's shops: Cleany's own (featured) and every other one.
   final mart = await ref.watch(shopMartProvider.future);

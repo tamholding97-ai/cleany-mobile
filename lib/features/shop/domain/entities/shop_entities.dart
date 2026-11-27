@@ -1193,7 +1193,11 @@ class ShopMart extends Equatable {
     this.brands = const [],
     this.openCount,
     this.shopOn = true,
+    this.filters = const [],
   });
+
+  /// The filter chips (`filters`); empty: the app's own three.
+  final List<StoreFilter> filters;
 
   final String? title, intro;
 
@@ -1332,4 +1336,62 @@ class ShopReturn extends Equatable {
     canEscalate,
     cleanyDecision,
   ];
+}
+
+/// A store filter chip (`filters[]`): `offers`, `free_delivery`, `fast`…
+class StoreFilter extends Equatable {
+  const StoreFilter({required this.key, required this.label, this.icon});
+
+  final String key;
+
+  /// In the request's language.
+  final String label;
+  final String? icon;
+
+  @override
+  List<Object?> get props => [key, label, icon];
+}
+
+/// Whether [s] passes the filter [key] on its own fields (when the server
+/// doesn't filter): offers · free_delivery · fast (arrives in 30 min).
+bool storeMatches(Storefront s, String key) => switch (key) {
+  'offers' => s.offer != null,
+  'free_delivery' || 'free' => s.freeDelivery,
+  'fast' || 'under_30' => (s.etaMax ?? 999) <= 30,
+  _ => true,
+};
+
+/// Whether [s]'s name or tags hold [q] (when the server doesn't search).
+bool storeHas(Storefront s, String q) {
+  final w = q.trim().toLowerCase();
+  if (w.isEmpty) return true;
+  return [
+    s.name.en,
+    s.name.ar,
+    for (final t in s.tags) '${t.en} ${t.ar}',
+  ].join(' ').toLowerCase().contains(w);
+}
+
+/// A page of `GET /shop/stores` (`{items, total, page, pageSize, pages,
+/// openCount}`). [served]: the server paged and filtered it; false: it
+/// answered a plain list, so the app filtered and searched it itself.
+class StoresPage extends Equatable {
+  const StoresPage({
+    required this.items,
+    required this.page,
+    required this.hasMore,
+    required this.total,
+    this.openCount,
+    this.served = true,
+    this.filters = const [],
+  });
+
+  final List<Storefront> items;
+  final int page, total;
+  final bool hasMore, served;
+  final int? openCount;
+  final List<StoreFilter> filters;
+
+  @override
+  List<Object?> get props => [items, page, hasMore, total, openCount, served];
 }

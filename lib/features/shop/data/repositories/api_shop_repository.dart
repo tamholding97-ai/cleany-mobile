@@ -249,7 +249,8 @@ Storefront storefrontFromJson(Map<String, dynamic> j) {
     ratingCount: _int(j['ratingCount']),
     etaMin: _int(eta['min']),
     etaMax: _int(eta['max']),
-    deliveryFee: _numOr(j['deliveryFee']),
+    // `freeDelivery` true: no fee, whatever else is sent.
+    deliveryFee: j['freeDelivery'] == true ? 0 : _numOr(j['deliveryFee']),
     freeOver: _numOr(j['freeOver']),
     minOrder: _numOr(j['minOrder']),
     open: j['open'] != false,
@@ -287,6 +288,61 @@ ShopMart shopMartFromJson(Map<String, dynamic> j) {
     stores: [for (final s in _list(j['stores'])) storefrontFromJson(_map(s))],
     openCount: _int(j['openCount']),
     shopOn: j['shopOn'] != false,
+    filters: storeFiltersFromJson(j['filters']),
+  );
+}
+
+/// `filters: [{key, label, icon?}]` (C176); empty when not sent.
+List<StoreFilter> storeFiltersFromJson(Object? v) => [
+  for (final f in _list(v))
+    if (_str(_map(f)['key']) case final key?)
+      StoreFilter(
+        key: key,
+        label: _str(_map(f)['label']) ?? key,
+        icon: _str(_map(f)['icon']),
+      ),
+];
+
+/// `GET /shop/stores` with filters/search/paging (C176): a page `{items,
+/// total, page, pageSize, pages, openCount, filters}`; a plain list (a
+/// server without them) is filtered and searched here, as one page.
+StoresPage storesPageFromJson(
+  Object? data, {
+  List<String> filters = const [],
+  String? q,
+  bool bigBrand = false,
+  int page = 1,
+}) {
+  if (data is Map) {
+    final j = _map(data);
+    final items = [
+      for (final s in _list(j['items'])) storefrontFromJson(_map(s)),
+    ];
+    final p = _int(j['page']) ?? page;
+    final pages = _int(j['pages']) ?? p;
+    return StoresPage(
+      items: items,
+      page: p,
+      hasMore: p < pages,
+      total: _int(j['total']) ?? items.length,
+      openCount: _int(j['openCount']),
+      filters: storeFiltersFromJson(j['filters']),
+    );
+  }
+  final all = [for (final s in _list(data)) storefrontFromJson(_map(s))];
+  final items = [
+    for (final s in all)
+      if ((!bigBrand || s.featured) &&
+          filters.every((f) => storeMatches(s, f)) &&
+          storeHas(s, q ?? ''))
+        s,
+  ];
+  return StoresPage(
+    items: page == 1 ? items : const [],
+    page: page,
+    hasMore: false,
+    total: items.length,
+    served: false,
   );
 }
 
@@ -1015,6 +1071,33 @@ class ApiShopRepository implements ShopRepository {
       return ApiResult.error(UnknownException(e.toString()));
     }
   }
+
+  @override
+  Future<ApiResult<StoresPage>> storesPage({
+    ShopAddress? address,
+    List<String> filters = const [],
+    String? q,
+    bool bigBrand = false,
+    int page = 1,
+    int pageSize = 20,
+  }) => _guard(() async {
+    final id = address?.id;
+    final data = await _remote.storesPage(
+      addressId: id == null || id.isEmpty ? null : id,
+      filters: filters,
+      q: q,
+      bigBrand: bigBrand,
+      page: page,
+      pageSize: pageSize,
+    );
+    return storesPageFromJson(
+      data,
+      filters: filters,
+      q: q,
+      bigBrand: bigBrand,
+      page: page,
+    );
+  });
 
   @override
   Future<ApiResult<ShopCart>> clearCart() =>

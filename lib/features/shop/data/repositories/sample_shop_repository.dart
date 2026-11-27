@@ -834,6 +834,39 @@ class SampleShopRepository implements ShopRepository {
     );
   }
 
+  /// Filters, search and paging done here, as the server will (C176).
+  @override
+  Future<ApiResult<StoresPage>> storesPage({
+    ShopAddress? address,
+    List<String> filters = const [],
+    String? q,
+    bool bigBrand = false,
+    int page = 1,
+    int pageSize = 20,
+  }) async {
+    await _delay(120, 260);
+    final all = [
+      for (final st in sampleStoresFor(address?.area ?? _area)) _front(st),
+    ];
+    final items = [
+      for (final s in all)
+        if ((!bigBrand || s.featured) &&
+            filters.every((f) => storeMatches(s, f)) &&
+            storeHas(s, q ?? ''))
+          s,
+    ];
+    final from = (page - 1) * pageSize;
+    return ApiResult.success(
+      StoresPage(
+        items: items.skip(from).take(pageSize).toList(),
+        page: page,
+        hasMore: from + pageSize < items.length,
+        total: items.length,
+        openCount: items.where((s) => s.open).length,
+      ),
+    );
+  }
+
   @override
   Future<ApiResult<ShopCart>> clearCart() async {
     await _delay(120, 260);

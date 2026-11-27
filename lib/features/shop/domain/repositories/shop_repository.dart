@@ -44,6 +44,17 @@ abstract interface class ShopRepository {
   /// when the server has no Mart (the one shop, as before).
   Future<ApiResult<ShopMart?>> mart({ShopAddress? address});
 
+  /// A page of the stores (`GET /shop/stores`): [filters] (all must
+  /// match), [q] (name or tag), [bigBrand] (Big brands only).
+  Future<ApiResult<StoresPage>> storesPage({
+    ShopAddress? address,
+    List<String> filters = const [],
+    String? q,
+    bool bigBrand = false,
+    int page = 1,
+    int pageSize = 20,
+  });
+
   /// Empties the basket (`DELETE /shop/cart`).
   Future<ApiResult<ShopCart>> clearCart();
 

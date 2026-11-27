@@ -32,6 +32,31 @@ class ShopRemoteDataSource {
 
   Map<String, dynamic> get _where => {'addressId': ?addressId};
 
+  /// `GET /shop/stores` with filters, search and paging: the raw `data`
+  /// (a page `{items…}`, or a plain list from a server without them).
+  Future<Object?> storesPage({
+    String? addressId,
+    List<String> filters = const [],
+    String? q,
+    bool bigBrand = false,
+    int page = 1,
+    int pageSize = 20,
+  }) => _dioClient.unwrap(
+    () => _dioClient.get(
+      ApiEndpoints.shopStores,
+      queryParameters: {
+        'addressId': ?addressId ?? this.addressId,
+        if (filters.isNotEmpty) 'filter': filters.join(','),
+        if (q != null && q.trim().length >= 2) 'q': q.trim(),
+        if (bigBrand) 'bigBrand': true,
+        'page': page,
+        'pageSize': pageSize,
+      },
+      options: DioClient.silent(_public),
+    ),
+    fromJson: (v) => v,
+  );
+
   /// `GET /shop/mart`: the Shop page in one read.
   Future<Map<String, dynamic>> mart() => _get(
     ApiEndpoints.shopMart,
