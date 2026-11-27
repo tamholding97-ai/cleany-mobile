@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 
 import '../../storage/secure_storage_service.dart';
@@ -53,10 +55,39 @@ class AuthInterceptor extends Interceptor {
       // Queued behind a refresh in flight (the refresh itself is skipAuth).
       final refreshing = _refreshing;
       if (refreshing != null) await refreshing;
-      final token = await _secureStorage.getAccessToken();
+      var token = await _secureStorage.getAccessToken();
+      // Expired (or about to): renewed first, once for all, instead of
+      // every request failing with TOKEN_EXPIRED and going again.
+      if (token != null && expiresSoon(token)) {
+        if (await _refresh() == _Refresh.renewed) {
+          token = await _secureStorage.getAccessToken();
+        }
+      }
       if (token != null) options.headers['Authorization'] = _bearer(token);
     }
     handler.next(options);
+  }
+
+  /// The JWT's `exp` is within [margin] (or past). Not a JWT, or no `exp`:
+  /// false (the server's 401 still renews it).
+  static bool expiresSoon(
+    String token, {
+    Duration margin = const Duration(seconds: 30),
+    DateTime? now,
+  }) {
+    final parts = token.split('.');
+    if (parts.length != 3) return false;
+    try {
+      final payload = jsonDecode(
+        utf8.decode(base64Url.decode(base64Url.normalize(parts[1]))),
+      );
+      final exp = payload is Map ? payload['exp'] : null;
+      if (exp is! num) return false;
+      final at = DateTime.fromMillisecondsSinceEpoch(exp.toInt() * 1000);
+      return !at.isAfter((now ?? DateTime.now()).add(margin));
+    } catch (_) {
+      return false;
+    }
   }
 
   bool _isApi(RequestOptions options) {

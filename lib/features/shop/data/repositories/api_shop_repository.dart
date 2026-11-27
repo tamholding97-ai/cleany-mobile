@@ -1419,6 +1419,8 @@ class ApiShopRepository implements ShopRepository {
     });
   }
 
+  final Map<String, Future<Map<String, dynamic>>> _orderLoads = {};
+
   Future<List<ShopOrder>> _ordersOf(List<Map<String, dynamic>> rows) async {
     final lang = language?.call();
     if (lang != _ordersLanguage) {
@@ -1441,7 +1443,11 @@ class ApiShopRepository implements ShopRepository {
       final key = _rowKey(row);
       final moved = o != null && (o.status != status || _orderRows[id] != key);
       if (moved || (o == null && detailed < 5)) {
-        o = shopOrderFromJson(await _remote.order(id), slots: await _slots());
+        // A fetch already under way for it (another load) is shared.
+        final load = _orderLoads[id] ??= _remote
+            .order(id)
+            .whenComplete(() => _orderLoads.remove(id));
+        o = shopOrderFromJson(await load, slots: await _slots());
         detailed++;
       } else if (o == null) {
         o = shopOrderFromJson(row, slots: await _slots());
