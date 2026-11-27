@@ -69,7 +69,9 @@ final shopRepositoryProvider = Provider<ShopRepository>((ref) {
   if (ref.watch(useApiProvider)) {
     final repo = ApiShopRepository(
       ShopRemoteDataSource(ref.watch(dioClientProvider)),
-      visitLookup: ref.watch(shopVisitLookupProvider),
+      // Read per call: watching it made a new repository (and a full
+      // Shop reload, every order's details again) on each bookings read.
+      visitLookup: (id) => ref.read(shopVisitLookupProvider)?.call(id),
       // Read per call, as the requests' header is (QA D9).
       language: () =>
           ref.read(localeProvider)?.languageCode ??
@@ -94,7 +96,9 @@ final shopMartProvider = FutureProvider<ShopMart?>((ref) async {
   } catch (_) {
     // No addresses (offline, signed out): the server's default.
   }
-  final address = ref.watch(shopDeliveryAddressProvider);
+  // Only a different address reloads (the list is read again at start).
+  ref.watch(shopDeliveryAddressProvider.select((a) => a?.id));
+  final address = ref.read(shopDeliveryAddressProvider);
   final r = await ref.watch(shopRepositoryProvider).mart(address: address);
   return r.when(success: (m) => m, error: (e) => throw e);
 });
@@ -103,7 +107,9 @@ final shopMartProvider = FutureProvider<ShopMart?>((ref) async {
 /// [keys] the filter keys joined by commas, in order.
 final shopFilteredStoresProvider = FutureProvider.autoDispose
     .family<StoresPage, String>((ref, keys) async {
-      final address = ref.watch(shopDeliveryAddressProvider);
+      // Only a different address reloads (the list is read again at start).
+      ref.watch(shopDeliveryAddressProvider.select((a) => a?.id));
+      final address = ref.read(shopDeliveryAddressProvider);
       final r = await ref
           .watch(shopRepositoryProvider)
           .storesPage(
@@ -124,7 +130,9 @@ final shopStoresProvider = FutureProvider<List<Storefront>>((ref) async {
   } catch (_) {
     // No addresses (offline, signed out): the server's default branches.
   }
-  final address = ref.watch(shopDeliveryAddressProvider);
+  // Only a different address reloads (the list is read again at start).
+  ref.watch(shopDeliveryAddressProvider.select((a) => a?.id));
+  final address = ref.read(shopDeliveryAddressProvider);
   final r = await ref.watch(shopRepositoryProvider).stores(address: address);
   return r.when(success: (s) => s, error: (e) => throw e);
 });

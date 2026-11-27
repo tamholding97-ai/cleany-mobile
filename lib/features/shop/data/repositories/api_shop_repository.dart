@@ -1427,6 +1427,9 @@ class ApiShopRepository implements ShopRepository {
       _ordersLanguage = lang;
     }
     final out = <ShopOrder>[];
+    // The details (items, history) only for the first few, the ones the
+    // Shop page shows; the rest from their list rows until opened.
+    var detailed = 0;
     for (final row in rows) {
       final id = '${row['id']}';
       final before = _orders[id];
@@ -1436,8 +1439,12 @@ class ApiShopRepository implements ShopRepository {
       // (status, step, payment, return): the list is polled while one is
       // on its way.
       final key = _rowKey(row);
-      if (o == null || o.status != status || _orderRows[id] != key) {
+      final moved = o != null && (o.status != status || _orderRows[id] != key);
+      if (moved || (o == null && detailed < 5)) {
         o = shopOrderFromJson(await _remote.order(id), slots: await _slots());
+        detailed++;
+      } else if (o == null) {
+        o = shopOrderFromJson(row, slots: await _slots());
       }
       _orderRows[id] = key;
       _orders[id] = o;

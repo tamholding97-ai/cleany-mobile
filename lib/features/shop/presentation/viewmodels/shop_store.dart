@@ -58,8 +58,17 @@ class ShopStore extends AsyncNotifier<ShopData> {
   @override
   Future<ShopData> build() async {
     final customer = await ref.watch(shopCustomerIdProvider.future);
-    await ref.watch(shopNextVisitProvider.future);
+    // Only when the visit itself changes (the bookings are read several
+    // times at start: each read reloaded the whole Shop).
+    await ref.watch(shopNextVisitProvider.selectAsync((v) => v));
     await ref.watch(shopRepositoryProvider).sessionChanged(customer);
+    // The Mart first (it sets the address and whether there are several
+    // shops), so the Shop loads once, not again when those arrive.
+    try {
+      await ref.watch(shopStoresProvider.future);
+    } catch (_) {
+      // No Mart (offline, an older server): the Shop as before.
+    }
     _storeId = ref.watch(shopCurrentStoreProvider);
     _poll?.cancel();
     _poll = Timer.periodic(const Duration(seconds: 30), (_) => _tick());

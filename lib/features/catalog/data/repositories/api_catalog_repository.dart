@@ -92,6 +92,22 @@ class ApiCatalogRepository implements CatalogRepository {
   /// The last `GET /catalog`, for the morning discount's days.
   Map<String, dynamic>? _root;
 
+  /// One `GET /catalog` shared by everyone asking at the same time (it
+  /// was fetched three times at start).
+  Future<Map<String, dynamic>>? _rootLoad;
+
+  Future<Map<String, dynamic>> _rootOf({bool fresh = false}) {
+    if (!fresh && _root != null) return Future.value(_root);
+    final pending = _rootLoad;
+    if (pending != null) return pending;
+    final load = _remote.catalog().then((r) => _root = r);
+    _rootLoad = load;
+    load.whenComplete(() {
+      if (identical(_rootLoad, load)) _rootLoad = null;
+    }).ignore();
+    return load;
+  }
+
   Future<ApiResult<T>> _guard<T>(Future<T> Function() call) async {
     try {
       return ApiResult.success(await call());
@@ -105,7 +121,7 @@ class ApiCatalogRepository implements CatalogRepository {
   @override
   Future<ApiResult<Catalog>> getCatalog() => _guard(() async {
     final results = await Future.wait([
-      _remote.catalog(),
+      _rootOf(fresh: true),
       _remote.allCompanies().then<Object>((x) => x),
       _remote.bookingForm(),
     ]);
@@ -210,7 +226,7 @@ class ApiCatalogRepository implements CatalogRepository {
       types: types,
       days: aheadDays + 1,
     );
-    final promo = _promoOf(_root ??= await _remote.catalog());
+    final promo = _promoOf(await _rootOf());
     return [
       for (final n in _list(json['next']).take(max))
         FreeWindow(
@@ -224,7 +240,7 @@ class ApiCatalogRepository implements CatalogRepository {
   });
 
   Future<List<String>> _firstType(String category) async {
-    final root = _root ??= await _remote.catalog();
+    final root = await _rootOf();
     for (final c in _list(root['categories'])) {
       if (_map(c)['key'] != category) continue;
       final t = _list(_map(c)['types']);
@@ -242,7 +258,7 @@ class ApiCatalogRepository implements CatalogRepository {
         if (serviceId.isEmpty) return null;
         final type = serviceId;
         // As far ahead as booking goes (`booking.daysAhead`).
-        final root = _root ??= await _remote.catalog();
+        final root = await _rootOf();
         final ahead = _int(_map(root['booking'])['daysAhead']);
         if (ahead == null || ahead <= 0) return null;
         final json = await _remote.availability(types: [type], days: ahead);
