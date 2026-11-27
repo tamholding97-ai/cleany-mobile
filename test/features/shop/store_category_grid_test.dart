@@ -7,6 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../test_utils/sample_config.dart';
+
 List<ShopCategory> _cats(int n) => [
   for (var i = 0; i < n; i++)
     ShopCategory(
@@ -29,6 +31,7 @@ Future<List<String>> _pump(
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     ProviderScope(
+      overrides: [sampleConfigOverride],
       child: MaterialApp(
         theme: AppTheme.light(isArabic: lang == 'ar'),
         locale: Locale(lang),
@@ -48,74 +51,66 @@ Future<List<String>> _pump(
   return opened;
 }
 
-Finder get _scroll => find.byKey(const Key('store-cats-scroll'));
-Finder get _indicator => find.byKey(const Key('store-cats-indicator'));
+Finder get _pages => find.byKey(const Key('store-cats-pages'));
+Finder get _dots => find.byKey(const Key('store-cats-dots'));
 
-Alignment _thumb(WidgetTester tester) {
-  final align = tester.widget<Align>(
-    find.descendant(of: _indicator, matching: find.byType(Align)),
-  );
-  return (align.alignment as AlignmentDirectional).resolve(
-    Directionality.of(tester.element(_indicator)),
-  );
-}
+/// The dots. widths (with their 3 px margins), in reading order.
+List<double> _widths(WidgetTester tester) => [
+  for (final e
+      in find
+          .descendant(of: _dots, matching: find.byType(AnimatedContainer))
+          .evaluate())
+    tester.getSize(find.byWidget(e.widget)).width,
+];
 
 void main() {
-  testWidgets('6 or fewer: the static grid, no scroll, no indicator', (
+  testWidgets('8 or fewer: the static grid of two rows, no pages, no dots', (
     tester,
   ) async {
-    await _pump(tester, 6);
+    await _pump(tester, 8);
     expect(find.byType(Wrap), findsOneWidget);
-    expect(_scroll, findsNothing);
-    expect(_indicator, findsNothing);
-    expect(find.text('Cat 5'), findsOneWidget);
+    expect(_pages, findsNothing);
+    expect(_dots, findsNothing);
+    expect(find.text('Cat 7'), findsOneWidget);
+    // Two rows of four.
+    final a = tester.getTopLeft(find.text('Cat 0'));
+    final b = tester.getTopLeft(find.text('Cat 4'));
+    expect(b.dy, greaterThan(a.dy));
+    expect(tester.getTopLeft(find.text('Cat 3')).dy, a.dy);
   });
 
-  testWidgets('more than 6: two rows scrolling sideways, next column peeks, '
-      'indicator follows', (tester) async {
-    final opened = await _pump(tester, 10);
-    expect(find.byType(Wrap), findsNothing);
-    expect(_scroll, findsOneWidget);
-    expect(_indicator, findsOneWidget);
-
-    // Two rows: Cat 0 above Cat 1, Cat 2 to the right of Cat 0.
-    final c0 = tester.getTopLeft(find.text('Cat 0'));
-    final c1 = tester.getTopLeft(find.text('Cat 1'));
-    final c2 = tester.getTopLeft(find.text('Cat 2'));
-    expect(c1.dy, greaterThan(c0.dy));
-    expect(c2.dx, greaterThan(c0.dx));
-
-    // The fourth column (Cat 6) starts before the edge: it peeks.
-    final screenW =
-        tester.view.physicalSize.width / tester.view.devicePixelRatio;
-    final col5 = tester.getRect(
-      find
-          .ancestor(of: find.text('Cat 6'), matching: find.byType(SizedBox))
-          .first,
-    );
-    expect(col5.left, lessThan(screenW));
-    expect(col5.right, greaterThan(screenW));
-
-    expect(_thumb(tester).x, -1);
-    await tester.drag(_scroll, const Offset(-600, 0));
+  testWidgets('more than 8: pages of 4×2 swiped sideways, the dots follow', (
+    tester,
+  ) async {
+    final opened = await _pump(tester, 13);
+    expect(_pages, findsOneWidget);
+    expect(_dots, findsOneWidget);
+    expect(_widths(tester), [24, 12]);
+    expect(find.text('Cat 7'), findsOneWidget);
+    expect(find.text('Cat 8'), findsNothing);
+    await tester.drag(_pages, const Offset(-600, 0));
     await tester.pumpAndSettle();
-    expect(_thumb(tester).x, closeTo(1, 0.01));
-
+    expect(find.text('Cat 8'), findsOneWidget);
+    expect(find.text('Cat 12'), findsOneWidget);
+    expect(_widths(tester), [12, 24]);
     await tester.tap(find.text('Cat 9'));
-    await tester.pumpAndSettle();
     expect(opened, ['c9']);
   });
 
-  testWidgets('RTL: starts on the right and the thumb starts right', (
+  testWidgets('Arabic: the first page on the right, swiped the other way', (
     tester,
   ) async {
-    await _pump(tester, 8, lang: 'ar');
-    final c0 = tester.getTopLeft(find.text('فئة 0'));
-    final c2 = tester.getTopLeft(find.text('فئة 2'));
-    expect(c2.dx, lessThan(c0.dx));
-    expect(_thumb(tester).x, 1);
-    await tester.drag(_scroll, const Offset(600, 0));
+    await _pump(tester, 10, lang: 'ar');
+    final first = tester.getTopLeft(find.text('فئة 0'));
+    final fourth = tester.getTopLeft(find.text('فئة 3'));
+    expect(first.dx, greaterThan(fourth.dx));
+    // A swipe to the left goes back (nothing before the first page).
+    await tester.drag(_pages, const Offset(-600, 0));
     await tester.pumpAndSettle();
-    expect(_thumb(tester).x, closeTo(-1, 0.01));
+    expect(find.text('فئة 8'), findsNothing);
+    await tester.drag(_pages, const Offset(600, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('فئة 8'), findsOneWidget);
+    expect(_widths(tester), [12, 24]);
   });
 }
