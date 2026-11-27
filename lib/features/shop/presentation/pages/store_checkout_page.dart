@@ -102,7 +102,9 @@ class _StoreCheckoutPageState extends ConsumerState<StoreCheckoutPage> {
           cart.lines.isNotEmpty &&
           address != null &&
           cart.toMin <= 0 &&
-          (now?.available ?? (store?.open ?? true));
+          (now?.available ?? true) &&
+          (store == null || storeOpenAt(store, shopNow(ref)));
+      final closedNow = store != null && !storeOpenAt(store, shopNow(ref));
       final why = now == null || now.available
           ? null
           : switch (now.why) {
@@ -122,7 +124,18 @@ class _StoreCheckoutPageState extends ConsumerState<StoreCheckoutPage> {
                   children: [
                     _AddressCard(address: address),
                     Gaps.y12,
-                    if (why != null) ...[
+                    if (closedNow) ...[
+                      Note(
+                        icon: AppIcon.moon,
+                        tone: NoteTone.warn,
+                        text: store.opensAt == null
+                            ? l.msClosed
+                            : l.msClosedNowOpens(
+                                storeWhen(context, store.opensAt!),
+                              ),
+                      ),
+                      Gaps.y12,
+                    ] else if (why != null) ...[
                       Note(icon: AppIcon.info, tone: NoteTone.warn, text: why),
                       Gaps.y12,
                     ],

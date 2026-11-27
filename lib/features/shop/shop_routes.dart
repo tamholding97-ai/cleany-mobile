@@ -12,6 +12,7 @@ import 'presentation/pages/shop_category_page.dart';
 import 'presentation/pages/shop_store_page.dart';
 import 'presentation/pages/shop_find_page.dart';
 import 'presentation/pages/shop_returns_pages.dart';
+import 'presentation/pages/shop_stores_grid_page.dart';
 import 'presentation/pages/shop_tab_page.dart';
 import 'presentation/pages/store_cart_page.dart';
 import 'presentation/pages/store_category_page.dart';
@@ -60,6 +61,16 @@ final shopRoutes = <RouteBase>[
       child: ShopFindPage(
         store: s.uri.queryParameters['store'],
         category: s.uri.queryParameters['category'],
+      ),
+    ),
+  ),
+  GoRoute(
+    path: AppRoutes.shopStoresAllPath,
+    pageBuilder: (_, s) => AppPage(
+      key: s.pageKey,
+      child: ShopStoresGridPage(
+        bigBrand: s.uri.queryParameters['brands'] == '1',
+        title: s.uri.queryParameters['title'],
       ),
     ),
   ),

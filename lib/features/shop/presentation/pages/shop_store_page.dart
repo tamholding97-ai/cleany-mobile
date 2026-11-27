@@ -204,18 +204,22 @@ class _StoreView extends StatelessWidget {
 /// The card over the banner: logo, name, "{branch} branch · serving your
 /// area", and three tiles (time, fee, minimum). A closed store says when
 /// it opens.
-class _InfoCard extends StatelessWidget {
+class _InfoCard extends ConsumerWidget {
   const _InfoCard({required this.store, required this.open});
 
   final Storefront store;
+
+  /// The catalogue's `open` (the Shop on, the store's hours).
   final bool open;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final fmt = context.fmt;
     final type = context.type;
     final s = store;
+    // Always a status: "Open · until 10:00 PM" / "Closed · opens 7:00 AM".
+    final status = storeStatusLine(context, s, shopNow(ref));
     final fee = s.deliveryFee;
     return CssBox(
       color: CustomColors.card,
@@ -245,18 +249,30 @@ class _InfoCard extends StatelessWidget {
                         color: CustomColors.ink,
                       ),
                     ),
-                    if (s.branch != null || !open)
+                    if (s.branch != null)
                       Text(
-                        !open && s.opensAt != null
-                            ? '${l.msClosed} · ${storeOpensText(context, s.opensAt!)}'
-                            : l.msServing(fmt.l(s.branch)),
+                        l.msServing(fmt.l(s.branch)),
                         maxLines: 2,
                         style: type.bodyFont(
                           size: 12.5,
                           height: type.baseHeight,
-                          color: open ? CustomColors.ink3 : CustomColors.warn,
+                          color: CustomColors.ink3,
                         ),
                       ),
+                    Text(
+                      key: const Key('store-status'),
+                      // The Shop switched off: closed, whatever the hours.
+                      open || status.color != CustomColors.ok
+                          ? status.text
+                          : l.msClosed,
+                      maxLines: 2,
+                      style: type.bodyFont(
+                        size: 12.5,
+                        weight: 600,
+                        height: type.baseHeight,
+                        color: open ? status.color : CustomColors.ink3,
+                      ),
+                    ),
                   ],
                 ),
               ),

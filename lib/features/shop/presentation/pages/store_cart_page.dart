@@ -62,7 +62,9 @@ class StoreCartPage extends ConsumerWidget {
       final cart = data.cart;
       final short = cart.lines.any((x) => x.qty > x.left);
       final front = ref.watch(shopStorefrontProvider(cart.store?.id));
-      final closed = front != null && !front.open;
+      // Closed now (its hours, read against the clock): the basket stays,
+      // checkout waits.
+      final closed = front != null && !storeOpenAt(front, shopNow(ref));
       final toMin = cart.toMin;
       void go() {
         if (!data.signedIn) {
@@ -136,9 +138,8 @@ class StoreCartPage extends ConsumerWidget {
                           tone: NoteTone.warn,
                           text: front.opensAt == null
                               ? l.msClosedNoteNoTime(fmt.l(front.name))
-                              : l.msClosedNote(
-                                  fmt.l(front.name),
-                                  storeOpensText(context, front.opensAt!),
+                              : l.msClosedNowOpens(
+                                  storeWhen(context, front.opensAt!),
                                 ),
                         ),
                         Gaps.y12,

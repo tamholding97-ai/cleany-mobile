@@ -10861,6 +10861,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No Cleany Shop orders yet.'**
   String get srNoOrders;
+
+  /// No description provided for @msSearchStoresPh.
+  ///
+  /// In en, this message translates to:
+  /// **'Search stores'**
+  String get msSearchStoresPh;
+
+  /// No description provided for @msClosesAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Closes at {time}'**
+  String msClosesAt(Object time);
+
+  /// No description provided for @msOpenUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Open · until {time}'**
+  String msOpenUntil(Object time);
+
+  /// No description provided for @msOpenShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get msOpenShort;
+
+  /// No description provided for @msClosedOpens.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed · opens {when}'**
+  String msClosedOpens(Object when);
+
+  /// No description provided for @msClosedNowOpens.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed now · opens {when}'**
+  String msClosedNowOpens(Object when);
 }
 
 class _AppLocalizationsDelegate

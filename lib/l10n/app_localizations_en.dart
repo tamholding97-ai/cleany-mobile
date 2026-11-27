@@ -6455,4 +6455,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get srNoOrders => 'No Cleany Shop orders yet.';
+
+  @override
+  String get msSearchStoresPh => 'Search stores';
+
+  @override
+  String msClosesAt(Object time) {
+    return 'Closes at $time';
+  }
+
+  @override
+  String msOpenUntil(Object time) {
+    return 'Open · until $time';
+  }
+
+  @override
+  String get msOpenShort => 'Open';
+
+  @override
+  String msClosedOpens(Object when) {
+    return 'Closed · opens $when';
+  }
+
+  @override
+  String msClosedNowOpens(Object when) {
+    return 'Closed now · opens $when';
+  }
 }

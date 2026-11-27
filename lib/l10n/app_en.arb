@@ -3474,5 +3474,15 @@
   "@rtReturnRef": {"placeholders": {"ref": {}}},
   "srAboutOrder": "Which order",
   "srChooseOrder": "Choose the order",
-  "srNoOrders": "No Cleany Shop orders yet."
+  "srNoOrders": "No Cleany Shop orders yet.",
+  "msSearchStoresPh": "Search stores",
+  "msClosesAt": "Closes at {time}",
+  "@msClosesAt": {"placeholders": {"time": {}}},
+  "msOpenUntil": "Open · until {time}",
+  "@msOpenUntil": {"placeholders": {"time": {}}},
+  "msOpenShort": "Open",
+  "msClosedOpens": "Closed · opens {when}",
+  "@msClosedOpens": {"placeholders": {"when": {}}},
+  "msClosedNowOpens": "Closed now · opens {when}",
+  "@msClosedNowOpens": {"placeholders": {"when": {}}}
 }

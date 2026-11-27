@@ -8,7 +8,10 @@ import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/css_paint.dart';
 import '../../../../core/theme/custom_colors.dart';
 import '../../../../core/theme/design_tokens.dart';
+import '../../../../core/widgets/card_deck.dart';
 import '../../../../core/widgets/icons.dart';
+import '../../../../core/widgets/skeletons.dart';
+import '../../../../core/widgets/app_error.dart';
 import '../../../../core/widgets/media.dart';
 import '../../../../core/widgets/pills.dart';
 import '../../../../core/widgets/screen.dart';
@@ -31,18 +34,24 @@ class ShopStoresPage extends ConsumerStatefulWidget {
   ConsumerState<ShopStoresPage> createState() => _ShopStoresPageState();
 }
 
-enum _Filter { offers, free, fast }
+/// The filter chips: the server's (`filters`, C176), else these three
+/// in the app's words until it sends them.
+List<StoreFilter> storeFilterChips(BuildContext context, ShopMart? mart) {
+  final l = context.l10n;
+  final server = mart?.filters ?? const <StoreFilter>[];
+  if (server.isNotEmpty) return server;
+  return [
+    StoreFilter(key: 'offers', label: l.msFilterOffers, icon: 'tag'),
+    StoreFilter(key: 'free_delivery', label: l.msFreeDelivery, icon: 'truck'),
+    StoreFilter(key: 'fast', label: l.msFilterFast, icon: 'lightning'),
+  ];
+}
 
 class _ShopStoresPageState extends ConsumerState<ShopStoresPage> {
-  final _on = <_Filter>{};
-  final _allKey = GlobalKey();
+  /// The filters on, in the chips' order (all must match).
+  final _on = <String>[];
 
   void _open(Storefront s) => context.pushTo(AppRoutes.shopStoreOf(s.id));
-
-  bool _matches(Storefront s) =>
-      (!_on.contains(_Filter.offers) || s.offer != null) &&
-      (!_on.contains(_Filter.free) || s.freeDelivery) &&
-      (!_on.contains(_Filter.fast) || (s.etaMax ?? 999) <= 30);
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +60,17 @@ class _ShopStoresPageState extends ConsumerState<ShopStoresPage> {
     // Owner, 26 Nov: the design's page always: Cleany's own shop is one of
     // the stores (in Big brands and All stores), not a banner of its own.
     final featured = mart?.featured;
-    final stores = mart == null ? listed : [?featured, ...mart.stores];
+    final all = mart == null ? listed : [?featured, ...mart.stores];
+    final chips = storeFilterChips(context, mart);
+    final keys = [
+      for (final c in chips)
+        if (_on.contains(c.key)) c.key,
+    ];
+    // With filters on, the server's filtered list (`/shop/stores?filter=`).
+    final filtered = keys.isEmpty
+        ? null
+        : ref.watch(shopFilteredStoresProvider(keys.join(',')));
+    final stores = filtered == null ? all : filtered.value?.items ?? const [];
     final data = ref.watch(shopStoreProvider).value;
     final l = context.l10n;
     final type = context.type;
@@ -60,9 +79,9 @@ class _ShopStoresPageState extends ConsumerState<ShopStoresPage> {
     final shown = [
       for (final open in [true, false])
         for (final s in stores)
-          if (here(s) && s.open == open && _matches(s)) s,
+          if (here(s) && s.open == open) s,
       for (final s in stores)
-        if (!here(s) && _matches(s)) s,
+        if (!here(s)) s,
     ];
     // Counted here: the server's `openCount` leaves Cleany's own shop out.
     final openNow = shown.where((s) => s.open && here(s)).length;
@@ -127,16 +146,9 @@ class _ShopStoresPageState extends ConsumerState<ShopStoresPage> {
                       SecHead(
                         title: l.msBigBrands,
                         action: l.seeAll,
-                        onAction: () {
-                          final c = _allKey.currentContext;
-                          if (c != null) {
-                            Scrollable.ensureVisible(
-                              c,
-                              duration: const Duration(milliseconds: 420),
-                              curve: Motion.ease,
-                            );
-                          }
-                        },
+                        onAction: () => context.pushTo(
+                          AppRoutes.shopStoresAll(bigBrand: true),
+                        ),
                       ),
                       SizedBox(
                         height: 206,
@@ -164,60 +176,47 @@ class _ShopStoresPageState extends ConsumerState<ShopStoresPage> {
                       ),
                     ],
                     if (orders.isNotEmpty) ...[
-                      const SizedBox(height: 24),
-                      SecHead(
-                        title: l.spYourOrders,
-                        action: orders.length > 2 ? l.seeAll : null,
-                        onAction: () => context.pushTo(AppRoutes.shopOrders),
-                      ),
+                      const SizedBox(height: 26),
+                      SecHead(title: l.spYourOrders),
                       Pad(
-                        child: Column(
-                          children: [
-                            for (
-                              var i = 0;
-                              i < orders.length && i < 2;
-                              i++
-                            ) ...[
-                              if (i > 0) Gaps.y8,
-                              OrderRow(
-                                order: orders[i],
-                                onOpen: () => context.pushTo(
-                                  AppRoutes.shopOrderOf(orders[i].id),
-                                ),
-                              ),
-                            ],
-                          ],
+                        child: _OrderDeck(
+                          orders: orders,
+                          onOpen: (o) =>
+                              context.pushTo(AppRoutes.shopOrderOf(o.id)),
+                          onSeeAll: () => context.pushTo(AppRoutes.shopOrders),
                         ),
                       ),
                     ],
                     // Owner, 26 Nov: Big brands, your orders, then the
                     // filters and All stores (none listed: neither).
-                    if (stores.isNotEmpty) ...[
+                    if (all.isNotEmpty) ...[
                       Padding(
                         padding: const EdgeInsets.only(top: 18),
                         child: ChipsRow(
                           scroll: true,
                           bleed: false,
                           children: [
-                            for (final (f, icon, label) in [
-                              (_Filter.offers, AppIcon.tag, l.msFilterOffers),
-                              (_Filter.free, AppIcon.truck, l.msFreeDelivery),
-                              (_Filter.fast, AppIcon.lightning, l.msFilterFast),
-                            ])
+                            for (final f in chips)
                               AppChip(
-                                label: label,
-                                icon: icon,
-                                on: _on.contains(f),
+                                label: f.label,
+                                // The server's icon names (`zap`: ours is
+                                // `lightning`).
+                                icon:
+                                    AppIcon.fromName(f.icon) ??
+                                    (f.icon == 'zap'
+                                        ? AppIcon.lightning
+                                        : null),
+                                on: _on.contains(f.key),
                                 onTap: () => setState(
-                                  () => _on.contains(f)
-                                      ? _on.remove(f)
-                                      : _on.add(f),
+                                  () => _on.contains(f.key)
+                                      ? _on.remove(f.key)
+                                      : _on.add(f.key),
                                 ),
                               ),
                           ],
                         ),
                       ),
-                      SizedBox(key: _allKey, height: 20),
+                      const SizedBox(height: 20),
                       Padding(
                         padding: const EdgeInsets.symmetric(
                           horizontal: kGutter,
@@ -226,19 +225,37 @@ class _ShopStoresPageState extends ConsumerState<ShopStoresPage> {
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
                             Expanded(child: Text(l.msAllShops, style: type.h2)),
-                            Text(
-                              l.msOpenNow(openNow),
-                              style: type.bodyFont(
-                                size: 13,
-                                height: type.baseHeight,
-                                color: CustomColors.ink3,
+                            if (filtered == null || filtered.hasValue)
+                              Text(
+                                l.msOpenNow(openNow),
+                                style: type.bodyFont(
+                                  size: 13,
+                                  height: type.baseHeight,
+                                  color: CustomColors.ink3,
+                                ),
                               ),
-                            ),
                           ],
                         ),
                       ),
                       Gaps.y12,
-                      if (shown.isEmpty)
+                      if (filtered != null &&
+                          !filtered.hasValue &&
+                          filtered.hasError)
+                        AppError(
+                          error: filtered.error,
+                          onRetry: () => ref.invalidate(
+                            shopFilteredStoresProvider(keys.join(',')),
+                          ),
+                        )
+                      else if (filtered != null && !filtered.hasValue)
+                        const SkeletonArea(
+                          child: SkeletonList(
+                            count: 3,
+                            gap: 10,
+                            item: SkeletonCard(leading: 64, leadingRadius: 16),
+                          ),
+                        )
+                      else if (shown.isEmpty)
                         Padding(
                           padding: const EdgeInsets.fromLTRB(
                             kGutter,
@@ -248,8 +265,8 @@ class _ShopStoresPageState extends ConsumerState<ShopStoresPage> {
                           ),
                           child: Empty(
                             icon: AppIcon.store,
-                            title: stores.isEmpty ? l.msEmptyT : l.msNoMatchT,
-                            body: stores.isEmpty ? l.msEmptyB : l.msNoMatchB,
+                            title: all.isEmpty ? l.msEmptyT : l.msNoMatchT,
+                            body: all.isEmpty ? l.msEmptyB : l.msNoMatchB,
                           ),
                         )
                       else
@@ -259,7 +276,9 @@ class _ShopStoresPageState extends ConsumerState<ShopStoresPage> {
                               for (var i = 0; i < shown.length; i++) ...[
                                 if (i > 0) Gaps.y10,
                                 FadeUp(
-                                  key: ValueKey('${_on.length}:${shown[i].id}'),
+                                  key: ValueKey(
+                                    '${keys.join()}:${shown[i].id}',
+                                  ),
                                   delay: Duration(milliseconds: 30 * i),
                                   child: StoreRow(
                                     store: shown[i],
@@ -392,4 +411,39 @@ class _SearchPill extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// "Your orders" on the Mart: the orders under way first, then the
+/// latest, as Home's deck of cards (one behind another, swipe for the
+/// next, dots under it). One order: one card. "See all" when the orders
+/// are more than the deck holds.
+class _OrderDeck extends StatelessWidget {
+  const _OrderDeck({
+    required this.orders,
+    required this.onOpen,
+    required this.onSeeAll,
+  });
+
+  final List<ShopOrder> orders;
+  final ValueChanged<ShopOrder> onOpen;
+  final VoidCallback onSeeAll;
+
+  static const max = 5;
+
+  @override
+  Widget build(BuildContext context) {
+    final deck = [
+      ...orders.where((o) => o.isLive),
+      ...orders.where((o) => !o.isLive),
+    ].take(max).toList();
+    return CardDeck(
+      count: deck.length,
+      keyPrefix: 'orders-deck',
+      radius: 20,
+      semanticsLabel: (i) => deck[i].ref,
+      onSeeAll: orders.length > deck.length ? onSeeAll : null,
+      card: (context, i, front) =>
+          OrderRow(order: deck[i], onOpen: () => onOpen(deck[i])),
+    );
+  }
 }

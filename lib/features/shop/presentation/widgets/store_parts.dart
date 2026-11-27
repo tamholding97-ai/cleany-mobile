@@ -38,6 +38,84 @@ String storeOpensText(BuildContext context, DateTime at) {
   };
 }
 
+/// "7:00 AM" today, "Tomorrow 7:00 AM", "Thu 29 Oct 7:00 AM".
+String storeWhen(BuildContext context, DateTime at) {
+  final time = context.fmt.time(at);
+  return context.fmt.daysFromToday(at) == 0
+      ? time
+      : '${context.relLower(at)} $time';
+}
+
+/// The clock the hours are read against: a new minute every 30 s, so a
+/// store that opens or closes while the page is open says so.
+final shopNowProvider = StreamProvider<DateTime>(
+  (ref) => Stream.periodic(const Duration(seconds: 30), (_) => DateTime.now()),
+);
+
+DateTime shopNow(WidgetRef ref) =>
+    ref.watch(shopNowProvider).value ?? DateTime.now();
+
+/// Open at [now]: the server's `open`, moved on by its own times once
+/// they pass (closed after `closesAt`, open from `opensAt`) until the
+/// list is read again.
+bool storeOpenAt(Storefront s, DateTime now) {
+  if (s.open) {
+    final c = s.closesAt;
+    return c == null || now.isBefore(c);
+  }
+  final o = s.opensAt;
+  return o != null && !now.isBefore(o);
+}
+
+/// The hours line of a row or tile: closed → "Opens tomorrow at 7:00 AM";
+/// open and closing within the hour → "Closes at 9:00 PM" (amber); else
+/// null.
+({String text, Color color})? storeHoursLine(
+  BuildContext context,
+  Storefront s,
+  DateTime now,
+) {
+  final l = context.l10n;
+  if (!storeOpenAt(s, now)) {
+    final o = s.opensAt;
+    return (
+      text: o == null || !o.isAfter(now)
+          ? l.msClosed
+          : storeOpensText(context, o),
+      color: CustomColors.ink2,
+    );
+  }
+  final c = s.closesAt;
+  if (c != null && c.difference(now).inMinutes < 60) {
+    return (text: l.msClosesAt(context.fmt.time(c)), color: CustomColors.warn);
+  }
+  return null;
+}
+
+/// The store page's status: "Open · until 10:00 PM" (green), "Open", or
+/// "Closed · opens 7:00 AM".
+({String text, Color color}) storeStatusLine(
+  BuildContext context,
+  Storefront s,
+  DateTime now,
+) {
+  final l = context.l10n;
+  if (storeOpenAt(s, now)) {
+    final c = s.closesAt;
+    return (
+      text: c == null ? l.msOpenShort : l.msOpenUntil(context.fmt.time(c)),
+      color: CustomColors.ok,
+    );
+  }
+  final o = s.opensAt;
+  return (
+    text: o == null || !o.isAfter(now)
+        ? l.msClosed
+        : l.msClosedOpens(storeWhen(context, o)),
+    color: CustomColors.ink3,
+  );
+}
+
 /// "Al Gharrafa branch · 3.2 km", whatever of it the shop sends.
 String? storeBranchLine(BuildContext context, Storefront s) {
   final fmt = context.fmt;
@@ -229,7 +307,7 @@ class OfferBadge extends StatelessWidget {
 /// One shop in "All stores": logo tile, name, branch · distance, time and
 /// fee on one line, the offer badge. Closed: grey, a dark "Closed" badge
 /// and when it opens instead of the time and fee.
-class StoreRow extends StatelessWidget {
+class StoreRow extends ConsumerWidget {
   const StoreRow({
     super.key,
     required this.store,
@@ -244,13 +322,16 @@ class StoreRow extends StatelessWidget {
   final Widget? trailing;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final type = context.type;
     final fmt = context.fmt;
     final l = context.l10n;
     final s = store;
+    final now = shopNow(ref);
+    final open = storeOpenAt(s, now);
+    final hours = storeHoursLine(context, s, now);
     final away = s.deliversHere == false;
-    final closed = !s.open || away;
+    final closed = !open || away;
     final branch = storeBranchLine(context, s);
     return Semantics(
       button: true,
@@ -307,7 +388,7 @@ class StoreRow extends StatelessWidget {
                             ),
                           ),
                         ),
-                        if (!s.open)
+                        if (!open)
                           OfferBadge(label: l.msClosed, closed: true)
                         else if (s.offer case final o?)
                           OfferBadge(label: fmt.l(o.label)),
@@ -341,9 +422,7 @@ class StoreRow extends StatelessWidget {
                       )
                     else if (closed)
                       Text(
-                        s.opensAt == null
-                            ? l.msClosed
-                            : storeOpensText(context, s.opensAt!),
+                        hours?.text ?? l.msClosed,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: type.bodyFont(
@@ -353,8 +432,21 @@ class StoreRow extends StatelessWidget {
                           color: CustomColors.ink2,
                         ),
                       )
-                    else
+                    else ...[
                       StoreEtaFee(store: s),
+                      // Closing within the hour.
+                      if (hours case final h?)
+                        Text(
+                          h.text,
+                          maxLines: 1,
+                          style: type.bodyFont(
+                            size: 12,
+                            weight: 600,
+                            height: 1.3,
+                            color: h.color,
+                          ),
+                        ),
+                    ],
                   ],
                 ),
               ),

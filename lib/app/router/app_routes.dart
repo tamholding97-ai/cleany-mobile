@@ -65,6 +65,9 @@ abstract final class AppRoutes {
   /// Search across the shops, or one shop's (`?store=`).
   static const shopFind = '/shop/find';
 
+  /// Every store (or the big brands) in a grid, with search.
+  static const shopStoresAllPath = '/shop/stores/all';
+
   /// Returns of Shop orders.
   static const shopReturns = '/shop/returns';
   static const shopReturn = '/shop/returns/:id';
@@ -90,6 +93,8 @@ abstract final class AppRoutes {
   static String productOf(String id) => '/shop/product/$id';
   static String shopStoreOf(String id) => '/shop/store/$id';
   static String shopReturnOf(String id) => '/shop/returns/$id';
+  static String shopStoresAll({bool bigBrand = false}) =>
+      bigBrand ? '$shopStoresAllPath?brands=1' : shopStoresAllPath;
   static String shopReturnNewOf(String orderId) =>
       '/shop/orders/$orderId/return';
   static String shopFindIn(String? store) =>

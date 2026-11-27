@@ -6473,4 +6473,30 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get srNoOrders => 'لا توجد طلبات من متجر كليني بعد.';
+
+  @override
+  String get msSearchStoresPh => 'ابحث عن متجر';
+
+  @override
+  String msClosesAt(Object time) {
+    return 'يغلق الساعة $time';
+  }
+
+  @override
+  String msOpenUntil(Object time) {
+    return 'مفتوح · حتى $time';
+  }
+
+  @override
+  String get msOpenShort => 'مفتوح';
+
+  @override
+  String msClosedOpens(Object when) {
+    return 'مغلق · يفتح $when';
+  }
+
+  @override
+  String msClosedNowOpens(Object when) {
+    return 'مغلق الآن · يفتح $when';
+  }
 }

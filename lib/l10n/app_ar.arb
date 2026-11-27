@@ -3375,5 +3375,15 @@
   "@rtReturnRef": {"placeholders": {"ref": {}}},
   "srAboutOrder": "أي طلب",
   "srChooseOrder": "اختر الطلب",
-  "srNoOrders": "لا توجد طلبات من متجر كليني بعد."
+  "srNoOrders": "لا توجد طلبات من متجر كليني بعد.",
+  "msSearchStoresPh": "ابحث عن متجر",
+  "msClosesAt": "يغلق الساعة {time}",
+  "@msClosesAt": {"placeholders": {"time": {}}},
+  "msOpenUntil": "مفتوح · حتى {time}",
+  "@msOpenUntil": {"placeholders": {"time": {}}},
+  "msOpenShort": "مفتوح",
+  "msClosedOpens": "مغلق · يفتح {when}",
+  "@msClosedOpens": {"placeholders": {"when": {}}},
+  "msClosedNowOpens": "مغلق الآن · يفتح {when}",
+  "@msClosedNowOpens": {"placeholders": {"when": {}}}
 }
