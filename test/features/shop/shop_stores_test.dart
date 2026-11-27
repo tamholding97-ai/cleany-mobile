@@ -31,7 +31,11 @@ import '../../test_utils/sample_config.dart';
 class _Remote extends Mock implements ShopRemoteDataSource {}
 
 SampleShopRepository _sample() =>
-    SampleShopRepository(delay: (_, _) async {}, clock: DateTime.now);
+    SampleShopRepository(delay: (_, _) async {}, clock: () => _noon);
+
+/// Noon in Qatar: the sample shops are open (they close at 23:00), whenever
+/// the tests run.
+final _noon = DateTime.utc(2026, 11, 20, 9);
 
 /// The sample with one shop: as the API is today.
 class _OneShop extends SampleShopRepository {
@@ -73,6 +77,7 @@ Future<void> _pump(
         sampleConfigOverride,
         hiveServiceProvider.overrideWithValue(MemoryHiveService()),
         shopEnabledProvider.overrideWithValue(true),
+        shopNowProvider.overrideWith((ref) => Stream.value(_noon)),
         shopRepositoryProvider.overrideWith((ref) => repo),
         shopCustomerIdProvider.overrideWith((ref) async => null),
         shopNextVisitProvider.overrideWith((ref) async => null),

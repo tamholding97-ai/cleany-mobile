@@ -1446,7 +1446,11 @@ class ApiShopRepository implements ShopRepository {
         // A fetch already under way for it (another load) is shared.
         final load = _orderLoads[id] ??= _remote
             .order(id)
-            .whenComplete(() => _orderLoads.remove(id));
+            // A block: returning the removed future would make
+            // whenComplete wait for itself (and hang).
+            .whenComplete(() {
+              _orderLoads.remove(id);
+            });
         o = shopOrderFromJson(await load, slots: await _slots());
         detailed++;
       } else if (o == null) {
