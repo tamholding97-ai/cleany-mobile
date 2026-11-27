@@ -36,8 +36,6 @@ We checked every partner item again on the live partner API on 17 November ( ops
 | 🟡 | **P43** | Can't check: `items[].photo` is sent but `null` on every Shop order and delivery, because none of the 18 products has a photo (C37). | Add product photos (Cleany's team); we'll check after. |
 | ⏳ | **P53** | The driver and inspector pickers list "Sample: …" staff (seed data). Backend, 21 Nov: they keep most services bookable until Cleany's real team is entered. | Remove them at go-live. |
 | 🟡 | **P56** | **Fixed 25 Nov evening:** `GET /staff/live`, the partner `GET /shop/live` and the customer's `GET /shop/live` now answer a ticket (`url`, `path: /socket.io`, `ticket`). Still to check: `order`/`position` events arriving in the apps (the driver's page didn't update by itself after the shop's decision; a 10-minute-late push came instead). | Confirm events are emitted on every step (incl. a shop's decision) and on each position. |
-| 🔴 | **P61** | Owner, 25 Nov: the delivery photo is **always** required — a driver can never deliver without one. The partner app no longer offers "Can't take the photo" or the shop's approve/refuse, and its Delivered button stays off until a photo is uploaded for the attempt. | Disable the no-photo exception server-side: `POST /staff/deliveries/{id}/no-photo` and `POST /shop/orders/{id}/no-photo` should refuse, and `POST /staff/deliveries/{id}/delivered` must require a photo for every attempt (no approved exception, no visit-team skip unless the owner says otherwise). |
-| 🟡 | **P57** | No driver set up (still so 25 Nov: `isDriver: false`, so no driver photo can be set for E1003/E1004): `GET /staff/me` → `driver: null` for E1003/E1004 (Cleany's team), so the app shows no "Taking deliveries" switch and `/shop/orders/{id}/candidates` can't put available drivers first. | Mark Cleany's delivery staff as drivers (`PATCH /team/{id}/driver`, dashboard). |
 
 ## Start here: the most important items
 
@@ -58,6 +56,8 @@ We re-checked these on the live servers on 17 November. Full details for each nu
 ---
 
 ## 2. The server does something wrong (P2)
+
+**Closed 27 Nov:** C176 (store `filters` on `/shop/mart` and `/shop/stores`; `/shop/stores` pages with `filter`, `q`, `bigBrand`, `page`, `pageSize`, `openCount`: the app uses them), P61 (no delivery photo answers `PHOTO_ALWAYS_REQUIRED`), P57 (E1006 is a driver, `isDriver: true`). Thank you.
 
 **Closed 25 Nov (after delivery 8):** C174 (`driver.photo {url, updatedAt}` on orders and `/track`, private, `GET /shop/orders/{id}/driver-photo`; the app shows it; `driver.vehicle` still not sent and `plate` null, as no driver is set up, P57), P58 (answered: positions stay live while under way; the partner app re-sends the last place while standing still), P59 (answered: the delivery photo is camera only; the app opens the camera only, and "can't take the photo" goes to the shop).
 

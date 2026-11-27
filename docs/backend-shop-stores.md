@@ -316,3 +316,44 @@ POST /staff/deliveries/{id}/location
 - [ ] ETA from the Routes API on the backend, courier → customer, from `on_the_way`
 - [ ] `polyline` courier → customer only; map and poll start at `on_the_way` (order status `out` + `shop_out` push then)
 - [ ] Partner: `POST /staff/deliveries/{id}/location` only while `on_the_way`, 409 `DELIVERY_NOT_ACTIVE` otherwise
+
+## 10. Store filters and the stores' See all (C176)
+
+The Shop page's filter chips (today: Offers · Free delivery · Under 30 mins) come from the server, and applying them asks the server. "See all" on Big brands opens every big brand (or every store) in a grid with a search, read a page at a time.
+
+`GET /shop/mart` and `GET /shop/stores` add:
+
+```json
+"filters": [
+  {"key": "offers", "label": "Offers", "icon": "tag"},
+  {"key": "free_delivery", "label": "Free delivery", "icon": "truck"},
+  {"key": "fast", "label": "Under 30 mins", "icon": "lightning"}
+]
+```
+
+- `label` in the request's `Accept-Language`; `icon` optional (an app icon name).
+- Keys the app understands without the server's filtering: `offers` (has an offer: `offerPct` or a product offer), `free_delivery` (`freeDelivery`), `fast` (`eta.max` ≤ 30).
+
+`GET /shop/stores` takes:
+
+| Query | |
+|---|---|
+| `filter` | Repeatable (`filter=offers&filter=fast`) or a comma list (`filter=offers,fast`); every one must match. |
+| `q` | The store's name or tags, 2+ characters (English and Arabic, as search). |
+| `bigBrand` | `true`: the big brands only. |
+| `page`, `pageSize` | Default 20. |
+| `addressId` \| `lat`&`lng` \| `area` | As today. |
+
+and answers a page:
+
+```json
+{
+  "items": [ { "id": "lulu", "name": "Lulu Hypermarket", "…": "as today" } ],
+  "total": 41, "page": 1, "pageSize": 20, "pages": 3,
+  "openCount": 30,
+  "filters": [ { "key": "offers", "label": "Offers", "icon": "tag" } ]
+}
+```
+
+`openCount`: the open stores in the filtered set (the count above the list). The app shows the server's list as it comes. While the server answers a plain array (today), the app filters and searches that list itself and shows it as one page.
+
